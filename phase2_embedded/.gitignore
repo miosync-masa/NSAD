@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# データセットはリポジトリに含めない（NIST は再取得可能）
+data/
+*.csv
+*.xlsx
+*.7z
+*.rar
+*.mat
