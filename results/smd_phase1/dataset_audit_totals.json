@@ -1,0 +1,10 @@
+{
+ "source_commit": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+ "machines": 28,
+ "dims": 38,
+ "train_frames": 708405,
+ "test_frames": 708420,
+ "anomaly_frames": 29444,
+ "anomaly_ratio": 0.041562914655148074,
+ "events": 327
+}
