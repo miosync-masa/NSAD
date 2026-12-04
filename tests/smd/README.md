@@ -34,3 +34,34 @@ python -m tests.smd.label_disagreement
 python -m tests.smd.plots
 python -m tests.smd.manifest
 ```
+
+## Phase 2A — normal structure coverage (exploratory, retrospective label use)
+
+Plan: `doc/explorations/experiment_plan_smd_phase2a.md` · Results:
+`doc/explorations/smd_phase2a_results.md`. **Not** the official Train/Test
+benchmark: official test labels select label-0 reference blocks and define
+the evaluation region. The detector is the Phase 1 frozen configuration;
+only the normal reference set changes.
+
+| module | role |
+|---|---|
+| `phase2a/blocks.py` | chunking, evaluation/guard roles, condition selection (A0/A1/A2/ladder) |
+| `phase2a/block_nsad.py` | block-aware fit (no lookback across block boundaries) |
+| `phase2a/test_phase2a_integrity.py` | split / leakage / block-equivalence tests |
+| `phase2a/make_manifests.py` | block manifest, split audit |
+| `phase2a/run_phase2a.py` | per-machine, per-condition fit + prediction |
+| `phase2a/evaluate_phase2a.py` | metrics, paired bootstrap, H1–H5, absorption audit, ladder |
+| `phase2a/baselines_phase2a.py` | Phase 1 baselines on each reference set |
+| `phase2a/plots_phase2a.py`, `phase2a/manifest_phase2a.py` | figures, run manifest |
+
+```bash
+python -m pytest tests/smd/phase2a -q
+python -m tests.smd.phase2a.make_manifests
+python -m tests.smd.phase2a.run_phase2a --smoke
+python -m tests.smd.phase2a.run_phase2a --conditions A1 A2 --workers 4             # ~4 h on 4 cores
+python -m tests.smd.phase2a.run_phase2a --conditions L10 L25 L50 L75 --workers 4
+python -m tests.smd.phase2a.evaluate_phase2a
+python -m tests.smd.phase2a.baselines_phase2a
+python -m tests.smd.phase2a.plots_phase2a
+python -m tests.smd.phase2a.manifest_phase2a
+```

@@ -27,6 +27,7 @@ those SHAs; current paths are below.
 | IMS + Milling #4 | `python -m tests.ims.exp_ims` | doc/preregistrations/experiment_plan_ims.md §4 |
 | Hydraulic #5 | `python -m tests.hydraulic.exp_hydraulic_prereg` | doc/preregistrations/experiment_plan_hydraulic.md §7 |
 | SMD Phase 1 (exploratory) | `python -m tests.smd.run_benchmark` → `evaluate` / `pre_onset` / `baselines` / `label_disagreement` (see `tests/smd/README.md`) | doc/explorations/smd_phase1_results.md |
+| SMD Phase 2A (exploratory, retrospective label use) | `python -m tests.smd.phase2a.run_phase2a` → `evaluate_phase2a` / `baselines_phase2a` (see `tests/smd/README.md`) | doc/explorations/smd_phase2a_results.md |
 | Density invariance #6 | `python -m tests.paderborn.exp_density_invariance` | doc/preregistrations/experiment_plan_density_invariance.md §8 (+ paper_results/density_*.csv) |
 
 ## Directory map

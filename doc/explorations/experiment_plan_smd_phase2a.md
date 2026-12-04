@@ -196,4 +196,10 @@ so A2 is the control for quantity.
 
 ## 12. Amendments (append-only)
 
-(none yet)
+- **A1 (operational, no design change; written after A1/A2 results were
+  seen).** The queued ladder launcher waited on `pgrep -f "run_phase2a
+  --conditions A1 A2"`, which matched its own command line, so it never
+  started. It was killed and the ladder (L10/L25/L50/L75, unchanged
+  definition, all 28 machines, same fixed order) was launched by hand at
+  2026-12-04 19:42 UTC. Nothing about blocks, conditions, detector or
+  evaluation changed.
