@@ -1,0 +1,96 @@
+{
+ "experiment": "SMD Phase 1 (exploratory domain transfer)",
+ "plan": "doc/explorations/experiment_plan_smd_phase1.md",
+ "base_commit_before_work": "2de26499b53097f115d6891f7212692f025e60c9",
+ "plan_harness_freeze_commit": "d3b153a91ee20c89a8cc3404dd60970f9aa0f31a",
+ "amendment_commit": "1167880",
+ "evaluation_code_freeze_commit": "5a928f695546807502f87b7d71a41e448e76e273",
+ "head_at_manifest": "5a928f695546807502f87b7d71a41e448e76e273",
+ "branch": "claude/nifty-darwin-88b8ke",
+ "data": {
+  "source": "https://github.com/NetManAIOps/OmniAnomaly",
+  "commit": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+  "file_hashes": "results/smd_phase1/smd_file_sha256.txt"
+ },
+ "detector": "lambda3_detector.regime.RegimeAwareDetector (unmodified)",
+ "frozen_config": {
+  "K": "auto",
+  "K_max": 5,
+  "mask_margin": 50,
+  "margin_adaptive": false,
+  "margin_max": 300,
+  "margin_max_exclusion_ratio": 0.4,
+  "margin_recovery_window": 30,
+  "margin_variance_ratio": 2.0,
+  "percentile": 99.0,
+  "threshold_method": "trimmed_percentile",
+  "iqr_k": 3.0,
+  "mad_k": 2.5,
+  "trim_fraction": 0.01,
+  "cap_ratio": 5.0,
+  "cap_quantile": 90.0,
+  "cap_min_regime_size": 300,
+  "normalize": true,
+  "random_state": 0,
+  "min_frames_per_regime": 50,
+  "unknown_ll_percentile": 0.5,
+  "calibrate_combined": true,
+  "floor_holdout_fraction": null,
+  "floor_reduce_dims": null
+ },
+ "scorers": [
+  "jump(5,20,50,200)",
+  "gradual(50,200,500)",
+  "drift(200)",
+  "recon(k=5,W=20)",
+  "kernel(poly,deg=3,c=1; chunked Gram mean)",
+  "struct(W=20)"
+ ],
+ "implementation_notes": {
+  "kernel_block": 2048,
+  "test_lookback": 1000
+ },
+ "code_sha256": {
+  "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "audit.py": "fdd4a0557e6e181d0e9b3343f67fdb87081275ae93f28f0babf930714e6a80fe",
+  "baselines.py": "453da86fd79b976f10537c0229373f820b5235322bed1a53d67482eef4841279",
+  "evaluate.py": "263e1fdf90b76cb304bf7cb602519003fe7cca939643a186738ba23deb6dffa6",
+  "manifest.py": "432687947a29f0152dcea416a0f6b95b3097cf1914f7f34b984295819984922f",
+  "metrics.py": "e4f5f5747b0052c8e55deeb2cd00e42af8579809a7e218c3b18766de03d78db9",
+  "nsad_wrapper.py": "9a36d9508cc722febb27dd04635052123c39014ce526572b2063a1a511235914",
+  "paths.py": "3ce08b24b605987737c77ec5cbff39363ec5c0759ac9b5791375167b9ef8cae8",
+  "plots.py": "2125adb76673f28d26aa2fe13c3f5ef8415bc3187484e64c4284800684a8ccf5",
+  "pre_onset.py": "73536bc7f56162b34f01cfe584f21b1859661acc046db770e5b6f40c6bfab410",
+  "run_benchmark.py": "49d26529e4b132152dc8b892ab8fc5984d6fb4caca544575dbf088745d625e9e",
+  "smd_datasets.py": "216946f7eb680fc4805984678506233b707db303900d98a71b84124320569484",
+  "test_smd_leakage.py": "1ac03f6d7d9ce81fc80b0194c4fb0dedb1b33ea50d5cb4f23a3725fa22a78887"
+ },
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logical_cpus": 4,
+  "mem_total_gib": 15.710281372070312,
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sklearn": "1.9.1",
+  "blas": [
+   {
+    "api": "openblas",
+    "version": "0.3.31.dev",
+    "threads": 4
+   },
+   {
+    "api": "openmp",
+    "version": null,
+    "threads": 4
+   },
+   {
+    "api": "openblas",
+    "version": "0.3.34.106.0",
+    "threads": 4
+   }
+  ],
+  "run_threads": "4 worker processes x 1 BLAS thread (OMP/OPENBLAS/MKL_NUM_THREADS=1); existing pytest regression suite ran concurrently during the first minutes of the smoke run only"
+ }
+}
