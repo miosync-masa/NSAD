@@ -6,3 +6,6 @@ results/smd_phase1/per_machine/
 lambda3_detector.egg-info/
 __pycache__/
 results/smd_phase2a/per_machine/
+results/smd_phase2b/models/
+results/smd_phase2b/per_machine/
+results/smd_phase2b/per_group/*.npz
