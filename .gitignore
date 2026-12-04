@@ -5,3 +5,4 @@ results/smd_phase1/per_machine/
 # local editable-install metadata
 lambda3_detector.egg-info/
 __pycache__/
+results/smd_phase2a/per_machine/
