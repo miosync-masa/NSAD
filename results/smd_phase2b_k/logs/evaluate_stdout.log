@@ -1,0 +1,227 @@
+    group  K_max  selected_K           bic  fit_s_search_total  selected_model_bytes
+0       1      5           5 -2.847212e+06            1.721111                175778
+1       1     10          10 -3.839310e+06           15.795076                350978
+2       1     20          12 -4.461372e+06           67.762855                420876
+3       1     40          12 -4.461372e+06          312.219546                420876
+4       1     60          12 -4.461372e+06          831.597607                420876
+5       2      5           5 -2.987887e+06            4.029450                175854
+6       2     10           8 -4.348326e+06           15.279634                281270
+7       2     20          12 -4.580382e+06           58.885593                420743
+8       2     40          12 -4.580382e+06          244.010543                420743
+9       2     60          12 -4.580382e+06          637.498535                420743
+10      3      5           5 -3.310129e+06            4.192778                175892
+11      3     10          10 -4.913941e+06           16.463890                350693
+12      3     20          13 -5.503768e+06           69.658063                455768
+13      3     40          13 -5.503768e+06          319.366559                455768
+14      3     60          13 -5.503768e+06          847.353741                455768
+group 1 K 1 done
+group 1 K 2 done
+group 1 K 3 done
+group 1 K 4 done
+group 1 K 5 done
+group 1 K 6 done
+group 1 K 7 done
+group 1 K 8 done
+group 1 K 9 done
+group 1 K 10 done
+group 1 K 11 done
+group 1 K 12 done
+group 1 K 13 done
+group 1 K 14 done
+group 1 K 15 done
+group 1 K 16 done
+group 1 K 17 done
+group 1 K 18 done
+group 1 K 19 done
+group 1 K 20 done
+group 1 K 21 done
+group 1 K 22 done
+group 1 K 23 done
+group 1 K 24 done
+group 1 K 25 done
+group 1 K 26 done
+group 1 K 27 done
+group 1 K 28 done
+group 1 K 29 done
+group 1 K 30 done
+group 1 K 31 done
+group 1 K 32 done
+group 1 K 33 done
+group 1 K 34 done
+group 1 K 35 done
+group 1 K 36 done
+group 1 K 37 done
+group 1 K 38 done
+group 1 K 39 done
+group 1 K 40 done
+group 1 K 41 done
+group 1 K 42 done
+group 1 K 43 done
+group 1 K 44 done
+group 1 K 45 done
+group 1 K 46 done
+group 1 K 47 done
+group 1 K 48 done
+group 1 K 49 done
+group 1 K 50 done
+group 1 K 51 done
+group 1 K 52 done
+group 1 K 53 done
+group 1 K 54 done
+group 1 K 55 done
+group 1 K 56 done
+group 1 K 57 done
+group 1 K 58 done
+group 1 K 59 done
+group 1 K 60 done
+group 2 K 1 done
+group 2 K 2 done
+group 2 K 3 done
+group 2 K 4 done
+group 2 K 5 done
+group 2 K 6 done
+group 2 K 7 done
+group 2 K 8 done
+group 2 K 9 done
+group 2 K 10 done
+group 2 K 11 done
+group 2 K 12 done
+group 2 K 13 done
+group 2 K 14 done
+group 2 K 15 done
+group 2 K 16 done
+group 2 K 17 done
+group 2 K 18 done
+group 2 K 19 done
+group 2 K 20 done
+group 2 K 21 done
+group 2 K 22 done
+group 2 K 23 done
+group 2 K 24 done
+group 2 K 25 done
+group 2 K 26 done
+group 2 K 27 done
+group 2 K 28 done
+group 2 K 29 done
+group 2 K 30 done
+group 2 K 31 done
+group 2 K 32 done
+group 2 K 33 done
+group 2 K 34 done
+group 2 K 35 done
+group 2 K 36 done
+group 2 K 37 done
+group 2 K 38 done
+group 2 K 39 done
+group 2 K 40 done
+group 2 K 41 done
+group 2 K 42 done
+group 2 K 43 done
+group 2 K 44 done
+group 2 K 45 done
+group 2 K 46 done
+group 2 K 47 done
+group 2 K 48 done
+group 2 K 49 done
+group 2 K 50 done
+group 2 K 51 done
+group 2 K 52 done
+group 2 K 53 done
+group 2 K 54 done
+group 2 K 55 done
+group 2 K 56 done
+group 2 K 57 done
+group 2 K 58 done
+group 2 K 59 done
+group 2 K 60 done
+group 3 K 1 done
+group 3 K 2 done
+group 3 K 3 done
+group 3 K 4 done
+group 3 K 5 done
+group 3 K 6 done
+group 3 K 7 done
+group 3 K 8 done
+group 3 K 9 done
+group 3 K 10 done
+group 3 K 11 done
+group 3 K 12 done
+group 3 K 13 done
+group 3 K 14 done
+group 3 K 15 done
+group 3 K 16 done
+group 3 K 17 done
+group 3 K 18 done
+group 3 K 19 done
+group 3 K 20 done
+group 3 K 21 done
+group 3 K 22 done
+group 3 K 23 done
+group 3 K 24 done
+group 3 K 25 done
+group 3 K 26 done
+group 3 K 27 done
+group 3 K 28 done
+group 3 K 29 done
+group 3 K 30 done
+group 3 K 31 done
+group 3 K 32 done
+group 3 K 33 done
+group 3 K 34 done
+group 3 K 35 done
+group 3 K 36 done
+group 3 K 37 done
+group 3 K 38 done
+group 3 K 39 done
+group 3 K 40 done
+group 3 K 41 done
+group 3 K 42 done
+group 3 K 43 done
+group 3 K 44 done
+group 3 K 45 done
+group 3 K 46 done
+group 3 K 47 done
+group 3 K 48 done
+group 3 K 49 done
+group 3 K 50 done
+group 3 K 51 done
+group 3 K 52 done
+group 3 K 53 done
+group 3 K 54 done
+group 3 K 55 done
+group 3 K 56 done
+group 3 K 57 done
+group 3 K 58 done
+group 3 K 59 done
+group 3 K 60 done
+{
+ "selected_K": {
+  "KM5": {
+   "G1": 5,
+   "G2": 5,
+   "G3": 5
+  },
+  "KM10": {
+   "G1": 10,
+   "G2": 8,
+   "G3": 10
+  },
+  "KM20": {
+   "G1": 12,
+   "G2": 12,
+   "G3": 13
+  },
+  "KM40": {
+   "G1": 12,
+   "G2": 12,
+   "G3": 13
+  },
+  "KM60": {
+   "G1": 12,
+   "G2": 12,
+   "G3": 13
+  }
+ },
+ "k5_reproduces": true,
+ "capacity": "not supported"
+}
