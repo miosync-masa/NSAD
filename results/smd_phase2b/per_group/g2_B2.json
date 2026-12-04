@@ -1,0 +1,253 @@
+{
+ "K_eff": 5,
+ "bic_per_K": {
+  "1": -914956.9711142441,
+  "2": -1786521.6718810126,
+  "3": -2323060.057215596,
+  "4": -2739904.9772955826,
+  "5": -2987887.058675688
+ },
+ "ll_floor": -61.558218273362186,
+ "ll_clean_iqr": 40.984835468298286,
+ "combined_tau": {
+  "0": 1.9143152006794855,
+  "1": 1.47130272103493,
+  "2": 1.4761351361124906,
+  "3": 1.3647066138429556,
+  "4": 1.6776715087219245
+ },
+ "thresholds_per_regime": {
+  "0": {
+   "StreamingJumpScorer": 1.9074519341319451,
+   "StreamingGradualScorer": 0.013866936783370552,
+   "StreamingStructuralDriftScorer": 0.6062996524684462,
+   "StreamingReconstructionScorer": 37.46190754506024,
+   "StreamingKernelScorer": 4206.1878530999165,
+   "StreamingStructuralScorer": 2.9217468370812627
+  },
+  "1": {
+   "StreamingJumpScorer": 1.0281666211858482,
+   "StreamingGradualScorer": 0.011715144791883271,
+   "StreamingStructuralDriftScorer": 0.2769758074044586,
+   "StreamingReconstructionScorer": 37.50887975432233,
+   "StreamingKernelScorer": 336.8997415644306,
+   "StreamingStructuralScorer": 2.6659633553871167
+  },
+  "2": {
+   "StreamingJumpScorer": 0.8546315640291342,
+   "StreamingGradualScorer": 0.01207717655968082,
+   "StreamingStructuralDriftScorer": 0.8193705340119355,
+   "StreamingReconstructionScorer": 18.35882173370399,
+   "StreamingKernelScorer": 1542.553249122911,
+   "StreamingStructuralScorer": 0.9772753208385436
+  },
+  "3": {
+   "StreamingJumpScorer": 0.887951212132391,
+   "StreamingGradualScorer": 0.0074077855625065275,
+   "StreamingStructuralDriftScorer": 0.25660587004116076,
+   "StreamingReconstructionScorer": 13.32139513936321,
+   "StreamingKernelScorer": 392.0329601166918,
+   "StreamingStructuralScorer": 0.9772753208385436
+  },
+  "4": {
+   "StreamingJumpScorer": 0.8976442369010735,
+   "StreamingGradualScorer": 0.010952917814930862,
+   "StreamingStructuralDriftScorer": 0.3154638993874018,
+   "StreamingReconstructionScorer": 22.30275651218679,
+   "StreamingKernelScorer": 326.0983928434174,
+   "StreamingStructuralScorer": 1.2338353812106635
+  }
+ },
+ "cal_clean_frames": 23696,
+ "floor_dims": 38,
+ "gmm_weights": [
+  0.17697754651430872,
+  0.21699967039201384,
+  0.2684552733938363,
+  0.1120864221198462,
+  0.225481087579995
+ ],
+ "group": 2,
+ "condition": "B2",
+ "machines": [
+  "machine-2-1",
+  "machine-2-2",
+  "machine-2-3",
+  "machine-2-4",
+  "machine-2-5",
+  "machine-2-6",
+  "machine-2-7",
+  "machine-2-8",
+  "machine-2-9"
+ ],
+ "pieces": [
+  [
+   "machine-2-1",
+   "train",
+   13000,
+   14000
+  ],
+  [
+   "machine-2-1",
+   "train",
+   15000,
+   16000
+  ],
+  [
+   "machine-2-1",
+   "test",
+   12281,
+   12914
+  ],
+  [
+   "machine-2-2",
+   "train",
+   12000,
+   13000
+  ],
+  [
+   "machine-2-2",
+   "test",
+   2050,
+   3000
+  ],
+  [
+   "machine-2-2",
+   "test",
+   9000,
+   9683
+  ],
+  [
+   "machine-2-3",
+   "train",
+   10000,
+   11000
+  ],
+  [
+   "machine-2-3",
+   "train",
+   15000,
+   16000
+  ],
+  [
+   "machine-2-3",
+   "test",
+   17201,
+   17834
+  ],
+  [
+   "machine-2-4",
+   "train",
+   6000,
+   7000
+  ],
+  [
+   "machine-2-4",
+   "train",
+   13000,
+   14000
+  ],
+  [
+   "machine-2-4",
+   "test",
+   22394,
+   23027
+  ],
+  [
+   "machine-2-5",
+   "train",
+   12000,
+   13000
+  ],
+  [
+   "machine-2-5",
+   "test",
+   2688,
+   3638
+  ],
+  [
+   "machine-2-5",
+   "test",
+   15159,
+   15842
+  ],
+  [
+   "machine-2-6",
+   "train",
+   0,
+   1000
+  ],
+  [
+   "machine-2-6",
+   "train",
+   23000,
+   24000
+  ],
+  [
+   "machine-2-6",
+   "test",
+   25788,
+   26421
+  ],
+  [
+   "machine-2-7",
+   "train",
+   10000,
+   11000
+  ],
+  [
+   "machine-2-7",
+   "train",
+   20000,
+   21000
+  ],
+  [
+   "machine-2-7",
+   "test",
+   23027,
+   23660
+  ],
+  [
+   "machine-2-8",
+   "train",
+   1000,
+   2000
+  ],
+  [
+   "machine-2-8",
+   "test",
+   0,
+   1000
+  ],
+  [
+   "machine-2-8",
+   "test",
+   6000,
+   6633
+  ],
+  [
+   "machine-2-9",
+   "train",
+   11000,
+   12000
+  ],
+  [
+   "machine-2-9",
+   "test",
+   2000,
+   3000
+  ],
+  [
+   "machine-2-9",
+   "test",
+   8050,
+   8682
+  ]
+ ],
+ "n_ref_frames": 23696,
+ "n_blocks": 27,
+ "model_sha256": "93f1bb7ac1868a94c322dd3c486f0320176cc33fecddf2726b311da1681ce801",
+ "model_bytes": 7426063,
+ "model_fingerprint": "27e8b76a28a81b7f67e72c9eed1c8ea9b6d6688c2ce4a18cb427dfd3ec2fec02",
+ "implementation": "BlockNSAD (Phase 2A path)"
+}

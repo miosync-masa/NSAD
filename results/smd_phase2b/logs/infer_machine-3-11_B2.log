@@ -1,0 +1,18 @@
+{
+ "kind": "infer",
+ "machine": "machine-3-11",
+ "group": 3,
+ "condition": "B2",
+ "status": "ok",
+ "n_test": 28696,
+ "inference_s": 150.8528976460002,
+ "inference_cpu_s": 107.649851,
+ "test_fps": 190.22505001753186,
+ "model_unchanged": true,
+ "rss_before_load_mb": 229.15234375,
+ "rss_after_load_mb": 244.22265625,
+ "peak_rss_mb": 285.71484375,
+ "runtime_state_bytes": 304000,
+ "n_nonfinite_test_score": 0,
+ "n_nonfinite_test_ll": 0
+}
