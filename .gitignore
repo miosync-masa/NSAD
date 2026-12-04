@@ -9,3 +9,5 @@ results/smd_phase2a/per_machine/
 results/smd_phase2b/models/
 results/smd_phase2b/per_machine/
 results/smd_phase2b/per_group/*.npz
+results/smd_phase2b_k/gmm/
+results/smd_phase2b_k/per_machine/
