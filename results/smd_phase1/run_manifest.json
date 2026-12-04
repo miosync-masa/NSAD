@@ -5,7 +5,7 @@
  "plan_harness_freeze_commit": "d3b153a91ee20c89a8cc3404dd60970f9aa0f31a",
  "amendment_commit": "1167880",
  "evaluation_code_freeze_commit": "5a928f695546807502f87b7d71a41e448e76e273",
- "head_at_manifest": "5a928f695546807502f87b7d71a41e448e76e273",
+ "head_at_manifest": "611a52cce41d461d62ab7f1f4b061a6a04af3c6e",
  "branch": "claude/nifty-darwin-88b8ke",
  "data": {
   "source": "https://github.com/NetManAIOps/OmniAnomaly",
@@ -55,7 +55,8 @@
   "audit.py": "fdd4a0557e6e181d0e9b3343f67fdb87081275ae93f28f0babf930714e6a80fe",
   "baselines.py": "453da86fd79b976f10537c0229373f820b5235322bed1a53d67482eef4841279",
   "evaluate.py": "263e1fdf90b76cb304bf7cb602519003fe7cca939643a186738ba23deb6dffa6",
-  "manifest.py": "432687947a29f0152dcea416a0f6b95b3097cf1914f7f34b984295819984922f",
+  "label_disagreement.py": "2719ffea3ddc7511d759a87b89a36b8fd562b082ca6218d05674031c1819d4d1",
+  "manifest.py": "77650725646e2bca7093a41406f954938a28a4f5f6b89414e9f437c33261dc24",
   "metrics.py": "e4f5f5747b0052c8e55deeb2cd00e42af8579809a7e218c3b18766de03d78db9",
   "nsad_wrapper.py": "9a36d9508cc722febb27dd04635052123c39014ce526572b2063a1a511235914",
   "paths.py": "3ce08b24b605987737c77ec5cbff39363ec5c0759ac9b5791375167b9ef8cae8",
@@ -81,16 +82,16 @@
     "threads": 4
    },
    {
-    "api": "openmp",
-    "version": null,
-    "threads": 4
-   },
-   {
     "api": "openblas",
     "version": "0.3.34.106.0",
     "threads": 4
+   },
+   {
+    "api": "openmp",
+    "version": null,
+    "threads": 4
    }
   ],
-  "run_threads": "4 worker processes x 1 BLAS thread (OMP/OPENBLAS/MKL_NUM_THREADS=1); existing pytest regression suite ran concurrently during the first minutes of the smoke run only"
+  "run_threads": "4 worker processes x 1 BLAS thread (OMP/OPENBLAS/MKL_NUM_THREADS=1); existing pytest regression suite ran concurrently with the smoke run (machine-1-1), not with the full 28-machine run"
  }
 }
