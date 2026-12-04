@@ -1,0 +1,18 @@
+{
+ "condition": "B1",
+ "status": "interrupted (research-priority change), NOT a failure",
+ "requested_by": "user instruction after B2 results: pause B1, run Phase 2B-K diagnostic first; B1 resumption to be decided after the diagnostic",
+ "started_utc": "2026-12-04 ~23:10 (driver PID 1097, after B2 completed)",
+ "stopped_utc": "2026-12-04 23:24:40",
+ "elapsed_at_stop": "about 14.5 min of the estimated 6-7 h",
+ "state_at_stop": {
+  "g1_B1_fit": "in progress (worker RSS 0.60 GB), no artifact written",
+  "g2_B1_fit": "in progress (worker RSS 0.72 GB), no artifact written",
+  "g3_B1_fit": "in progress (worker RSS 1.80 GB), no artifact written",
+  "B1_inference": "not started (0/28)",
+  "errors_before_stop": "none"
+ },
+ "run_conditions": "python -m tests.smd.phase2b.run_phase2b --conditions B1 --workers 4; code at commit 8372850 (harness frozen at 6080905, evaluation at f4283aa); GroupNSAD equivalent batched kernel + blockwise recon",
+ "how_to_resume": "rerun the same command; fit tasks without per_group/g{g}_B1.json are recomputed from scratch (no partial state is reused)",
+ "kept": "all B2 outputs, logs, run_B1_stdout.log, the B1 code and plan; the B0 size probe (independent of B1) continued"
+}

@@ -385,4 +385,11 @@ Figures 1–9 go in `doc/figures/smd_phase2b/`. The report is
 
 ## 13. Amendments (append-only)
 
-(none yet)
+- **A1 (2026-12-04, after B2 results were seen; user instruction).** B1 was
+  **interrupted for a research-priority change, not failed**. It had run
+  for ≈ 14.5 min of the estimated 6–7 h. The three group fits were in
+  progress, with no artifact and no error. No B1 inference had run.
+  Details: `results/smd_phase2b/logs/B1_interruption.json`. B1 code, plan
+  and logs are kept. Resuming B1 will be decided after the Phase 2B-K
+  diagnostic (`experiment_plan_smd_phase2b_k.md`). Until then, H2 (B2 vs
+  B1) is "not decidable", and B2 results are unchanged.
