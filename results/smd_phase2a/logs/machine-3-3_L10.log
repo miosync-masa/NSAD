@@ -1,0 +1,18 @@
+{
+ "machine": "machine-3-3",
+ "condition": "L10",
+ "status": "ok",
+ "n_ref_frames": 3604,
+ "n_blocks": 5,
+ "n_test": 23703,
+ "n_features": 38,
+ "K_selected": 5,
+ "fit_s": 9.556646475000889,
+ "inference_s": 34.161672046000604,
+ "fit_cpu_s": 9.41339,
+ "inference_cpu_s": 33.610037,
+ "test_fps": 693.847770919485,
+ "peak_rss_mb": 355.6484375,
+ "n_nonfinite_test_score": 0,
+ "n_nonfinite_test_ll": 0
+}

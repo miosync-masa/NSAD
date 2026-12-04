@@ -63,7 +63,8 @@ for the anomaly side, and not in a way that is specific to NSAD.
   ≥ 101 frames (margin 50 + guard 50), checked per event in
   `anomaly_absorption_audit.csv`.
 - Runs: A1 and A2, 28 machines each, 55 + 1 (smoke) tasks, all status
-  `ok`, no non-finite scores. Ladder L10/L25/L50/L75: §6.
+  `ok`, no non-finite scores. Ladder L10/L25/L50/L75: 112 tasks, all `ok`
+  (§6).
 - One operational incident: the queued ladder launcher never fired
   (pgrep self-match) and was relaunched by hand (plan §12 A1).
 
@@ -211,7 +212,44 @@ adaptation was out of scope and forbidden here.
 
 ## 6. H4 — coverage ladder (descriptive)
 
-(ladder results: see below; filled after the L10–L75 runs completed)
+All 112 ladder tasks (4 levels × 28 machines) completed with status `ok`,
+so the ladder covers every machine. Medians are taken across machines
+(`coverage_ladder.csv`, Fig 4). The fraction is of the full reference
+pool; A0 is about 0.58 of the pool, and so is A2.
+
+| level | pool fraction | State-2 eval-normal | AUROC A | AUROC B | F1 B | F1 C | FA/10k A | FA/10k C | C events |
+|---|---|---|---|---|---|---|---|---|---|
+| A0 (train only) | 0.58 | 0.257 | 0.761 | 0.848 | 0.28 | 0.30 | 1,648 | 3,125 | 312 |
+| L10 | 0.10 | 0.239 | 0.813 | 0.859 | 0.40 | 0.38 | 2,022 | 4,216 | 321 |
+| L25 | 0.25 | 0.060 | 0.798 | 0.879 | 0.47 | 0.43 | 1,377 | 1,773 | 321 |
+| L50 | 0.50 | 0.029 | 0.769 | 0.876 | 0.47 | 0.46 | 1,150 | 1,325 | 321 |
+| A2 | 0.58 | 0.022 | 0.834 | 0.877 | 0.56 | 0.49 | 810 | 965 | 316 |
+| L75 | 0.75 | 0.019 | 0.770 | 0.874 | 0.52 | 0.50 | 823 | 963 | 316 |
+| L100 = A1 | 1.00 | 0.016 | 0.782 | 0.884 | 0.51 | 0.51 | 825 | 904 | 318 |
+
+**State-2 on eval-normal frames.**
+- The rate collapses between L10 and L25 (0.239 → 0.060) and saturates
+  from about L50 (0.029 → 0.016).
+- Once the reference spans the test period, adding frames brings little.
+- L25 (a quarter of the pool, smaller than A0) already beats A0 by 4×.
+
+**Flooded vs non-flooded.**
+- Flooded machines follow this curve. Their State-2 rate is
+  0.386 → 0.068 → 0.030 → 0.025 → 0.017.
+- Non-flooded machines get *worse* at small sizes. At L10 their State-2
+  rate is 0.066 (vs 0.016 at A0) and FA on channel A is 2,066/10k. With a
+  small reference, the in-sample floor and thresholds are tighter than the
+  held-out spread.
+
+**Anomaly side.**
+- C event detection is flat: 316–321 at every level.
+- AUROC B rises slowly: 0.859 → 0.884.
+- AUROC A is not monotonic (0.81, 0.80, 0.77, 0.83, 0.77, 0.78) and does
+  not follow coverage.
+
+**Saturation (H4).** Saturation is reached for the false-alarm side at
+roughly half the pool. Nothing indicates that the anomaly side benefits
+from the second half.
 
 ## 7. Flooded vs non-flooded
 
