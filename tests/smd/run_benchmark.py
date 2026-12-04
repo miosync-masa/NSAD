@@ -48,7 +48,7 @@ def _pack(out: dict, prefix: str) -> dict:
               'regime_confidence', 'state', 'regimes', 'severity_margin'):
         arrs[f'{prefix}_{k}'] = np.asarray(out[k])
     for name, v in out['per_scorer'].items():
-        arrs[f'{prefix}_raw_{name}'] = np.asarray(v, dtype=np.float32)
+        arrs[f'{prefix}_raw_{name}'] = np.asarray(v, dtype=np.float64)
     if 'regime_proba' in out:
         arrs[f'{prefix}_regime_proba'] = np.asarray(out['regime_proba'],
                                                     dtype=np.float32)

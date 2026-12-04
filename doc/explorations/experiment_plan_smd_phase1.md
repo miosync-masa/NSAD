@@ -295,4 +295,17 @@ SHA, evaluation-code freeze SHA.
 
 ## 13. Amendments (append-only)
 
-(none yet)
+**A1 (2026-12-04, after smoke run, before any label evaluation).** The smoke
+run (machine-1-1; fit 515 s, inference 111 s, peak RSS 1.1 GB, all scores
+and log-likelihoods finite) showed that the *storage* cast of per-scorer raw
+scores to float32 in `run_benchmark._pack` overflowed (kernel raw >
+3.4e38 on frames with train-constant channels departing — the H0-port
+mechanism). Storage changed to float64. No detector, configuration or
+evaluation change; smoke output is overwritten by the full run.
+
+**A2 (same time, record).** The unmodified `StreamingKernelScorer.calibrate`
+on machine-1-1 (n=28,479) raises `MemoryError` under a 12 GB address-space
+limit (one Gram = 6.04 GiB; ≥ 18 GiB peak with temporaries; host 15 GiB):
+the frozen configuration is not executable here without the
+mathematically equivalent chunking of §4. Log:
+`results/smd_phase1/logs/original_kernel_memory_check.log`.
