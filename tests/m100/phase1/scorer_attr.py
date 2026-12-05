@@ -30,6 +30,24 @@ from tests.m100.phase1.quadrant import LEAD_H, SUBSYS_COLS, _subsys
 
 CHANNELS = ('binary', 'unknown', 'regime')
 
+# Two axes of the frozen six, read off the scorers themselves, not assigned by preference.
+#   temporal: StreamingKernelScorer.score uses X[t] alone, so it is instantaneous; the other five
+#             each hold a window (jump 5/20/50/200, gradual a causal Gaussian window,
+#             drift local_window 200, struct and recon delay_window 20).
+#   input:    nsad_wrapper._SIGNAL_SCORERS (jump, gradual, drift) are fed the scalar
+#             buf.mean(axis=1); recon, struct and kernel are fed the full feature buffer.
+TEMPORAL = {'StreamingKernelScorer': 'static_instantaneous'}
+INPUT_AXIS = {'StreamingJumpScorer': 'scalar_signal_mean',
+              'StreamingGradualScorer': 'scalar_signal_mean',
+              'StreamingStructuralDriftScorer': 'scalar_signal_mean',
+              'StreamingReconstructionScorer': 'multivariate_buffer',
+              'StreamingStructuralScorer': 'multivariate_buffer',
+              'StreamingKernelScorer': 'multivariate_buffer'}
+
+
+def temporal_class(name: str) -> str:
+    return TEMPORAL.get(name, 'dynamic_window')
+
 
 def identity_check(cond: str) -> dict:
     p1 = dp.CACHE / f'nsad_eval_{cond}.parquet'
@@ -104,7 +122,9 @@ def episode_table(cond: str, S: pd.DataFrame, SS: dict) -> pd.DataFrame:
                      top_ratio_max=float(w.top_ratio.max()),
                      n_scorers_over_1_max=int(w.n_scorers_over_1.max()),
                      precedes_unknown=bool(after.any()),
-                     lead_h=float(np.argmax(after)) * .25 if after.any() else np.nan,
+                     # NOTE: row-counted, so it is not wall-clock time across a gap. Kept only as
+                     # a diagnostic; the wall-clock, matched, censored version is in lead_matched.
+                     lead_rows_h=float(np.argmax(after)) * .25 if after.any() else np.nan,
                      all_nc=bool(w.nc.fillna(False).all()))
             if sub is not None:
                 sw = sub.reindex(t[a:z])
@@ -151,6 +171,18 @@ def main():
     print('\n=== which scorer carried the alarm, by quadrant (share of that quadrant) ===')
     print(Fd.pivot_table(index=['condition', 'top_scorer'], columns='quadrant',
                          values='share_within_quadrant').round(4).to_string())
+
+    print('\n=== static (instantaneous) against dynamic (windowed) scorers ===')
+    print('The GMM likelihood channel is itself a function of the current frame alone, so a static')
+    print('scorer is measuring much the same object; a dynamic scorer is not.')
+    Fd2 = Fd.assign(temporal=Fd.top_scorer.map(temporal_class),
+                    input_axis=Fd.top_scorer.map(INPUT_AXIS))
+    for ax in ('temporal', 'input_axis'):
+        g = Fd2.groupby(['condition', 'quadrant', ax]).frames.sum().reset_index()
+        g['share'] = g.frames / g.groupby(['condition', 'quadrant']).frames.transform('sum')
+        print(f'\n[{ax}]')
+        print(g.pivot_table(index=['condition', ax], columns='quadrant',
+                            values='share').round(4).to_string())
     print('\n=== how often was more than one scorer over its own threshold? ===')
     print(Fd.groupby(['condition', 'quadrant']).apply(
         lambda g: pd.Series({'frames': int(g.frames.sum()),
@@ -161,7 +193,7 @@ def main():
     print('\n=== Q01 episodes: does the carrying scorer predict a following unknown state? ===')
     r = Ed.groupby(['condition', 'dominant_scorer']).agg(
         episodes=('frames', 'size'), h_median=('hours', 'median'),
-        precedes=('precedes_unknown', 'sum'), lead_h_median=('lead_h', 'median'),
+        precedes=('precedes_unknown', 'sum'),
         dominant_share_median=('dominant_share', 'median'))
     r['precedes_rate'] = (r.precedes / r.episodes).round(4)
     print(r.round(3).to_string())
@@ -172,8 +204,7 @@ def main():
         print('\n=== Q01 episodes with no subsystem over 3 sigma, by scorer ===')
         q = Ed[Ed.n_subsystems_over_3sigma == 0]
         rr = q.groupby('dominant_scorer').agg(episodes=('frames', 'size'),
-                                              precedes=('precedes_unknown', 'sum'),
-                                              lead_h_median=('lead_h', 'median'))
+                                              precedes=('precedes_unknown', 'sum'))
         rr['precedes_rate'] = (rr.precedes / rr.episodes).round(4)
         print(rr.round(3).to_string())
 

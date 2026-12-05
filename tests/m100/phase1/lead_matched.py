@@ -177,12 +177,71 @@ def run_condition(cond: str, channel: str, F: pd.DataFrame, variant: str, SS=Non
             case_event=ev_c, case_no_event=nv_c, case_censored=int((cs == 'censored').sum()),
             ctrl_event=ev_t, ctrl_no_event=nv_t, ctrl_censored=int((ct == 'censored').sum()),
             case_rate=ev_c / max(ev_c + nv_c, 1), ctrl_rate=ev_t / max(ev_t + nv_t, 1),
-            enrichment_x=(ev_c / max(ev_c + nv_c, 1)) / max(ev_t / max(ev_t + nv_t, 1), 1e-12),
+            enrichment_x=((ev_c / max(ev_c + nv_c, 1)) / (ev_t / max(ev_t + nv_t, 1)))
+            if ev_t > 0 else np.nan,
+            enrichment_defined=bool(ev_t > 0),
             complete_pairs=len(both), pair_case_only=n10, pair_ctrl_only=n01,
             pair_both=n11, pair_neither=n00,
             paired_diff=(n10 - n01) / max(len(both), 1),
             mcnemar_ratio=n10 / max(n01, 1)))
     return P, pd.DataFrame(rows)
+
+
+def _curve(g: pd.DataFrame, keys: dict) -> list:
+    """The matched horizon curve for one subgroup of pairs."""
+    rows = []
+    for h in HORIZONS_H:
+        cs, ct = g[f'case_{h}h'], g[f'ctrl_{h}h']
+        ec, nc_ = int((cs == 'event').sum()), int((cs == 'no_event').sum())
+        et, nt = int((ct == 'event').sum()), int((ct == 'no_event').sum())
+        cr, tr = ec / max(ec + nc_, 1), et / max(et + nt, 1)
+        both = g[(cs != 'censored') & (~ct.isin(['censored', 'unmatched']))]
+        bc, bt = both[f'case_{h}h'] == 'event', both[f'ctrl_{h}h'] == 'event'
+        # with no control event the ratio is not a number: report it as undefined rather than as
+        # a huge enrichment, which is what a 1e10 in this column always was.
+        rows.append(dict(**keys, horizon_h=h, episodes=len(g),
+                         case_event=ec, ctrl_event=et, case_rate=cr, ctrl_rate=tr,
+                         enrichment_x=(cr / tr) if et > 0 else np.nan,
+                         enrichment_defined=bool(et > 0),
+                         pair_case_only=int((bc & ~bt).sum()),
+                         pair_ctrl_only=int((~bc & bt).sum())))
+    return rows
+
+
+def scorer_split(Pd: pd.DataFrame) -> pd.DataFrame:
+    """The matched horizon curve split by the temporal class of the scorer that carried the
+    episode. Needs a `--scorers` pass; conditions without one are skipped."""
+    from tests.m100.phase1.scorer_attr import INPUT_AXIS, temporal_class
+    out = []
+    for cond in Pd.condition.unique():
+        sp = dp.CACHE / f'nsad_scorers_{cond}.parquet'
+        if not sp.exists():
+            continue
+        S = pd.read_parquet(sp)[['node', 'timestamp', 'top_scorer']]
+        S['timestamp'] = pd.DatetimeIndex(S.timestamp)
+        byn = {n: g.set_index('timestamp').top_scorer for n, g in S.groupby('node')}
+        Q = Pd[(Pd.condition == cond) & (Pd.variant == 'separated')].copy()
+        dom = []
+        for r in Q.itertuples():
+            s = byn.get(r.node)
+            if s is None or not np.isfinite(r.episode_frames):
+                dom.append(None); continue
+            end = pd.Timestamp(r.case_time) + pd.Timedelta(dp.STEP) * int(r.episode_frames)
+            w = s.loc[(s.index >= pd.Timestamp(r.case_time)) & (s.index < end)]
+            dom.append(str(w.value_counts().index[0]) if len(w) else None)
+        Q['dominant_scorer'] = dom
+        Q = Q[Q.dominant_scorer.notna()]
+        Q['temporal'] = Q.dominant_scorer.map(temporal_class)
+        Q['input_axis'] = Q.dominant_scorer.map(INPUT_AXIS)
+        for ch, g1 in Q.groupby('unknown_channel'):
+            for ax in ('temporal', 'input_axis'):
+                for v, g2 in g1.groupby(ax):
+                    out.extend(_curve(g2, dict(condition=cond, unknown_channel=ch,
+                                               axis=ax, scorer_class=v)))
+            for v, g2 in g1.groupby('dominant_scorer'):
+                out.extend(_curve(g2, dict(condition=cond, unknown_channel=ch,
+                                           axis='scorer', scorer_class=v)))
+    return pd.DataFrame(out)
 
 
 def amplitude_split(Pd: pd.DataFrame) -> pd.DataFrame:
@@ -206,8 +265,10 @@ def amplitude_split(Pd: pd.DataFrame) -> pd.DataFrame:
             both = g[(cs != 'censored') & (~ct.isin(['censored', 'unmatched']))]
             bc = both[f'case_{h}h'] == 'event'; bt = both[f'ctrl_{h}h'] == 'event'
             rows.append(dict(condition=cond, unknown_channel=ch, amp=amp, horizon_h=h,
-                             episodes=len(g), case_rate=cr, ctrl_rate=tr,
-                             enrichment_x=cr / max(tr, 1e-12),
+                             episodes=len(g), case_event=ec, ctrl_event=et,
+                             case_rate=cr, ctrl_rate=tr,
+                             enrichment_x=(cr / tr) if et > 0 else np.nan,
+                             enrichment_defined=bool(et > 0),
                              pair_case_only=int((bc & ~bt).sum()),
                              pair_ctrl_only=int((~bc & bt).sum())))
     return pd.DataFrame(rows)
@@ -269,6 +330,21 @@ def main():
             print(A[(A.unknown_channel == ch) & (A.horizon_h == 24)]
                   .set_index(['condition', 'amp'])[['episodes', 'case_rate', 'ctrl_rate']]
                   .round(4).to_string())
+
+    SPL = scorer_split(Pd)
+    if len(SPL):
+        SPL.to_csv(dp.RES / 'nsad_lead_matched_scorer_split.csv', index=False)
+        print('\n=== horizon curve split by the carrying scorer (separated variant) ===')
+        for ch in SPL.unknown_channel.unique():
+            for ax in ('temporal', 'input_axis', 'scorer'):
+                q = SPL[(SPL.unknown_channel == ch) & (SPL.axis == ax)]
+                if not len(q):
+                    continue
+                print(f'\n[{ch} / {ax}] enrichment (blank = no control event, ratio undefined)')
+                print(q.pivot_table(index=['condition', 'scorer_class'], columns='horizon_h',
+                                    values='enrichment_x').round(3).to_string())
+                print(q[q.horizon_h == 6].set_index(['condition', 'scorer_class'])[
+                    ['episodes', 'case_rate', 'ctrl_rate']].round(4).to_string())
 
     for v in VARIANTS:
         for ch in Sd.unknown_channel.unique():
