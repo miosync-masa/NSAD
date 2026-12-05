@@ -1,0 +1,256 @@
+{
+ "phase": "NSAD M100 ExaData Phase 0 \u2014 dataset acquisition and structural audit",
+ "dataset": {
+  "title": "M100 dataset: time-aggregated data for anomaly detection",
+  "doi": "10.5281/zenodo.7541722",
+  "version": "1.0.0",
+  "publication_date": "2023-01-31",
+  "license": {
+   "id": "cc-by-4.0"
+  },
+  "record_url": "https://zenodo.org/records/7541722",
+  "record_files": 50,
+  "record_total_bytes": 24781721600,
+  "acquired": [
+   "0.tar",
+   "other.tar"
+  ],
+  "not_acquired": [
+   "1.tar",
+   "2.tar",
+   "3.tar",
+   "4.tar",
+   "5.tar",
+   "6.tar",
+   "7.tar",
+   "8.tar",
+   "9.tar",
+   "10.tar",
+   "11.tar",
+   "12.tar",
+   "13.tar",
+   "14.tar",
+   "15.tar",
+   "16.tar",
+   "17.tar",
+   "18.tar",
+   "19.tar",
+   "20.tar",
+   "21.tar",
+   "22.tar",
+   "23.tar",
+   "24.tar",
+   "25.tar",
+   "26.tar",
+   "27.tar",
+   "28.tar",
+   "29.tar",
+   "30.tar",
+   "31.tar",
+   "32.tar",
+   "33.tar",
+   "34.tar",
+   "35.tar",
+   "36.tar",
+   "37.tar",
+   "38.tar",
+   "39.tar",
+   "40.tar",
+   "41.tar",
+   "42.tar",
+   "43.tar",
+   "44.tar",
+   "45.tar",
+   "46.tar",
+   "47.tar",
+   "48.tar"
+  ]
+ },
+ "retrieved_utc": "2026-12-05T10:56Z",
+ "tarballs": {
+  "0.tar": {
+   "path": "M100/anomaly_7541722/0.tar",
+   "bytes": 269844480,
+   "md5": "ae8a04b847562dfa807863100dc6777d",
+   "sha256": "d46ec4db0c12037c298eb074d256374730fab92e6efedaa073348533d3ab3840",
+   "zenodo_md5": "md5:ae8a04b847562dfa807863100dc6777d",
+   "md5_verified": true,
+   "zenodo_bytes": 269844480,
+   "url": "https://zenodo.org/records/7541722/files/0.tar"
+  },
+  "other.tar": {
+   "path": "M100/anomaly_7541722/other.tar",
+   "bytes": 81920,
+   "md5": "7700b1443d0fbd0bd95d4305adfcdbae",
+   "sha256": "efad1ac3741023e48a0b0c9711228674bbf2b016f5e5d1a5f8d15ca2b0016b40",
+   "zenodo_md5": "md5:7700b1443d0fbd0bd95d4305adfcdbae",
+   "md5_verified": true,
+   "zenodo_bytes": 81920,
+   "url": "https://zenodo.org/records/7541722/files/other.tar"
+  }
+ },
+ "extracted_parquet": {
+  "2": {
+   "file": "rack0/2.parquet",
+   "bytes": 17718221,
+   "sha256": "507f9b5fde8662a170eab214f38d776b8eb93be35507339d5839307f3fdbbc81",
+   "rows": 79989,
+   "columns": 354
+  },
+  "3": {
+   "file": "rack0/3.parquet",
+   "bytes": 15902090,
+   "sha256": "c097c09608aa9477a7e9c946943258b221c833fc8c36ca6b0aaef625085353ed",
+   "rows": 72944,
+   "columns": 354
+  },
+  "4": {
+   "file": "rack0/4.parquet",
+   "bytes": 17936721,
+   "sha256": "1b2502de69966bee7d43af9f711af0ae90ca8d95ebf958f5bf8434c3d160ab87",
+   "rows": 82403,
+   "columns": 354
+  },
+  "5": {
+   "file": "rack0/5.parquet",
+   "bytes": 16332625,
+   "sha256": "9c97ff4a21f5c0266b5fed4aaad0271682b3214af647ddb30496ca2212bc79b1",
+   "rows": 75952,
+   "columns": 354
+  },
+  "6": {
+   "file": "rack0/6.parquet",
+   "bytes": 17432615,
+   "sha256": "d7a8d7c758374e2c2bb3055c1bb453124fffa8b29ee82c9fb3c63bf946f452fe",
+   "rows": 82604,
+   "columns": 354
+  },
+  "7": {
+   "file": "rack0/7.parquet",
+   "bytes": 18022257,
+   "sha256": "b646b25b55d897d0e6dedac018c606a9a8e18d254a7a197c69fafa724627efb1",
+   "rows": 83920,
+   "columns": 354
+  },
+  "8": {
+   "file": "rack0/8.parquet",
+   "bytes": 17142673,
+   "sha256": "b3d2646c5a9e640495da10d1ef80fed950f1a5037101cc529b8a528e472c8bf7",
+   "rows": 83922,
+   "columns": 354
+  },
+  "9": {
+   "file": "rack0/9.parquet",
+   "bytes": 16443807,
+   "sha256": "959f6e71cba40fe21bce2c1df9ce4ac50f64fccbf20b9076f6ab64cfb9293a11",
+   "rows": 83923,
+   "columns": 354
+  },
+  "10": {
+   "file": "rack0/10.parquet",
+   "bytes": 16926608,
+   "sha256": "d4068f6e33c7bab617869757d94cd400836dbd5adddddea17301adf7550c3ed4",
+   "rows": 83923,
+   "columns": 354
+  },
+  "11": {
+   "file": "rack0/11.parquet",
+   "bytes": 16320050,
+   "sha256": "d3294e1a95a71099259ed01f33c8aea0960adcae70260f00b9cf88c93b5b24fa",
+   "rows": 83919,
+   "columns": 354
+  },
+  "13": {
+   "file": "rack0/13.parquet",
+   "bytes": 16447687,
+   "sha256": "f344ecfa50e0b4933c71ca791dcc046fa851f2f00b9ff9392b241d669f9d3337",
+   "rows": 83921,
+   "columns": 354
+  },
+  "14": {
+   "file": "rack0/14.parquet",
+   "bytes": 16336937,
+   "sha256": "0e3ff7a4a61b9df11340e386f4a5253493aa4bf0e94827597169704ee13d1376",
+   "rows": 83925,
+   "columns": 354
+  },
+  "16": {
+   "file": "rack0/16.parquet",
+   "bytes": 16883218,
+   "sha256": "3a1b54d9200e57cad06f63cbdf9421aca54bcb763ee64146fdd4e2ae865d34c2",
+   "rows": 79992,
+   "columns": 354
+  },
+  "17": {
+   "file": "rack0/17.parquet",
+   "bytes": 17091602,
+   "sha256": "21e43c0fde589a1ac9f04cc2ae698601c436270f82d7902638e82edadbb25e9f",
+   "rows": 83918,
+   "columns": 354
+  },
+  "18": {
+   "file": "rack0/18.parquet",
+   "bytes": 16714385,
+   "sha256": "7c80454f62bd93b4434b2c0322ecace5b40112b0c9b55165cc0b2d0e7dd9a388",
+   "rows": 83923,
+   "columns": 354
+  },
+  "19": {
+   "file": "rack0/19.parquet",
+   "bytes": 16178635,
+   "sha256": "467e9a7d4b2101a6fd25f89eb9db33c07e102b12a496b2d986bed8acafe18545",
+   "rows": 81847,
+   "columns": 354
+  },
+  "984": {
+   "file": "other/984.parquet",
+   "bytes": 74554,
+   "sha256": "448a850e2acd01d67a4fcc9142cec7a90537d83a9d56f493db2a59731fbfac44",
+   "rows": 89,
+   "columns": 98
+  }
+ },
+ "companion_repo": {
+  "url": "https://gitlab.com/ecs-lab/exadata",
+  "commit": "db994a39cb256da3d623fbfe28257a4531db075f",
+  "licence_file": "CC BY-SA 2.0 Generic (LICENCE file of the repository)",
+  "used": [
+   "documentation/plugins/ipmi.md",
+   "documentation/plugins/nagios.md",
+   "documentation/plugins/job_table.md",
+   "documentation/racks_spatial_distribution.md",
+   "parquet_dataset/node_aggregated_data/step1.py",
+   "parquet_dataset/node_aggregated_data/step2.py",
+   "examples/anomaly_detection/demo.ipynb (read only, not executed)"
+  ]
+ },
+ "paper": {
+  "doi": "10.1038/s41597-023-02174-3",
+  "citation": "Borghesi, A. et al. M100 ExaData: a data collection campaign on the CINECA's Marconi100 Tier-0 supercomputer. Sci. Data 10, 288 (2023).",
+  "license": "CC BY 4.0 (article)"
+ },
+ "related_records_metadata_only": {
+  "PM100 (job power, May-Oct 2020)": {
+   "doi": "10.5281/zenodo.10127767",
+   "file": "job_table.parquet",
+   "bytes": 287154521,
+   "license": "cc-by-4.0",
+   "acquired": false
+  },
+  "M100 raw dataset 1 (20-03..20-12)": {
+   "doi": "10.5281/zenodo.7588815",
+   "files": 10,
+   "bytes": 44651000000,
+   "license": "cc-by-4.0",
+   "acquired": false
+  }
+ },
+ "storage": "M100/ (gitignored); raw data are not committed",
+ "software": {
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "pyarrow": "26.0.1"
+ },
+ "nsad_head_at_manifest": "341878a399ed8d6d677692fbd37928cf9c0c797a"
+}
