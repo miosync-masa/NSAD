@@ -1,0 +1,76 @@
+{
+ "n_candidates": 28,
+ "by_category": {
+  "same_job_start_end": 6,
+  "power_off_recovery": 6,
+  "sustained_high_load": 5,
+  "cooling_state_change": 5,
+  "between_node_response": 5,
+  "clock_sync_pilot": 1
+ },
+ "cpu_core_temp_subset": [
+  "p0_core12_temp",
+  "p0_core13_temp",
+  "p0_core4_temp",
+  "p0_core5_temp",
+  "p1_core0_temp",
+  "p1_core1_temp",
+  "p1_core6_temp",
+  "p1_core7_temp"
+ ],
+ "high_load": {
+  "n_node_runs_ge6h": 1545,
+  "n_rack_episodes": 410,
+  "rack_episodes_in_pm100": 66
+ },
+ "fan_ramp": {
+  "n_node_runs_ge1h": 6401,
+  "n_rack_episodes": 1093,
+  "rack_episodes_in_pm100": 288
+ },
+ "power_off": {
+  "n_node_episodes": 382,
+  "n_grouped_episodes": 62,
+  "rack_wide_ge10_nodes": 15,
+  "node_local_le2_nodes": 37
+ },
+ "combined_dedup_ipmi_GB": 3.427,
+ "combined_dedup_ganglia_GB": 2.017,
+ "months_touched": [
+  "20-03",
+  "20-05",
+  "20-06",
+  "20-07",
+  "20-08",
+  "20-09",
+  "20-10",
+  "20-11",
+  "21-05",
+  "21-06",
+  "21-07",
+  "21-08"
+ ],
+ "months_needing_tar_index": [
+  "20-03",
+  "20-05",
+  "20-06",
+  "20-08",
+  "20-09",
+  "20-11",
+  "21-05",
+  "21-06",
+  "21-07",
+  "21-08"
+ ],
+ "tar_index_cost_MB_est": 286,
+ "assumptions": {
+  "RG_DAYS_FRAC": 0.8387096774193549,
+  "INDEX_COST_MB": {
+   "2020": 21,
+   "2021": 40,
+   "2022": 70
+  },
+  "FAN_RAMP_RPM": 4800.0,
+  "HIGH_RUN_H": 6.0
+ }
+}

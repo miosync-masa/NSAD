@@ -1,0 +1,31 @@
+{
+ "recovery_horizon_windows": 1,
+ "post_end_plateau_excess_k4_16": {
+  "cpu_coretemp_mean_avg_excess_median": 1.2176094055175781,
+  "gpu_core_temp_mean_avg_excess_median": 1.296875,
+  "dimm_temp_mean_avg_excess_median": 0.7625007629394531,
+  "total_power_avg_excess_median": 1.904754638671875
+ },
+ "recovery_horizon_min": 15,
+ "dimm_recovery_windows": null,
+ "n_clean_end_events": 667,
+ "n_clean_start_events": 552,
+ "job_start_windows": 14611,
+ "job_start_dP_next_minus_prev_median": 30.22222900390625,
+ "job_start_frac_dP_gt100W": 0.34316610772705497,
+ "job_completion_windows": 4747,
+ "job_completion_dP_next_minus_prev_median": -138.4444580078125,
+ "job_completion_frac_dP_lt_minus100W": 0.5864756688434801,
+ "idle_reference_nodes": 18,
+ "thresholds": {
+  "IDLE_W": 440.0,
+  "HIGH_W": 1000.0,
+  "QUIET_H": 6.0,
+  "CLEAN_GAP_H": 4.0,
+  "MIN_RUN_H": 1.0,
+  "RECOV_TOL_C": 1.0,
+  "RECOV_FRAC": 0.25,
+  "GPU_ACTIVE_C": 5.0,
+  "CPU_ACTIVE_W": 60.0
+ }
+}
