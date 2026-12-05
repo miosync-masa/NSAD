@@ -2,3 +2,46 @@ fold node 2 done 19s
 fold node 3 done 27s
 fold node 4 done 38s
 fold node 5 done 48s
+fold node 6 done 58s
+fold node 7 done 67s
+fold node 8 done 77s
+fold node 9 done 87s
+fold node 10 done 98s
+fold node 11 done 108s
+fold node 13 done 119s
+fold node 14 done 129s
+fold node 16 done 140s
+fold node 17 done 149s
+fold node 18 done 160s
+fold node 19 done 171s
+   condition           variant     budget  folds  unknown_T1_mean  unknown_T1_worst  unknown_T0_mean
+0       M1-B  offset_and_scale        24h     15           0.9435               1.0           0.9964
+1       M1-B  offset_and_scale        30d     15           0.0843               1.0           0.7054
+2       M1-B  offset_and_scale        72h     15           0.2274               1.0           0.9104
+3       M1-B  offset_and_scale         7d     15           0.0973               1.0           0.7100
+4       M1-B  offset_and_scale  zero_shot     15           0.5452               1.0           1.0000
+5       M1-B       offset_only        24h     15           0.0748               1.0           0.3622
+6       M1-B       offset_only        30d     15           0.0749               1.0           0.4247
+7       M1-B       offset_only        72h     15           0.0745               1.0           0.3492
+8       M1-B       offset_only         7d     15           0.0753               1.0           0.9812
+9      M1-C2  offset_and_scale        24h     15           0.9516               1.0           0.9981
+10     M1-C2  offset_and_scale        30d     15           0.1968               1.0           0.8852
+11     M1-C2  offset_and_scale        72h     15           0.2519               1.0           0.9540
+12     M1-C2  offset_and_scale         7d     15           0.3533               1.0           0.9531
+13     M1-C2  offset_and_scale  zero_shot     15           0.5396               1.0           1.0000
+14     M1-C2       offset_only        24h     15           0.0817               1.0           0.3503
+15     M1-C2       offset_only        30d     15           0.0779               1.0           0.5478
+16     M1-C2       offset_only        72h     15           0.0804               1.0           0.3462
+17     M1-C2       offset_only         7d     15           0.0804               1.0           0.9885
+    condition  target_node     budget                    status                                          reason
+270      M1-B           19  zero_shot  no_eval_normal_candidate  node has no evaluation-period normal candidate
+271      M1-B           19        24h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+272      M1-B           19        72h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+273      M1-B           19         7d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+274      M1-B           19        30d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+275     M1-C2           19  zero_shot  no_eval_normal_candidate  node has no evaluation-period normal candidate
+276     M1-C2           19        24h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+277     M1-C2           19        72h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+278     M1-C2           19         7d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+279     M1-C2           19        30d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+total 171s

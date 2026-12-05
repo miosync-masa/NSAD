@@ -89,19 +89,23 @@ def node7_cooling(D: dict) -> pd.DataFrame:
 def node7_reference_sensitivity(D: dict) -> pd.DataFrame:
     """Cooling-subsystem likelihood of node 7 under four references."""
     res, cal, rel = C.fit_adapters(D)
+    # the shared reference uses the compact budget (~ one individual model's worth of frames);
+    # an individual reference uses that node's own full reference blocks (plan §7).
     sel = C.budget(D, 'compact')
+    sel_all = C.budget(D, 'all')
     cool = [f for f in dp.FEATS if dp.GROUP[f] == 'Cooling']
     out = []
 
-    def _blocks(nodes):
+    def _blocks(nodes, s=None):
+        s = s or sel
         return [cal[n].apply(D[n].iloc[a:b])[cool].to_numpy(float)
-                for n in nodes for a, b in sel[n]]
+                for n in nodes for a, b in s[n]]
 
     refs = {'group_all_16_nodes': dp.NODES,
             'group_excluding_node7': [n for n in dp.NODES if n != 7],
             'individual_node7': [7]}
     for name, nodes in refs.items():
-        M = fit_gmm(_blocks(nodes))
+        M = fit_gmm(_blocks(nodes, sel_all if name == 'individual_node7' else sel))
         T0 = float(np.percentile(M['ll'], FLOOR_PCT))
         for per in ('cal', 'eval'):
             d = D[7]
@@ -120,11 +124,12 @@ def label_vs_physical(D: dict) -> pd.DataFrame:
     """§12 node 18 / node 2 / rack-wide: Nagios state against shared and individual deviation."""
     res, cal, rel = C.fit_adapters(D)
     sel = C.budget(D, 'compact')
+    sel_all = C.budget(D, 'all')
     Ms = fit_gmm(C.frames(D, sel, 'M1-B', cal, rel))
     T0s = float(np.percentile(Ms['ll'], FLOOR_PCT))
     rows = []
     for n in dp.NODES:
-        Mi = fit_gmm(C.frames(D, {n: sel[n]}, 'M1-B', cal, rel, nodes=[n]))
+        Mi = fit_gmm(C.frames(D, {n: sel_all[n]}, 'M1-B', cal, rel, nodes=[n]))
         T0i = float(np.percentile(Mi['ll'], FLOOR_PCT))
         d = D[n]
         ev = (d.period.values == 'eval') & d.core_ok.values

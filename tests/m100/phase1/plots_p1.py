@@ -153,11 +153,14 @@ def fig8_ladder():
     if l is None:
         return
     order = ['zero_shot', '24h', '72h', '7d', '30d']
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    for cond, g in l.groupby('condition'):
-        g = g.set_index('budget').reindex([o for o in order if o in set(g.budget)])
-        ax.plot(g.index, g.unknown_T1_mean, 'o-', label=f'{cond} mean')
-        ax.plot(g.index, g.unknown_T1_worst, '^--', label=f'{cond} worst')
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    keys = ['condition', 'variant'] if 'variant' in l.columns else ['condition']
+    for key, g in l.groupby(keys):
+        g = g.drop_duplicates('budget').set_index('budget')
+        g = g.reindex([o for o in order if o in g.index])
+        lab = '/'.join(np.atleast_1d(key).astype(str))
+        ax.plot(g.index, g.unknown_T1_mean, 'o-', label=f'{lab} mean')
+        ax.plot(g.index, g.unknown_T1_worst, '^--', lw=.8, label=f'{lab} worst')
     ax.axhline(0.05, ls='--', color='k', lw=1)
     ax.set(ylabel='held-out-node unknown rate (T1)', yscale='log',
            title='M2 leave-one-node-out calibration ladder')
