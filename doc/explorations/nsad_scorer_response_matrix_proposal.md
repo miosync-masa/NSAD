@@ -46,12 +46,17 @@ measurand, by definition:
 | `StreamingKernelScorer` | distance in the polynomial kernel feature space, current frame alone |
 | `StreamingStructuralScorer` | structural change of the delay-embedded trajectory (20) |
 
-What does not exist is the **calibration specification** of those instruments: sensitivity,
+What does not exist is the **response specification** of those instruments: sensitivity,
 detection limit, selectivity, invariance, response and recovery time, blind spots, redundancy.
-An accelerometer is specified by applying known accelerations and recording the output. The
-analogue here is to apply known *mathematical* transformations and record the output. §13's weak
-precedence result is what an uncalibrated instrument looks like, not what an instrument without a
-measurand looks like.
+This is a **second** calibration stage, not a first. NSAD already performs a statistical
+calibration against reference-normal data: each scorer's per-regime threshold is a percentile of
+its own score distribution on the calibration blocks, the combined score is divided by that
+regime's `combined_tau`, and the unknown floor is a percentile of the reference log-likelihood.
+That stage fixes *how much of this scorer's own scale counts as unusual here*. What it does not fix
+is *which mathematical property of the input the scorer is answering to*. An accelerometer is
+specified in both stages too: zero and span against a known reference first, then frequency
+response, cross-axis sensitivity and rectification against known inputs. The response matrix is
+the second stage, and §13's weak precedence result is what a stage-1-only instrument looks like.
 
 ## What to measure
 
@@ -86,15 +91,47 @@ which property the scorer reads:
 | T2 | per-feature independent circular shift | every marginal, every autocorrelation | the cross-feature correlation structure | which scorers read between-feature relations? |
 | T3 | phase randomisation per feature (surrogate with the same power spectrum) | marginals approximately, the autocovariance exactly | higher-order / non-linear temporal structure | which scorers read more than second-order time structure? |
 | T4a | rotation of the **input only** by a random orthogonal matrix | the covariance spectrum of the data | the alignment with the fitted basis — and, for a fixed anisotropic mixture, the likelihood is **not** preserved | which scorers are basis-dependent? |
-| T4b | rotation of the input **and** of the reference together | everything, by construction | nothing | coordinate-invariance check: any response here is an implementation bug, not a measurement |
+| T4b | rotation of the input **and** of the reference together (GMM \(\mu,\Sigma\), every scorer's calibration) | the likelihood exactly, and every quantity built from inner products or norms in the rotated space | the per-coordinate identity of the features | coordinate invariance — but only for the scorers that *should* be invariant; see below |
 | T5 | local time warping (compress or dilate a window, resample) | the visited set of states | the rate along the trajectory | which scorers read speed rather than position? |
 | T6 | local trajectory deformation (displace a short window along one principal direction, return to the original path) | the start and end state, the global distribution | the path between them | which scorers read the path rather than the endpoints? |
 | T7 | monotone marginal transform (rank-preserving, e.g. per-feature quantile map to another shape) | the rank order of every feature in time | the marginal shape and so the likelihood | separates rank/order structure from distributional position |
 | T8 | amplitude scaling of one subsystem only | everything about the other subsystems | that subsystem's scale | per-subsystem sensitivity, for comparison with §11 |
 
-Each row is applied at several strengths, including strength zero as a negative control, and over
-several window lengths so that the window parameters of the scorers (jump 5/20/50/200, gradual's
+Each row is applied at several strengths, including strength zero as a negative control, and the
+largest strength applied is recorded with every cell so that a null entry can be read as the bound
+it is. Each is also applied over several window lengths so that the window parameters of the scorers (jump 5/20/50/200, gradual's
 causal Gaussian window, drift 200, struct and recon 20) can be read off the response curves.
+
+### Which scorers must be rotation-invariant, and which are basis-dependent by definition
+
+T4b is **not** a test that all six must pass. Requiring identity from every scorer would be wrong:
+some of them are basis-dependent in their definition, and that is a property to be specified, not a
+bug to be found. The classification below is derived from the implementations, before any
+measurement, so the test has something to be wrong against:
+
+| channel | reads | rotation-invariant under T4b? |
+|---|---|---|
+| GMM floor | \(x_t\) against \(\mu,\Sigma\) | **yes** — rotating \(\mu\) and \(\Sigma\) with the data leaves the Gaussian density unchanged |
+| `StreamingStructuralScorer` | \(\lVert z_t - z_{t-1}\rVert\) of the flattened delay window, z-scored against its own calibration | **yes** — the block-diagonal rotation is orthogonal, so the step norm and its calibration mean and sd are all unchanged |
+| `StreamingReconstructionScorer` | residual norm after projecting the centred delay vector on the top SVD subspace | **yes**, up to the sign and the degenerate-subspace freedom of the SVD; a small numerical tolerance is needed, not an exact equality |
+| `StreamingJumpScorer` | rolling statistics of `buf.mean(axis=1)` | **no, by definition** — the scalar \(\tfrac1d\mathbf 1^\top x\) is not rotation-invariant |
+| `StreamingGradualScorer` | causal Gaussian weighting of the same scalar | **no, by definition** |
+| `StreamingStructuralDriftScorer` | local window of the same scalar | **no, by definition** |
+| `StreamingKernelScorer` | polynomial kernel distance — **after a per-feature z-normalisation** | **no** — the polynomial kernel itself needs only inner products, but `_normalize` divides each coordinate by that coordinate's own calibration sd, which rotation does not commute with |
+
+The kernel row corrects an expectation of mine: because the polynomial kernel is a function of
+inner products alone, it looks rotation-invariant, and it would be without the per-feature
+normalisation in front of it. So T4b splits into an **identity requirement** on the first three
+rows — where any difference beyond numerical tolerance is an implementation fault — and a
+**measurement** on the last four, whose basis dependence is then a specified characteristic with a
+magnitude attached.
+
+Where the rotation is applied matters as much as whether it is. The inference path already
+normalises per feature, `buf = (X - clean_mu) / clean_sd`, before anything else runs. A rotation
+applied to the raw features is therefore partly undone by that step. T4b must be applied to the
+**normalised** buffer, with the GMM parameters and every scorer's calibration rotated to match;
+T4a, the input-only sensitivity test, is applied at the same point so the two differ in one thing
+only.
 
 ### The history-controlled contrast
 
@@ -127,9 +164,14 @@ approximate. Here the confounding is removed by construction rather than by matc
 - **Response matrix** `scorer × transformation × strength`: the per-scorer ratio, with the
   strength at which each scorer first exceeds its own threshold (its detection floor for that
   property) and the strength at which it saturates.
-- **Blind-spot table**: for each scorer, the transformations it never responds to at any strength
-  tried, which is the part that matters for a specification and the part a detection benchmark
-  never reports.
+- **Blind-spot table**, stated as a bound and never as an absolute. Two separate columns, because
+  they are different claims:
+  - *proved invariance* — the response is zero by a derivation, as in the first three rows of the
+    T4b table above. This is the only column that may say "does not respond".
+  - *no response up to the strength tested* — the largest \(\varepsilon\) actually applied, with
+    the observed response and the noise floor beside it, so the entry reads "no response up to
+    \(\varepsilon_{\max}=\dots\)" and never "blind". An untested strength is not a blind spot,
+    and nothing here can establish blindness outside the range run.
 - **Redundancy structure**: which scorers respond to the same transformations, i.e. where the six
   overlap and where each is alone. The expectation from §13 is that the kernel scorer's column
   resembles the GMM likelihood's column; this would measure that instead of assuming it.
@@ -148,7 +190,7 @@ approximate. Here the confounding is removed by construction rather than by matc
 | response time | frames from the onset of the transformation to the threshold crossing |
 | recovery time | frames from the end of the transformation back inside the threshold |
 | invariance | the transformations that leave the response inside the noise floor |
-| blind spots | the transformations with no response at any strength tried |
+| blind spots | the transformations with no response up to the largest strength tested, reported as that bound; absolute invariance only where it is derived |
 | redundancy | the correlation of response columns between scorers |
 
 With those eight, the six scorers stop being an ensemble to be averaged and become a set of
