@@ -11,3 +11,6 @@ M1-C2 node 10 inference 45s frames=12675
 M1-C2 node 11 inference 46s frames=12691
 M1-C2 node 13 inference 47s frames=12433
 M1-C2 node 14 inference 47s frames=12692
+M1-C2 node 16 inference 48s frames=12691
+M1-C2 node 17 inference 48s frames=12431
+M1-C2 node 18 inference 45s frames=12432
