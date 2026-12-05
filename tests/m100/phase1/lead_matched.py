@@ -47,6 +47,7 @@ import pandas as pd
 
 from tests.m100.phase1 import data_p1 as dp
 from tests.m100.phase1.nsad_report import CONDS
+from tests.m100.phase1.quadrant import SUBSYS_COLS, _subsys
 
 HORIZONS_H = (1, 3, 6, 12, 24, 48)
 MATCH_DAYS = 7            # a control anchor must lie within this of its case anchor
@@ -126,14 +127,18 @@ def match_controls(G: dict, cases: np.ndarray, rng, variant: str = 'separated') 
     return out
 
 
-def run_condition(cond: str, channel: str, F: pd.DataFrame, variant: str) -> tuple:
+def run_condition(cond: str, channel: str, F: pd.DataFrame, variant: str, SS=None) -> tuple:
     rng = np.random.default_rng(SEED)
+    SS = SS or {}
     pairs, rows = [], []
     for n, g in F.groupby('node'):
         G = node_grid(g)
-        cases = np.array([a for a, _ in dp.runs(G['q01'])], dtype=int)
+        runs_ = list(dp.runs(G['q01']))
+        cases = np.array([a for a, _ in runs_], dtype=int)
         if not len(cases):
             continue
+        ends = {a: b for a, b in runs_}
+        sub = SS.get(n)
         ctrl = match_controls(G, cases, rng, variant)
         for c, m in zip(cases, ctrl):
             rec = dict(condition=cond, unknown_channel=channel, variant=variant, node=int(n),
@@ -141,7 +146,15 @@ def run_condition(cond: str, channel: str, F: pd.DataFrame, variant: str) -> tup
                        control_time=G['grid'][m] if m >= 0 else pd.NaT,
                        gap_h=abs(int(m) - int(c)) * .25 if m >= 0 else np.nan,
                        regime=int(G['regime'][c]) if np.isfinite(G['regime'][c]) else -1,
-                       nc=bool(G['nc'][c]))
+                       nc=bool(G['nc'][c]),
+                       episode_frames=int(ends[int(c)] - c))
+            if sub is not None:
+                w = sub.reindex(G['grid'][c:ends[int(c)]])
+                if len(w) and w.notna().any().any():
+                    mx = w.abs().max(axis=0)
+                    rec['top_subsystem'] = str(mx.idxmax())
+                    rec['top_subsystem_score'] = float(mx.max())
+                    rec['n_subsystems_over_3sigma'] = int((mx > 3).sum())
             for h in HORIZONS_H:
                 hf = int(h * 4)
                 rec[f'case_{h}h'] = follow(G, int(c), hf)
@@ -172,7 +185,36 @@ def run_condition(cond: str, channel: str, F: pd.DataFrame, variant: str) -> tup
     return P, pd.DataFrame(rows)
 
 
+def amplitude_split(Pd: pd.DataFrame) -> pd.DataFrame:
+    """The horizon curve split by whether any subsystem exceeded 3 sigma in the episode.
+
+    This replaces the row-counted lead-time medians of the first pass, which could not be
+    trusted across gaps. Case and matched-control arms are both re-aggregated inside each
+    split, so the control adjusts with the split."""
+    if 'n_subsystems_over_3sigma' not in Pd:
+        return pd.DataFrame()
+    Q = Pd[Pd.variant == 'separated'].copy()
+    Q['amp'] = np.where(Q.n_subsystems_over_3sigma > 0, 'subsystem>3sigma',
+                        'no subsystem>3sigma')
+    rows = []
+    for (cond, ch, amp), g in Q.groupby(['condition', 'unknown_channel', 'amp']):
+        for h in HORIZONS_H:
+            cs, ct = g[f'case_{h}h'], g[f'ctrl_{h}h']
+            ec, nc_ = int((cs == 'event').sum()), int((cs == 'no_event').sum())
+            et, nt = int((ct == 'event').sum()), int((ct == 'no_event').sum())
+            cr = ec / max(ec + nc_, 1); tr = et / max(et + nt, 1)
+            both = g[(cs != 'censored') & (~ct.isin(['censored', 'unmatched']))]
+            bc = both[f'case_{h}h'] == 'event'; bt = both[f'ctrl_{h}h'] == 'event'
+            rows.append(dict(condition=cond, unknown_channel=ch, amp=amp, horizon_h=h,
+                             episodes=len(g), case_rate=cr, ctrl_rate=tr,
+                             enrichment_x=cr / max(tr, 1e-12),
+                             pair_case_only=int((bc & ~bt).sum()),
+                             pair_ctrl_only=int((~bc & bt).sum())))
+    return pd.DataFrame(rows)
+
+
 def main():
+    SS = _subsys()
     P, S, missing = [], [], []
     for cond in CONDS:
         p = dp.CACHE / f'nsad_eval_{cond}.parquet'
@@ -182,7 +224,7 @@ def main():
         F = pd.read_parquet(p)
         F1 = F.copy(); F1['_u'] = F1.unknown.astype(bool)
         for v in VARIANTS:
-            a, b = run_condition(cond, 'native_T0', F1, v)
+            a, b = run_condition(cond, 'native_T0', F1, v, SS)
             P.append(a); S.append(b)
         bud = 'all' if cond == 'M1-I' else 'compact'
         gp = dp.CACHE / f'gmm_eval_{cond}_{bud}.parquet'
@@ -193,7 +235,7 @@ def main():
             F2 = F2[np.isfinite(F2.unknown_T1.values.astype(float))].copy()
             F2['_u'] = F2.unknown_T1.values.astype(bool)
             for v in VARIANTS:
-                a, b = run_condition(cond, 'T1', F2, v)
+                a, b = run_condition(cond, 'T1', F2, v, SS)
                 P.append(a); S.append(b)
     if missing:
         print('NOT RUN (no NSAD cache):', ', '.join(missing))
@@ -213,6 +255,21 @@ def main():
     cols = ['anchors', 'matched', 'case_event', 'case_censored', 'case_rate',
             'ctrl_event', 'ctrl_censored', 'ctrl_rate', 'enrichment_x',
             'complete_pairs', 'pair_case_only', 'pair_ctrl_only', 'mcnemar_ratio']
+    A = amplitude_split(Pd)
+    if len(A):
+        A.to_csv(dp.RES / 'nsad_lead_matched_amplitude_split.csv', index=False)
+        print('\n=== horizon curve split by subsystem amplitude (separated variant) ===')
+        print('Replaces the row-counted lead-time medians of the first pass, which are withdrawn.')
+        for ch in A.unknown_channel.unique():
+            print(f'\n[{ch}]')
+            print(A[A.unknown_channel == ch].pivot_table(
+                index=['condition', 'amp'], columns='horizon_h',
+                values='enrichment_x').round(3).to_string())
+            print('episodes per split:')
+            print(A[(A.unknown_channel == ch) & (A.horizon_h == 24)]
+                  .set_index(['condition', 'amp'])[['episodes', 'case_rate', 'ctrl_rate']]
+                  .round(4).to_string())
+
     for v in VARIANTS:
         for ch in Sd.unknown_channel.unique():
             print(f'\n[variant={v}  channel={ch}]')
