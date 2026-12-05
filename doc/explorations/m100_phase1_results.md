@@ -526,9 +526,9 @@ From the `--scorers` pass, which scorer carried the combined score, as a share o
 | scorer | reads | M1-B Q01 | M1-B Q11 | M1-C1 Q01 | M1-C1 Q11 |
 |---|---|---|---|---|---|
 | `StreamingStructuralScorer` | delay window 20, multivariate | 50.5 % | 6.9 % | 35.4 % | 15.8 % |
-| `StreamingGradualScorer` | causal Gaussian window, scalar mean | 31.4 % | 16.1 % | 44.8 % | 25.2 % |
+| `StreamingGradualScorer` | causal Gaussian windows 50/200/500, scalar mean | 31.4 % | 16.1 % | 44.8 % | 25.2 % |
 | `StreamingJumpScorer` | windows 5/20/50/200, scalar mean | 6.9 % | 15.0 % | 4.9 % | 16.9 % |
-| `StreamingReconstructionScorer` | delay window 20, multivariate | 6.7 % | 5.5 % | 10.2 % | 9.0 % |
+| `StreamingReconstructionScorer` | delay window 20, top-5 SVD subspace, multivariate | 6.7 % | 5.5 % | 10.2 % | 9.0 % |
 | `StreamingStructuralDriftScorer` | local window 200, scalar mean | 4.0 % | 19.7 % | 3.7 % | 0.6 % |
 | **`StreamingKernelScorer`** | **current frame alone** | **0.51 %** | **36.9 %** | **0.91 %** | **32.5 %** |
 

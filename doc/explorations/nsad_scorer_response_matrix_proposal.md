@@ -113,11 +113,62 @@ measurement, so the test has something to be wrong against:
 |---|---|---|
 | GMM floor | \(x_t\) against \(\mu,\Sigma\) | **yes** — rotating \(\mu\) and \(\Sigma\) with the data leaves the Gaussian density unchanged |
 | `StreamingStructuralScorer` | \(\lVert z_t - z_{t-1}\rVert\) of the flattened delay window, z-scored against its own calibration | **yes** — the block-diagonal rotation is orthogonal, so the step norm and its calibration mean and sd are all unchanged |
-| `StreamingReconstructionScorer` | residual norm after projecting the centred delay vector on the top SVD subspace | **yes**, up to the sign and the degenerate-subspace freedom of the SVD; a small numerical tolerance is needed, not an exact equality |
+| `StreamingReconstructionScorer` | residual norm after projecting the centred delay vector on the top-\(r\) SVD subspace | **yes** for a corresponding rotation of the stored subspace; **not guaranteed** if the SVD is recomputed — see below |
 | `StreamingJumpScorer` | rolling statistics of `buf.mean(axis=1)` | **no, by definition** — the scalar \(\tfrac1d\mathbf 1^\top x\) is not rotation-invariant |
 | `StreamingGradualScorer` | causal Gaussian weighting of the same scalar | **no, by definition** |
 | `StreamingStructuralDriftScorer` | local window of the same scalar | **no, by definition** |
 | `StreamingKernelScorer` | polynomial kernel distance — **after a per-feature z-normalisation** | **no** — the polynomial kernel itself needs only inner products, but `_normalize` divides each coordinate by that coordinate's own calibration sd, which rotation does not commute with |
+
+#### Reconstruction needs two separate tests, not a tolerance
+
+An earlier version of this note said the reconstruction scorer is invariant "up to the sign and the
+degenerate-subspace freedom of the SVD, so a numerical tolerance is needed". The sign part was
+beside the point: the scorer uses the **projector**
+
+\[ P_r = V_r V_r^\top, \]
+
+and flipping the sign of any right singular vector leaves \(P_r\) unchanged, so the residual
+\(\lVert z_c - P_r z_c\rVert\) is sign-invariant outright. No tolerance is needed for that.
+
+The real boundary is the **truncation**. The frozen scorer keeps \(r = 5\) components of a delay
+window of 20 frames. If \(\sigma_r = \sigma_{r+1}\), the retained subspace is not unique at all:
+any rotation inside the degenerate eigenspace gives a different \(P_r\), and an arbitrarily small
+perturbation of the input can move the subspace by a finite amount. A numerical tolerance does not
+cover that, because the difference is not small.
+
+So T4b splits once more for this scorer:
+
+| test | what is rotated | expected |
+|---|---|---|
+| T4b-i | the **stored** subspace: \(V_r \to V_r B^\top\) and the stored mean, with \(B\) the block-diagonal rotation on the delay window | **exact identity** of the residual. A difference is an implementation fault. This is the coordinate-invariance test. |
+| T4b-ii | the calibration data, with the **SVD recomputed** on it | identity only when the spectrum is well separated at the cut. A difference measures **subspace-selection non-uniqueness**, a property of truncating at \(r\), not coordinate dependence. |
+
+Reporting T4b-ii without T4b-i would conflate the two, which is why they are separated.
+
+The spectral gap at the cut is therefore a required diagnostic beside every reconstruction cell.
+It has been measured on this data (`recon_subspace_spectral_gap.csv`), over the compact reference
+blocks of each condition, 41,869 delay vectors each:
+
+| condition | delay dimension | \(\sigma_5\) | \(\sigma_6\) | \(\sigma_5/\sigma_6\) | relative gap |
+|---|---|---|---|---|---|
+| M1-A | 400 | 980.96 | 813.59 | 1.206 | 17.1 % |
+| **M1-B** | 400 | 658.56 | 633.65 | **1.039** | **3.8 %** |
+| M1-C1 | 80 | 245.57 | 208.45 | 1.178 | 15.1 % |
+| M1-C2 | 480 | 856.10 | 714.50 | 1.198 | 16.5 % |
+
+Strict degeneracy does not occur, so the subspace is well defined everywhere — but on **M1-B** the
+two singular values are 3.8 % apart, which is close enough that a rotation followed by a refit can
+reorder them or turn the retained subspace by a large angle. The concern is live on this data for
+that condition, not hypothetical, and it is the condition most of §13 is reported on.
+
+#### The same split applies wherever calibration fits a basis
+
+This is not special to the reconstruction scorer. Any channel whose calibration contains a fitted
+basis, a clustering or an ordering has the same two tests: rotate the fitted object, which must be
+exact, against refit on rotated data, which need not be. The GMM floor is the other instance —
+rotating \(\mu\) and \(\Sigma\) is exact, whereas refitting by EM on rotated data need not
+reproduce it, since the initialisation is not rotation-equivariant even with the seed fixed. Every
+cell of the matrix therefore states which of the two it is.
 
 The kernel row corrects an expectation of mine: because the polynomial kernel is a function of
 inner products alone, it looks rotation-invariant, and it would be without the per-feature
