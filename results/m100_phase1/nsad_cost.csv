@@ -1,0 +1,6 @@
+condition,status,n_models,fit_seconds,inference_seconds,total_seconds,frames_scored,peak_rss_mb,K,inference_s_per_node_median,ms_per_frame
+M1-I,not_run,,,,,,,,,
+M1-A,not_run,,,,,,,,,
+M1-B,ok,1.0,298.283921957016,683.9423773288727,991.511869430542,199043.0,2129.61328125,[5],43.5155473947525,3.436153882974396
+M1-C1,not_run,,,,,,,,,
+M1-C2,ok,1.0,303.8391571044922,726.5918374061584,1038.8836653232574,199043.0,2295.63671875,[5],46.37121605873108,3.6504264777267146
