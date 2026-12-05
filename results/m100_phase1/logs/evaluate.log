@@ -1,8 +1,0 @@
-M1-I/all unknown_T1 mean=0.0848 worst=0.7491 auroc_med=0.589 52s
-M1-A/compact unknown_T1 mean=0.0056 worst=0.0246 auroc_med=0.559 55s
-M1-B/compact unknown_T1 mean=0.0045 worst=0.0216 auroc_med=0.542 59s
-M1-C1/compact unknown_T1 mean=0.0055 worst=0.0290 auroc_med=0.588 61s
-M1-C2/compact unknown_T1 mean=0.0046 worst=0.0210 auroc_med=0.570 67s
-M1-A/matched unknown_T1 mean=0.0058 worst=0.0344 auroc_med=0.543 149s
-M1-B/matched unknown_T1 mean=0.0051 worst=0.0235 auroc_med=0.567 218s
-M1-C1/matched unknown_T1 mean=0.0051 worst=0.0203 auroc_med=0.635 242s

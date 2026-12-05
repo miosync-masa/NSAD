@@ -152,7 +152,9 @@ def block_bootstrap(FA: pd.DataFrame, FB: pd.DataFrame, flag='unknown_T1') -> di
     autocorrelation) and then nodes with replacement."""
     def tab(F):
         g = F[F.nc.values.astype(bool)].copy()
-        g['blk'] = (g.timestamp.astype('int64') // (900 * 10 ** 9) // BLOCK_H).astype(int)
+        # unit-safe: the cached timestamps are datetime64[us], so never divide raw int64 values
+        t0_ = pd.Timestamp(dp.B_EVAL)
+        g['blk'] = ((g.timestamp - t0_) // pd.Timedelta('15min') // BLOCK_H).astype(int)
         g['_f'] = g[flag].astype(float)          # object -> float (NaN only off normal candidates)
         return g.groupby(['node', 'blk'])['_f'].agg(['sum', 'count']).astype(float)
     a, b = tab(FA), tab(FB)
