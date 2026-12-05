@@ -1,0 +1,39 @@
+fold node 2 done 22s
+fold node 3 done 32s
+fold node 4 done 44s
+fold node 5 done 55s
+fold node 6 done 66s
+fold node 7 done 76s
+fold node 8 done 86s
+fold node 9 done 96s
+fold node 10 done 106s
+fold node 11 done 117s
+fold node 13 done 127s
+fold node 14 done 136s
+fold node 16 done 146s
+fold node 17 done 155s
+fold node 18 done 165s
+fold node 19 done 176s
+  condition     budget  folds  unknown_T1_mean  unknown_T1_worst  unknown_T0_mean
+0      M1-B        24h     15           0.9435               1.0           0.9964
+1      M1-B        30d     15           0.0843               1.0           0.7054
+2      M1-B        72h     15           0.2274               1.0           0.9104
+3      M1-B         7d     15           0.0973               1.0           0.7100
+4      M1-B  zero_shot     15           0.5452               1.0           1.0000
+5     M1-C2        24h     15           0.9521               1.0           0.9981
+6     M1-C2        30d     15           0.2045               1.0           0.9219
+7     M1-C2        72h     15           0.2575               1.0           0.9560
+8     M1-C2         7d     15           0.3394               1.0           0.9537
+9     M1-C2  zero_shot     15           0.5396               1.0           1.0000
+    condition  target_node     budget                    status                                          reason
+150      M1-B           19  zero_shot  no_eval_normal_candidate  node has no evaluation-period normal candidate
+151      M1-B           19        24h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+152      M1-B           19        72h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+153      M1-B           19         7d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+154      M1-B           19        30d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+155     M1-C2           19  zero_shot  no_eval_normal_candidate  node has no evaluation-period normal candidate
+156     M1-C2           19        24h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+157     M1-C2           19        72h  no_eval_normal_candidate  node has no evaluation-period normal candidate
+158     M1-C2           19         7d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+159     M1-C2           19        30d  no_eval_normal_candidate  node has no evaluation-period normal candidate
+total 176s
