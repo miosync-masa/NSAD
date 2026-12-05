@@ -1,0 +1,27 @@
+{
+ "public_info": "SMD README: 28 machines, 3 groups, 38 dims; no channel names, units or scaling procedure published; channels are ch00..ch37.",
+ "corr_diff_within_group_median": 0.23569550499029807,
+ "corr_diff_across_group_median": 0.24624743814248604,
+ "corr_diff_by_group": {
+  "1": 0.21438276846265947,
+  "2": 0.2801179949676006,
+  "3": 0.24073056378249905
+ },
+ "const_jaccard_within_median": 0.75,
+ "const_jaccard_across_median": 0.625,
+ "between_over_within_median_by_group": {
+  "1": 1.222315551137996,
+  "2": 1.4234590141595376,
+  "3": 1.7291823803802946
+ },
+ "channels_between_gt_within_by_group": {
+  "1": 24,
+  "2": 22,
+  "3": 27
+ },
+ "scaling": {
+  "machines_all_ch_min0": 28,
+  "median_ch_max1_train_or_test": 31.0,
+  "machines_with_test_above_1": 0
+ }
+}

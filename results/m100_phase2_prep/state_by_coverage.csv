@@ -1,0 +1,10 @@
+primary_state,job_info_unavailable,pm100_covered,pm100_left_censored,pm100_start_gap
+idle,0,36389,456,6658
+job_completion,0,4705,24,18
+job_info_unavailable,1076243,0,0,0
+job_start,0,14541,46,24
+monitoring_unavailable,256039,4594,0,10871
+post_job_thermal_recovery,0,4318,24,22
+power_off,3282,70,0,184
+sustained_workload,0,154802,715,376
+unattributed_load_no_pm100_job,0,31663,1255,5661

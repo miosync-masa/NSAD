@@ -1,0 +1,189 @@
+{
+ "nodes": [
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  13,
+  14,
+  16,
+  17,
+  18,
+  19
+ ],
+ "normal_rows_per_node": {
+  "2": 51859,
+  "3": 15197,
+  "4": 28386,
+  "5": 28682,
+  "6": 29659,
+  "7": 66146,
+  "8": 66243,
+  "9": 67062,
+  "10": 66392,
+  "11": 67162,
+  "13": 66817,
+  "14": 66530,
+  "16": 65265,
+  "17": 66214,
+  "18": 61192,
+  "19": 46566
+ },
+ "n_features": 20,
+ "distribution": {
+  "median_ks": 0.6235251751924674,
+  "features_median_spread_gt_1_iqr": [
+   "total_power",
+   "p0_power",
+   "p1_power",
+   "p0_mem_power",
+   "p1_mem_power",
+   "p0_io_power",
+   "p1_io_power",
+   "ps0_input_power",
+   "ps1_input_power",
+   "fan_disk_power",
+   "ambient",
+   "pcie",
+   "p0_vdd_temp",
+   "p1_vdd_temp",
+   "derived:cpu0_core_temp_mean",
+   "derived:cpu1_core_temp_mean",
+   "derived:dimm_temp_mean",
+   "derived:gpu_core_temp_mean",
+   "derived:gpu_mem_temp_mean",
+   "derived:fan_rpm_mean"
+  ]
+ },
+ "correlation": {
+  "between_node_mean_abs_drho_median": 0.18175642862316443,
+  "between_node_max": 0.30392772120205325,
+  "within_node_half_split_median": 0.17507829322707152,
+  "within_node_half_split_max": 0.2677585355865542
+ },
+ "same_time": {
+  "ambient_best_lag_steps_vs_first_node": {
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0,
+   "8": 0,
+   "9": 0,
+   "10": 0,
+   "11": 0,
+   "13": 0,
+   "14": 0,
+   "16": 0,
+   "17": 0,
+   "18": -1,
+   "19": -1
+  },
+  "top_synchronous": [
+   {
+    "feature": "p1_power",
+    "crossnode_pearson_median": 0.9440753690587773
+   },
+   {
+    "feature": "p0_power",
+    "crossnode_pearson_median": 0.8565598630193814
+   },
+   {
+    "feature": "derived:cpu1_core_temp_mean",
+    "crossnode_pearson_median": 0.7676298867870718
+   },
+   {
+    "feature": "p1_vdd_temp",
+    "crossnode_pearson_median": 0.7552595724373283
+   },
+   {
+    "feature": "derived:dimm_temp_mean",
+    "crossnode_pearson_median": 0.6936145447837494
+   }
+  ]
+ },
+ "relations": [
+  {
+   "relation": "Cooling<->Thermal (CPU)",
+   "slope_median": 0.010461950260621227,
+   "slope_cv": 0.83055783721405,
+   "r_median": 0.2925381773224461,
+   "r_min": -0.3047407145333245
+  },
+  {
+   "relation": "Inlet->Cooling",
+   "slope_median": 5.833891906376584,
+   "slope_cv": 1.220103596851088,
+   "r_median": 0.3055335613054443,
+   "r_min": -0.0226215451418734
+  },
+  {
+   "relation": "Inlet->Thermal (CPU)",
+   "slope_median": 1.1324541488611184,
+   "slope_cv": 0.15379973825598756,
+   "r_median": 0.844596864820476,
+   "r_min": 0.5672415999666316
+  },
+  {
+   "relation": "PSU0<->PSU1",
+   "slope_median": 0.8559341230418543,
+   "slope_cv": 0.29253440974579875,
+   "r_median": 0.8941113867054129,
+   "r_min": 0.36406972493310785
+  },
+  {
+   "relation": "Power->Cooling",
+   "slope_median": 0.13038576023040332,
+   "slope_cv": 2.8606144174685686,
+   "r_median": 0.10065494091826069,
+   "r_min": -0.05907962515617203
+  },
+  {
+   "relation": "Power->Thermal (CPU)",
+   "slope_median": 0.14326601820863683,
+   "slope_cv": 0.10636225217628346,
+   "r_median": 0.6756478613968755,
+   "r_min": 0.5483293969158813
+  },
+  {
+   "relation": "Power->Thermal (GPU, total power as proxy)",
+   "slope_median": 0.03878793880122462,
+   "slope_cv": 0.31316487086585904,
+   "r_median": 0.6597247565465704,
+   "r_min": -0.0739671505091472
+  },
+  {
+   "relation": "Power->Thermal (memory)",
+   "slope_median": 0.5549261755222692,
+   "slope_cv": 0.5247386669845251,
+   "r_median": 0.13339299173187752,
+   "r_min": 0.004023358196003354
+  }
+ ],
+ "state_occupancy": {
+  "high": 3.976659403478539e-05,
+  "idle-like": 0.9481235901354199,
+  "intermediate": 0.0518535364432703
+ },
+ "state_between_node_corr_distance": {
+  "idle-like": {
+   "n_nodes": 16,
+   "mean_between_node_corr_distance": 0.2047808897113983
+  },
+  "intermediate": {
+   "n_nodes": 15,
+   "mean_between_node_corr_distance": 0.26461424764889757
+  },
+  "high": {
+   "n_nodes": 0,
+   "mean_between_node_corr_distance": null
+  }
+ },
+ "bootstrap_seed_unused": 20261205
+}

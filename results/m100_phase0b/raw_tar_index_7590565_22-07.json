@@ -1,0 +1,12 @@
+{
+ "record": "7590565",
+ "file": "22-07.tar",
+ "tar_size": 31396341760,
+ "checksum": "md5:5511880e8a755ba7bf68a34e5a3a65ac",
+ "n_members": 1116,
+ "n_files": 553,
+ "file_bytes": 31395618818,
+ "n_range_requests": 533,
+ "bytes_transferred": 69740032,
+ "indexed_utc": "2026-12-05T12:06:38.524629+00:00"
+}

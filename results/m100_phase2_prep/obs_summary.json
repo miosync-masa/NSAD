@@ -1,0 +1,110 @@
+{
+ "grid": [
+  "2020-03-09 11:45:00+00:00",
+  "2022-09-28 22:00:00+00:00"
+ ],
+ "n_nodes": 18,
+ "obs_rows": 1612980,
+ "pm100_first_start": "2020-05-05 15:56:00+00:00",
+ "pm100_last_start": "2020-10-13 04:46:59+00:00",
+ "pm100_max_run_time_h": 34.80861111111111,
+ "pm100_left_censored_until": "2020-05-07 02:44:31+00:00",
+ "pm100_start_gaps_ge6h": [
+  [
+   "2020-05-08 23:59:10+00:00",
+   "2020-05-09 18:36:14+00:00",
+   18.6
+  ],
+  [
+   "2020-05-14 05:12:18+00:00",
+   "2020-05-18 19:38:50+00:00",
+   110.4
+  ],
+  [
+   "2020-05-24 23:40:00+00:00",
+   "2020-05-25 07:02:43+00:00",
+   7.4
+  ],
+  [
+   "2020-06-11 06:34:20+00:00",
+   "2020-06-11 19:41:35+00:00",
+   13.1
+  ],
+  [
+   "2020-07-16 03:53:34+00:00",
+   "2020-07-16 19:24:03+00:00",
+   15.5
+  ],
+  [
+   "2020-08-01 14:20:59+00:00",
+   "2020-08-04 11:41:42+00:00",
+   69.3
+  ],
+  [
+   "2020-08-08 15:04:43+00:00",
+   "2020-08-11 15:20:20+00:00",
+   72.3
+  ],
+  [
+   "2020-09-16 18:22:18+00:00",
+   "2020-09-17 06:16:29+00:00",
+   11.9
+  ],
+  [
+   "2020-09-29 05:48:57+00:00",
+   "2020-09-29 15:30:48+00:00",
+   9.7
+  ]
+ ],
+ "job_info_coverage_counts": {
+  "job_info_unavailable": 1335564,
+  "pm100_covered": 251082,
+  "pm100_start_gap": 23814,
+  "pm100_left_censored": 2520
+ },
+ "row_state_counts": {
+  "complete": 1337324,
+  "row_absent": 160657,
+  "all_features_nan": 110847,
+  "key_feature_nan": 4152
+ },
+ "label_state_counts": {
+  "OK": 1276749,
+  "row_absent": 160657,
+  "NA": 155867,
+  "CRITICAL": 19305,
+  "UNKNOWN": 402
+ },
+ "rack30_pm100_jobs": 15572,
+ "rack30_job_node_pairs": 21894,
+ "long_table_rows": 191634,
+ "long_rows_zero_overlap": 18,
+ "windows_in_coverage_with_ge2_jobs": 8729,
+ "windows_in_coverage_with_1_job": 169297,
+ "covered_complete_windows": 246443,
+ "covered_complete_no_pm100_job": 72390,
+ "covered_complete_no_pm100_job_power_level": {
+  "idle_lt440W": 39839,
+  "mid_440_1000W": 27953,
+  "high_gt1000W": 4598
+ },
+ "covered_complete_full_pm100_job_power_level": {
+  "mid_440_1000W": 131260,
+  "high_gt1000W": 17941,
+  "idle_lt440W": 5775
+ },
+ "july2020_complete_windows": 50564,
+ "july2020_no_pm100_job_windows": 10474,
+ "july2020_no_pm100_job_but_raw_job_any": 3128,
+ "july2020_no_pm100_no_raw_job": 7346,
+ "july2020_no_job_at_all_power_level": {
+  "idle_lt440W": 7080,
+  "mid_440_1000W": 176,
+  "high_gt1000W": 90
+ },
+ "july2020_nonpm100_raw_job_only_power_level": {
+  "mid_440_1000W": 2799,
+  "idle_lt440W": 186,
+  "high_gt1000W": 143
+ }
+}

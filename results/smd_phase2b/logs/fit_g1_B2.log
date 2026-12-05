@@ -1,0 +1,15 @@
+{
+ "kind": "fit",
+ "group": 1,
+ "condition": "B2",
+ "status": "ok",
+ "n_ref_frames": 23700,
+ "n_blocks": 30,
+ "n_machines": 8,
+ "K_selected": 5,
+ "fit_s": 312.5321457770001,
+ "fit_cpu_s": 160.272737,
+ "model_bytes": 7427203,
+ "peak_rss_mb": 1045.5,
+ "rss_before_fit_mb": 329.61328125
+}

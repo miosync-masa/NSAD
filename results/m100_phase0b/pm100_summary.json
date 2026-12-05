@@ -1,0 +1,263 @@
+{
+ "source": {
+  "record": 10127767,
+  "doi": "10.5281/zenodo.10127767",
+  "title": "PM100: A Job Power Consumption Dataset of a Large-Scale HPC System",
+  "license": "cc-by-4.0",
+  "publication_date": "2023-11-24",
+  "file": "job_table.parquet",
+  "size_bytes": 287154521,
+  "zenodo_checksum": "md5:cf85f171a5ed5ff1d951d93f9bcbc6ef"
+ },
+ "n_rows": 231238,
+ "n_columns": 35,
+ "n_rows_stated_in_zenodo_description": 231116,
+ "job_id_unique": true,
+ "time_ranges_utc": {
+  "submit_time": [
+   "2020-05-05 15:55:59+00:00",
+   "2020-10-13 04:44:57+00:00"
+  ],
+  "eligible_time": [
+   "1970-01-01 00:00:00+00:00",
+   "2020-10-13 04:44:57+00:00"
+  ],
+  "start_time": [
+   "2020-05-05 15:56:00+00:00",
+   "2020-10-13 04:46:59+00:00"
+  ],
+  "end_time": [
+   "2020-05-06 08:52:54+00:00",
+   "2020-10-13 05:21:55+00:00"
+  ]
+ },
+ "run_time_equals_end_minus_start_fraction": 1.0,
+ "run_time_s_percentiles_0_1_50_99_100": [
+  0.0,
+  1.0,
+  203.0,
+  85838.63,
+  125311.0
+ ],
+ "n_jobs_run_time_0": 66,
+ "nodes_format": "list<int64> of anonymized node IDs (not a Slurm hostlist string)",
+ "node_id_min": 0,
+ "node_id_max": 979,
+ "node_id_n_unique": 980,
+ "job_node_pairs": 974220,
+ "len_nodes_equals_num_nodes_alloc_fraction": 1.0,
+ "num_nodes_req_equals_alloc_fraction": 0.9991956339355988,
+ "num_nodes_alloc_distribution": {
+  "1": 166725,
+  "2": 20358,
+  "3-4": 13389,
+  "5-8": 8015,
+  "9-16": 15953,
+  "17-32": 3424,
+  "33-64": 1749,
+  "65-128": 1212,
+  ">128": 413
+ },
+ "multi_node_jobs": 64513,
+ "max_num_nodes": 256,
+ "node_hours_total": 1528253.256111111,
+ "exclusivity_check": {
+  "job_node_pairs_overlapping_previous_job_on_same_node": 2764,
+  "overlapping_by_more_than_60s": 15,
+  "note": "PM100 description: only jobs running exclusively on the resources"
+ },
+ "gpus_per_node_alloc_counts": {
+  "4.0": 194445,
+  "0.0": 20665,
+  "1.0": 10870,
+  "3.0": 2707,
+  "2.0": 2551
+ },
+ "cores_per_node_alloc_counts": {
+  "128.0": 143409,
+  "64.0": 24367,
+  "32.0": 20514,
+  "4.0": 14815,
+  "16.0": 14396,
+  "24.0": 7388
+ },
+ "categorical_value_counts": {
+  "partition": {
+   "1": 228276,
+   "0": 2657,
+   "2": 305
+  },
+  "qos": {
+   "1": 209600,
+   "11": 12857,
+   "4": 6770,
+   "8": 1601,
+   "2": 305,
+   "9": 77,
+   "3": 26,
+   "7": 2
+  },
+  "job_state": {
+   "COMPLETED": 180310,
+   "FAILED": 29840,
+   "CANCELLED": 11218,
+   "TIMEOUT": 8689,
+   "OUT_OF_MEMORY": 1011,
+   "NODE_FAIL": 170
+  },
+  "shared": {
+   "OK": 193511,
+   "0": 37721,
+   "USER": 6
+  },
+  "state_reason": {
+   "None": 191517,
+   "NonZeroExitCode": 29670,
+   "TimeLimit": 8689,
+   "OutOfMemory": 1011,
+   "JobLaunchFailure": 170,
+   "NodeDown": 160,
+   "Prolog": 17,
+   "JobHeldUser": 4
+  }
+ },
+ "n_users_anonymized": 477,
+ "n_groups_anonymized": 5,
+ "missing_from_pm100_vs_m100_job_table_doc": [
+  "accrue_time",
+  "alloc_node",
+  "alloc_sid",
+  "array_job_id",
+  "array_max_tasks",
+  "array_task_id",
+  "array_task_str",
+  "array_task_throttle",
+  "assoc_id",
+  "batch_flag",
+  "batch_host",
+  "billable_tres",
+  "bitflags",
+  "boards_per_node",
+  "contiguous",
+  "cores_per_socket",
+  "cpus_alloc_layout",
+  "cpus_allocated",
+  "cpus_per_task",
+  "cpus_per_tres",
+  "dependency",
+  "exc_nodes",
+  "exit_code",
+  "features",
+  "last_sched_eval",
+  "max_cpus",
+  "max_nodes",
+  "mem_per_cpu",
+  "mem_per_node",
+  "metric",
+  "min_memory_cpu",
+  "min_memory_node",
+  "nice",
+  "ntasks_per_board",
+  "ntasks_per_core",
+  "ntasks_per_core_str",
+  "ntasks_per_node",
+  "ntasks_per_socket",
+  "ntasks_per_socket_str",
+  "num_cpus",
+  "num_nodes",
+  "plugin",
+  "pn_min_cpus",
+  "pn_min_memory",
+  "pn_min_tmp_disk",
+  "power_flags",
+  "profile",
+  "reboot",
+  "requeue",
+  "resize_time",
+  "restart_cnt",
+  "resv_name",
+  "run_time_str",
+  "sched_nodes",
+  "show_flags",
+  "sockets_per_board",
+  "sockets_per_node",
+  "suspend_time",
+  "time_limit_str",
+  "time_min",
+  "tres_alloc_str",
+  "tres_bind",
+  "tres_freq",
+  "tres_per_job",
+  "tres_per_node",
+  "tres_per_socket",
+  "tres_per_task",
+  "tres_req_str",
+  "wait4switch",
+  "wckey",
+  "year_month"
+ ],
+ "pm100_columns_not_in_m100_doc": [
+  "cores_alloc_layout",
+  "cores_allocated",
+  "cores_per_task",
+  "cpu_power_consumption",
+  "mem_alloc",
+  "mem_power_consumption",
+  "mem_req",
+  "node_power_consumption",
+  "num_cores_alloc",
+  "num_cores_req",
+  "num_gpus_alloc",
+  "num_gpus_req",
+  "num_nodes_alloc",
+  "num_nodes_req"
+ ],
+ "power_structure": {
+  "list_lengths_equal_across_power_cols_fraction": 0.8835226044162292,
+  "list_length_percentiles_0_1_50_99_100": [
+   1.0,
+   1.0,
+   10.0,
+   4277.0,
+   6255.0
+  ],
+  "run_time_over_list_length_percentiles_5_25_50_75_95": [
+   19.84,
+   19.98,
+   20.01,
+   20.13,
+   35.64
+  ],
+  "inferred_sampling_period_s": "median run_time/len ~ 20 s for jobs > 10 min (inference; matches documented 20 s IPMI sampling; not documented for PM100 here)",
+  "single_node_job_node_power_percentiles_0_1_5_50_95_99_100_W?": [
+   20.0,
+   510.0,
+   530.0,
+   830.0,
+   1330.0,
+   1510.0,
+   2210.0
+  ],
+  "median_of_job_mean_node_power_by_num_nodes": {
+   "1": 690.0,
+   "2": 1398.3333333333333,
+   "4": 2859.237288135593,
+   "8": 5544.451219512195,
+   "16": 10884.0625,
+   "32": 23548.333333333332,
+   "64": 39058.88888888889,
+   "128": 80830.0792936288,
+   "256": 154146.7741935484
+  },
+  "per_node_mean_power_percentiles_1_5_50_95_99": [
+   507.5,
+   520.0,
+   693.7,
+   1110.0,
+   1339.0
+  ],
+  "node_power_values_multiple_of_10_fraction": 1.0,
+  "interpretation": "job-level series: the value grows ~linearly with num_nodes_alloc, so it is (inferred) the SUM over the job nodes at each sample; per-node power is NOT available per node, only as job sum. Unit inferred W (single-node values 500-2200 match IPMI total_power range); not documented here."
+ },
+ "task_categorization_metadata": "partition (3 values) and qos (8 values) are anonymized integers-as-strings; no job name, account, wckey or application field is present; user_id/group_id anonymized. Requested/allocated cores, GPUs, memory, time_limit, job_state are the only non-anonymized descriptors."
+}

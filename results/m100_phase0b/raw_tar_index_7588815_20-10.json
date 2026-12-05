@@ -1,0 +1,12 @@
+{
+ "record": "7588815",
+ "file": "20-10.tar",
+ "tar_size": 5386209280,
+ "checksum": "md5:616bc3118006b64af784f24605fd20a9",
+ "n_members": 328,
+ "n_files": 160,
+ "file_bytes": 5385988257,
+ "n_range_requests": 160,
+ "bytes_transferred": 20855296,
+ "indexed_utc": "2026-12-05T12:10:59.286581+00:00"
+}

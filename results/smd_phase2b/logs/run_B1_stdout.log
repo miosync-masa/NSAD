@@ -1,0 +1,2 @@
+/usr/local/lib/python3.13/multiprocessing/resource_tracker.py:479: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/loky-1097-y18olyoq', '/loky-1097-slosxysm', '/loky-1097-hj20kkc0', '/loky-1097-fmyiwsa6', '/loky-1097-qda7he76'}
+  warnings.warn(

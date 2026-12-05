@@ -1,0 +1,15 @@
+{
+ "record": "7588815",
+ "month": "20-07",
+ "plugin": "ipmi_pub",
+ "metric": "total_power",
+ "member_bytes": 62845485,
+ "row_groups": 584,
+ "distinct_rg_start_days": 26,
+ "rg_with_single_node": 0,
+ "rg_needed_for_nodes": "600-619",
+ "rg_needed": 555,
+ "uncompressed_bytes_needed_fraction": 0.9519414786472542,
+ "range_requests": 2,
+ "bytes_read": 226195
+}

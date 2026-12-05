@@ -1,0 +1,138 @@
+{
+ "g1_B1": {
+  "status": "not completed"
+ },
+ "g2_B1": {
+  "status": "not completed"
+ },
+ "g3_B1": {
+  "status": "not completed"
+ },
+ "g1_B2": {
+  "status": "ok",
+  "group": 1,
+  "condition": "B2",
+  "machines": [
+   "machine-1-1",
+   "machine-1-2",
+   "machine-1-3",
+   "machine-1-4",
+   "machine-1-5",
+   "machine-1-6",
+   "machine-1-7",
+   "machine-1-8"
+  ],
+  "n_ref_frames": 23700,
+  "n_blocks": 30,
+  "K_eff": 5,
+  "bic_per_K": {
+   "1": -756320.8855119088,
+   "2": -1246349.456684103,
+   "3": -2264829.5826530573,
+   "4": -2592724.484843862,
+   "5": -2847212.463886033
+  },
+  "ll_floor": -178.6805048779966,
+  "ll_clean_iqr": 14.676265388604085,
+  "gmm_weights": [
+   0.12092819251143576,
+   0.12763713080168773,
+   0.4698906532032815,
+   0.13417589563539412,
+   0.14736812784820089
+  ],
+  "model_sha256": "99febd40c41e301415fbd649f4bfb9bb8a801d00af1bec93b3d22ab7353ad8af",
+  "model_fingerprint": "559e3ac073ace371fdd9912e9dde298a1900609962fe9468618ca3806b4e7152",
+  "model_bytes": 7427203,
+  "implementation": "BlockNSAD (Phase 2A path)",
+  "machines_inferred": 8,
+  "all_machines_same_fingerprint": true,
+  "all_models_unchanged_by_inference": true
+ },
+ "g2_B2": {
+  "status": "ok",
+  "group": 2,
+  "condition": "B2",
+  "machines": [
+   "machine-2-1",
+   "machine-2-2",
+   "machine-2-3",
+   "machine-2-4",
+   "machine-2-5",
+   "machine-2-6",
+   "machine-2-7",
+   "machine-2-8",
+   "machine-2-9"
+  ],
+  "n_ref_frames": 23696,
+  "n_blocks": 27,
+  "K_eff": 5,
+  "bic_per_K": {
+   "1": -914956.9711142441,
+   "2": -1786521.6718810126,
+   "3": -2323060.057215596,
+   "4": -2739904.9772955826,
+   "5": -2987887.058675688
+  },
+  "ll_floor": -61.558218273362186,
+  "ll_clean_iqr": 40.984835468298286,
+  "gmm_weights": [
+   0.17697754651430872,
+   0.21699967039201384,
+   0.2684552733938363,
+   0.1120864221198462,
+   0.225481087579995
+  ],
+  "model_sha256": "93f1bb7ac1868a94c322dd3c486f0320176cc33fecddf2726b311da1681ce801",
+  "model_fingerprint": "27e8b76a28a81b7f67e72c9eed1c8ea9b6d6688c2ce4a18cb427dfd3ec2fec02",
+  "model_bytes": 7426063,
+  "implementation": "BlockNSAD (Phase 2A path)",
+  "machines_inferred": 9,
+  "all_machines_same_fingerprint": true,
+  "all_models_unchanged_by_inference": true
+ },
+ "g3_B2": {
+  "status": "ok",
+  "group": 3,
+  "condition": "B2",
+  "machines": [
+   "machine-3-1",
+   "machine-3-2",
+   "machine-3-3",
+   "machine-3-4",
+   "machine-3-5",
+   "machine-3-6",
+   "machine-3-7",
+   "machine-3-8",
+   "machine-3-9",
+   "machine-3-10",
+   "machine-3-11"
+  ],
+  "n_ref_frames": 28695,
+  "n_blocks": 35,
+  "K_eff": 5,
+  "bic_per_K": {
+   "1": -34369.49122267803,
+   "2": -1345275.0749315983,
+   "3": -2475632.343465565,
+   "4": -3013993.074679921,
+   "5": -3310128.643504684
+  },
+  "ll_floor": -85.78777571639127,
+  "ll_clean_iqr": 22.131909428390234,
+  "gmm_weights": [
+   0.191825459453649,
+   0.166251477966038,
+   0.18194807457745252,
+   0.18717484860575287,
+   0.2728001393971075
+  ],
+  "model_sha256": "4c47a4ba653abb2d0435c943252b65672ec576beef8a1b2190096c301608d926",
+  "model_fingerprint": "40ba096ec0b088296d12d5a2cbe8c61a91b01c67189269bd70c061e9a9470a3e",
+  "model_bytes": 8945797,
+  "implementation": "BlockNSAD (Phase 2A path)",
+  "machines_inferred": 11,
+  "all_machines_same_fingerprint": true,
+  "all_models_unchanged_by_inference": true
+ }
+}

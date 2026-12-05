@@ -1,0 +1,10 @@
+primary_state,CRITICAL,NA,OK,UNKNOWN,row_absent
+idle,1673,2362,39468,0,0
+job_completion,3,189,4555,0,0
+job_info_unavailable,12573,48712,1014808,150,0
+job_start,20,1142,13449,0,0
+monitoring_unavailable,1461,94499,14643,244,160657
+post_job_thermal_recovery,4,164,4196,0,0
+power_off,3015,223,290,8,0
+sustained_workload,425,5275,150193,0,0
+unattributed_load_no_pm100_job,131,3301,35147,0,0

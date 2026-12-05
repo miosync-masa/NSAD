@@ -1,0 +1,20 @@
+M1-I/all fitted  55s
+M1-A/compact fitted  58s
+M1-B/compact fitted  61s
+M1-C1/compact fitted  63s
+M1-C2/compact fitted  68s
+M1-A/matched fitted  153s
+M1-B/matched fitted  220s
+M1-C1/matched fitted  243s
+M1-C2/matched fitted  336s
+  condition   budget  K_median     nmi  unknown_eval_T1_pooled  unknown_eval_T1_worst  unknown_eval_T0_pooled  unknown_cal_T0_pooled  cal_gap_mean  ref_frames
+0      M1-A  compact       5.0  0.5316                  0.0056                 0.0246                  0.0892                 0.0679      -10.8039       41888
+1      M1-A  matched       5.0  0.5222                  0.0058                 0.0344                  0.0318                 0.0121       -5.9596      501704
+2      M1-B  compact       5.0  0.1986                  0.0045                 0.0216                  0.0672                 0.0301      -10.0000       41888
+3      M1-B  matched       5.0  0.1055                  0.0051                 0.0235                  0.0202                 0.0115       -6.2084      501704
+4     M1-C1  compact       5.0  0.1086                  0.0055                 0.0290                  0.0153                 0.0109       -1.2683       41888
+5     M1-C1  matched       4.0  0.0793                  0.0051                 0.0203                  0.0142                 0.0112       -1.2103      501704
+6     M1-C2  compact       5.0  0.2548                  0.0046                 0.0210                  0.1307                 0.0890      -16.3987       41888
+7     M1-C2  matched       5.0  0.1539                  0.0055                 0.0261                  0.0368                 0.0204       -7.5543      501704
+8      M1-I      all       5.0  0.1933                  0.0848                 0.7491                  0.3606                 0.2094      -64.3567      501704
+total 340s

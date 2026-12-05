@@ -1,0 +1,23 @@
+Node Power      K=5 dim=1 thr=3.39 8s
+CPU Power       K=5 dim=4 thr=5.00 11s
+Memory Power    K=4 dim=2 thr=0.81 15s
+PSU             K=5 dim=2 thr=6.45 16s
+CPU Thermal     K=5 dim=4 thr=2.62 20s
+GPU Thermal     K=5 dim=2 thr=5.11 23s
+Memory Thermal  K=5 dim=1 thr=1.86 25s
+Cooling         K=5 dim=2 thr=3.28 27s
+PCIe Thermal    K=5 dim=1 thr=3.28 30s
+Relational      K=5 dim=4 thr=8.31 34s
+                episodes  nodes  depth    hours
+subsystem                                      
+CPU Power            161     13   6.64   631.75
+CPU Thermal          152     14   4.03   665.00
+Cooling               79      7   6.07   217.00
+GPU Thermal          152     13  16.87   457.00
+Memory Power         144     15   1.60   279.50
+Memory Thermal       244     16   2.35  1541.25
+Node Power           146     14   3.62   380.50
+PCIe Thermal         234     15  14.69   918.00
+PSU                  134     15   9.24   438.50
+Relational            84     10  20.16   273.50
+total 37s

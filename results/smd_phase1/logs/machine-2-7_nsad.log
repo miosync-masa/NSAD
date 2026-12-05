@@ -1,0 +1,18 @@
+{
+ "machine": "machine-2-7",
+ "status": "ok",
+ "n_train": 23696,
+ "n_test": 23696,
+ "n_features": 38,
+ "K_selected": 5,
+ "fit_s": 387.45929484499993,
+ "inference_s": 70.88306545100022,
+ "fit_cpu_s": 382.42010799999997,
+ "inference_cpu_s": 70.00721899999996,
+ "test_fps": 334.29705458182366,
+ "cpu_util_fit": 0.9869942806585248,
+ "cpu_util_inference": 0.987643784232135,
+ "peak_rss_mb": 961.31640625,
+ "n_nonfinite_test_score": 0,
+ "n_nonfinite_test_ll": 0
+}

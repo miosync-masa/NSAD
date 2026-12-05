@@ -1,0 +1,69 @@
+M1-I/all unknown_T1 mean=0.0848 worst=0.7491 auroc_med=0.589 55s
+M1-A/compact unknown_T1 mean=0.0056 worst=0.0246 auroc_med=0.559 59s
+M1-B/compact unknown_T1 mean=0.0045 worst=0.0216 auroc_med=0.542 63s
+M1-C1/compact unknown_T1 mean=0.0055 worst=0.0290 auroc_med=0.588 65s
+M1-C2/compact unknown_T1 mean=0.0046 worst=0.0210 auroc_med=0.570 71s
+M1-A/matched unknown_T1 mean=0.0058 worst=0.0344 auroc_med=0.543 153s
+M1-B/matched unknown_T1 mean=0.0051 worst=0.0235 auroc_med=0.567 221s
+M1-C1/matched unknown_T1 mean=0.0051 worst=0.0203 auroc_med=0.635 246s
+M1-C2/matched unknown_T1 mean=0.0055 worst=0.0261 auroc_med=0.580 341s
+                                          episodes  detected  evaluable_rate  delay_median_min
+condition budget  stratum                                                                     
+M1-A      compact isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1485.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         3           1.000              15.0
+                  rack_wide                     45        15           0.813             750.0
+          matched isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         1           1.000               0.0
+                  rack_wide                     45        10           0.813             750.0
+M1-B      compact isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         2           1.000            7380.0
+                  rack_wide                     45        14           0.813             750.0
+          matched isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         2           1.000            7380.0
+                  rack_wide                     45        13           0.813             750.0
+M1-C1     compact isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         0           1.000               NaN
+                  rack_wide                     45         2           0.813             375.0
+          matched isolated                       9         0           1.000               NaN
+                  long_critical                 12         1           1.000            1500.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         0           1.000               NaN
+                  rack_wide                     45         3           0.813             750.0
+M1-C2     compact isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         2           1.000            7380.0
+                  rack_wide                     45        11           0.813             750.0
+          matched isolated                       9         1           1.000              30.0
+                  long_critical                 12         1           1.000            1515.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         2           1.000            7380.0
+                  rack_wide                     45        12           0.813             750.0
+M1-I      all     isolated                       9         1           1.000               0.0
+                  long_critical                 12         6           1.000               0.0
+                  missingness_associated         1         0           0.059               NaN
+                  power_off_associated           3         1           1.000             165.0
+                  rack_wide                     45        16           0.813             750.0
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/NSAD/tests/m100/phase1/evaluate.py", line 288, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/NSAD/tests/m100/phase1/evaluate.py", line 276, in main
+    aggs = S[S.status == 'ok'].groupby(['condition', 'budget']).agg(
+             ^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/generic.py", line 6194, in __getattr__
+    return object.__getattribute__(self, name)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'status'. Did you mean: 'stratum'?

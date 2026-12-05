@@ -1,0 +1,4 @@
+condition,n_models,total_ref_frames,total_fit_h,fit_s_per_model_median,total_inference_h,test_fps_median,total_model_mb_deployed,model_mb_per_machine_median,peak_rss_mb_max,size_source,total_model_mb_if_replicated,peak_rss_infer_mb_max,rss_after_load_mb_median,runtime_state_bytes,all_models_unchanged,n_machines_inferred
+A1,28,1205531,3.999751279165278,467.6826360430001,0.9439646814786102,218.50882154377433,372.2775691881107,12.62654380252796,1787.39453125,derived (linear fit),,,,,,
+A2,28,708405,1.535186780798889,180.84107432249994,0.6439767871113887,310.13662163991467,221.0475199571051,7.410395544124184,1106.55859375,measured (size probe),,,,,,
+B2,3,76091,0.23772628769888893,312.5321457770001,0.8700878776461111,245.85255165667422,23.799063,,1269.27734375,measured,224.655958,285.71484375,239.69140625,304000.0,True,28.0

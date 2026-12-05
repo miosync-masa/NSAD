@@ -1,0 +1,462 @@
+[
+ {
+  "plugin": "ipmi_pub",
+  "metric": "total_power",
+  "present": true,
+  "member_bytes": 62845485,
+  "num_rows": 126758687,
+  "num_row_groups": 584,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "int32",
+   "node": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 205032,
+    "bytes": 2461210,
+    "timestamp_min": "2020-07-29 22:00:00+00:00",
+    "timestamp_max": "2020-07-30 21:59:40+00:00",
+    "node_min": "0",
+    "node_max": "95"
+   },
+   {
+    "rg": 1,
+    "rows": 204329,
+    "bytes": 2452803,
+    "timestamp_min": "2020-07-29 22:00:00+00:00",
+    "timestamp_max": "2020-07-30 21:59:40+00:00",
+    "node_min": "100",
+    "node_max": "99"
+   },
+   {
+    "rg": 2,
+    "rows": 204153,
+    "bytes": 2450719,
+    "timestamp_min": "2020-07-29 22:00:00+00:00",
+    "timestamp_max": "2020-07-30 21:59:40+00:00",
+    "node_min": "104",
+    "node_max": "98"
+   },
+   {
+    "rg": 3,
+    "rows": 204087,
+    "bytes": 2449971,
+    "timestamp_min": "2020-07-29 22:00:00+00:00",
+    "timestamp_max": "2020-07-30 21:59:40+00:00",
+    "node_min": "111",
+    "node_max": "78"
+   },
+   {
+    "rg": 4,
+    "rows": 203605,
+    "bytes": 2444194,
+    "timestamp_min": "2020-07-29 22:00:00+00:00",
+    "timestamp_max": "2020-07-30 21:59:40+00:00",
+    "node_min": "121",
+    "node_max": "361"
+   }
+  ],
+  "node_stats_available": true,
+  "range_requests": 2,
+  "bytes_read": 226195
+ },
+ {
+  "plugin": "ipmi_pub",
+  "metric": "ps0_input_power",
+  "present": true,
+  "member_bytes": 58514120,
+  "num_rows": 127525684,
+  "num_row_groups": 590,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "int32",
+   "node": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 222631,
+    "bytes": 2672336,
+    "timestamp_min": "2020-07-26 22:00:00+00:00",
+    "timestamp_max": "2020-07-27 21:59:40+00:00",
+    "node_min": "0",
+    "node_max": "71"
+   },
+   {
+    "rg": 1,
+    "rows": 221931,
+    "bytes": 2663940,
+    "timestamp_min": "2020-07-26 22:00:00+00:00",
+    "timestamp_max": "2020-07-27 21:59:40+00:00",
+    "node_min": "174",
+    "node_max": "90"
+   },
+   {
+    "rg": 2,
+    "rows": 221809,
+    "bytes": 2662497,
+    "timestamp_min": "2020-07-26 22:00:00+00:00",
+    "timestamp_max": "2020-07-27 21:59:40+00:00",
+    "node_min": "122",
+    "node_max": "77"
+   },
+   {
+    "rg": 3,
+    "rows": 221555,
+    "bytes": 2659434,
+    "timestamp_min": "2020-07-26 22:00:00+00:00",
+    "timestamp_max": "2020-07-27 21:59:40+00:00",
+    "node_min": "100",
+    "node_max": "99"
+   },
+   {
+    "rg": 4,
+    "rows": 221594,
+    "bytes": 2659880,
+    "timestamp_min": "2020-07-26 22:00:00+00:00",
+    "timestamp_max": "2020-07-27 21:59:40+00:00",
+    "node_min": "148",
+    "node_max": "96"
+   }
+  ],
+  "node_stats_available": true,
+  "range_requests": 2,
+  "bytes_read": 227839
+ },
+ {
+  "plugin": "ganglia_pub",
+  "metric": "cpu_user",
+  "present": true,
+  "member_bytes": 14451050,
+  "num_rows": 5337337,
+  "num_row_groups": 25,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "float",
+   "node": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 211239,
+    "bytes": 2538034,
+    "timestamp_min": "2020-07-07 22:00:07+00:00",
+    "timestamp_max": "2020-07-30 21:59:51+00:00",
+    "node_min": "0",
+    "node_max": "99"
+   },
+   {
+    "rg": 1,
+    "rows": 228981,
+    "bytes": 2750406,
+    "timestamp_min": "2020-07-01 22:00:06+00:00",
+    "timestamp_max": "2020-07-31 23:59:57+00:00",
+    "node_min": "0",
+    "node_max": "99"
+   },
+   {
+    "rg": 2,
+    "rows": 204270,
+    "bytes": 2453686,
+    "timestamp_min": "2020-07-11 22:00:03+00:00",
+    "timestamp_max": "2020-07-26 21:59:55+00:00",
+    "node_min": "0",
+    "node_max": "987"
+   },
+   {
+    "rg": 3,
+    "rows": 229376,
+    "bytes": 2755872,
+    "timestamp_min": "2020-07-17 22:00:02+00:00",
+    "timestamp_max": "2020-07-20 10:14:00+00:00",
+    "node_min": "100",
+    "node_max": "98"
+   },
+   {
+    "rg": 4,
+    "rows": 222257,
+    "bytes": 2669838,
+    "timestamp_min": "2020-07-08 22:00:01+00:00",
+    "timestamp_max": "2020-07-20 10:14:00+00:00",
+    "node_min": "115",
+    "node_max": "980"
+   }
+  ],
+  "node_stats_available": true,
+  "range_requests": 1,
+  "bytes_read": 65536
+ },
+ {
+  "plugin": "ganglia_pub",
+  "metric": "bytes_in",
+  "present": true,
+  "member_bytes": 12670140,
+  "num_rows": 2214618,
+  "num_row_groups": 10,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "float",
+   "node": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 204106,
+    "bytes": 2454113,
+    "timestamp_min": "2020-07-02 22:00:07+00:00",
+    "timestamp_max": "2020-07-29 23:00:00+00:00",
+    "node_min": "109",
+    "node_max": "987"
+   },
+   {
+    "rg": 1,
+    "rows": 218019,
+    "bytes": 2621530,
+    "timestamp_min": "2020-07-02 22:00:49+00:00",
+    "timestamp_max": "2020-07-31 21:59:56+00:00",
+    "node_min": "0",
+    "node_max": "99"
+   },
+   {
+    "rg": 2,
+    "rows": 229376,
+    "bytes": 2757517,
+    "timestamp_min": "2020-07-03 22:00:06+00:00",
+    "timestamp_max": "2020-07-31 23:59:36+00:00",
+    "node_min": "0",
+    "node_max": "99"
+   },
+   {
+    "rg": 3,
+    "rows": 228804,
+    "bytes": 2752348,
+    "timestamp_min": "2020-07-01 22:00:06+00:00",
+    "timestamp_max": "2020-07-20 21:59:51+00:00",
+    "node_min": "10",
+    "node_max": "987"
+   },
+   {
+    "rg": 4,
+    "rows": 227523,
+    "bytes": 2734911,
+    "timestamp_min": "2020-07-01 22:00:03+00:00",
+    "timestamp_max": "2020-07-19 21:59:58+00:00",
+    "node_min": "115",
+    "node_max": "980"
+   }
+  ],
+  "node_stats_available": true,
+  "range_requests": 1,
+  "bytes_read": 65536
+ },
+ {
+  "plugin": "ganglia_pub",
+  "metric": "Gpu0_gpu_utilization",
+  "present": false
+ },
+ {
+  "plugin": "slurm_pub",
+  "metric": "job_id",
+  "present": true,
+  "member_bytes": 619858,
+  "num_rows": 101607,
+  "num_row_groups": 1,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "int32",
+   "partition": "string",
+   "user_id": "int32",
+   "job_state": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 101607,
+    "bytes": 1244940,
+    "timestamp_min": "2020-07-01 00:11:41+00:00",
+    "timestamp_max": "2020-07-31 23:59:16+00:00"
+   }
+  ],
+  "node_stats_available": false,
+  "range_requests": 1,
+  "bytes_read": 65536
+ },
+ {
+  "plugin": "nagios_pub",
+  "metric": "state",
+  "present": true,
+  "member_bytes": 1011150,
+  "num_rows": 26413992,
+  "num_row_groups": 121,
+  "schema": {
+   "timestamp": "timestamp[ms, tz=UTC]",
+   "value": "int32",
+   "description": "string",
+   "host_group": "string",
+   "nagiosdrained": "string",
+   "node": "string",
+   "state_type": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 200973,
+    "bytes": 4437848,
+    "timestamp_min": "2020-07-09 22:00:00+00:00",
+    "timestamp_max": "2020-07-10 21:45:00+00:00",
+    "node_min": "0",
+    "node_max": "999"
+   },
+   {
+    "rg": 1,
+    "rows": 201368,
+    "bytes": 4447210,
+    "timestamp_min": "2020-07-09 22:00:00+00:00",
+    "timestamp_max": "2020-07-10 21:45:00+00:00",
+    "node_min": "0",
+    "node_max": "999"
+   },
+   {
+    "rg": 2,
+    "rows": 201036,
+    "bytes": 4439447,
+    "timestamp_min": "2020-07-09 22:00:00+00:00",
+    "timestamp_max": "2020-07-10 21:45:00+00:00",
+    "node_min": "0",
+    "node_max": "999"
+   },
+   {
+    "rg": 3,
+    "rows": 200208,
+    "bytes": 4421305,
+    "timestamp_min": "2020-07-09 22:00:00+00:00",
+    "timestamp_max": "2020-07-22 21:45:00+00:00",
+    "node_min": "0",
+    "node_max": "999"
+   },
+   {
+    "rg": 4,
+    "rows": 200126,
+    "bytes": 4419257,
+    "timestamp_min": "2020-07-09 22:00:00+00:00",
+    "timestamp_max": "2020-07-22 21:45:00+00:00",
+    "node_min": "0",
+    "node_max": "999"
+   }
+  ],
+  "node_stats_available": true,
+  "range_requests": 2,
+  "bytes_read": 138275
+ },
+ {
+  "plugin": "job_table",
+  "metric": "job_info_marconi100",
+  "present": true,
+  "member_bytes": 8595562,
+  "num_rows": 139165,
+  "num_row_groups": 1,
+  "schema": {
+   "accrue_time": "timestamp[ms, tz=UTC]",
+   "alloc_node": "string",
+   "alloc_sid": "uint32",
+   "array_job_id": "uint32",
+   "array_max_tasks": "uint32",
+   "array_task_id": "uint32",
+   "array_task_str": "string",
+   "array_task_throttle": "uint16",
+   "assoc_id": "int32",
+   "batch_flag": "uint16",
+   "batch_host": "string",
+   "billable_tres": "uint32",
+   "bitflags": "uint32",
+   "boards_per_node": "uint16",
+   "contiguous": "bool",
+   "cores_per_socket": "uint16",
+   "cpus_alloc_layout": "string",
+   "cpus_allocated": "string",
+   "cpus_per_task": "uint32",
+   "cpus_per_tres": "string",
+   "dependency": "string",
+   "derived_ec": "string",
+   "eligible_time": "timestamp[ms, tz=UTC]",
+   "end_time": "timestamp[ms, tz=UTC]",
+   "exc_nodes": "string",
+   "exit_code": "string",
+   "features": "string",
+   "group_id": "uint32",
+   "job_id": "uint32",
+   "job_state": "string",
+   "last_sched_eval": "timestamp[ms, tz=UTC]",
+   "max_cpus": "uint16",
+   "max_nodes": "uint32",
+   "mem_per_cpu": "bool",
+   "mem_per_node": "bool",
+   "min_memory_cpu": "uint32",
+   "min_memory_node": "uint32",
+   "nice": "int32",
+   "nodes": "string",
+   "ntasks_per_board": "uint16",
+   "ntasks_per_core": "uint16",
+   "ntasks_per_core_str": "string",
+   "ntasks_per_node": "uint32",
+   "ntasks_per_socket": "uint32",
+   "ntasks_per_socket_str": "string",
+   "num_cpus": "uint32",
+   "num_nodes": "uint16",
+   "num_tasks": "uint32",
+   "partition": "string",
+   "pn_min_cpus": "uint32",
+   "pn_min_memory": "uint32",
+   "pn_min_tmp_disk": "uint16",
+   "power_flags": "uint16",
+   "priority": "uint32",
+   "profile": "uint16",
+   "qos": "string",
+   "reboot": "uint16",
+   "req_nodes": "string",
+   "req_switch": "uint16",
+   "requeue": "bool",
+   "resize_time": "timestamp[ms, tz=UTC]",
+   "restart_cnt": "uint16",
+   "resv_name": "string",
+   "run_time": "uint32",
+   "run_time_str": "string",
+   "sched_nodes": "string",
+   "shared": "string",
+   "show_flags": "uint16",
+   "sockets_per_board": "uint16",
+   "sockets_per_node": "uint16",
+   "start_time": "timestamp[ms, tz=UTC]",
+   "state_reason": "string",
+   "submit_time": "timestamp[ms, tz=UTC]",
+   "suspend_time": "timestamp[ms, tz=UTC]",
+   "threads_per_core": "uint16",
+   "time_limit": "uint32",
+   "time_limit_str": "string",
+   "time_min": "uint16",
+   "tres_alloc_str": "string",
+   "tres_bind": "string",
+   "tres_freq": "string",
+   "tres_per_job": "string",
+   "tres_per_node": "string",
+   "tres_per_socket": "string",
+   "tres_per_task": "string",
+   "tres_req_str": "string",
+   "user_id": "uint32",
+   "wait4switch": "uint32",
+   "wckey": "string"
+  },
+  "row_groups_head": [
+   {
+    "rg": 0,
+    "rows": 139165,
+    "bytes": 41067126
+   }
+  ],
+  "node_stats_available": false,
+  "range_requests": 1,
+  "bytes_read": 65536
+ }
+]

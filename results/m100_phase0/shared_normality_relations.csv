@@ -1,0 +1,129 @@
+node,relation,x,y,slope,unit,pearson_r,n
+2,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.16608795886399613,degC/W,0.7470709346220971,51859
+2,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.04306816036574313,degC/W,0.6672011139287862,51859
+2,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.4868327140831227,degC/W,0.07602147264868099,51859
+2,Power->Cooling,total_power,derived:fan_rpm_mean,0.37049900427022664,RPM/W,0.39732351201230776,51859
+2,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.0116503589997421,degC/RPM,0.11068954235721601,51859
+2,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.0881216935061255,degC/degC,0.8609205601688457,51859
+2,Inlet->Cooling,ambient,derived:fan_rpm_mean,1.1412937168468513,RPM/degC,0.09504204085860055,51859
+2,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.838865496715078,W/W,0.7537488637072233,51859
+3,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.1560724141979283,degC/W,0.6013558168545718,15197
+3,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.037068795341368185,degC/W,0.5244849103644242,15197
+3,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.8076681050929997,degC/W,0.12743981639669125,15197
+3,Power->Cooling,total_power,derived:fan_rpm_mean,-0.0502297818501567,RPM/W,-0.05907962515617203,15197
+3,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.040412850667459185,degC/RPM,0.34887616754408984,15197
+3,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,0.993100852683811,degC/degC,0.915147145023082,15197
+3,Inlet->Cooling,ambient,derived:fan_rpm_mean,4.739944085229846,RPM/degC,0.5059632529820697,15197
+3,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.8712426092326796,W/W,0.894099794963551,15197
+4,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.1522368640464449,degC/W,0.7272927022865349,28386
+4,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.03875081165451598,degC/W,0.8630031201306232,28386
+4,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,1.0101196105456807,degC/W,0.44823730485416013,28386
+4,Power->Cooling,total_power,derived:fan_rpm_mean,0.052338674305987744,RPM/W,0.15545204527044632,28386
+4,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.04264283022253507,degC/RPM,0.2791295494455486,28386
+4,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.1826511133046402,degC/degC,0.8489362073239929,28386
+4,Inlet->Cooling,ambient,derived:fan_rpm_mean,2.330460074820178,RPM/degC,0.2555643581374931,28386
+4,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.40819159581653564,W/W,0.36406972493310785,28386
+5,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.13191850298968177,degC/W,0.5751484119934583,28682
+5,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.03882506594793326,degC/W,0.8274981288779768,28682
+5,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.7277075692689237,degC/W,0.33604346983340555,28682
+5,Power->Cooling,total_power,derived:fan_rpm_mean,0.032396589097132306,RPM/W,0.04877617259817757,28682
+5,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.030749398669563104,degC/RPM,0.36086181041908083,28682
+5,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.112902499368092,degC/degC,0.867299245717717,28682
+5,Inlet->Cooling,ambient,derived:fan_rpm_mean,7.734667852838139,RPM/degC,0.5136286295207815,28682
+5,PSU0<->PSU1,ps0_input_power,ps1_input_power,1.1343820643385463,W/W,0.9722938266948608,28682
+6,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.1595917835113126,degC/W,0.6474130682749657,29659
+6,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.03704421428217765,degC/W,0.7493324668347129,29659
+6,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.47831688909149284,degC/W,0.1393461670670638,29659
+6,Power->Cooling,total_power,derived:fan_rpm_mean,0.3782456407327484,RPM/W,0.37109816585556826,29659
+6,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.014207828696466565,degC/RPM,0.19202182872871215,29659
+6,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.3240681821080644,degC/degC,0.8681810989792564,29659
+6,Inlet->Cooling,ambient,derived:fan_rpm_mean,-0.45607632797736075,RPM/degC,-0.022126596665136077,29659
+6,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.7434471646431517,W/W,0.9156111457266345,29659
+7,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.1607616047299605,degC/W,0.7466346713575047,66146
+7,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,-0.0035994121582033564,degC/W,-0.0739671505091472,66146
+7,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.24580001066708917,degC/W,0.02717022034138395,66146
+7,Power->Cooling,total_power,derived:fan_rpm_mean,15.744645157914603,RPM/W,0.7566623726696292,66146
+7,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,-0.0008843234575544922,degC/RPM,-0.3047407145333245,66146
+7,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,0.5947479368894644,degC/degC,0.5672415999666316,66146
+7,Inlet->Cooling,ambient,derived:fan_rpm_mean,-8.173469997204215,RPM/degC,-0.0226215451418734,66146
+7,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.5231513065240322,W/W,0.9015330879294341,66146
+8,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.14598567865639483,degC/W,0.6541439660596411,66243
+8,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.03250717758583936,degC/W,0.521535141675573,66243
+8,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.9398162528332894,degC/W,0.14418672830458623,66243
+8,Power->Cooling,total_power,derived:fan_rpm_mean,1.9726582227413685,RPM/W,0.42802881966288403,66243
+8,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.008591602921017811,degC/RPM,0.3993881152349794,66243
+8,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.297857799368834,degC/degC,0.8402575223169592,66243
+8,Inlet->Cooling,ambient,derived:fan_rpm_mean,5.219702385028289,RPM/degC,0.07269593033253369,66243
+8,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.9164605049525688,W/W,0.9563730600165635,66243
+9,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.14020580498969254,degC/W,0.5483293969158813,67062
+9,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.04044244863047472,degC/W,0.6111850941424833,67062
+9,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.3693665429775351,degC/W,0.06631788957546546,67062
+9,Power->Cooling,total_power,derived:fan_rpm_mean,0.07126842418145736,RPM/W,0.03879405736338291,67062
+9,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.0034310578723348198,degC/RPM,0.06900834194139222,67062
+9,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.2186774694216715,degC/degC,0.8694985931336291,67062
+9,Inlet->Cooling,ambient,derived:fan_rpm_mean,3.1352900291002643,RPM/degC,0.11122035412814664,67062
+9,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.9329362617531995,W/W,0.8941229784472748,67062
+10,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.14819616459381013,degC/W,0.6815564566905309,66392
+10,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.0376090571959057,degC/W,0.6233785342038429,66392
+10,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.39756001181514294,degC/W,0.05051571564628117,66392
+10,Power->Cooling,total_power,derived:fan_rpm_mean,2.0121316159395803,RPM/W,0.4600059823018599,66392
+10,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.010149327005268056,degC/RPM,0.5063958650017629,66392
+10,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.1599664090630717,degC/degC,0.7502515098197328,66392
+10,Inlet->Cooling,ambient,derived:fan_rpm_mean,6.44808142772488,RPM/degC,0.08358706442091829,66392
+10,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.8727355940798683,W/W,0.8600209101192603,66392
+11,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.14054635776087882,degC/W,0.6640521176369029,67162
+11,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.037340780606900166,degC/W,0.5586180361491989,67162
+11,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.6579508824991863,degC/W,0.14612951600893315,67162
+11,Power->Cooling,total_power,derived:fan_rpm_mean,0.4702934703577671,RPM/W,0.23429777486563758,67162
+11,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.014833497455715258,degC/RPM,0.33008821102899044,67162
+11,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.1276517849356777,degC/degC,0.7966191471022376,67162
+11,Inlet->Cooling,ambient,derived:fan_rpm_mean,4.330754722523157,RPM/degC,0.1374842231771282,67162
+11,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.8334816621780413,W/W,0.9105374171418177,67162
+13,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.155612266447347,degC/W,0.66973926610322,66817
+13,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.05191672785389164,degC/W,0.71310549210933,66817
+13,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.01932182122245838,degC/W,0.004023358196003354,66817
+13,Power->Cooling,total_power,derived:fan_rpm_mean,0.38743722068315856,RPM/W,0.13857749136831227,66817
+13,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.0107745735159744,degC/RPM,0.3059468051993436,66817
+13,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.130161692068859,degC/degC,0.8529783483894477,66817
+13,Inlet->Cooling,ambient,derived:fan_rpm_mean,17.72111122970736,RPM/degC,0.47102346478384105,66817
+13,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.8406256368510291,W/W,0.7813111640002063,66817
+14,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.13329297889935018,degC/W,0.5700760873177525,66530
+14,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.037254382353840904,degC/W,0.46291221991136183,66530
+14,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.18931140943188643,degC/W,0.020879694844401615,66530
+14,Power->Cooling,total_power,derived:fan_rpm_mean,0.15665515690237167,RPM/W,0.06273239046820911,66530
+14,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.01003607970253887,degC/RPM,0.2730721705830144,66530
+14,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,0.9505044035506347,degC/degC,0.887066254868426,66530
+14,Inlet->Cooling,ambient,derived:fan_rpm_mean,10.364644193088948,RPM/degC,0.3555027644733954,66530
+14,PSU0<->PSU1,ps0_input_power,ps1_input_power,1.0718641233810808,W/W,0.8248789362080784,66530
+16,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.128732599628157,degC/W,0.786298813426855,65265
+16,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.04276726012630925,degC/W,0.6874001069048198,65265
+16,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.302027286693987,degC/W,0.10604136934896884,65265
+16,Power->Cooling,total_power,derived:fan_rpm_mean,-0.06035663646133997,RPM/W,-0.02474907505207393,65265
+16,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.008613845229488281,degC/RPM,0.2590968114268023,65265
+16,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.1347466056533777,degC/degC,0.7640937113277358,65265
+16,Inlet->Cooling,ambient,derived:fan_rpm_mean,23.879621003739672,RPM/degC,0.5345768636540331,65265
+16,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.5657396732433588,W/W,0.7503051839754558,65265
+17,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.11596056122616831,degC/W,0.7879069929225753,66214
+17,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.04026077722103289,degC/W,0.6522483991643545,66214
+17,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.6230196369614156,degC/W,0.17239446134127098,66214
+17,Power->Cooling,total_power,derived:fan_rpm_mean,0.0573566150436064,RPM/W,0.017226347780922448,66214
+17,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.009726112610937376,degC/RPM,0.4017276482460402,66214
+17,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.0128869532879599,degC/degC,0.7147766671302573,66214
+17,Inlet->Cooling,ambient,derived:fan_rpm_mean,42.73027819303224,RPM/degC,0.7300501281219706,66214
+17,PSU0<->PSU1,ps0_input_power,ps1_input_power,0.534679952029147,W/W,0.6431688985121204,66214
+18,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.12118816543711682,degC/W,0.7798995997696223,61192
+18,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.03968014297019753,degC/W,0.7626819585245423,61192
+18,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.9046102507127095,degC/W,0.22419683283422837,61192
+18,Power->Cooling,total_power,derived:fan_rpm_mean,0.10411636355843495,RPM/W,0.0559038299935041,61192
+18,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.01210276716524495,degC/RPM,0.3442603669697645,61192
+18,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.1641588432315355,degC/degC,0.7530039482334995,61192
+18,Inlet->Cooling,ambient,derived:fan_rpm_mean,26.843175747276938,RPM/degC,0.6104028569380247,61192
+18,PSU0<->PSU1,ps0_input_power,ps1_input_power,1.0910241320489906,W/W,0.9060254870614557,61192
+19,Power->Thermal (CPU),cpu_power,derived:cpu0_core_temp_mean,0.12743704045414495,degC/W,0.828155758914991,46566
+19,"Power->Thermal (GPU, total power as proxy)",total_power,derived:gpu_core_temp_mean,0.04076661061759459,degC/W,0.7505185654549791,46566
+19,Power->Thermal (memory),p0_mem_power,derived:dimm_temp_mean,0.7949611352697279,degC/W,0.24357999366226307,46566
+19,Power->Cooling,total_power,derived:fan_rpm_mean,0.05700575956779523,RPM/W,0.035198871231153714,46566
+19,Cooling<->Thermal (CPU),derived:fan_rpm_mean,derived:cpu0_core_temp_mean,0.009775666107299304,degC/RPM,0.2241967119857337,46566
+19,Inlet->Thermal (CPU),ambient,derived:cpu0_core_temp_mean,1.2375332266801027,degC/degC,0.7447618609192866,46566
+19,Inlet->Cooling,ambient,derived:fan_rpm_mean,17.318247728868368,RPM/degC,0.45444531289834017,46566
+19,PSU0<->PSU1,ps0_input_power,ps1_input_power,1.318627198832694,W/W,0.9503811417057716,46566

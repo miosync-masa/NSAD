@@ -1,0 +1,2 @@
+n_train=28479; one n x n float64 Gram = 6.04 GiB; StreamingKernelScorer.calibrate holds inner, inner+c, (.)**3 -> >= 18.1 GiB peak; host RAM 15 GiB
+original StreamingKernelScorer.calibrate -> MemoryError under 12 GB address-space limit after 4.8s: Unable to allocate 6.04 GiB for an array with shape (28479, 28479) and data type float64

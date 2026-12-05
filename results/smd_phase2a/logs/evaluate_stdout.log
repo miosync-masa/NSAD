@@ -1,0 +1,184 @@
+machine-1-1 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-2 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-3 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-4 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-5 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-6 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-7 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-1-8 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-1 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-2 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-3 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-4 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-5 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-6 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-7 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-8 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-2-9 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-1 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-2 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-3 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-4 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-5 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-6 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-7 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-8 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-9 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-10 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+machine-3-11 evaluated ['A0', 'A1', 'A2', 'L10', 'L25', 'L50', 'L75']
+{
+ "H1": {
+  "supported": true,
+  "all": {
+   "metric": "state2_rate_eval_normal",
+   "channel": "B_unknown",
+   "condition": "A1",
+   "group": "all",
+   "n": 28,
+   "a0_median": 0.25685260415102273,
+   "cond_median": 0.016136549023872966,
+   "delta_median": -0.2347676719293732,
+   "ci_lo": -0.4586792567259975,
+   "ci_hi": -0.10170285892829246,
+   "n_improved": 25
+  },
+  "flooded": {
+   "metric": "state2_rate_eval_normal",
+   "channel": "B_unknown",
+   "condition": "A1",
+   "group": "flooded",
+   "n": 19,
+   "a0_median": 0.420165954236862,
+   "cond_median": 0.01723067370381869,
+   "delta_median": -0.4133769172743274,
+   "ci_lo": -0.654390243902439,
+   "ci_hi": -0.24241863905325445,
+   "n_improved": 19
+  },
+  "non_flooded": {
+   "metric": "state2_rate_eval_normal",
+   "channel": "B_unknown",
+   "condition": "A1",
+   "group": "non_flooded",
+   "n": 9,
+   "a0_median": 0.01586333129957291,
+   "cond_median": 0.01053864168618267,
+   "delta_median": -0.00312256049960968,
+   "ci_lo": -0.025906735751295335,
+   "ci_hi": 0.00035354428142124776,
+   "n_improved": 6
+  }
+ },
+ "H2": {
+  "supported": false,
+  "auroc_A": {
+   "metric": "auroc",
+   "channel": "A_binary",
+   "condition": "A1",
+   "group": "all",
+   "n": 28,
+   "a0_median": 0.7608950862175178,
+   "cond_median": 0.7815800697486933,
+   "delta_median": -0.009787290079049049,
+   "ci_lo": -0.04737700277766321,
+   "ci_hi": 0.024651575276575355,
+   "n_improved": 11
+  },
+  "auroc_B": {
+   "metric": "auroc",
+   "channel": "B_unknown",
+   "condition": "A1",
+   "group": "all",
+   "n": 28,
+   "a0_median": 0.8476879170602992,
+   "cond_median": 0.8841717085104739,
+   "delta_median": 0.022988623921903817,
+   "ci_lo": 0.006271357769072949,
+   "ci_hi": 0.03906748918192271,
+   "n_improved": 20
+  },
+  "events_C_A0": 312,
+  "events_C_A1": 318,
+  "newly_undetected_C": 2,
+  "newly_detected_C": 8
+ },
+ "H3": {
+  "supported": true,
+  "all": {
+   "metric": "state2_rate_eval_normal",
+   "channel": "B_unknown",
+   "condition": "A2",
+   "group": "all",
+   "n": 28,
+   "a0_median": 0.25685260415102273,
+   "cond_median": 0.022107114747918325,
+   "delta_median": -0.21748327845815,
+   "ci_lo": -0.42755282978324566,
+   "ci_hi": -0.07292508113005887,
+   "n_improved": 24
+  },
+  "flooded": {
+   "metric": "state2_rate_eval_normal",
+   "channel": "B_unknown",
+   "condition": "A2",
+   "group": "flooded",
+   "n": 19,
+   "a0_median": 0.420165954236862,
+   "cond_median": 0.0237462896422434,
+   "delta_median": -0.4096052300729193,
+   "ci_lo": -0.6382926829268293,
+   "ci_hi": -0.22928127772848272,
+   "n_improved": 19
+  }
+ },
+ "H5": {
+  "state2_eval_normal": {
+   "A0": 0.7258576874205845,
+   "A1": 0.01318297331639136,
+   "A2": 0.018900889453621346
+  },
+  "events": [
+   {
+    "event_index": 0,
+    "start": 2734,
+    "length": 786,
+    "A0_margin_median": 4457.17181435194,
+    "A0_C_state_nonzero_detected": true,
+    "A1_margin_median": 205.36774212893556,
+    "A1_C_state_nonzero_detected": true,
+    "A2_margin_median": 112.37955022974373,
+    "A2_C_state_nonzero_detected": true
+   },
+   {
+    "event_index": 1,
+    "start": 4474,
+    "length": 76,
+    "A0_margin_median": 4880.449961969345,
+    "A0_C_state_nonzero_detected": true,
+    "A1_margin_median": -0.8933975900865525,
+    "A1_C_state_nonzero_detected": true,
+    "A2_margin_median": -0.5116378105187391,
+    "A2_C_state_nonzero_detected": true
+   },
+   {
+    "event_index": 2,
+    "start": 6013,
+    "length": 3,
+    "A0_margin_median": 4604.606332193218,
+    "A0_C_state_nonzero_detected": true,
+    "A1_margin_median": 6.810923224278121,
+    "A1_C_state_nonzero_detected": true,
+    "A2_margin_median": 6.216312630194706,
+    "A2_C_state_nonzero_detected": true
+   },
+   {
+    "event_index": 3,
+    "start": 10963,
+    "length": 6,
+    "A0_margin_median": 4505.316223156067,
+    "A0_C_state_nonzero_detected": true,
+    "A1_margin_median": 2.8754695122933285,
+    "A1_C_state_nonzero_detected": true,
+    "A2_margin_median": 4.918765381723101,
+    "A2_C_state_nonzero_detected": true
+ 

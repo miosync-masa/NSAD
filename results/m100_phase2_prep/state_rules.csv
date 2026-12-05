@@ -1,0 +1,11 @@
+priority,state,rule,inputs
+1,monitoring_unavailable,"row_state in {row_absent, all_features_nan}",missingness
+2,power_off,all 8 fans have window min < 100 RPM (power_off_like),IPMI fans
+3,job_info_unavailable,window outside PM100 coverage (no job information; NOT idle),coverage
+4,job_start,"a PM100 job on this node starts in [t, t+15min) (includes jobs that also end in the window)",PM100 start (online)
+5,job_completion,"a PM100 job on this node ends in [t, t+15min) and none starts",PM100 end (online at tau)
+6,sustained_workload,"a single PM100 job covers >= 99% of the window, no start/end inside",PM100 overlap (online)
+7,partial_job_overlap,PM100 job overlap > 0 but < 99% without a start/end inside (should not occur; diagnostic),PM100 overlap
+8,post_job_thermal_recovery,no PM100 job overlap and last PM100 job end on this node <= 1 windows (15 min) before window start (fast-recovery horizon from job_end_recovery_profile: median CPU and GPU temp excess <= 25% of last in-job excess),"PM100 end (online) + recovery horizon (descriptive, whole-period)"
+9,idle,"no PM100 job, beyond recovery horizon, total_power_avg < 440 W",PM100 + IPMI total_power
+10,unattributed_load_no_pm100_job,"no PM100 job, beyond recovery horizon, total_power_avg >= 440 W (load from jobs absent from PM100, e.g. non-exclusive jobs; see July raw job_table check)",PM100 + IPMI total_power

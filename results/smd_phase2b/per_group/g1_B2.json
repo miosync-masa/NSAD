@@ -1,0 +1,270 @@
+{
+ "K_eff": 5,
+ "bic_per_K": {
+  "1": -756320.8855119088,
+  "2": -1246349.456684103,
+  "3": -2264829.5826530573,
+  "4": -2592724.484843862,
+  "5": -2847212.463886033
+ },
+ "ll_floor": -178.6805048779966,
+ "ll_clean_iqr": 14.676265388604085,
+ "combined_tau": {
+  "0": 1.324595180232023,
+  "1": 2.273762310437024,
+  "2": 1.6537461443327082,
+  "3": 1.287101195874832,
+  "4": 2.174425810922146
+ },
+ "thresholds_per_regime": {
+  "0": {
+   "StreamingJumpScorer": 1.5156588701948142,
+   "StreamingGradualScorer": 0.011763030363180087,
+   "StreamingStructuralDriftScorer": 0.4549761281037415,
+   "StreamingReconstructionScorer": 28.230793379875454,
+   "StreamingKernelScorer": 6840.518953672101,
+   "StreamingStructuralScorer": 2.4343137917630315
+  },
+  "1": {
+   "StreamingJumpScorer": 1.1820914205685467,
+   "StreamingGradualScorer": 0.004375426650840925,
+   "StreamingStructuralDriftScorer": 0.380143466792237,
+   "StreamingReconstructionScorer": 19.092560916327976,
+   "StreamingKernelScorer": 666.4343551180757,
+   "StreamingStructuralScorer": 0.8243306866193273
+  },
+  "2": {
+   "StreamingJumpScorer": 0.9495209700640874,
+   "StreamingGradualScorer": 0.011320816024516336,
+   "StreamingStructuralDriftScorer": 0.7613622050479453,
+   "StreamingReconstructionScorer": 25.35690772382102,
+   "StreamingKernelScorer": 1051.5050580071827,
+   "StreamingStructuralScorer": 0.8243306866193273
+  },
+  "3": {
+   "StreamingJumpScorer": 1.0488897228169998,
+   "StreamingGradualScorer": 0.016971183987091937,
+   "StreamingStructuralDriftScorer": 0.7890206119686135,
+   "StreamingReconstructionScorer": 22.59837078607648,
+   "StreamingKernelScorer": 1518.4935439952746,
+   "StreamingStructuralScorer": 0.8243306866193273
+  },
+  "4": {
+   "StreamingJumpScorer": 0.9455955051544686,
+   "StreamingGradualScorer": 0.017461509623683365,
+   "StreamingStructuralDriftScorer": 0.5814154308650528,
+   "StreamingReconstructionScorer": 58.33228505019608,
+   "StreamingKernelScorer": 264.61473805362317,
+   "StreamingStructuralScorer": 3.615527318647576
+  }
+ },
+ "cal_clean_frames": 23700,
+ "floor_dims": 38,
+ "gmm_weights": [
+  0.12092819251143576,
+  0.12763713080168773,
+  0.4698906532032815,
+  0.13417589563539412,
+  0.14736812784820089
+ ],
+ "group": 1,
+ "condition": "B2",
+ "machines": [
+  "machine-1-1",
+  "machine-1-2",
+  "machine-1-3",
+  "machine-1-4",
+  "machine-1-5",
+  "machine-1-6",
+  "machine-1-7",
+  "machine-1-8"
+ ],
+ "pieces": [
+  [
+   "machine-1-1",
+   "train",
+   0,
+   1000
+  ],
+  [
+   "machine-1-1",
+   "train",
+   27000,
+   28479
+  ],
+  [
+   "machine-1-1",
+   "test",
+   7000,
+   7484
+  ],
+  [
+   "machine-1-2",
+   "train",
+   5000,
+   6000
+  ],
+  [
+   "machine-1-2",
+   "train",
+   11000,
+   11779
+  ],
+  [
+   "machine-1-2",
+   "train",
+   14000,
+   15000
+  ],
+  [
+   "machine-1-2",
+   "test",
+   5591,
+   5775
+  ],
+  [
+   "machine-1-3",
+   "train",
+   1000,
+   2000
+  ],
+  [
+   "machine-1-3",
+   "train",
+   18000,
+   19000
+  ],
+  [
+   "machine-1-3",
+   "test",
+   19521,
+   19901
+  ],
+  [
+   "machine-1-3",
+   "test",
+   23120,
+   23703
+  ],
+  [
+   "machine-1-4",
+   "train",
+   2000,
+   3000
+  ],
+  [
+   "machine-1-4",
+   "train",
+   18000,
+   19000
+  ],
+  [
+   "machine-1-4",
+   "test",
+   17818,
+   17831
+  ],
+  [
+   "machine-1-4",
+   "test",
+   20333,
+   21283
+  ],
+  [
+   "machine-1-5",
+   "train",
+   0,
+   1000
+  ],
+  [
+   "machine-1-5",
+   "test",
+   3050,
+   4000
+  ],
+  [
+   "machine-1-5",
+   "test",
+   12886,
+   13898
+  ],
+  [
+   "machine-1-6",
+   "train",
+   14000,
+   15000
+  ],
+  [
+   "machine-1-6",
+   "test",
+   758,
+   1992
+  ],
+  [
+   "machine-1-6",
+   "test",
+   15155,
+   15297
+  ],
+  [
+   "machine-1-6",
+   "test",
+   22520,
+   23106
+  ],
+  [
+   "machine-1-7",
+   "train",
+   0,
+   472
+  ],
+  [
+   "machine-1-7",
+   "train",
+   4000,
+   5000
+  ],
+  [
+   "machine-1-7",
+   "train",
+   17000,
+   18000
+  ],
+  [
+   "machine-1-7",
+   "test",
+   15370,
+   15860
+  ],
+  [
+   "machine-1-8",
+   "train",
+   7000,
+   8000
+  ],
+  [
+   "machine-1-8",
+   "train",
+   21000,
+   21127
+  ],
+  [
+   "machine-1-8",
+   "train",
+   22000,
+   23698
+  ],
+  [
+   "machine-1-8",
+   "test",
+   8420,
+   8557
+  ]
+ ],
+ "n_ref_frames": 23700,
+ "n_blocks": 30,
+ "model_sha256": "99febd40c41e301415fbd649f4bfb9bb8a801d00af1bec93b3d22ab7353ad8af",
+ "model_bytes": 7427203,
+ "model_fingerprint": "559e3ac073ace371fdd9912e9dde298a1900609962fe9468618ca3806b4e7152",
+ "implementation": "BlockNSAD (Phase 2A path)"
+}

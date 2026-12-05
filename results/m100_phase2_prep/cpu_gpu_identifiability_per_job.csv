@@ -1,0 +1,4 @@
+gpu_alloc,cpu_active_only,cpu_and_gpu_active,gpu_active_only,neither,All
+gpus_allocated,228,2492,1239,692,4651
+no_gpus_allocated,123,331,4,14,472
+All,351,2823,1243,706,5123

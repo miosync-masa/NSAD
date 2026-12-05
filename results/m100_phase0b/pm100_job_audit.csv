@@ -1,0 +1,36 @@
+column,dtype,non_null_fraction,n_unique,example,documented_meaning,role_category
+cores_alloc_layout,str,1.0,56157,"{687: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, ...","not in M100 job_table.md (M100 has cpus_alloc_layout ""Map: list of cpu allocated per node""); observed: dict-like string {node_id: [core indices]}",node allocation (per-node core map)
+cores_allocated,str,1.0,51882,"{687: 128, 688: 128, 681: 128, 682: 128, 680: 128, 685: 1...","not in M100 job_table.md (M100 has cpus_allocated ""Map: number of cpu allocated per node""); observed: dict-like string {node_id: n_cores}",node allocation (per-node core count)
+cores_per_task,int64,1.0,51,4,"not in M100 job_table.md (M100 has cpus_per_task ""Number of processors required for each task"")",resource request
+derived_ec,str,1.0,125,1:0,M100 job_table.md: Highest exit code of all job steps [string],job outcome
+eligible_time,"datetime64[us, UTC]",1.0,137909,2020-05-31 22:41:38+00:00,M100 job_table.md: Time job is eligible for running [timestamp],time
+end_time,"datetime64[us, UTC]",1.0,167969,2020-05-31 22:56:20+00:00,"M100 job_table.md: Time of termination, actual or expected [timestamp]",time
+group_id,int64,1.0,5,(anonymized integer; not shown),M100 job_table.md: Group job submitted as [int],identifier (anonymized group)
+job_id,int64,1.0,231238,(anonymized integer; not shown),M100 job_table.md: Job ID (anonymized) [int],identifier (anonymized)
+job_state,str,1.0,6,CANCELLED,"M100 job_table.md: State of the job, see enum job_states for possible values [string]",job outcome
+nodes,ndarray,1.0,42234,"list(len=16): [680, 681, 682, 683, 684]...",M100 job_table.md: List of nodes allocated to job [string],node allocation
+num_cores_req,int64,1.0,160,256,not in M100 job_table.md; presumably renamed from num_cpus (not verified),resource request
+num_cores_alloc,int64,1.0,128,2048,not in M100 job_table.md; not documented here,resource allocation
+num_nodes_req,int64,1.0,64,16,"not in M100 job_table.md; M100 num_nodes: ""Number of nodes allocated to the job or the minimum number of nodes required by a pending job""",resource request
+num_nodes_alloc,int64,1.0,64,16,not in M100 job_table.md; observed len(nodes) == num_nodes_alloc for all rows,resource allocation
+num_tasks,float64,0.959103,99,64.0,M100 job_table.md: Number of tasks requested by a job or job step [int],resource request
+partition,str,1.0,3,1,M100 job_table.md: Name of assigned partition (anonymized) [string],categorical metadata (anonymized)
+priority,int64,1.0,65192,80615,"M100 job_table.md: Relative priority of the job, 0=held, 1=required nodes DOWN/DRAINED [int]",scheduling
+qos,str,1.0,8,1,"M100 job_table.md: Quality of Service (anonymized, categorical) [string]",categorical metadata (anonymized)
+req_nodes,str,0.113718,1006,[94],M100 job_table.md: Comma-separated list of required nodes [string],node request
+req_switch,int64,1.0,2,0,M100 job_table.md: Minimum number of switches [int],resource request
+run_time,int64,1.0,25479,881,M100 job_table.md: Job run time (seconds) [int],runtime
+shared,str,1.0,3,0,"M100 job_table.md: 1 if job can share nodes with other jobs, 0 otherwise [string]",scheduling flag
+start_time,"datetime64[us, UTC]",1.0,116803,2020-05-31 22:41:39+00:00,M100 job_table.md: Time execution begins (actual or expected) [timestamp],time
+state_reason,str,1.0,8,None,"M100 job_table.md: Reason job still pending or failed,see slurm.h:enum job_state_reason [string]",job outcome
+submit_time,"datetime64[us, UTC]",1.0,134474,2020-05-31 22:41:38+00:00,M100 job_table.md: Time of job submission [timestamp],time
+threads_per_core,float64,0.003909,3,4.0,M100 job_table.md: Threads per core required by job [int],resource request
+time_limit,int64,1.0,348,270,M100 job_table.md: Maximum run time in minutes or INFINITE [int],runtime request
+num_gpus_req,int64,1.0,69,64,not in M100 job_table.md; presumably derived from tres_* strings (not verified),resource request
+num_gpus_alloc,int64,1.0,69,64,not in M100 job_table.md; presumably derived from tres_alloc_str (not verified),resource allocation
+mem_req,int64,1.0,457,475,not in M100 job_table.md; unit not documented here,resource request
+mem_alloc,int64,1.0,445,3800,not in M100 job_table.md; unit not documented here,resource allocation
+user_id,int64,1.0,477,(anonymized integer; not shown),M100 job_table.md: User ID for a job or job step (anonymized) [int],identifier (anonymized user)
+node_power_consumption,ndarray,1.0,144390,"list(len=45): [7950, 7970, 8500, 8480, 8470]...","PM100 Zenodo: ""power consumption of the job recorded at Node level""; structure/units/sampling not documented here (PM100 GitHub unreachable). Observed: list[int32], length ~ run_time/20 s; see summary.power_structure",power time series (job level)
+mem_power_consumption,ndarray,1.0,125439,"list(len=45): [672, 720, 716, 630, 674]...","PM100 Zenodo: ""... Memory level""; structure not documented here",power time series (job level)
+cpu_power_consumption,ndarray,1.0,151863,"list(len=45): [1654, 1600, 1606, 1438, 1506]...","PM100 Zenodo: ""... CPU level""; structure not documented here",power time series (job level)

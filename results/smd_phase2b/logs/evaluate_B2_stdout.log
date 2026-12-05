@@ -1,0 +1,303 @@
+machine-1-1 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-2 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-3 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-4 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-5 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-6 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-7 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-1-8 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-1 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-2 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-3 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-4 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-5 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-6 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-7 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-8 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-2-9 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-1 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-2 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-3 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-4 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-5 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-6 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-7 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-8 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-9 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-10 evaluated ['A0', 'A1', 'A2', 'B2']
+machine-3-11 evaluated ['A0', 'A1', 'A2', 'B2']
+{
+ "H1": {
+  "B1": {
+   "decidable": false
+  },
+  "B2": {
+   "decidable": true,
+   "supported": false,
+   "criteria": {
+    "i_auroc_B": false,
+    "ii_C_lost": true,
+    "iii_unknown_far": false
+   },
+   "auroc_B": {
+    "condition": "B2",
+    "control": "A1",
+    "metric": "auroc",
+    "channel": "B_unknown",
+    "group": "all",
+    "n": 28,
+    "control_median": 0.8841717085104739,
+    "cond_median": 0.8529748074270382,
+    "delta_median": -0.028826471781947638,
+    "ci_lo": -0.058800645077137004,
+    "ci_hi": -0.00998401613819011,
+    "n_better": 8,
+    "worst_delta": -0.3001319893044829
+   },
+   "state2": {
+    "condition": "B2",
+    "control": "A1",
+    "metric": "state2_rate_eval_normal",
+    "channel": "B_unknown",
+    "group": "all",
+    "n": 28,
+    "control_median": 0.016136549023872966,
+    "cond_median": 0.030681306313857265,
+    "delta_median": 0.011934670059670057,
+    "ci_lo": -0.003129117941288075,
+    "ci_hi": 0.03717347962103798,
+    "n_better": 11,
+    "worst_delta": 0.2412398921832884
+   },
+   "C_lost": 2,
+   "C_gained": 4,
+   "flooded_machines": {
+    "condition": 10,
+    "control": 2
+   },
+   "channel_A_auroc": {
+    "row": {
+     "condition": "B2",
+     "control": "A1",
+     "metric": "auroc",
+     "channel": "A_binary",
+     "group": "all",
+     "n": 28,
+     "control_median": 0.7815800697486933,
+     "cond_median": 0.7728995744770233,
+     "delta_median": 0.0014720506800120492,
+     "ci_lo": -0.05907627669949994,
+     "ci_hi": 0.05663394617620455,
+     "n_better": 14,
+     "worst_delta": -0.23082648046102283
+    },
+    "meets_minus_0_02": false
+   },
+   "events_C": {
+    "condition": 320,
+    "control": 318
+   }
+  }
+ },
+ "H2": {
+  "decidable": false
+ },
+ "secondary": {
+  "B2_vs_A2": {
+   "decidable": true,
+   "supported": false,
+   "criteria": {
+    "i_auroc_B": false,
+    "ii_C_lost": true,
+    "iii_unknown_far": false
+   },
+   "auroc_B": {
+    "condition": "B2",
+    "control": "A2",
+    "metric": "auroc",
+    "channel": "B_unknown",
+    "group": "all",
+    "n": 28,
+    "control_median": 0.8772258234070869,
+    "cond_median": 0.8529748074270382,
+    "delta_median": -0.020159060460615608,
+    "ci_lo": -0.03870224196459643,
+    "ci_hi": -0.0027621715248985147,
+    "n_better": 7,
+    "worst_delta": -0.3278903303628975
+   },
+   "state2": {
+    "condition": "B2",
+    "control": "A2",
+    "metric": "state2_rate_eval_normal",
+    "channel": "B_unknown",
+    "group": "all",
+    "n": 28,
+    "control_median": 0.022107114747918325,
+    "cond_median": 0.030681306313857265,
+    "delta_median": 0.004834050864967358,
+    "ci_lo": -0.009819494584837546,
+    "ci_hi": 0.028868312081295568,
+    "n_better": 12,
+    "worst_delta": 0.24285714285714285
+   },
+   "C_lost": 3,
+   "C_gained": 7,
+   "flooded_machines": {
+    "condition": 10,
+    "control": 5
+   },
+   "channel_A_auroc": {
+    "row": {
+     "condition": "B2",
+     "control": "A2",
+     "metric": "auroc",
+     "channel": "A_binary",
+     "group": "all",
+     "n": 28,
+     "control_median": 0.8337169425342941,
+     "cond_median": 0.7728995744770233,
+     "delta_median": -0.03476867158039498,
+     "ci_lo": -0.09250861598716836,
+     "ci_hi": 0.039037780956452495,
+     "n_better": 12,
+     "worst_delta": -0.2965345941440032
+    },
+    "meets_minus_0_02": false
+   },
+   "events_C": {
+    "condition": 320,
+    "control": 316
+   }
+  },
+  "B1_vs_A2": {
+   "decidable": false
+  }
+ },
+ "H3": {
+  "B2": {
+   "observed": true,
+   "n_harmed": 15,
+   "harmed": [
+    {
+     "machine": "machine-1-7",
+     "reasons": [
+      "aurocB -0.080",
+      "C lost 1"
+     ]
+    },
+    {
+     "machine": "machine-1-8",
+     "reasons": [
+      "aurocB -0.300"
+     ]
+    },
+    {
+     "machine": "machine-2-4",
+     "reasons": [
+      "aurocB -0.171"
+     ]
+    },
+    {
+     "machine": "machine-2-6",
+     "reasons": [
+      "aurocB -0.085"
+     ]
+    },
+    {
+     "machine": "machine-2-8",
+     "reasons": [
+      "state2 +0.147"
+     ]
+    },
+    {
+     "machine": "machine-2-9",
+     "reasons": [
+      "state2 +0.073"
+     ]
+    },
+    {
+     "machine": "machine-3-1",
+     "reasons": [
+      "aurocB -0.110"
+     ]
+    },
+    {
+     "machine": "machine-3-10",
+     "reasons": [
+      "state2 +0.129",
+      "aurocB -0.059",
+      "C lost 1"
+     ]
+    },
+    {
+     "machine": "machine-3-11",
+     "reasons": [
+      "state2 +0.215",
+      "aurocB -0.051"
+     ]
+    },
+    {
+     "machine": "machine-3-2",
+     "reasons": [
+      "aurocB -0.184"
+     ]
+    },
+    {
+     "machine": "machine-3-4",
+     "reasons": [
+      "aurocB -0.142"
+     ]
+    },
+    {
+     "machine": "machine-3-5",
+     "reasons": [
+      "state2 +0.241"
+     ]
+    },
+    {
+     "machine": "machine-3-7",
+     "reasons": [
+      "state2 +0.140"
+     ]
+    },
+    {
+     "machine": "machine-3-8",
+     "reasons": [
+      "aurocB -0.079"
+     ]
+    },
+    {
+     "machine": "machine-3-9",
+     "reasons": [
+      "aurocB -0.059"
+     ]
+    }
+   ],
+   "worst_state2_increase": {
+    "machine": "machine-3-5",
+    "delta": 0.2412398921832884
+   },
+   "worst_aurocB_drop": {
+    "machine": "machine-1-8",
+    "delta": -0.3001319893044829
+   }
+  }
+ },
+ "H4_flags": {
+  "B2": {
+   "flag_a_lost": 8,
+   "flag_b_margin": 27,
+   "flag_c_state2_to_0": 14,
+   "flag_d_occupancy": 55,
+   "absorption_flag": 73
+  }
+ },
+ "B3": {
+  "B2": {
+   "not_admitted_median": 0.07602442006821211,
+   "shared_state2_median": 0.030681306313857265,
+   "machines_not_admitted_ge5pct": 16
+  }
+ }
+}

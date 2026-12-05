@@ -1,0 +1,40 @@
+node 2 done 20s
+node 3 done 23s
+node 4 done 25s
+node 5 done 27s
+node 6 done 29s
+node 7 done 41s
+node 8 done 53s
+node 9 done 64s
+node 10 done 78s
+node 11 done 89s
+node 13 done 102s
+node 14 done 114s
+node 16 done 125s
+node 17 done 136s
+node 18 done 146s
+node 19 done 156s
+                episodes  episodes_shared   hours  hours_shared
+subsystem                                                      
+CPU Power            250            161.0  1177.2         631.8
+CPU Thermal          182            152.0   717.8         665.0
+Cooling              115             79.0  5861.0         217.0
+GPU Thermal          236            152.0   712.2         457.0
+Memory Power         142            144.0   286.2         279.5
+Memory Thermal       139            244.0  1504.0        1541.2
+Node Power           138            146.0   507.5         380.5
+PCIe Thermal         199            234.0   744.8         918.0
+PSU                  186            134.0  1259.2         438.5
+Relational           156             84.0   596.5         273.5
+
+         subsystem  K  episodes  episodes_shared   hours  hours_shared  depth_max  depth_shared
+50       CPU Power  5        19              1.0   63.25          3.75       7.92         91.67
+51     CPU Thermal  5         1             14.0    3.50         49.00     107.84         24.82
+52         Cooling  5         2             22.0    3.00         33.00     202.48          8.46
+53     GPU Thermal  5         8              8.0   14.25         14.50      65.76         30.44
+54    Memory Power  4        10              5.0   15.75          8.50       2.86         97.35
+55  Memory Thermal  5         7              3.0  123.75         80.00       6.29         12.10
+56      Node Power  4         8             14.0   14.25         22.00      12.06          5.09
+57    PCIe Thermal  5        14              9.0  118.75        101.25     156.11         34.11
+58             PSU  5        14              9.0   52.00         26.50     105.41         26.97
+59      Relational  5         3              2.0    4.25          3.25      77.72         23.49

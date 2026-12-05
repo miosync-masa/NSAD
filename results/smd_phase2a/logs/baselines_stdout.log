@@ -1,0 +1,45 @@
+machine-1-5 baselines done
+machine-1-3 baselines done
+machine-1-1 baselines done
+machine-1-7 baselines done
+machine-1-8 baselines done
+machine-1-6 baselines done
+machine-1-2 baselines done
+machine-1-4 baselines done
+machine-2-5 baselines done
+machine-2-3 baselines done
+machine-2-7 baselines done
+machine-2-1 baselines done
+machine-2-8 baselines done
+machine-2-4 baselines done
+machine-2-6 baselines done
+machine-2-2 baselines done
+machine-2-9 baselines done
+machine-3-2 baselines done
+machine-3-4 baselines done
+machine-3-6 baselines done
+machine-3-1 baselines done
+machine-3-3 baselines done
+machine-3-5 baselines done
+machine-3-7 baselines done
+machine-3-10 baselines done
+machine-3-8 baselines done
+machine-3-11 baselines done
+machine-3-9 baselines done
+                               auroc_median  auprc_median  f1_median    fa_median  events_detected  eqfar1_event_det_median
+method              condition                                                                                              
+gmm_likelihood_only A0             0.847688      0.518144   0.288422  3194.660289              319                 0.798077
+                    A1             0.884172      0.705211   0.620625   245.448706              320                 1.000000
+                    A2             0.877226      0.681191   0.561362   320.571125              321                 1.000000
+hotelling_t2        A0             0.828140      0.520223   0.371753   460.520816              314                 0.900000
+                    A1             0.848639      0.618454   0.445198   152.925894              317                 1.000000
+                    A2             0.852155      0.617726   0.438762   176.383008              316                 0.983333
+isolation_forest    A0             0.779060      0.461897   0.332787   275.231651              213                 0.708333
+                    A1             0.800398      0.468135   0.350348   140.823067              198                 0.759615
+                    A2             0.808410      0.490762   0.337147   105.370531              199                 0.800000
+pca_spe             A0             0.844054      0.557150   0.289267  1875.772131              309                 0.873077
+                    A1             0.859798      0.601648   0.511398   152.560120              306                 0.951190
+                    A2             0.854989      0.609099   0.536165   188.022966              305                 1.000000
+robust_z            A0             0.762302      0.441065   0.297982   196.156725              264                 0.839744
+                    A1             0.779748      0.420321   0.279494   138.083859              273                 0.883333
+                    A2             0.779207      0.457657   0.271726   137.717340              272                 0.883333
