@@ -1,0 +1,110 @@
+M1-I/all unknown_T1 mean=0.0848 worst=0.7491 auroc_med=0.589 56s
+M1-A/compact unknown_T1 mean=0.0056 worst=0.0246 auroc_med=0.559 59s
+M1-B/compact unknown_T1 mean=0.0045 worst=0.0216 auroc_med=0.542 63s
+M1-C1/compact unknown_T1 mean=0.0055 worst=0.0290 auroc_med=0.588 66s
+M1-C2/compact unknown_T1 mean=0.0046 worst=0.0210 auroc_med=0.570 72s
+M1-A/matched unknown_T1 mean=0.0058 worst=0.0344 auroc_med=0.543 152s
+M1-B/matched unknown_T1 mean=0.0051 worst=0.0235 auroc_med=0.567 219s
+M1-C1/matched unknown_T1 mean=0.0051 worst=0.0203 auroc_med=0.635 243s
+M1-C2/matched unknown_T1 mean=0.0055 worst=0.0261 auroc_med=0.580 335s
+  condition   budget  unknown_T1_mean  unknown_T1_worst  unknown_T0_mean  fa_episodes  evaluable_rate  nodes_over_tolerated   auroc   auprc      f1  events  detected  occupancy  nodes
+0      M1-A  compact           0.0056            0.0246           0.0892          181          0.9677                     0  0.5590  0.0149  0.0389      57        18     0.0022     16
+1      M1-A  matched           0.0058            0.0344           0.0318          258          0.9677                     0  0.5425  0.0150  0.0009      57        12     0.0027     16
+2      M1-B  compact           0.0045            0.0216           0.0672          182          0.9677                     0  0.5423  0.0188  0.0326      57        16     0.0023     16
+3      M1-B  matched           0.0051            0.0235           0.0202          206          0.9677                     0  0.5670  0.0166  0.0239      57        15     0.0029     16
+4     M1-C1  compact           0.0055            0.0290           0.0153          266          0.9677                     0  0.5882  0.0061  0.0000      57         3     0.0038     16
+5     M1-C1  matched           0.0051            0.0203           0.0142          236          0.9677                     0  0.6348  0.0071  0.0000      57         3     0.0043     16
+6     M1-C2  compact           0.0046            0.0210           0.1307          145          0.9677                     0  0.5702  0.0144  0.0416      57        13     0.0018     16
+7     M1-C2  matched           0.0055            0.0261           0.0368          226          0.9677                     0  0.5803  0.0178  0.0226      57        14     0.0035     16
+8      M1-I      all           0.0848            0.7491           0.3606         1925          0.9677                     2  0.5890  0.0201  0.0074      57        18     0.0146     16
+{
+ "M1-A/compact": {
+  "nodes": 15,
+  "mean_diff": -0.0791901815882121,
+  "median_diff": -0.0026497991281306094,
+  "ci_lo": -0.19588947442369287,
+  "ci_hi": -0.002632708653240124,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.02458023195430154
+ },
+ "M1-B/compact": {
+  "nodes": 15,
+  "mean_diff": -0.08027358219231308,
+  "median_diff": -0.0031053145239996445,
+  "ci_lo": -0.19680285458634575,
+  "ci_hi": -0.0044535262746541425,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.021637528128786568
+ },
+ "M1-C1/compact": {
+  "nodes": 15,
+  "mean_diff": -0.07935642869267699,
+  "median_diff": -0.003726377428799574,
+  "ci_lo": -0.19583111092531544,
+  "ci_hi": -0.0032350370223309137,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.028994287692574
+ },
+ "M1-C2/compact": {
+  "nodes": 15,
+  "mean_diff": -0.08025941536218271,
+  "median_diff": -0.004524886877828054,
+  "ci_lo": -0.1970215858857437,
+  "ci_hi": -0.004478751191549407,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.021031677341180544
+ },
+ "M1-A/matched": {
+  "nodes": 15,
+  "mean_diff": -0.07897102788139024,
+  "median_diff": -0.0026497991281306094,
+  "ci_lo": -0.1959036255741628,
+  "ci_hi": -0.0024385664915863702,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.034446944781028214
+ },
+ "M1-B/matched": {
+  "nodes": 15,
+  "mean_diff": -0.07966436909216403,
+  "median_diff": -0.0026497991281306094,
+  "ci_lo": -0.19607625195170067,
+  "ci_hi": -0.00393960281169903,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.02345508049160464
+ },
+ "M1-C1/matched": {
+  "nodes": 15,
+  "mean_diff": -0.07969630858945956,
+  "median_diff": -0.0026497991281306094,
+  "ci_lo": -0.19594428378505632,
+  "ci_hi": -0.003780980638258029,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.020339276441059373
+ },
+ "M1-C2/matched": {
+  "nodes": 15,
+  "mean_diff": -0.07931103285847592,
+  "median_diff": -0.0026497991281306094,
+  "ci_lo": -0.1961329584782846,
+  "ci_hi": -0.003628865848152676,
+  "margin": 0.01,
+  "non_inferior": true,
+  "worst_node": 4,
+  "worst_diff": 0.02605158386705903
+ }
+}
+total 335s

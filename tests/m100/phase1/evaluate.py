@@ -128,7 +128,11 @@ def secondary(F: pd.DataFrame, strata: pd.DataFrame) -> pd.DataFrame:
 
 
 def paired_bootstrap(A: pd.DataFrame, B: pd.DataFrame, col='unknown_rate_T1') -> dict:
-    """Node-paired difference (A - B) with a block bootstrap over nodes and time blocks."""
+    """Node-paired difference (A - B), resampling NODES only (between-node variation).
+
+    This is the secondary scheme; the pre-registered one is `block_bootstrap`, which also
+    resamples calendar blocks jointly across nodes so that autocorrelation and variation common
+    to all nodes at the same time are respected."""
     rng = np.random.default_rng(dp.SEED_BLOCKS)
     a = A.set_index('node')[col].dropna()
     b = B.set_index('node')[col].dropna()
@@ -140,6 +144,82 @@ def paired_bootstrap(A: pd.DataFrame, B: pd.DataFrame, col='unknown_rate_T1') ->
                 ci_lo=float(lo), ci_hi=float(hi), margin=MARGIN,
                 non_inferior=bool(hi < MARGIN), worst_node=int(nodes[int(np.argmax(d))]),
                 worst_diff=float(d.max()))
+
+
+def block_bootstrap(FA: pd.DataFrame, FB: pd.DataFrame, flag='unknown_T1') -> dict:
+    """Pre-registered scheme (plan §14.4): node-paired difference of the normal-candidate alarm
+    rate, resampling 4-day calendar blocks JOINTLY across nodes (common cross-node variation and
+    autocorrelation) and then nodes with replacement."""
+    def tab(F):
+        g = F[F.nc.values.astype(bool)].copy()
+        g['blk'] = (g.timestamp.astype('int64') // (900 * 10 ** 9) // BLOCK_H).astype(int)
+        return g.groupby(['node', 'blk'])[flag].agg(['sum', 'count'])
+    a, b = tab(FA), tab(FB)
+    nodes = sorted(set(a.index.get_level_values(0)) & set(b.index.get_level_values(0)))
+    blocks = sorted(set(a.index.get_level_values(1)) | set(b.index.get_level_values(1)))
+    rng = np.random.default_rng(dp.SEED_BLOCKS)
+    A = a.unstack(fill_value=0).reindex(index=nodes); B = b.unstack(fill_value=0).reindex(index=nodes)
+    As, An = A['sum'].reindex(columns=blocks, fill_value=0).values, A['count'].reindex(columns=blocks, fill_value=0).values
+    Bs, Bn = B['sum'].reindex(columns=blocks, fill_value=0).values, B['count'].reindex(columns=blocks, fill_value=0).values
+    obs = np.nanmean(np.where(An.sum(1) > 0, As.sum(1) / np.maximum(An.sum(1), 1), np.nan)
+                     - np.where(Bn.sum(1) > 0, Bs.sum(1) / np.maximum(Bn.sum(1), 1), np.nan))
+    boot = []
+    for _ in range(BOOT):
+        jb = rng.integers(0, len(blocks), len(blocks))
+        jn = rng.integers(0, len(nodes), len(nodes))
+        an, bn = An[np.ix_(jn, jb)], Bn[np.ix_(jn, jb)]
+        ra = an.sum(1); rb = bn.sum(1)
+        d = (np.where(ra > 0, As[np.ix_(jn, jb)].sum(1) / np.maximum(ra, 1), np.nan)
+             - np.where(rb > 0, Bs[np.ix_(jn, jb)].sum(1) / np.maximum(rb, 1), np.nan))
+        if np.isfinite(d).any():
+            boot.append(np.nanmean(d))
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return dict(scheme='block_bootstrap_nodes_and_joint_time_blocks', nodes=len(nodes),
+                blocks=len(blocks), resamples=len(boot), mean_diff=float(obs),
+                ci_lo=float(lo), ci_hi=float(hi), margin=MARGIN, non_inferior=bool(hi < MARGIN))
+
+
+def strata(D: dict) -> pd.DataFrame:
+    """Label-episode strata (plan §14.2) for the evaluation period."""
+    idx = D[2].index
+    crit = pd.DataFrame({n: (D[n].label.reindex(idx) == 2).astype(float) for n in dp.NODES}).sum(axis=1)
+    rows = []
+    for n in dp.NODES:
+        d = D[n]
+        ev = d.period.values == 'eval'
+        y = (d.label.values[ev] == 2)
+        t = d.index[ev]
+        for k, (a, b) in enumerate(episodes_of(y)):
+            w = slice(a, b)
+            rows.append(dict(node=n, episode=k, start=t[a], end=t[b - 1], frames=b - a,
+                             hours=(b - a) * .25,
+                             rack_wide=bool(crit.reindex(t[w]).max() >= 8),
+                             power_off=bool(d.power_off_like.values[ev][w].any()),
+                             missing=bool((~d.core_ok.values[ev][w]).any()),
+                             long=bool((b - a) * .25 > 24)))
+    S = pd.DataFrame(rows)
+    if len(S):
+        S['stratum'] = np.where(S.rack_wide, 'rack_wide',
+                        np.where(S.power_off, 'power_off_associated',
+                         np.where(S.missing, 'missingness_associated',
+                          np.where(S.long, 'long_critical', 'isolated'))))
+    return S
+
+
+def stratified(F: pd.DataFrame, S: pd.DataFrame) -> pd.DataFrame:
+    """Event-level detection by stratum (never counting an unscorable frame as a negative)."""
+    rows = []
+    for _, e in S.iterrows():
+        g = F[(F.node == e.node) & (F.timestamp >= e.start) & (F.timestamp <= e.end)]
+        sc = g[g.core_ok.values.astype(bool)]
+        det = bool(sc.unknown_T1.any()) if len(sc) else None
+        first = sc[sc.unknown_T1.values.astype(bool)].timestamp.min() if det else pd.NaT
+        rows.append(dict(node=e.node, episode=e.episode, stratum=e.stratum, hours=e.hours,
+                         frames=e.frames, evaluable_frames=len(sc),
+                         evaluable_rate=len(sc) / max(e.frames, 1),
+                         detected=det,
+                         delay_min=((first - e.start).total_seconds() / 60) if det else np.nan))
+    return pd.DataFrame(rows)
 
 
 def main():
@@ -167,8 +247,22 @@ def main():
     for cond, bud in RUNS:
         if cond == 'M1-I':
             continue
-        comp[f'{cond}/{bud}'] = paired_bootstrap(P[(P.condition == cond) & (P.budget == bud)], base)
+        comp[f'{cond}/{bud}'] = dict(
+            primary_block_bootstrap=block_bootstrap(frames[(cond, bud)], frames[('M1-I', 'all')]),
+            secondary_node_bootstrap=paired_bootstrap(
+                P[(P.condition == cond) & (P.budget == bud)], base))
     (dp.RES / 'non_inferiority.json').write_text(json.dumps(comp, indent=1))
+    S = strata(D)
+    S.to_csv(dp.RES / 'label_episode_strata.csv', index=False)
+    st = []
+    for (cond, bud), F in frames.items():
+        st.append(stratified(F, S).assign(condition=cond, budget=bud))
+    ST = pd.concat(st, ignore_index=True)
+    ST.to_csv(dp.RES / 'label_metrics_stratified.csv', index=False)
+    print(ST.groupby(['condition', 'budget', 'stratum']).agg(
+        episodes=('episode', 'size'), detected=('detected', 'sum'),
+        evaluable_rate=('evaluable_rate', 'mean'),
+        delay_median_min=('delay_min', 'median')).round(3).to_string(), flush=True)
     agg = P.groupby(['condition', 'budget']).agg(
         unknown_T1_mean=('unknown_rate_T1', 'mean'), unknown_T1_worst=('unknown_rate_T1', 'max'),
         unknown_T0_mean=('unknown_rate_T0', 'mean'),
