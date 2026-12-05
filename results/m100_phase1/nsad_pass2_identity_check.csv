@@ -1,0 +1,6 @@
+condition,status,detail
+M1-I,missing,pass1=False pass2=False
+M1-A,missing,pass1=True pass2=False
+M1-B,missing,pass1=True pass2=False
+M1-C1,missing,pass1=False pass2=False
+M1-C2,missing,pass1=True pass2=False
