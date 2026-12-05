@@ -436,22 +436,203 @@ An episode is a run of frames in which at least 8 of the 16 nodes are simultaneo
 - In the evaluation period the single power-off episode involves all 16 nodes (2022-07-04 17:45 to 2022-07-05 06:45, 53 frames). It coincides with a 51-frame missingness episode and overlaps the 80-frame CRITICAL episode (2022-07-04 18:15 to 2022-07-05 14:00) on all 16 nodes.
 - Rack-wide simultaneity is the norm, not the exception. These are common events and are not per-node deviations.
 
-## 13. Full NSAD validation — IN PROGRESS at the time of writing
+## 13. Full NSAD validation
 
-The six-scorer validation (frozen configuration, chunked kernel, block-aware calibration, no scorer removed, no threshold optimised) on M1-I and on M1-A / M1-B / M1-C1 / M1-C2 (compact) was launched after the GMM diagnostics, as §17 orders.
+The frozen six-scorer NSAD, unchanged (`tests/smd/nsad_wrapper.FROZEN_CONFIG`, the chunked kernel,
+block-aware calibration from `BlockNSAD`), on the fixed M1 conditions. No scorer removed, no
+threshold optimised. Inference is causal and never crosses a gap or a period boundary: each maximal
+run of contiguous scorable evaluation frames is scored as its own series from a cold start.
 
-State at the time of writing (2026-12-05 13:34 UTC, `logs/nsad_M1-B.log`):
+**State of the runs.** M1-A, M1-B, M1-C1 and M1-C2 completed (199,043 frames each, K = 5 for all).
+M1-I was still fitting its 16 per-node models when this section was written and its rows are marked
+*pending* rather than filled; nothing below is an M1-I result. A second pass with `--scorers`
+(§13.3) completed for M1-B and M1-C1 and reproduced the first pass exactly — 199,043 frames, zero
+mismatches on binary, unknown, state, regime, score, log-likelihood and severity margin
+(`nsad_pass2_identity_check.csv`) — so the attribution below describes the same models.
 
-- **M1-B compact:** shared fit completed in **298 s**, K=5. Inference was still running; nodes 2–6 were done (41–47 s per node, 12,430–12,691 evaluation frames each).
-- A timing-only probe (`logs/nsad_timing.log`) logged a 4 s M1-B fit; its arguments are not recorded in the log, so it is not comparable with the 298 s fit.
-- No log or output existed yet for M1-I, M1-A, M1-C1 or M1-C2.
+Sources: `nsad_summary_<cond>.json`, `nsad_profile_<cond>.csv`, `nsad_state_summary.csv`,
+`nsad_episodes.csv`, `nsad_vs_gmm.csv`, `nsad_cost.csv`, `nsad_quadrant_counts.csv`,
+`nsad_q01_episodes.csv`, `nsad_attribution_rules.csv`, `nsad_scorer_frames.csv`,
+`nsad_scorer_episodes.csv`, `nsad_lead_matched_summary.csv`,
+`nsad_lead_matched_amplitude_split.csv`, `nsad_lead_matched_scorer_split.csv`.
 
-This section will be completed, or marked as not run with the reason, when the runs end.
+§13.2 onwards is **post-freeze and exploratory** (deviation D8). It answers no pre-registered
+hypothesis; H1–H6 are decided in §14 and are untouched by it.
 
-### 13.1 NSAD results — PLACEHOLDER (no numbers yet)
+### 13.1 What full NSAD does not add: the unknown channel is the GMM T0 channel
 
-> **To be filled in.** State occupancy, transient vs persistent behaviour, depth, recovery, and individual vs group differences per condition; fit and inference time, peak RSS (`nsad_summary_<condition>.json`, `nsad_profile_<condition>.csv`).
-> No NSAD number is reported in this document at present. Every result above is from the GMM likelihood channel only.
+On evaluation-period normal candidates, the NSAD unknown mask and the GMM T0 unknown flag agree on
+every single frame, under every completed condition:
+
+| condition | NSAD unknown rate | GMM rate @T0 | NSAD only | GMM only | Jaccard |
+|---|---|---|---|---|---|
+| M1-A | 1.84 % | 1.84 % | 0 | 0 | **1.0000** |
+| M1-B | 3.00 % | 3.00 % | 0 | 0 | **1.0000** |
+| M1-C1 | 1.08 % | 1.08 % | 0 | 0 | **1.0000** |
+| M1-C2 | 2.51 % | 2.51 % | 0 | 0 | **1.0000** |
+| M1-I | pending | pending | | | |
+
+This is expected by construction, not a finding about the data: the same calibration blocks, the
+same 0.5 in-sample percentile of the reference log-likelihood, the same seed. It is reported because
+it settles two things.
+
+1. The light GMM diagnostic of §8–§9, on which H1–H3 are decided, is a **faithful proxy** for the
+   NSAD unknown channel, not an approximation of it. The plan's §17 order — GMM first, full NSAD
+   afterwards on fixed conditions — is validated rather than assumed.
+2. Whatever full NSAD contributes over the GMM likelihood, it is **not** in the unknown channel.
+   Against T1, the primary threshold of §14, the two channels do diverge (Jaccard 0.024–0.308), but
+   only because T1 is a different threshold on the same quantity; the NSAD unknown mask is a T0
+   object.
+
+So the question "does NSAD detect better than the GMM?" has no content for this channel, and the
+rest of §13 does not ask it.
+
+### 13.2 What full NSAD does add: the scorer-only quadrant
+
+The scorer channel is read from the **native** binary, the value before
+`state = where(unknown, 2, binary)` overwrites it. Cross-tabulated against the unknown channel, in
+% of scored evaluation frames:
+
+| condition | channel | Q00 known-normal | **Q01 scorer only** | Q10 unknown only | Q11 both |
+|---|---|---|---|---|---|
+| M1-A | native T0 | 88.40 | **2.86** | 7.82 | 0.92 |
+| M1-B | native T0 | 90.31 | **2.96** | 6.06 | 0.67 |
+| M1-C1 | native T0 | 94.60 | **3.66** | 1.27 | 0.48 |
+| M1-C2 | native T0 | 85.07 | **2.36** | 10.78 | 1.79 |
+| M1-A | T1 | 96.00 | **3.23** | 0.22 | 0.55 |
+| M1-B | T1 | 96.14 | **3.20** | 0.23 | 0.43 |
+| M1-C1 | T1 | 95.43 | **3.82** | 0.43 | 0.31 |
+| M1-C2 | T1 | 95.79 | **3.57** | 0.06 | 0.58 |
+| M1-I | both | pending | pending | pending | pending |
+
+Q01 is the only quadrant the likelihood channel cannot reach at any threshold: by definition the
+frame is inside the known normal region. Its size is 2.4–3.8 % of scored frames, per-node median
+2.2–2.9 % with a worst node of 5.0–13.6 %. Under T1 it is **8.9 to 59 times** the size of the
+unknown-only quadrant, i.e. in the threshold regime §14 actually decides on, almost everything the
+instrument says that the likelihood channel does not say lives here.
+
+Episodes (maximal runs of Q01 frames, native channel, 16 nodes): 785–972 per condition, of which
+264–358 persist beyond 1 h, median 0.25–0.50 h, longest 14.75–20.50 h.
+
+**Depth is not severity margin.** `severity_margin` is a distance from the GMM likelihood floor, so
+across Q01 it is negative by construction (largest value −0.001) and carries no information about
+how far the scorer deviation went. Scorer-side depth is the ratio to each scorer's own per-regime
+threshold (§13.3); the mean number of scorers at or over that threshold in a Q01 frame is 1.47–1.52.
+
+### 13.3 What kind of information: time structure, not multivariate structure
+
+From the `--scorers` pass, which scorer carried the combined score, as a share of each quadrant:
+
+| scorer | reads | M1-B Q01 | M1-B Q11 | M1-C1 Q01 | M1-C1 Q11 |
+|---|---|---|---|---|---|
+| `StreamingStructuralScorer` | delay window 20, multivariate | 50.5 % | 6.9 % | 35.4 % | 15.8 % |
+| `StreamingGradualScorer` | causal Gaussian window, scalar mean | 31.4 % | 16.1 % | 44.8 % | 25.2 % |
+| `StreamingJumpScorer` | windows 5/20/50/200, scalar mean | 6.9 % | 15.0 % | 4.9 % | 16.9 % |
+| `StreamingReconstructionScorer` | delay window 20, multivariate | 6.7 % | 5.5 % | 10.2 % | 9.0 % |
+| `StreamingStructuralDriftScorer` | local window 200, scalar mean | 4.0 % | 19.7 % | 3.7 % | 0.6 % |
+| **`StreamingKernelScorer`** | **current frame alone** | **0.51 %** | **36.9 %** | **0.91 %** | **32.5 %** |
+
+Grouped by whether the scorer holds a time window at all:
+
+| | M1-B Q01 | M1-B Q11 | M1-C1 Q01 | M1-C1 Q11 |
+|---|---|---|---|---|
+| dynamic (5 windowed scorers) | **99.49 %** | 63.13 % | **99.09 %** | 67.51 % |
+| static (kernel, instantaneous) | **0.51 %** | 36.87 % | **0.91 %** | 32.49 % |
+
+The one scorer that reads `X[t]` alone lives almost entirely where the likelihood channel also
+fires, and is practically absent from the quadrant where the likelihood channel is silent. That is
+what one would expect of two instruments with the same argument: the GMM log-likelihood is also a
+function of the current frame alone. The scorer-only quadrant is dynamic-scorer territory.
+
+The split is robust to how attribution is defined (`nsad_attribution_rules.csv`). Under the
+argmax-ratio rule, under counting every scorer at or over its own regime threshold once each, and
+under the share of frames with at least one such scorer, the static share of Q01 is 0.33–0.97 %.
+The three rules differ only in Q11, where both classes often fire together.
+
+The **input axis does not separate**: splitting the same frames by whether the carrying scorer reads
+the scalar feature mean or the full feature buffer gives 42.3 % against 57.7 % in Q01 and 50.7 %
+against 49.3 % in Q11 for M1-B — no contrast. What distinguishes Q01 is time structure
+specifically, not multivariate-ness.
+
+Which dynamic scorer dominates does move with the input representation: from M1-B to M1-C1, gradual
+rises from 31 % to 45 % of Q01 while structural falls from 50 % to 35 %. The static/dynamic ratio
+does not move. Changing the input adapter changes which axis responds, which is what the relational
+adapter is for; it does not change that the responding axes are the time-structured ones.
+
+### 13.4 Temporal precedence: weak, and not a validity test
+
+Whether a Q01 episode is followed by an unknown state was measured with a matched, censored design
+(§13.4 of the plan's D8 entry). Every Q01 onset is paired with a Q00 anchor on the same node, in the
+same GMM regime, with the same normal-candidate status, within ±7 days, quiescent for the hour
+before it, and at least 48 h away so the two follow-up windows cannot overlap. Windows are taken in
+wall-clock time on the 15-min grid; an anchor whose window runs past the node's record or has under
+50 % scorable coverage is censored. Matching succeeds for 660–1,007 of 785–1,112 anchors; censoring
+removes 1–19 on the case side and 3–4 on the control side.
+
+Enrichment, case rate over matched-control rate:
+
+| channel | condition | 1 h | 3 h | 6 h | 12 h | 24 h | 48 h |
+|---|---|---|---|---|---|---|---|
+| native T0 | M1-A | 1.49 | 1.61 | 1.45 | 1.38 | 1.20 | 0.98 |
+| native T0 | M1-B | 1.65 | 1.69 | 1.44 | 1.34 | 1.17 | 1.01 |
+| native T0 | M1-C1 | 2.33 | 2.33 | 1.91 | 1.77 | 1.25 | 0.98 |
+| native T0 | M1-C2 | 2.29 | 2.10 | 1.90 | 1.74 | 1.36 | 1.02 |
+| T1 | M1-A | 2.43 | 2.37 | 1.40 | 1.34 | 1.09 | 0.93 |
+| T1 | M1-B | 10.53 | 3.85 | 2.10 | 1.90 | 1.42 | 0.99 |
+| T1 | M1-C1 | 2.61 | 2.30 | 1.95 | 1.76 | 1.18 | 1.01 |
+| T1 | M1-C2 | 6.77 | 4.42 | 2.20 | 1.65 | 1.29 | 1.02 |
+
+The effect is real but small and concentrated at 1–6 h; it decays monotonically and is gone at 48 h.
+The McNemar discordant ratios track it (1.98, 2.23, 1.85, 1.66, 1.46, 0.92 for M1-B native).
+
+Three things must be said against it. **It is design-dependent**: the over-matched variant, which
+takes the nearest eligible control and so lets the two windows overlap, gives enrichment below 1 at
+every horizon — the sign reverses. **Volume and precedence come from different scorers**: under T1,
+`StreamingStructuralScorer` produces 389 of 1,103 Q01 episodes with no precedence at all (1.00 at
+6 h, 0.94 at 24 h), while gradual, reconstruction and drift produce 25–186 each with 4–12×.
+**The amplitude split gives no consistent answer**: splitting by whether any §11 subsystem exceeded
+3σ, the relational conditions put nearly all the enrichment in the above-3σ episodes (M1-C1 T1:
+2.95× with, 0.72× without, at 1 h) while M1-A and M1-B at 1–3 h show it in both. An earlier reading
+of this report — that low-amplitude episodes lead by about 9 h — came from row-counted windows that
+do not measure wall-clock time across a gap, and is **withdrawn** (D8).
+
+Two earlier figures in this document's history are also withdrawn: an enrichment of 3.1× at 24 h,
+which compared an episode-level rate against a frame-level base rate, and a 1-day bootstrap block
+length (D3).
+
+**And the framing was wrong.** Asking whether the scorer channel anticipates the likelihood channel
+is asking one instrument to predict another. A scorer that responds to a structural change which
+never becomes a low-likelihood state has not failed; it has measured something the likelihood
+channel does not represent. §13.4 is therefore reported as one descriptive property of Q01 — it has
+weak short-horizon temporal structure relative to matched quiescent anchors — and **not** as the
+justification for the scorer channel. The justification would be a specification, which §13.5 says
+does not yet exist.
+
+### 13.5 Cost, and what is missing
+
+| condition | models | fit s | inference s | ms/frame | peak RSS MB | K |
+|---|---|---|---|---|---|---|
+| M1-A | 1 shared | 328.6 | 667.1 | 3.35 | 2,131.9 | 5 |
+| M1-B | 1 shared | 298.3 | 683.9 | 3.44 | 2,129.6 | 5 |
+| M1-C1 | 1 shared | **148.8** | **441.6** | **2.22** | **1,568.2** | 5 |
+| M1-C2 | 1 shared | 303.8 | 726.6 | 3.65 | 2,295.6 | 5 |
+| M1-I | 16 per node | pending | pending | pending | pending | pending |
+
+M1-C1 is the cheapest in every column — fit, inference, memory — because the relational condition
+feeds the model 4 residual columns instead of 20 calibrated features. Normality acquisition and
+monitoring are separable here: one shared fit of 149–329 s serves all 16 nodes, and adding a node
+costs an adapter, not a model.
+
+What §13 does **not** establish is what each scorer can and cannot observe. Every scorer has a
+mathematical measurand by definition, and NSAD already calibrates each scorer's per-regime threshold
+statistically against reference-normal data. What is missing is the second calibration stage: the
+response of each scorer to controlled mathematical transformations of the input, and hence its
+sensitivity, detection limit, selectivity, invariance, response and recovery time, bounded blind
+spots and redundancy. Until that exists, "the scorer channel measures a different object" is an
+assertion supported by §13.3's static/dynamic separation and by nothing else, and §13.4's weak
+precedence is what a stage-1-only instrument looks like. A design for that stage is recorded in
+`doc/explorations/nsad_scorer_response_matrix_proposal.md`; it needs no new data and is independent
+of Phase 2.
 
 ## 14.3 Shared vs individual cost
 
