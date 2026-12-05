@@ -378,7 +378,7 @@ def figures(conds) -> None:
     TR = pd.read_csv(dp.RES / 'state_transition_matrix.csv')
     DW = pd.read_csv(dp.RES / 'state_dwell_times.csv')
     FX = pd.read_csv(dp.RES / 'state_net_flux.csv')
-    FC = pd.read_csv(dp.RES / 'state_net_flux_controls.csv')
+    FN = pd.read_csv(dp.RES / 'state_net_flux_null.csv')
     SC = pd.read_csv(dp.RES / 'cofire_simultaneous_counts.csv')
     pops = ('all_frames', 'Q01', 'Q11')
 
@@ -480,16 +480,18 @@ def figures(conds) -> None:
                & (FX.lag_h == 0.25)]
         if not len(o):
             ax.axis('off'); continue
+        tot = o.J_ab.abs().sum()
         o = o.assign(a=o.J_ab.abs()).nlargest(12, 'a').sort_values('J_ab')
         lab = [f'{r.label_a} -> {r.label_b}' for _, r in o.iterrows()]
         ax.barh(range(len(o)), o.J_ab, color=np.where(o.J_ab > 0, '#377eb8', '#e41a1c'))
         ax.set_yticks(range(len(o)), lab, fontsize=6)
         ax.axvline(0, color='k', lw=.6)
-        sub = []
-        for v, g in FC[(FC.condition == c) & (FC.channel == 'native_T0')].groupby('view'):
-            sub.append(f'{v.replace("control_", "")} sum|J| {g.J_ab.abs().sum():.2e}')
-        ax.set_title(f'{c}  observed sum|J| {o.J_ab.abs().sum():.2e}\n' + '\n'.join(sub),
-                     fontsize=7)
+        sub = [f'observed sum|J| over all pairs {tot:.2e}']
+        for _, r in FN[(FN.condition == c) & (FN.channel == 'native_T0')].iterrows():
+            sub.append(f'{r.control}: null mean {r.null_mean:.2e} +- {r.null_sd:.1e}, '
+                       f'max of {int(r.n_draws)} draws {r.null_max:.2e}  '
+                       f'({r.ratio_observed_to_null_mean:.1f}x)')
+        ax.set_title(f'{c}  (bars: the 12 largest pairs)\n' + '\n'.join(sub), fontsize=6)
         ax.set_xlabel('J_ab = pi_a T_ab - pi_b T_ba   (lag 15 min)')
     fig.suptitle('Net transition flux. An asymmetric observed transition is a property of the '
                  'measurement sequence, not evidence of physical causality or irreversibility.',
