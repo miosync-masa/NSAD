@@ -153,14 +153,17 @@ def block_bootstrap(FA: pd.DataFrame, FB: pd.DataFrame, flag='unknown_T1') -> di
     def tab(F):
         g = F[F.nc.values.astype(bool)].copy()
         g['blk'] = (g.timestamp.astype('int64') // (900 * 10 ** 9) // BLOCK_H).astype(int)
-        return g.groupby(['node', 'blk'])[flag].agg(['sum', 'count'])
+        g['_f'] = g[flag].astype(float)          # object -> float (NaN only off normal candidates)
+        return g.groupby(['node', 'blk'])['_f'].agg(['sum', 'count']).astype(float)
     a, b = tab(FA), tab(FB)
     nodes = sorted(set(a.index.get_level_values(0)) & set(b.index.get_level_values(0)))
     blocks = sorted(set(a.index.get_level_values(1)) | set(b.index.get_level_values(1)))
     rng = np.random.default_rng(dp.SEED_BLOCKS)
     A = a.unstack(fill_value=0).reindex(index=nodes); B = b.unstack(fill_value=0).reindex(index=nodes)
-    As, An = A['sum'].reindex(columns=blocks, fill_value=0).values, A['count'].reindex(columns=blocks, fill_value=0).values
-    Bs, Bn = B['sum'].reindex(columns=blocks, fill_value=0).values, B['count'].reindex(columns=blocks, fill_value=0).values
+    As = A['sum'].reindex(columns=blocks, fill_value=0).values.astype(float)
+    An = A['count'].reindex(columns=blocks, fill_value=0).values.astype(float)
+    Bs = B['sum'].reindex(columns=blocks, fill_value=0).values.astype(float)
+    Bn = B['count'].reindex(columns=blocks, fill_value=0).values.astype(float)
     obs = np.nanmean(np.where(An.sum(1) > 0, As.sum(1) / np.maximum(An.sum(1), 1), np.nan)
                      - np.where(Bn.sum(1) > 0, Bs.sum(1) / np.maximum(Bn.sum(1), 1), np.nan))
     boot = []

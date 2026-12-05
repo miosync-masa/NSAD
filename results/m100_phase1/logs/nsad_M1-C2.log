@@ -1,0 +1,6 @@
+M1-C2 shared fit 304s K=5
+M1-C2 node 2 inference 39s frames=12432
+M1-C2 node 3 inference 45s frames=12430
+M1-C2 node 4 inference 50s frames=12432
+M1-C2 node 5 inference 48s frames=12432
+M1-C2 node 6 inference 47s frames=12691

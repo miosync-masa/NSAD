@@ -1,0 +1,139 @@
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:61: RuntimeWarning: All-NaN slice encountered
+  r['ll_during_median'] = float(np.nanmedian(ll[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:48: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_post'] = float(np.nanmedian(v[post])) if post.stop > post.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:62: RuntimeWarning: All-NaN slice encountered
+  r['ll_post_median'] = float(np.nanmedian(ll[post]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:47: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_during'] = float(np.nanmedian(v[a:b]))
+/home/user/NSAD/tests/m100/phase1/node2_case.py:46: RuntimeWarning: All-NaN slice encountered
+  r[f'{c}_pre'] = float(np.nanmedian(v[pre])) if pre.stop > pre.start else np.nan
+/home/user/NSAD/tests/m100/phase1/node2_case.py:71: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  print(R[R.node == 2][cols].round(2).to_string())
+    node  episode                     start  hours period  total_power_pre  total_power_during  total_power_post  fan_rpm_mean_during  cpu0_core_temp_mean_during  missing_frac_during  label_before  label_ok_after_h  structural_recovery_h
+0      2        0 2020-03-18 13:15:00+00:00   0.25    ref           389.33              390.00            403.78              3109.12                       33.74                 0.00           NaN           1297.25                   0.75
+1      2        1 2020-03-18 14:00:00+00:00   0.25    ref           389.11              340.00            403.78              2135.00                       29.56                 1.00           NaN           1296.50                   0.00
+2      2        2 2020-04-04 16:30:00+00:00   0.25    ref           484.00              590.00            433.91              8203.72                       39.99                 0.00           NaN            886.00                 673.00
+3      2        3 2020-06-11 17:45:00+00:00   0.25    ref           406.22              414.86            400.00              5188.95                       30.65                 0.00           0.0              2.25                   2.00
+4      2        4 2020-07-16 05:15:00+00:00   0.75    ref           402.22              416.67            408.89                 0.00                       31.79                 0.67           0.0             16.50                  16.25
+5      2        5 2020-07-16 17:00:00+00:00   0.50    ref           410.11              413.85            420.00              1330.09                       36.10                 0.50           2.0              5.00                   4.75
+6      2        6 2020-09-29 08:00:00+00:00   0.50    ref           412.67              446.79            408.89              2449.38                       34.16                 0.00           0.0            168.25                   0.00
+7      2        7 2020-09-30 10:00:00+00:00   1.75    ref           401.78              416.00            419.11                 0.00                       35.48                 0.86           2.0            141.00                   0.00
+8      2        8 2020-10-13 06:30:00+00:00   0.50    ref           402.00              430.00            410.67               307.53                       33.78                 0.50           0.0              0.00                   5.75
+9      2        9 2020-10-13 12:15:00+00:00   0.50    ref           402.44              408.67            410.67              2340.26                       34.69                 0.50           2.0            176.00                   0.00
+10     2       10 2020-12-23 09:30:00+00:00   0.25    ref           416.44              417.22            417.56              5296.94                       35.03                 0.00           0.0              4.50                   0.00
+11     2       11 2021-01-14 14:00:00+00:00   0.25    ref           420.00              354.67            420.00              5718.75                       35.67                 1.00           NaN            500.50                   1.00
+12     2       12 2021-01-28 16:30:00+00:00   0.25    ref           406.89              404.71            401.33              5351.14                       30.22                 0.00           2.0            162.00                   0.00
+13     2       13 2021-10-26 15:45:00+00:00   0.25    ref              NaN              400.00            400.44              3069.03                       32.04                 0.00           NaN             14.75                   0.00
+14     2       14 2021-11-04 09:00:00+00:00   0.50    ref           401.56              406.32            402.22              1010.05                       31.44                 0.50           2.0              4.25                   4.00
+15     2       15 2021-11-04 10:30:00+00:00   2.50    ref           401.33              864.12            402.22                 0.00                       34.62                 0.90           2.0              0.75                   0.50
+16     2       16 2022-02-17 13:45:00+00:00   0.25    cal           411.11              405.56            410.22              5399.43                       34.32                 0.00           2.0           1177.25                   0.50
+17     2       17 2022-02-25 11:30:00+00:00   0.25    cal           412.00              413.49               NaN              4413.35                       35.13                 0.00           2.0            987.50                 984.00
+18     2       18 2022-04-07 12:45:00+00:00   0.25    cal           415.56              416.00            760.89              6515.38                       35.57                 0.00           2.0              2.25                   0.00
+19     2       19 2022-07-04 17:45:00+00:00  13.25   eval           416.89              416.77            413.33                 0.00                       36.52                 0.96           2.0           1039.75                   0.00
+
+        episodes  hours  label_ok_after_h  structural_recovery_h  missing
+period                                                                   
+cal           16    6.0            153.88                   0.62     0.34
+eval          28  191.0              7.25                   0.00     0.56
+ref          231  454.5             27.00                   2.25     0.35
+
+episodes where the structural score recovers before the Nagios label: 241 of 273 comparable
