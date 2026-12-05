@@ -185,29 +185,6 @@ def stratified_sample(blocks: list, idx: pd.DatetimeIndex, quota: int, rng) -> l
 
 
 # ---------------------------------------------------------------- calibration (plan §6 M1-B)
-def resolution(D: dict, nodes, period='ref') -> dict:
-    """Per-feature sensor resolution: smallest positive gap between distinct raw sample values
-    (the window `_min` columns hold raw 20 s sample values), pooled over nodes, reference
-    period only. Derived means inherit the member resolution (not divided by n)."""
-    res = {}
-    for f in FEATS:
-        if f in RESOLUTION_OVERRIDE:
-            res[f] = RESOLUTION_OVERRIDE[f]
-            continue
-        if f == 'fan_rpm_mean':
-            vals = np.concatenate([D[n].loc[D[n].period == period, [c for c in D[n].columns if c.startswith('fan') and c.endswith('_min') and c != 'fan_min_rpm_min']].values.ravel()
-                                   for n in nodes])
-        else:
-            vals = None
-        if vals is None:
-            res[f] = float('nan')
-            continue
-        u = np.unique(np.round(vals[np.isfinite(vals) & (vals > 0)], 6))
-        g = np.diff(u)
-        res[f] = float(g[g > 0].min()) if len(g) else 1.0
-    return res
-
-
 def raw_resolution(nodes, period='ref') -> dict:
     """Resolution from the raw `_min` columns of the parquet files (reference period)."""
     res = {}
@@ -309,8 +286,12 @@ def fit_relational(frames: dict, res: dict) -> RelationalModel:
                                **{f'beta_shared_{x}': M.beta[name][x] for x in xs},
                                **{f'p90_range_{x}': spread[x] for x in xs},
                                **{f'range_over_resolution_{x}': spread[x] / res[x] for x in xs},
-                               alpha=M.alpha[name][n], within_r2_pooled=float(r2), predictor_corr_within=float(cc),
-                               resid_iqr_node=float(np.subtract(*np.percentile(yi - xi @ b, [75, 25])))))
+                               alpha=M.alpha[name][n], within_r2_pooled=float(r2),
+                               within_r2_node=float(1 - np.var(yi - xi @ b) / max(np.var(yi), 1e-12)),
+                               predictor_corr_within=float(cc),
+                               resid_iqr_node=float(np.subtract(*np.percentile(yi - xi @ b, [75, 25]))),
+                               identifiable=bool(all(spread[x] >= 2 * res[x] for x in xs)),
+                               **{f'identifiable_{x}': bool(spread[x] >= 2 * res[x]) for x in xs}))
     return M
 
 

@@ -1,0 +1,21 @@
+feature,subsystem,kind,unit,resolution,source,members
+total_power,Node Power,direct,W,20.0,override_observed_quantisation,total_power
+p0_power,CPU Power,direct,W,2.0,median_gap_raw_min_reference,p0_power
+p1_power,CPU Power,direct,W,2.0,median_gap_raw_min_reference,p1_power
+p0_io_power,CPU Power,direct,W,1.0,median_gap_raw_min_reference,p0_io_power
+p1_io_power,CPU Power,direct,W,1.0,median_gap_raw_min_reference,p1_io_power
+p0_mem_power,Memory Power,direct,W,2.0,median_gap_raw_min_reference,p0_mem_power
+p1_mem_power,Memory Power,direct,W,2.0,median_gap_raw_min_reference,p1_mem_power
+ps0_input_power,PSU,direct,W,10.0,median_gap_raw_min_reference,ps0_input_power
+ps1_input_power,PSU,direct,W,10.0,median_gap_raw_min_reference,ps1_input_power
+ambient,Inlet Temperature,direct,degC,0.20000000000000284,median_gap_raw_min_reference,ambient
+p0_vdd_temp,CPU Thermal,direct,degC,1.0,median_gap_raw_min_reference,p0_vdd_temp
+p1_vdd_temp,CPU Thermal,direct,degC,1.0,median_gap_raw_min_reference,p1_vdd_temp
+pcie,PCIe Thermal,direct,degC,0.2999989999999997,median_gap_raw_min_reference,pcie
+fan_disk_power,Cooling,direct,W,2.0,median_gap_raw_min_reference,fan_disk_power
+cpu0_core_temp_mean,CPU Thermal,derived_mean,degC,1.0,median_gap_raw_min_reference,^p0_core\d+_temp$
+cpu1_core_temp_mean,CPU Thermal,derived_mean,degC,1.0,median_gap_raw_min_reference,^p1_core\d+_temp$
+gpu_core_temp_mean,GPU Thermal,derived_mean,degC,1.0,median_gap_raw_min_reference,^gpu\d+_core_temp$
+gpu_mem_temp_mean,GPU Thermal,derived_mean,degC,1.0,median_gap_raw_min_reference,^gpu\d+_mem_temp$
+dimm_temp_mean,Memory Thermal,derived_mean,degC,1.0,median_gap_raw_min_reference,^dimm\d+_temp$
+fan_rpm_mean,Cooling,derived_mean,RPM,100.0,median_gap_raw_min_reference,^fan\d+_\d+$
