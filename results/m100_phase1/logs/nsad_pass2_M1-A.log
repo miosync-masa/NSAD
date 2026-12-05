@@ -14,3 +14,5 @@ M1-A node 14 inference 40s frames=12692
 M1-A node 16 inference 48s frames=12691
 M1-A node 17 inference 41s frames=12431
 M1-A node 18 inference 43s frames=12432
+M1-A node 19 inference 36s frames=10774
+{"condition": "M1-A", "total_seconds": 1047.5238087177277, "fit_seconds": 334.8067286014557, "inference_seconds": 704.209536075592, "frames_scored": 199043, "peak_rss_mb": 2125.15234375, "K": [5]}
