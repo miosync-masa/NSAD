@@ -1,6 +1,6 @@
 # M100 ExaData Phase 1 — Shared relational normality on Rack 0: results
 
-Status: **pre-registered study, GMM-level results complete; full NSAD validation (§13) in progress at the time of writing.**
+Status: **pre-registered study. GMM-level results complete; full NSAD validation (§13) complete for all five conditions except the §13.3/§13.6 scorer-level analyses of M1-I, whose second pass is still running at the time of writing.**
 
 - Plan: [`experiment_plan_m100_phase1.md`](experiment_plan_m100_phase1.md), frozen at `f3db6ee`. Numbered sections below follow the plan's section numbers (§); the unnumbered sections at the end are additions.
 - Data: M100 ExaData time-aggregated anomaly-detection dataset (Zenodo 7541722, CC-BY-4.0), rack 0, 16 compute nodes (2–11, 13, 14, 16–19), 15-minute IPMI aggregates, 2020-03 to 2022-09. Data facts: [`m100_phase0_dataset_audit.md`](m100_phase0_dataset_audit.md).
@@ -522,7 +522,7 @@ hypothesis; H1–H6 are decided in §14 and are untouched by it.
 ### 13.1 What full NSAD does not add: the unknown channel is the GMM T0 channel
 
 On evaluation-period normal candidates, the NSAD unknown mask and the GMM T0 unknown flag agree on
-every single frame, under every completed condition:
+every single frame, under every condition, the individual control included:
 
 | condition | NSAD unknown rate | GMM rate @T0 | NSAD only | GMM only | Jaccard |
 |---|---|---|---|---|---|
@@ -530,7 +530,7 @@ every single frame, under every completed condition:
 | M1-B | 3.00 % | 3.00 % | 0 | 0 | **1.0000** |
 | M1-C1 | 1.08 % | 1.08 % | 0 | 0 | **1.0000** |
 | M1-C2 | 2.51 % | 2.51 % | 0 | 0 | **1.0000** |
-| M1-I | pending | pending | | | |
+| M1-I | 31.31 % | 31.31 % | 0 | 0 | **1.0000** |
 
 This is expected by construction, not a finding about the data: the same calibration blocks, the
 same 0.5 in-sample percentile of the reference log-likelihood, the same seed. It is reported because
@@ -541,8 +541,8 @@ it settles two things.
    afterwards on fixed conditions — is validated rather than assumed.
 2. Whatever full NSAD contributes over the GMM likelihood, it is **not** in the unknown channel.
    Against T1, the primary threshold of §14, the two channels do diverge (Jaccard 0.024–0.308), but
-   only because T1 is a different threshold on the same quantity; the NSAD unknown mask is a T0
-   object.
+   only because T1 is a different threshold on the same quantity (0.024–0.308 shared, 0.099 for
+   M1-I); the NSAD unknown mask is a T0 object.
 
 So the question "does NSAD detect better than the GMM?" has no content for this channel, and the
 rest of §13 does not ask it.
@@ -563,21 +563,32 @@ The scorer channel is read from the **native** binary, the value before
 | M1-B | T1 | 96.14 | **3.20** | 0.23 | 0.43 |
 | M1-C1 | T1 | 95.43 | **3.82** | 0.43 | 0.31 |
 | M1-C2 | T1 | 95.79 | **3.57** | 0.06 | 0.58 |
-| M1-I | both | pending | pending | pending | pending |
+| M1-I | native T0 | 63.10 | **2.60** | 29.54 | 4.76 |
+| M1-I | T1 | 82.38 | **6.59** | 10.26 | 0.77 |
 
 Q01 is the only quadrant the likelihood channel cannot reach at any threshold: by definition the
-frame is inside the known normal region. Its size is 2.4–3.8 % of scored frames, per-node median
-2.2–2.9 % with a worst node of 5.0–13.6 %. Under T1 it is **8.9 to 59 times** the size of the
-unknown-only quadrant, i.e. in the threshold regime §14 actually decides on, almost everything the
-instrument says that the likelihood channel does not say lives here.
+frame is inside the known normal region. Across the four shared conditions its size is 2.36–3.82 %
+of scored frames, per-node median 2.24–2.75 % with a worst node of 5.04–13.01 %. Under T1 it is
+**8.9 to 58.6 times** the size of the unknown-only quadrant, i.e. in the threshold regime §14
+actually decides on, almost everything the instrument says that the likelihood channel does not say
+lives here.
 
-Episodes (maximal runs of Q01 frames, native channel, 16 nodes): 785–972 per condition, of which
-264–358 persist beyond 1 h, median 0.25–0.50 h, longest 14.75–20.50 h.
+**M1-I is the exception, and for a reason §8 already identified.** Its Q01 is a comparable 2.60 %
+(per-node median 2.40 %), but its Q10 is 29.54 % at T0 and 10.26 % at T1, so the T1 ratio is
+**0.6×** rather than 8.9–58.6×. That is not the scorer channel behaving differently under an
+individual reference; it is the individual unknown floor being vacuous on four of 16 nodes
+(node 4 at 98.3 % unknown, node 5 at 96.8 %). The quadrant comparison is informative only where
+the likelihood channel is itself calibrated, which under M1-I it is not.
+
+Episodes (maximal runs of Q01 frames, native channel, 16 nodes): 785–972 per shared condition, of
+which 230–323 persist beyond 1 h, median 0.25–0.50 h, longest 15.75–25.50 h; M1-I gives 1,247
+episodes, 292 beyond 1 h, median 0.50 h, longest 14.50 h.
 
 **Depth is not severity margin.** `severity_margin` is a distance from the GMM likelihood floor, so
 across Q01 it is negative by construction (largest value −0.001) and carries no information about
 how far the scorer deviation went. Scorer-side depth is the ratio to each scorer's own per-regime
-threshold (§13.3); the mean number of scorers at or over that threshold in a Q01 frame is 1.47–1.52.
+threshold (§13.3); the mean number of scorers at or over that threshold in a Q01 frame is
+1.35–1.57 across the four shared conditions.
 
 ### 13.3 What kind of information: time structure, not multivariate structure
 
@@ -682,12 +693,21 @@ does not yet exist.
 | M1-B | 1 shared | 298.3 | 683.9 | 3.44 | 2,129.6 | 5 |
 | M1-C1 | 1 shared | **148.8** | **441.6** | **2.22** | **1,568.2** | 5 |
 | M1-C2 | 1 shared | 303.8 | 726.6 | 3.65 | 2,295.6 | 5 |
-| M1-I | 16 per node | pending | pending | pending | pending | pending |
+| M1-I | 16 per node | 3,379.0 | 518.3 | 2.60 | 2,226.7 | 2, 4, 5 |
 
-M1-C1 is the cheapest in every column — fit, inference, memory — because the relational condition
-feeds the model 4 residual columns instead of 20 calibrated features. Normality acquisition and
-monitoring are separable here: one shared fit of 149–329 s serves all 16 nodes, and adding a node
-costs an adapter, not a model.
+M1-C1 is the cheapest shared condition in every column — fit, inference, memory — because the
+relational condition feeds the model 4 residual columns instead of 20 calibrated features.
+Normality acquisition and monitoring are separable here: one shared fit of 149–329 s serves all 16
+nodes, and adding a node costs an adapter, not a model. The individual control costs **3,379 s of
+fitting, 10.3–22.7× the shared conditions**, for 16 models that between them select K ∈ {2, 4, 5}
+rather than the shared K = 5 — and two of those models produce the vacuous floors that make M1-I
+fail the §14 ceiling. Its inference is the fastest per frame (2.60 ms) only because several of its
+models are smaller.
+
+Deployment reading, stated plainly because it is the one engineering claim §13.5 supports: the
+cost of acquiring normality scales with the number of **references**, not the number of nodes, and
+the shared relational reference is the cheapest of the five to acquire and the only one of the two
+reference strategies that stays calibrated on every node.
 
 What §13 does **not** establish is what each scorer can and cannot observe. Every scorer has a
 mathematical measurand by definition, and NSAD already calibrates each scorer's per-regime threshold
