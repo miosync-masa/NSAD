@@ -25,7 +25,7 @@ from tests.m100.phase1.gmm_diag import FLOOR_PCT, RUNS, fit_gmm, score
 BOOT = 2000
 MARGIN = 0.01          # +1 percentage point, pre-registered
 TOLERATED = 0.05       # 5 % normal-candidate alarm rate per node
-BLOCK_H = 96           # 4-day bootstrap blocks (frames)
+BLOCK_H = dp.BLOCK     # 384 frames = 4 days, the §7 block length (pre-registered)
 
 
 def gmm_frames(D, cond, bud, cal, rel, sel) -> pd.DataFrame:

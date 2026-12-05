@@ -506,4 +506,16 @@ used to re-select Rack 30 targets.
 
 ## 18. Deviations (append-only)
 
-(none at freeze)
+The plan above is unchanged. Deviations, corrections and additions found during execution are recorded here.
+
+Entries are appended as they occur. Nothing above this section is edited.
+
+| # | item | what the plan said | what was done | effect on conclusions |
+|---|---|---|---|---|
+| D1 | §0 CRITICAL count | "node 2 has 6,581 CRITICAL evaluation frames" | Wrong attribution: node 2 has **6,583**, node 3 has **6,581**. The §0 figure was mine, carried from a Phase 0 note, and is not corrected in place because §0 is frozen | none; no criterion uses the count |
+| D2 | §10 calibration ladder | offset and scale both estimated from the few-shot window | After the first run an **`offset_only`** secondary variant was added (offset from the window, scale from the training-node population median), because the first run showed the scale estimate is what breaks transfer. The pre-registered `offset_and_scale` variant is reported unchanged; `offset_only` is secondary and exploratory | H4 is decided on the pre-registered variant; `offset_only` is reported as an additional observation |
+| D3 | §14.4 bootstrap block length | "blocks = the reference/evaluation blocks of §7", i.e. 384 frames = 4 days | The first run used `BLOCK_H = 96` frames = **1 day** (a wrong comment in `evaluate.py`), giving 134 blocks instead of 35. Corrected to `dp.BLOCK` (384) and re-run from the cached per-frame likelihoods; the 1-day output is kept at `logs/non_inferiority_blocklen_1day_bug.json` | none. 4-day blocks give slightly wider intervals (upper 95% bound −0.0035…−0.0016 vs −0.0045…−0.0024); every shared condition is still non-inferior at the +1 pp margin |
+| D4 | §12 case-study reference budget | §7: an individual reference uses that node's own full reference blocks | The first run of `cases.py` gave the individual reference the **compact** quota (~2,500 frames) instead, making the shared/individual comparison unequal. Corrected to `budget(D, 'all')` and re-run; the unequal-budget log is kept at `logs/cases_equalbudget_bug.log` (it gave K=3 and 0.25% where the corrected run gives K=5 and 0.52%) | the §12 node 7 comparison is reported from the corrected run only |
+| D5 | §8 `K_max` secondary | listed as a secondary diagnostic | It **was** run (`kmax_secondary.py`, K_max ∈ {5, 10, 20}). Any statement that it was not run is superseded by this entry | none; the unknown rate is unchanged by the extra regimes |
+| D6 | §14.3 cost | produced with the §14 evaluation | Produced later, after the full-NSAD runs, since the profile includes their timings (`manifest_p1.py`) | none |
+| D7 | §8/§9 reporting bug | — | The first `gmm_diag.py` run reported the compact runs' reference-frame count and NMI from the wrong selection (`sel` leaked from the fitting loop), printing 501,704 frames and NaN NMI. The **fits themselves were unaffected**; only the printed summary was wrong. Re-run after the fix; the buggy log is kept at `logs/gmm_diag_firstrun_reporting_bug.log` | none |

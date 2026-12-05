@@ -33,7 +33,7 @@ Not claimed anywhere in this report: state of the art, physical fault diagnosis,
 Three findings matter.
 
 **(a) On this idle rack a shared reference is not worse than an individual reference, and is markedly better behaved.**
-All four shared conditions are non-inferior to the individual control M1-I on the pre-registered primary metric (unknown rate on evaluation-period normal candidates at threshold T1). The upper 95 % bound of the node-paired difference is −0.24 to −0.45 percentage points against a margin of +1 pp. No node exceeds the tolerated 5 % under any shared condition (worst node 2.0–3.4 %); two of 15 nodes exceed it under M1-I (node 13 at 34.5 %, node 18 at 74.9 %). The instability of M1-I comes from its per-node unknown floor, not from its GMM (§8).
+All four shared conditions are non-inferior to the individual control M1-I on the pre-registered primary metric (unknown rate on evaluation-period normal candidates at threshold T1). The upper 95 % bound of the node-paired difference is −0.16 to −0.35 percentage points against a margin of +1 pp (pre-registered block bootstrap, 35 four-day blocks). No node exceeds the tolerated 5 % under any shared condition (worst node 2.0–3.4 %); two of 15 nodes exceed it under M1-I (node 13 at 34.5 %, node 18 at 74.9 %). The instability of M1-I comes from its per-node unknown floor, not from its GMM (§8).
 
 **(b) Relational residuals make the learned regimes much less node-specific.**
 NMI(regime, node id) is 0.109 for the relational model M1-C1, against 0.532 for the absolute-level model M1-A and 0.199 for the calibrated model M1-B (compact budget; 0.079 / 0.522 / 0.106 on the matched budget).
@@ -49,7 +49,7 @@ Against the Nagios label the likelihood ranks poorly (median AUROC 0.54–0.63).
 
 | id | frozen decision rule (quoted from the plan) | evidence | verdict |
 |---|---|---|---|
-| H1 | "M1-A compact is **not** non-inferior to M1-I, **or** its worst-node T1 unknown rate is > 5% while M1-I's is ≤ 5%" | M1-A compact is non-inferior (paired mean difference −7.92 pp, 95 % CI [−19.59, −0.26] pp). Its worst node is 2.46 % (node 4). It is M1-I that exceeds the ceiling (74.9 %, node 18). | **Not supported.** On idle rack 0, absolute-level heterogeneity did not degrade the shared model. |
+| H1 | "M1-A compact is **not** non-inferior to M1-I, **or** its worst-node T1 unknown rate is > 5% while M1-I's is ≤ 5%" | M1-A compact is non-inferior (paired mean difference −7.92 pp, 95 % CI [−19.32, −0.21] pp). Its worst node is 2.46 % (node 4). It is M1-I that exceeds the ceiling (74.9 %, node 18). | **Not supported.** On idle rack 0, absolute-level heterogeneity did not degrade the shared model. |
 | H2 | "M1-B compact is non-inferior to M1-I **and** its worst node is ≤ 5%" | Non-inferior (mean −8.03 pp, CI [−19.68, −0.45] pp). Worst node 2.16 % (node 4). | **Supported.** |
 | H3 | "M1-C1 **or** M1-C2 is non-inferior to M1-I **and** NMI(regime, node id) of M1-C1 is lower than that of M1-A and of M1-B. If only the NMI part holds: 'partial'" | M1-C1 compact non-inferior (mean −7.94 pp, CI [−19.58, −0.32] pp); M1-C2 compact also (CI upper −0.45 pp). NMI: C1 0.109 < B 0.199 < A 0.532 (compact); 0.079 / 0.106 / 0.522 (matched). | **Supported.** |
 | H4 | "Leave-one-node-out few-shot unknown rate on the held-out node is within +1 percentage point of in-sample M1-B, paired by node. The smallest sufficient budget is reported" | Primary variant (offset and scale from the window): mean difference +93.9 pp (24 h), +22.3 pp (72 h), +9.3 pp (7 d), +8.0 pp (30 d). Best case is the secondary offset-only variant: +0.40 to +0.49 pp excluding node 7, but the upper 95 % bound is 1.08–1.18 pp; including node 7 the mean is +7.0 pp. No budget is sufficient. | **Not supported as pre-registered.** |
@@ -125,7 +125,7 @@ Unknown rates are on normal candidates. "Mean" is the unweighted mean over the 1
 
 **Shared conditions.** At T1 the mean unknown rate on evaluation normal candidates is 0.45–0.58 % and the worst node is 2.0–3.4 % (always node 4), for both budgets.
 
-**Individual control.** M1-I gives 8.5 % on average and 74.9 % on its worst node. The mechanism is visible per node:
+**Individual control.** M1-I gives 8.5 % on average (node median 0.68 %; §14.0) and 74.9 % on its worst node. The mechanism is visible per node:
 
 | node | K | ref frames | T0 | T1 | calibration gap | cal unknown @T0 | eval unknown @T0 | eval unknown @T1 |
 |---|---|---|---|---|---|---|---|---|
@@ -161,21 +161,53 @@ Unknown rates are on normal candidates. "Mean" is the unweighted mean over the 1
 
 T0 and T1 as defined in §9. For the shared conditions T1 is one pooled value; for M1-I it is necessarily per node (16 models). No threshold was tuned on evaluation data or on labels. Sources: `model_metrics.csv`, `node_metrics.csv`, `node_metrics_labels.csv`, `non_inferiority.json`, `logs/evaluate.log`; `fig7_node_unknown_rate.png`.
 
+### 14.0 Which unknown rate is which
+
+Three different numbers in this report are all called an "unknown rate". They differ in **population**,
+**threshold** and **aggregation**, and are not comparable across those axes. Source:
+`unknown_rate_population_threshold.csv`.
+
+| population | definition | frames | nodes |
+|---|---|---|---|
+| normal candidates (**primary**, §5.3) | Nagios OK **and** all 20 core features finite **and** not power-off-like | 164,604 | 15 |
+| all OK-labelled scorable frames (§12) | Nagios OK **and** scorable; power-off-like frames included | 173,592 | 15 |
+| all scorable frames | every evaluation frame with finite features, any label | 199,061 | 16 |
+
+Unknown rate on the evaluation period, in %:
+
+| condition | population | @T0 node median | @T0 node mean | @T1 node median | @T1 node mean |
+|---|---|---|---|---|---|
+| M1-I (individual) | normal candidates | 31.31 | 36.06 | **0.68** | **8.48** |
+| M1-I (individual) | all OK-labelled | **31.86** | 36.31 | 0.89 | 8.68 |
+| M1-I (individual) | all scorable | 24.97 | 34.11 | 1.49 | 11.45 |
+| M1-B compact (shared) | normal candidates | 3.00 | 6.72 | 0.25 | 0.45 |
+| M1-B compact (shared) | all OK-labelled | 3.41 | 7.04 | 0.27 | 0.48 |
+| M1-B compact (shared) | all scorable | 2.83 | 6.71 | 0.25 | 0.66 |
+
+So the two figures quoted elsewhere in this report are reconciled as follows. The **31.9 %** of §12 is
+M1-I-style individual references, **all OK-labelled frames**, at **T0**, as a **node median**. The
+**8.5 %** of §14.1 is M1-I, **normal candidates**, at **T1**, as a **node mean**. Changing the
+population moves the figure by at most 0.6 pp; the gap is **the threshold** (T0 → T1: 31.3 % → 0.68 %
+median) and, secondarily, **the aggregation** (median 0.68 % vs mean 8.48 %, because nodes 13 and 18
+carry the mean). Only the normal-candidate / T1 / per-node figure enters a decision rule (§14.5);
+the others are descriptive.
+
 ### 14.1 Primary — normal candidates only (15 nodes; node 19 excluded, it has none)
 
 | condition | budget | unknown @T1: mean | median | worst (node) | nodes > 5 % | false-alarm episodes | longest episode | paired mean diff vs M1-I | 95 % CI | non-inferior (upper < +1 pp) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | M1-I | individual | 8.48 % | 0.68 % | 74.91 % (18) | **2 / 15** | 1,925 | 479 h | – | – | – |
-| M1-A | compact | 0.56 % | 0.27 % | 2.46 % (4) | 0 / 15 | 181 | 16.25 h | −7.92 pp | [−19.59, −0.26] | yes |
-| M1-B | compact | 0.45 % | 0.25 % | 2.16 % (4) | 0 / 15 | 182 | 16.25 h | −8.03 pp | [−19.68, −0.45] | yes |
-| M1-C1 | compact | 0.55 % | 0.36 % | 2.90 % (4) | 0 / 15 | 266 | 16.25 h | −7.94 pp | [−19.58, −0.32] | yes |
-| M1-C2 | compact | 0.46 % | 0.19 % | 2.10 % (4) | 0 / 15 | 145 | 16.25 h | −8.03 pp | [−19.70, −0.45] | yes |
-| M1-A | matched | 0.58 % | – | 3.44 % (4) | 0 / 15 | 258 | – | −7.90 pp | [−19.59, −0.24] | yes |
-| M1-B | matched | 0.51 % | – | 2.35 % (4) | 0 / 15 | 206 | – | −7.97 pp | [−19.61, −0.39] | yes |
-| M1-C1 | matched | 0.51 % | – | 2.03 % (4) | 0 / 15 | 236 | – | −7.97 pp | [−19.59, −0.38] | yes |
-| M1-C2 | matched | 0.55 % | – | 2.61 % (4) | 0 / 15 | 226 | – | −7.93 pp | [−19.61, −0.36] | yes |
+| M1-A | compact | 0.56 % | 0.27 % | 2.46 % (4) | 0 / 15 | 181 | 16.25 h | −7.92 pp | [−19.32, −0.21] | yes |
+| M1-B | compact | 0.45 % | 0.25 % | 2.16 % (4) | 0 / 15 | 182 | 16.25 h | −8.03 pp | [−19.45, −0.35] | yes |
+| M1-C1 | compact | 0.55 % | 0.36 % | 2.90 % (4) | 0 / 15 | 266 | 16.25 h | −7.94 pp | [−19.33, −0.29] | yes |
+| M1-C2 | compact | 0.46 % | 0.19 % | 2.10 % (4) | 0 / 15 | 145 | 16.25 h | −8.03 pp | [−19.43, −0.34] | yes |
+| M1-A | matched | 0.58 % | – | 3.44 % (4) | 0 / 15 | 258 | – | −7.90 pp | [−19.25, −0.16] | yes |
+| M1-B | matched | 0.51 % | – | 2.35 % (4) | 0 / 15 | 206 | – | −7.97 pp | [−19.37, −0.30] | yes |
+| M1-C1 | matched | 0.51 % | – | 2.03 % (4) | 0 / 15 | 236 | – | −7.97 pp | [−19.36, −0.32] | yes |
+| M1-C2 | matched | 0.55 % | – | 2.61 % (4) | 0 / 15 | 226 | – | −7.93 pp | [−19.31, −0.25] | yes |
 
 - The compact budget is the one named in the decision rules; the matched rows are reported for completeness.
+- The CI column is the **pre-registered** block bootstrap (plan §14.4): 2,000 resamples, seed 20261206, **35 blocks of 384 frames (4 days)** over the 133-day evaluation period, resampled jointly across nodes, then nodes with replacement. A first run used 1-day blocks by mistake (134 blocks, deviation D3); it gave upper bounds of −0.31 to −0.47 pp, i.e. the same verdict with slightly narrower intervals. The secondary node-only bootstrap (nodes resampled, time pooled) gives upper bounds of −0.24 to −0.45 pp.
 - Between-node consistency: the standard deviation of the per-node unknown rate is 0.6–0.8 pp for the shared compact conditions and 20.3 pp for M1-I.
 - **Evaluable rate: 96.8 % for every condition** (mean over the 16 nodes; 199,061 of 205,699 evaluation grid rows are scorable; node 19 is 83.8 %). It is the same for all conditions because scorability depends only on the 20 core features being finite.
 
@@ -382,7 +414,7 @@ Shared = M1-B compact; individual = that node's own full reference; scorable eva
 - **Node 2** has 6,583 CRITICAL evaluation frames with a shared unknown rate of 0.0 % (2 frames). Their median log-likelihood (6.77) is *higher* than that of the node's own OK frames (5.17). The long Nagios CRITICAL state is not accompanied by a physical departure. Node 3 shows the same pattern (6,581 CRITICAL frames, 0.18 %), as does node 19 (10,762 frames, 0.04 %).
 - **Node 18** has only 32 CRITICAL evaluation frames, at 9.4 %, close to its OK rate (8.2 %). The long CRITICAL stretch of node 18 described in Phase 0 does not fall in the evaluation period.
 - **Across nodes** there is almost no separation. The median over nodes of the shared unknown rate is 3.4 % on OK frames and 4.7 % on CRITICAL frames. Frame-pooled it is 7.4 % on OK (173,592 frames, 15 nodes) and 2.3 % on CRITICAL (25,153 frames, 16 nodes); the pooled CRITICAL figure is dominated by nodes 2, 3 and 19. Node 10 is the exception: 62.4 % of its 805 CRITICAL frames are unknown, against 3.5 % of its OK frames.
-- **The individual-reference column is high on most nodes**, for the T0 reason of §8: median 31.9 % on OK frames (range 0.9–98.3 %; above 30 % on 8 of 15 nodes, above 75 % on nodes 3, 4 and 5) and 57.8 % on CRITICAL frames. It is low on nodes 17 (0.9 %), 8 (1.4 %), 7 (2.4 %) and 2 (6.7 %). For node 7 this is consistent with its own history containing its departure.
+- **The individual-reference column is high on most nodes**, for the T0 reason of §8: median 31.9 % on OK frames (this is a **T0** rate over **all OK-labelled** frames, not the primary normal-candidate T1 rate of §14.1 — see §14.0) (range 0.9–98.3 %; above 30 % on 8 of 15 nodes, above 75 % on nodes 3, 4 and 5) and 57.8 % on CRITICAL frames. It is low on nodes 17 (0.9 %), 8 (1.4 %), 7 (2.4 %) and 2 (6.7 %). For node 7 this is consistent with its own history containing its departure.
 - These shared rates use T0 and all scorable frames, so they are higher than the T1 normal-candidate rates of §14.1 (node 4: 44.8 % of OK frames).
 
 **Not produced:** the event-level timeline for node 2 that §12 describes (power, cooling, thermal and missingness through the power-down, and structural recovery against Nagios recovery). Only the state contingency above exists.
