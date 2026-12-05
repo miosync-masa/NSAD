@@ -1,1 +1,4 @@
 M1-B shared fit 298s K=5
+M1-B node 2 inference 41s frames=12432
+M1-B node 3 inference 46s frames=12430
+M1-B node 4 inference 47s frames=12432

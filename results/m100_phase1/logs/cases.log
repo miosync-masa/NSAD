@@ -31,3 +31,4 @@ node
 3  group_excluding_node7     15  3   eval   11911   1.4979 -7.2364           0.0118
 4       individual_node7      1  5    cal   11087   6.3301 -2.8349           0.0060
 5       individual_node7      1  5   eval   11911   6.5704 -2.8349           0.0052
+total 90s
