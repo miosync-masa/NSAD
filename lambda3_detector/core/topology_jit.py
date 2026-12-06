@@ -116,8 +116,16 @@ def compute_topological_charge_closed_jit(path: np.ndarray) -> Tuple[float, floa
     underlying continuous trajectory needs a separate sampling condition --
     |Q| can never exceed n/2, so frequencies above the fold alias silently
     (at n=64, f=33 returns -31 and f=40 returns -24, both with residual ~0).
-    Use ``compute_winding_quality_jit`` for the geometric preconditions, and
-    treat them as necessary, not sufficient.
+
+    That question cannot be answered from the path at all. At n=8 with the
+    delay fixed at one sample, cos(2*pi*t) and cos(18*pi*t) give the same
+    samples to 3.2e-15 (9 = 1 mod 8), so both return Q = -1 with residual ~0 while the
+    continuous trajectories wind -1 and -9 times. Use
+    ``winding_sampling_condition`` -- which takes the band limit and the
+    sampling interval from outside the data -- to decide whether the rotation
+    was observable at all, and ``compute_winding_quality_jit`` for the
+    geometric preconditions. Both are necessary, neither is sufficient, and
+    the integrality residual is neither.
     """
     n = len(path)
     if n < 2:
@@ -318,3 +326,79 @@ def compute_charge_segments_closed_jit(path: np.ndarray, n_segments: int = 10
             r = seg[s] / seg_len[s] - mean_rate
             var += r * r
     return Q, seg, np.sqrt(var / n_used)
+
+
+# ---------------------------------------------------------------------------
+# The sampling condition for the winding number.
+#
+# Not a JIT kernel and deliberately not a function of the path: the question
+# "did the sampling see the rotation?" cannot be answered from the samples.
+# Measured counterexample (n = 8, delay fixed at one sample = 1/8 of the unit
+# period): cos(2*pi*t) and cos(18*pi*t) produce *bit-identical* sample vectors,
+# because 9 = 1 (mod 8). Both return Q = -1 with residual 1.1e-16 and 0.0,
+# while the continuous trajectories wind -1 and -9 times. No geometric quality
+# measured on the path can separate them -- compute_winding_quality_jit returns
+# the same 0.733 / 0.518 / 0.500 for both -- because there is only one path.
+#
+# The path-side guard is partial, not a substitute. At n = 64 the measured
+# max|dphi|/pi rises to 0.998 at f = 31, 1.000 at f = 32 and 0.892 at f = 40,
+# so it does fire near the fold -- but it reads exactly 0.500000 at f = 63 and
+# f = 65, the same value as f = 1. It is silent at integer multiples of the
+# fold. So it is worth reporting and must not be read as certification.
+# ---------------------------------------------------------------------------
+
+
+def winding_sampling_condition(f_max, dt, n_samples=None, margin=0.8):
+    """Whether the sampling interval can certify a continuous winding number.
+
+    This takes the band limit from *outside* the data, because the data cannot
+    supply it. ``f_max`` is the highest frequency present in the signal (in the
+    reciprocal unit of ``dt``) and ``dt`` is the sampling interval, which for a
+    delay embedding is the embedding delay.
+
+    Returns a dict with:
+
+    * ``certified`` -- True only when ``phase_advance_over_pi < margin``, i.e.
+      the fastest component advances by less than ``margin * pi`` per step.
+    * ``samples_per_period`` -- ``1 / (f_max * dt)``.
+    * ``phase_advance_over_pi`` -- ``2 * f_max * dt``; this is 1.0 exactly at
+      the Nyquist fold, where the winding number is lost.
+    * ``reason`` -- a short string naming which condition decided it.
+
+    The condition is **necessary, not sufficient**. It says the fastest
+    declared component is resolved; it says nothing about a component above
+    ``f_max`` that was not declared, and nothing about the geometric
+    preconditions (distance from the origin) that
+    ``compute_winding_quality_jit`` measures. A winding number should be
+    reported as observed only when this condition holds *and* those
+    preconditions hold, and neither replaces the other.
+
+    ``margin`` defaults to 0.8 rather than 1.0 because the fold itself is not a
+    safe operating point: at n = 64 the measured charge is already wrong at
+    f = 31 (returns -31, which happens to be right) and collapses to 0 at
+    f = 32. A value at or above 1.0 is refused.
+    """
+    if margin <= 0.0 or margin >= 1.0:
+        raise ValueError("margin must lie in (0, 1); 1.0 is the fold itself")
+    if not (np.isfinite(f_max) and np.isfinite(dt)):
+        return {"certified": False, "samples_per_period": float("nan"),
+                "phase_advance_over_pi": float("nan"),
+                "reason": "f_max or dt is not finite"}
+    if f_max <= 0.0 or dt <= 0.0:
+        return {"certified": False, "samples_per_period": float("inf"),
+                "phase_advance_over_pi": 0.0,
+                "reason": "f_max and dt must both be positive"}
+
+    advance = 2.0 * f_max * dt
+    spp = 1.0 / (f_max * dt)
+    if advance >= 1.0:
+        reason = "at or above the Nyquist fold: the winding number is aliased"
+    elif advance >= margin:
+        reason = "inside the margin of the fold: not certified"
+    elif n_samples is not None and n_samples < 4:
+        reason = "too few samples to close a cycle"
+    else:
+        reason = "resolved: the fastest declared component advances by < margin*pi per step"
+    certified = advance < margin and (n_samples is None or n_samples >= 4)
+    return {"certified": bool(certified), "samples_per_period": float(spp),
+            "phase_advance_over_pi": float(advance), "reason": reason}

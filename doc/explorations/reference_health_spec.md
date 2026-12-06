@@ -1,8 +1,20 @@
 # Reference Health — separating the diagnosed object from the diagnostic
 
-**Status.** Specification only. Nothing here is implemented, measured or wired into any
-detector. It fixes what the channel must report and what it must never conclude, so that the
-implementation can be judged against something written before it.
+**Status.** **Implemented** at `lambda3_detector/gate2/reference_health.py`, 23 permanent
+tests at `tests/gate2/test_gate2b_reference_health.py`. Still **not wired into any detector**
+and nothing here is measured on real data beyond the node 615 budget figures already published.
+This document was written before the implementation and is not revised to match it: the
+implementation is judged against it, and §4's acceptance condition is a test
+(`test_node_615_is_reported_insufficient_without_any_equipment_claim`).
+
+Each of §3's four "may not" clauses is also a test. The thresholds §5 leaves open are still
+open: they are implemented as *declared conventions* on a `Thresholds` dataclass whose docstring
+says they are not calibrated against any outcome, and a test asserts that wording stays there.
+§5's other two open items -- which partition supplies the regimes, and how B is presented beside
+a Gate 2 hold -- are unresolved; the second is partly addressed in that the two holds carry
+different names in different modules (`ReferenceHealthReport.holds_channel_a` against
+`direct_structural.HOLD`), which a test enforces, but how they are *presented together* is not
+decided.
 
 **Why it exists.** Rack 30 Phase 2 produced a case that the system as it stands cannot report
 honestly. Node 615's co-firing rise accounted for 343 of 406 co-firing frames and 327 of 355

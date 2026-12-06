@@ -1163,3 +1163,451 @@ measurement, not an inference from §12.1. It is plausible and it is not establi
 minimiser of an objective whose penalties break the gauge is still gauge-dependent, so
 convergence would remove the initialisation dependence and leave §9.4's in place. Both have to
 be measured, and in that order.
+
+---
+
+## 14. Stage 2 (continued): the winding number's sampling condition
+
+### 14.1 The correction, and why §9.2 was not yet enough
+
+§9.2 corrected the claim that the closed-cycle integrality residual detects
+phase aliasing. It recorded that `|Q| ≤ n/2`, so frequencies above the fold
+alias silently. That was right but it still left the residual as the only
+reported quantity, and it left open the suggestion that a geometric quality
+measured on the path could fill the gap.
+
+It cannot, and the counterexample is sharper than the one in §9.2. At `n = 8`
+with the embedding delay fixed at one sample, `cos(2πt)` and `cos(18πt)` sample
+to the **same vector**, to within float64 argument reduction — measured
+`max|a − b| = 3.2e-15` — because `9 ≡ 1 (mod 8)`. Both return `Q = −1` with
+residual `1.1e-16` and `0.0`. The continuous trajectories wind −1 and −9 times.
+
+This is not a weak diagnostic. There is one sampled path and two continuous
+trajectories nine turns apart, so **no function of the path can separate them**.
+`compute_winding_quality_jit` necessarily returns the same three numbers for
+both (0.7321 / 0.5176 / 0.5000), as it must.
+
+> An earlier draft of this section and of the test asserted the two vectors were
+> *bit-identical*. They are not; they differ in the last few float64 bits. The
+> substantive point is unaffected, and the measured figure is now stated.
+
+### 14.2 What the path-side guard does and does not do
+
+`max|Δφ|/π` was proposed in §9.2 as a geometric quality candidate. Measured at
+`n = 64`, it is a **partial** guard:
+
+| f | true winding | Q returned | residual | max\|Δφ\|/π |
+|---|---|---|---|---|
+| 1 | −1 | −1 | 3.3e-16 | 0.500000 |
+| 5 | −5 | −5 | 8.9e-16 | 0.500000 |
+| 15 | −15 | −15 | 3.6e-15 | 0.500000 |
+| 31 | −31 | −31 | 0.0 | 0.998464 |
+| 32 | −32 | **0** | 0.0 | 1.000000 |
+| 33 | −33 | **−31** | 7.1e-15 | 0.998464 |
+| 40 | −40 | **−24** | 0.0 | 0.891827 |
+| 63 | −63 | **−1** | 0.0 | **0.500000** |
+| 65 | −65 | **−1** | 0.0 | **0.500000** |
+
+It fires near the fold (0.998 at f=31, 1.000 at f=32, 0.892 at f=40) and is
+**exactly silent at integer multiples of the fold**: f=63 and f=65 read
+0.500000, the same value as f=1. So it is worth reporting and must never be
+read as certification.
+
+The residual is worse than useless as an ordering: the aliased f=40 case has a
+residual of `0.0` against `8.9e-16` for the correct f=5 case, so the aliased one
+is the *smaller*. No threshold on the residual can separate them in either
+direction. This is pinned in
+`tests/gate2/test_stage2_winding_observability.py::test_the_residual_never_distinguishes_a_certified_case_from_an_aliased_one`.
+
+### 14.3 What was implemented
+
+`winding_sampling_condition(f_max, dt, n_samples=None, margin=0.8)` —
+deliberately **not** a JIT kernel and deliberately **without a path argument**,
+which a test enforces by inspecting its signature. It takes the band limit from
+outside the data because the data cannot carry it, and returns `certified`,
+`samples_per_period`, `phase_advance_over_pi = 2·f_max·dt` (exactly 1.0 at the
+fold) and a `reason` string naming which condition decided.
+
+`margin` defaults to 0.8, not 1.0, because the fold is not a safe operating
+point — the charge is already collapsing at f=31–32. A margin at or above 1.0
+is refused with `ValueError`.
+
+The three channels are now explicitly separate, and the docstring of
+`compute_topological_charge_closed_jit` says so:
+
+1. **integrality residual** — arithmetic consistency of the summation. Near zero
+   for every input. Not a quality channel.
+2. **geometric preconditions** (`compute_winding_quality_jit`) — distance from
+   the origin, approach of the principal value to π. Partial; silent at
+   multiples of the fold.
+3. **sampling condition** (`winding_sampling_condition`) — whether the rotation
+   was observable at all. Needs external metadata.
+
+**All three are necessary and none is sufficient.** A winding number may be
+reported as *observed* only when (2) and (3) both hold; (1) only says the sum
+did not lose precision. 11 permanent tests, `tests/gate2/test_stage2_winding_observability.py`.
+
+### 14.4 Consequence for Gate 2
+
+Topological charge is therefore **not** usable as a Gate 2 axis on Rack 30 data
+until the band limit and the embedding delay are recorded alongside each window.
+They are not currently carried in the feature path. This is a *missing input*,
+not a defective observer — a distinction the §9.1 taxonomy requires — and it is
+listed as such rather than being worked around.
+
+---
+
+## 15. Gate 2a: the direct structural diagnosis
+
+Implemented at `lambda3_detector/gate2/direct_structural.py`; 14 permanent tests
+at `tests/gate2/test_gate2a_direct_structural.py`.
+
+### 15.1 Why this arm is first
+
+§13.2 inverted the planned order. §12 measured that the inverse-problem path
+returns 54 / 17 / 3 / **1** L-BFGS-B iterations at 240 / 600 / 1500 / 2500
+variables, and that across five initialisations the per-path quantities move by
+1.130 relative against 0.030 for the gauge invariants and 0.004 for the choice of
+penalty form. A quantity re-drawn by the random seed is not a measurement of the
+equipment. Gate 2a therefore computes from classes A and B only, has no
+initialisation, no optimiser and no convergence state, and so cannot report one.
+
+A test enforces this structurally: the module's imports are scanned with `ast`
+and must name nothing but `numpy`, `dataclasses`, `typing`, `__future__` and
+`math`. Gate 2a stays buildable if class C is never recovered. A second test
+checks the frozen streaming engine imports nothing from `gate2`.
+
+### 15.2 The four outcomes, kept separate
+
+| outcome | meaning | channel |
+|---|---|---|
+| `CONSISTENT` | the window agrees with the normal reference | A Equipment Health |
+| `DEVIATION` | the window supports a structural departure | A Equipment Health |
+| `HOLD` | the reference cannot decide | B Reference Health |
+| `UNCOMPUTABLE` | the diagnostic itself did not run | C Diagnostic Health |
+
+They are not collapsed, and a test asserts `HOLD` and `UNCOMPUTABLE` are
+distinct states. `DirectStructuralVerdict.__post_init__` refuses an unknown
+outcome, so a fifth state cannot be introduced by a string typo.
+
+The asymmetry is deliberate and tested: a reference below
+`min_reference_windows` returns `HOLD`, **and a window that would otherwise read
+as a deviation also returns `HOLD`**, never `DEVIATION`. Reference Health is not
+Equipment Health. Per §3 of the directive, this does not suppress a severe
+primary alarm — Gate 1 is not routed through Gate 2a.
+
+### 15.3 Axes and scoring
+
+`_gram_axes` returns seven quantities or `None` — a number is never invented for
+a window that cannot support them. The reference is median and 1.4826·MAD per
+axis, so a few contaminated reference windows do not set the scale. Scoring is
+per-axis, because §12.3's lesson is that axes differ in stability and a single
+fused score hides which one spoke; `min_axes_for_decision = 4`.
+
+Only the axes §12.3 found stable across seeds are used for a decision. Measured
+there: `gram_fro` 0.001 and the top singular value 0.000 are stable; the
+smallest singular value 0.424 and mean step norm 0.426 are not — **being
+gauge-invariant is necessary and not sufficient for stability.**
+
+A test records which axes are permutation-invariant (`gram_fro`,
+`sv_top_share`, `eff_rank`) and which are not (`step_mean`, `step_max`), so that
+a later change making the step axes order-invariant is caught: an axis that
+cannot see a time-order shuffle cannot see a reordering fault.
+
+### 15.4 What is not claimed
+
+No comparison against Gate 1 under a common inspection budget has been run, so
+no statement is made about diagnostic value. §11's pre-registration governs
+that, including that a result showing Gate 2 ineffective is kept. The real-window
+arm (§11.2, Rack 30, window drawn without consulting any evaluation label) is
+not run. No physical fault diagnosis, no causality and no production readiness
+is claimed.
+
+---
+
+## 16. Channel B: Reference Health
+
+Implemented at `lambda3_detector/gate2/reference_health.py`; 23 permanent tests at
+`tests/gate2/test_gate2b_reference_health.py`. Judged against
+`doc/explorations/reference_health_spec.md`, which was written first and is not
+revised to match the implementation.
+
+### 16.1 The acceptance case, and what it returns
+
+Spec §4 fixes the acceptance condition: node 615's reference is reported
+insufficient **without asserting anything about its equipment**. Run from the
+published table alone, against the three peer budgets:
+
+| quantity | status | value |
+|---|---|---|
+| effective frame count | `INSUFFICIENT` | 0.4024 (14,187 / 35,253) |
+| temporal coverage | `INSUFFICIENT` | 0.5501 (49,291 / 89,610) |
+| operating-condition coverage | `NOT_ASSESSED` | — |
+| reference age | `NOT_ASSESSED` | — |
+| distribution stability | `NOT_ASSESSED` | — |
+| shared versus individual | `NOT_ASSESSED` | — |
+| volume and selection sensitivity | `NOT_ASSESSED` | — |
+
+**Two of seven measured as inadequate, five unmeasured.** That is the honest
+answer from the published table and it is what the caveat line says. The
+candidates/consumed gap is reported even though it is below tolerance (0.00881),
+because conflating the two is the error D4 records.
+
+`NOT_ASSESSED` is deliberately **not a pass**: a report in which nothing was
+measured has an empty `sufficient` list and an empty `insufficient` list, and
+says "not fully assessed". A test holds that distinction, because it is the one
+the whole channel turns on.
+
+### 16.2 The calibration window, kept out on purpose
+
+Spec §4 notes that node 615's calibration window (11,403) is *ordinary* against
+the peer range 11,188–11,519, so a channel built on that one quantity would have
+reported nothing. A test asserts no assessment is keyed on it, so a later
+implementation cannot quietly become that channel.
+
+### 16.3 What it refuses, structurally rather than by convention
+
+Each of §3's four "may not" clauses is a test, and three of them are enforced by
+the type rather than by discipline:
+
+* `equipment_verdict` raises `TypeError` — "Inferring Channel A from Channel B,
+  in either direction, is the error this channel exists to prevent." Both
+  directions are tested: a thin reference yields no abnormal verdict, and a
+  sufficient reference yields no normal verdict.
+* `float()` and `int()` raise `TypeError` — the seven quantities fail in
+  different ways and a scalar cannot say which. `score`, `severity` and
+  `sufficiency` are asserted absent.
+* `may_suppress_alarm` is a class constant `False`. The caveat is a line to
+  carry *alongside* a Channel-A alarm, never a gate on it. This is the one place
+  the channels are deliberately asymmetric.
+* A `ReferenceHealthReport` missing any of the seven quantities, or carrying one
+  twice, is refused at construction; an unknown status string or quantity name is
+  refused on the `Assessment`.
+
+### 16.4 The holds do not collapse
+
+Spec §5's third open item requires that Gate 2a's `HOLD` and this channel's hold
+not become one label. They carry different names in different modules —
+`ReferenceHealthReport.holds_channel_a` against `direct_structural.HOLD` — and a
+test asserts the report exposes no bare `hold` attribute. How the two are
+*presented together* is still undecided and is recorded as such.
+
+### 16.5 Thresholds: declared, not calibrated
+
+Spec §5 forbids setting thresholds from the Rack 30 evaluation labels, because
+that is selection on the outcome. They are implemented as a `Thresholds`
+dataclass whose docstring states they are **comparability conventions** and
+**not claimed to be calibrated against any outcome** — and a test asserts that
+wording stays there, so it cannot drift into an implied calibration. The caller
+can move any of them; a test moves `max_age_days` from 30 to 365 and watches the
+same input change status.
+
+### 16.6 What is not done
+
+Not wired into any detector, and nothing measured on real data beyond the budget
+figures already published. Four of the seven quantities have no input in the
+current feature path: regimes (and §5 has not decided whether they come from the
+frozen engine's own `K = auto` partition or an independent one), sub-span means,
+the P2-A/P2-I verdict pair per node, and the subsample control, which
+`m100_phase2_results.md` §5.2 names and which has never been run. **No conclusion
+about node 615's equipment state is recorded, and this implementation does not
+license one.**
+
+---
+
+## 17. The Gate 1 / Gate 2a comparison, pre-registered
+
+**Written before running it**, as §11 was, and for the same reason: this is the
+measurement the rest of the work would most like a particular answer from. The
+decision rule is fixed below. Reading the numbers and then deciding what counts
+as an improvement is how this measurement would otherwise produce whatever
+answer is wanted.
+
+### 17.1 The data, and that it exists
+
+The Rack 30 per-node features are present in this checkout at
+`results/m100_phase2/cache/node6*.parquet` — 18 nodes, 89,608–89,610 rows each on
+a 15-minute grid — together with the frozen engine's own output at
+`nsad_eval_P2-A.parquet` (239,320 rows; `state` 0/1/2 counts 224,507 / 10,105 /
+4,708) and `nsad_scorers_P2-A.parquet`. §11.2's real-window arm was recorded as
+"not run" and I had assumed the source data was absent from a fresh container.
+It is not. The arm is runnable and is being run.
+
+Node 615's published Reference Health figures are confirmed against the primary
+data rather than against the published table: 49,291 of 89,610 rows present
+(0.550061) and 44,506 unlabelled frames, both exact. Its coverage sits outside
+the entire peer range (0.8658–0.9670), the next lowest being node 618.
+
+### 17.2 What is compared
+
+**Gate 1** is the frozen engine, unchanged: a primary alarm is `state == 1`.
+`state == 2` is `unknown` and is not an alarm.
+
+**The two-stage gate** is Gate 1 followed by Gate 2a
+(`lambda3_detector/gate2/direct_structural.py`) on the window ending at each
+Gate-1 alarm frame. Per the standing directive's §7, a severe primary alarm must
+be notifiable without waiting for Gate 2, so the run reports two variants
+separately and does not merge them:
+
+* **strict** — notify only when Gate 1 fires *and* Gate 2a returns `DEVIATION`.
+* **with-severe-bypass** — notify when Gate 1 fires and either Gate 2a returns
+  `DEVIATION` or the alarm is severe, severity being taken from the frozen
+  engine's own `severity_margin` at a quantile fixed in §17.4 and **not** from
+  any label.
+
+`HOLD` and `UNCOMPUTABLE` are counted and reported as their own outcomes in both
+variants. They are never recoded as `DEVIATION` or as `CONSISTENT`.
+
+### 17.3 Equal inspection budget
+
+Gate 1 alone emits `N` alarms; the two-stage gate emits `N' ≤ N`. Comparing those
+two directly would credit Gate 2 for nothing but emitting less. So the baseline is
+**Gate 1 truncated to the same count**: its alarm frames ranked by its own
+`score`, descending, and cut at `N'`. The comparison is then
+`Gate1-top-N'` against `two-stage-N'` at identical budget, as the directive
+requires ("同一検査予算、同一最終通知率").
+
+Both arms are also reported at full `N` so the truncation's own cost is visible.
+
+### 17.4 Everything numeric, fixed now
+
+| parameter | value | why it is this and not tuned |
+|---|---|---|
+| window length `W` | 32 frames (8 h) | ≥ 4·(number of feature columns used) so the Gram is not rank-starved |
+| features | the 14 `DIRECT` power/temperature columns, `present & core_ok` rows only | fixed by `data_p1.DIRECT`, not chosen here |
+| standardisation | mean/sd from the **reference period only** (`< B_CAL = 2021-12-25`) | an eval-period statistic would leak the window being judged |
+| Gate 2a reference windows | non-overlapping `W`-frame windows from `< B_CAL`, capped at 200 per node | selected by **time**, never by label |
+| `z_threshold` | 4.0 | the shipped default, unchanged |
+| `min_reference_windows` | 30 | the shipped default, unchanged |
+| `min_axes_for_decision` | 4 | the shipped default, unchanged |
+| severe quantile | 90th percentile of `severity_margin` over that node's own Gate-1 alarms | from the frozen engine's output, not from labels |
+| episode definition | maximal run of `label != 0` on a node, merging gaps ≤ 4 frames (1 h) | fixed before the run |
+| capture | an episode is captured if ≥ 1 notified frame falls inside it | fixed before the run |
+
+Labels are read **only** to score capture after the fact. They are not used to
+pick windows, pick nodes, set a threshold, or choose the severe quantile.
+
+### 17.5 The decision rule, fixed in advance
+
+Let `C₁` be Gate 1's episode capture at budget `N'` and `C₂` the two-stage gate's
+at the same `N'`.
+
+- `C₂ > C₁` — Gate 2 adds diagnostic value at this budget. Report the margin and
+  the variant it came from.
+- `C₂ = C₁` — **no added value.** Gate 2 reorders without improving, and that is
+  the result.
+- `C₂ < C₁` — Gate 2 is discarding true episodes. That is the result, reported as
+  plainly as the opposite would be.
+- If `HOLD` or `UNCOMPUTABLE` covers a large fraction of the alarms, that is the
+  result: Gate 2a is not a usable instrument on these windows at these settings,
+  recorded as such **rather than retried with settings chosen to make it
+  decide.** One re-run is permitted only to fix an outright error (a crash, a
+  misaligned index), never to move a verdict.
+
+Per the directive: 性能改善を前提に実験を組まない, and 有効性が示されない場合も
+結果として保存する. A null or negative result is written to
+`tests/gate2/experiments/` and kept.
+
+### 17.6 What will not be claimed, whatever comes out
+
+No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
+online normality acquisition, no production readiness. A capture-rate difference
+on one rack over one eval span is not any of those. Node 615 in particular gets
+no equipment verdict: §16's Reference Health report holds Channel A for it, and
+this comparison does not overturn that — if node 615 appears in the results, its
+row carries the reference caveat.
+
+---
+
+## 18. The Gate 1 / Gate 2a comparison, run — a negative result, kept
+
+Run exactly as §17 pre-registered it (commit `2fad575`, pushed before the run).
+Harness `tests/gate2/experiments/gate1_vs_gate2a.py`, output
+`gate1_vs_gate2a.json`. 18 nodes, no node skipped, 44 s.
+
+### 18.1 The pre-registered verdict
+
+| | count | episodes captured (of 129) |
+|---|---|---|
+| Gate 1, full budget | 10,105 alarms | **5** |
+| two-stage, strict | 7,380 notified | **1** |
+| Gate 1 truncated to 7,380 by its own score | 7,380 | **5** |
+| two-stage, severe-bypass | 7,552 | **1** |
+| Gate 1 truncated to 7,552 | 7,552 | **5** |
+
+`C₂ = 1 < C₁ = 5`. §17.5's third branch applies verbatim: **Gate 2 is discarding
+true episodes. That is the result, reported as plainly as the opposite would
+be.** Four of the five episodes Gate 1 captured had their alarm frames marked
+`CONSISTENT` by Gate 2a and were dropped.
+
+No re-run with different settings was made, and none will be: §17.5 permits one
+only for an outright error, never to move a verdict. There was no error to fix —
+`HOLD` and `UNCOMPUTABLE` were both **0**, every node had a sufficient reference
+(200 windows each) and every window was computable.
+
+### 18.2 The limitation that matters more than the verdict
+
+**Gate 1 itself captures 5 of 129 episodes — 3.9 %.** The entire comparison
+therefore rests on five episodes across four nodes (603, 612, 617, 619). A
+difference of 5 against 1 on a base of five is close to anecdotal, and no
+reliable statement about Gate 2's diagnostic value can be built on it in either
+direction.
+
+That is a defect in **my own pre-registration**, not a finding about Gate 2.
+§17.3 fixed the budget and §17.5 fixed the decision rule, but neither asked
+whether `C₁` would be large enough for the comparison to resolve anything. It is
+recorded here rather than repaired after the fact, because repairing a
+pre-registration once its numbers are known is the thing pre-registration exists
+to prevent. A comparison with enough episodes to resolve this needs a different
+episode definition, a different eval span, or a primary gate with a far higher
+capture rate — all of which are new designs, to be pre-registered separately.
+
+### 18.3 Why it came out this way: Gate 2a is not mis-calibrated
+
+A separate measurement, not part of the comparison and not revising it:
+`tests/gate2/experiments/gate2a_specificity.py`, three `DEVIATION` rates per node
+at the same pre-registered settings, 250-frame samples.
+
+| cell | median | range over 18 nodes |
+|---|---|---|
+| held-out reference windows (fit on half, judge the other half) | **0.010** | 0.000 – 0.030 |
+| eval period, non-alarm (`state == 0`) | **0.186** | 0.068 – 0.284 |
+| eval period, Gate-1 alarm (`state == 1`) | **0.690** | 0.456 – 0.860 |
+
+Three things follow, and they are not the same thing:
+
+1. **The instrument is honestly calibrated.** The reference judges itself as
+   consistent at 1 %, close to what `z_threshold = 4.0` on seven axes should
+   give. Gate 2a is not a broken detector that fires on everything.
+2. **There is real eval-period drift.** 18.6 % of ordinary non-alarm frames read
+   `DEVIATION` against a reference from before `B_CAL = 2021-12-25`, five months
+   earlier. Part of what Gate 2a sees is the passage of time, not the equipment.
+3. **It nevertheless tracks Gate 1 well above that base rate**, 0.690 against
+   0.186, and `alarm > non-alarm` **on 18 of 18 nodes**. Whatever Gate 1's six
+   scorers respond to, the Gram-geometry axes see it too.
+
+So the negative result in §18.1 is not "Gate 2a measures nothing". It is: Gate 2a
+measures something that agrees with Gate 1, passes 69 % of its alarms — removing
+only 27 % of the inspection budget — and among the few frames that actually land
+inside a labelled episode it happened to call four of five `CONSISTENT`. A gate
+that filters this weakly cannot improve capture at equal budget, and on five
+episodes it cannot be shown to harm it either.
+
+### 18.4 Node 615 gets no verdict from this
+
+Node 615 contributed 523 alarms and **0 of its 7 episodes** to Gate 1's capture,
+so it contributes nothing to the comparison in either arm. Its `DEVIATION` rate
+on alarms (0.675) sits inside the rack range. §16's Reference Health report holds
+Channel A for it on two of seven quantities, and nothing here overturns or
+supports that. **No conclusion about node 615's equipment state is recorded.**
+
+### 18.5 What is not claimed
+
+No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
+online normality acquisition, no production readiness. Not "Gate 2 does not
+work": the comparison was underpowered by its own design, and §18.3 shows the
+instrument responds to something real. Not "Gate 2 works either": it did not
+improve capture, and the one number it moved, it moved the wrong way.
+
+The honest summary is that **the first pre-registered Gate 1 / Gate 2a comparison
+did not resolve the question, and the result is kept as it came out.**
