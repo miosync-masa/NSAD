@@ -1,0 +1,18 @@
+M1-C2 shared fit 306s K=5
+M1-C2 node 2 inference 41s frames=12432
+M1-C2 node 3 inference 47s frames=12430
+M1-C2 node 4 inference 47s frames=12432
+M1-C2 node 5 inference 45s frames=12432
+M1-C2 node 6 inference 45s frames=12691
+M1-C2 node 7 inference 45s frames=12690
+M1-C2 node 8 inference 41s frames=12434
+M1-C2 node 9 inference 43s frames=12683
+M1-C2 node 10 inference 42s frames=12675
+M1-C2 node 11 inference 41s frames=12691
+M1-C2 node 13 inference 40s frames=12433
+M1-C2 node 14 inference 42s frames=12692
+M1-C2 node 16 inference 42s frames=12691
+M1-C2 node 17 inference 42s frames=12431
+M1-C2 node 18 inference 42s frames=12432
+M1-C2 node 19 inference 35s frames=10774
+{"condition": "M1-C2", "total_seconds": 994.9538779258728, "fit_seconds": 306.0406572818756, "inference_seconds": 679.9172782897949, "frames_scored": 199043, "peak_rss_mb": 2289.03125, "K": [5]}

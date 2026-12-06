@@ -1,0 +1,18 @@
+M1-A shared fit 335s K=5
+M1-A node 2 inference 45s frames=12432
+M1-A node 3 inference 45s frames=12430
+M1-A node 4 inference 51s frames=12432
+M1-A node 5 inference 46s frames=12432
+M1-A node 6 inference 50s frames=12691
+M1-A node 7 inference 43s frames=12690
+M1-A node 8 inference 47s frames=12434
+M1-A node 9 inference 38s frames=12683
+M1-A node 10 inference 44s frames=12675
+M1-A node 11 inference 40s frames=12691
+M1-A node 13 inference 48s frames=12433
+M1-A node 14 inference 40s frames=12692
+M1-A node 16 inference 48s frames=12691
+M1-A node 17 inference 41s frames=12431
+M1-A node 18 inference 43s frames=12432
+M1-A node 19 inference 36s frames=10774
+{"condition": "M1-A", "total_seconds": 1047.5238087177277, "fit_seconds": 334.8067286014557, "inference_seconds": 704.209536075592, "frames_scored": 199043, "peak_rss_mb": 2125.15234375, "K": [5]}

@@ -1,6 +1,6 @@
 # M100 ExaData Phase 1 — Shared relational normality on Rack 0: results
 
-Status: **pre-registered study, GMM-level results complete; full NSAD validation (§13) in progress at the time of writing.**
+Status: **pre-registered study. GMM-level results complete; full NSAD validation (§13) complete for all five conditions except the §13.3/§13.6 scorer-level analyses of M1-I, whose second pass is still running at the time of writing.**
 
 - Plan: [`experiment_plan_m100_phase1.md`](experiment_plan_m100_phase1.md), frozen at `f3db6ee`. Numbered sections below follow the plan's section numbers (§); the unnumbered sections at the end are additions.
 - Data: M100 ExaData time-aggregated anomaly-detection dataset (Zenodo 7541722, CC-BY-4.0), rack 0, 16 compute nodes (2–11, 13, 14, 16–19), 15-minute IPMI aggregates, 2020-03 to 2022-09. Data facts: [`m100_phase0_dataset_audit.md`](m100_phase0_dataset_audit.md).
@@ -30,7 +30,67 @@ Not claimed anywhere in this report: state of the art, physical fault diagnosis,
 
 ## 0. Summary
 
-Three findings matter.
+The study separates into three tiers: what the likelihood model alone is enough for, what the
+scorer channel adds on top of it, and what neither answers. Keeping them apart is the point — the
+GMM and the six scorers measure different mathematical objects, and the study was not designed to
+make one beat the other.
+
+### Tier 1 — what the GMM alone is enough for
+
+Everything in §8–§12 and §14, and findings (a)–(c) below. On this rack a shared relational GMM
+represents normality at least as well as a per-node one, its regimes are far less node-specific,
+and the thing that breaks transfer to an unseen node is identifiable. For any use that needs a
+yes/no "is this frame inside the learned normal region", **the GMM is sufficient and the five
+windowed scorers add nothing**: §13.1 shows the NSAD unknown channel is the GMM T0 channel frame
+for frame, Jaccard 1.0000 on all four shared conditions, by construction. A deployment whose
+requirement stops at that question should not pay for full NSAD.
+
+### Tier 2 — what the scorer channel adds
+
+A region the likelihood channel cannot reach at any threshold, and a structure inside it.
+
+* **Q01, the scorer-only quadrant**, is 2.36–3.82 % of scored frames and, under T1, 8.9–59× the
+  size of the unknown-only quadrant (§13.2). These are frames the GMM places inside its learned
+  normal region while a scorer is over its own calibrated threshold.
+* **What lives there is time structure, not multivariate structure** (§13.3). The five windowed
+  scorers carry 99.09–99.91 % of Q01; the one static, instantaneous scorer carries 0.09–0.97 % —
+  while carrying 32.5–39.5 % of Q11. §13.6 restates this in the co-firing frame: `kernel` is present
+  in 40–53 % of Q11 frames and 0.09–0.97 % of Q01 frames, in every input representation. The
+  *input* axis does not separate the quadrants (42.3 % vs 57.7 % in Q01); time structure does.
+* **The deviations have an alphabet and it is sparse** (§13.6). Exactly one scorer pair is
+  strongly redundant (`recon~struct`, Jaccard 0.50–0.60); 95.85–96.36 % of frames fire nothing;
+  only 28–40 % of firing frames have two or more scorers over threshold; 29–46 of 64 patterns are
+  ever occupied; excursions from quiescence are short, almost always single-state, and always
+  return. The sequence is directional above both surrogates (2.1–3.3× a time permutation,
+  7.7–12× a per-scorer circular shift), with the same `none → recon+struct → struct → none`
+  triangle in all four representations.
+* **Normality acquisition and monitoring separate cleanly** (§13.5). One shared fit of 149–329 s
+  serves all 16 nodes; adding a node costs an adapter, not a model. The relational condition is
+  the cheapest in every column.
+
+### Tier 3 — what neither answers
+
+* **Whether any of this is a fault.** No physical fault diagnosis, no causality, no claim against
+  the Nagios label, which Phase 0 established is a scheduler-client health signal (§14.2).
+* **Whether the scorer channel predicts.** §13.4's matched, censored, control-paired lead analysis
+  gives 1.09–1.42× at 24 h across the four conditions and both channels, concentrated at 1–6 h and
+  gone at 48 h (0.93–1.02×). An earlier 3.1× figure of mine was
+  wrong — it came from row-counted windows and an unmatched frame-level control — and is withdrawn,
+  as is the "low-amplitude episodes lead further" claim. §13.6's directional flux is a property of
+  the measurement sequence under frozen thresholds and is **not** evidence of physical causality or
+  irreversibility.
+* **What each scorer can and cannot measure.** Every scorer has a mathematical measurand by
+  definition, and NSAD already calibrates each per-regime threshold against reference-normal data.
+  What does not exist is the second calibration stage: measured sensitivity, detection limit,
+  selectivity, invariance, response and recovery time, and bounded blind spots under controlled
+  mathematical transformations. Until it does, "the scorer channel measures a different object" is
+  supported by the static/dynamic separation and by nothing else. The design is in
+  [`nsad_scorer_response_matrix_proposal.md`](nsad_scorer_response_matrix_proposal.md); it needs no
+  new data and is independent of Phase 2.
+* **Whether any of it generalises off rack 0.** Rack 30 is an independent Phase 2 target and no
+  Phase 1 result was used to select its targets.
+
+### The three GMM-level findings
 
 **(a) On this idle rack a shared reference is not worse than an individual reference, and is markedly better behaved.**
 All four shared conditions are non-inferior to the individual control M1-I on the pre-registered primary metric (unknown rate on evaluation-period normal candidates at threshold T1). The upper 95 % bound of the node-paired difference is −0.16 to −0.35 percentage points against a margin of +1 pp (pre-registered block bootstrap, 35 four-day blocks). No node exceeds the tolerated 5 % under any shared condition (worst node 2.0–3.4 %); two of 15 nodes exceed it under M1-I (node 13 at 34.5 %, node 18 at 74.9 %). The instability of M1-I comes from its per-node unknown floor, not from its GMM (§8).
@@ -436,22 +496,429 @@ An episode is a run of frames in which at least 8 of the 16 nodes are simultaneo
 - In the evaluation period the single power-off episode involves all 16 nodes (2022-07-04 17:45 to 2022-07-05 06:45, 53 frames). It coincides with a 51-frame missingness episode and overlaps the 80-frame CRITICAL episode (2022-07-04 18:15 to 2022-07-05 14:00) on all 16 nodes.
 - Rack-wide simultaneity is the norm, not the exception. These are common events and are not per-node deviations.
 
-## 13. Full NSAD validation — IN PROGRESS at the time of writing
+## 13. Full NSAD validation
 
-The six-scorer validation (frozen configuration, chunked kernel, block-aware calibration, no scorer removed, no threshold optimised) on M1-I and on M1-A / M1-B / M1-C1 / M1-C2 (compact) was launched after the GMM diagnostics, as §17 orders.
+The frozen six-scorer NSAD, unchanged (`tests/smd/nsad_wrapper.FROZEN_CONFIG`, the chunked kernel,
+block-aware calibration from `BlockNSAD`), on the fixed M1 conditions. No scorer removed, no
+threshold optimised. Inference is causal and never crosses a gap or a period boundary: each maximal
+run of contiguous scorable evaluation frames is scored as its own series from a cold start.
 
-State at the time of writing (2026-12-05 13:34 UTC, `logs/nsad_M1-B.log`):
+**State of the runs.** M1-A, M1-B, M1-C1 and M1-C2 completed (199,043 frames each, K = 5 for all).
+M1-I was still fitting its 16 per-node models when this section was written and its rows are marked
+*pending* rather than filled; nothing below is an M1-I result. A second pass with `--scorers`
+(§13.3) completed for M1-B and M1-C1 and reproduced the first pass exactly — 199,043 frames, zero
+mismatches on binary, unknown, state, regime, score, log-likelihood and severity margin
+(`nsad_pass2_identity_check.csv`) — so the attribution below describes the same models.
 
-- **M1-B compact:** shared fit completed in **298 s**, K=5. Inference was still running; nodes 2–6 were done (41–47 s per node, 12,430–12,691 evaluation frames each).
-- A timing-only probe (`logs/nsad_timing.log`) logged a 4 s M1-B fit; its arguments are not recorded in the log, so it is not comparable with the 298 s fit.
-- No log or output existed yet for M1-I, M1-A, M1-C1 or M1-C2.
+Sources: `nsad_summary_<cond>.json`, `nsad_profile_<cond>.csv`, `nsad_state_summary.csv`,
+`nsad_episodes.csv`, `nsad_vs_gmm.csv`, `nsad_cost.csv`, `nsad_quadrant_counts.csv`,
+`nsad_q01_episodes.csv`, `nsad_attribution_rules.csv`, `nsad_scorer_frames.csv`,
+`nsad_scorer_episodes.csv`, `nsad_lead_matched_summary.csv`,
+`nsad_lead_matched_amplitude_split.csv`, `nsad_lead_matched_scorer_split.csv`.
 
-This section will be completed, or marked as not run with the reason, when the runs end.
+§13.2 onwards is **post-freeze and exploratory** (deviation D8). It answers no pre-registered
+hypothesis; H1–H6 are decided in §14 and are untouched by it.
 
-### 13.1 NSAD results — PLACEHOLDER (no numbers yet)
+### 13.1 What full NSAD does not add: the unknown channel is the GMM T0 channel
 
-> **To be filled in.** State occupancy, transient vs persistent behaviour, depth, recovery, and individual vs group differences per condition; fit and inference time, peak RSS (`nsad_summary_<condition>.json`, `nsad_profile_<condition>.csv`).
-> No NSAD number is reported in this document at present. Every result above is from the GMM likelihood channel only.
+On evaluation-period normal candidates, the NSAD unknown mask and the GMM T0 unknown flag agree on
+every single frame, under every condition, the individual control included:
+
+| condition | NSAD unknown rate | GMM rate @T0 | NSAD only | GMM only | Jaccard |
+|---|---|---|---|---|---|
+| M1-A | 1.84 % | 1.84 % | 0 | 0 | **1.0000** |
+| M1-B | 3.00 % | 3.00 % | 0 | 0 | **1.0000** |
+| M1-C1 | 1.08 % | 1.08 % | 0 | 0 | **1.0000** |
+| M1-C2 | 2.51 % | 2.51 % | 0 | 0 | **1.0000** |
+| M1-I | 31.31 % | 31.31 % | 0 | 0 | **1.0000** |
+
+This is expected by construction, not a finding about the data: the same calibration blocks, the
+same 0.5 in-sample percentile of the reference log-likelihood, the same seed. It is reported because
+it settles two things.
+
+1. The light GMM diagnostic of §8–§9, on which H1–H3 are decided, is a **faithful proxy** for the
+   NSAD unknown channel, not an approximation of it. The plan's §17 order — GMM first, full NSAD
+   afterwards on fixed conditions — is validated rather than assumed.
+2. Whatever full NSAD contributes over the GMM likelihood, it is **not** in the unknown channel.
+   Against T1, the primary threshold of §14, the two channels do diverge (Jaccard 0.024–0.308), but
+   only because T1 is a different threshold on the same quantity (0.024–0.308 shared, 0.099 for
+   M1-I); the NSAD unknown mask is a T0 object.
+
+So the question "does NSAD detect better than the GMM?" has no content for this channel, and the
+rest of §13 does not ask it.
+
+### 13.2 What full NSAD does add: the scorer-only quadrant
+
+The scorer channel is read from the **native** binary, the value before
+`state = where(unknown, 2, binary)` overwrites it. Cross-tabulated against the unknown channel, in
+% of scored evaluation frames:
+
+| condition | channel | Q00 known-normal | **Q01 scorer only** | Q10 unknown only | Q11 both |
+|---|---|---|---|---|---|
+| M1-A | native T0 | 88.40 | **2.86** | 7.82 | 0.92 |
+| M1-B | native T0 | 90.31 | **2.96** | 6.06 | 0.67 |
+| M1-C1 | native T0 | 94.60 | **3.66** | 1.27 | 0.48 |
+| M1-C2 | native T0 | 85.07 | **2.36** | 10.78 | 1.79 |
+| M1-A | T1 | 96.00 | **3.23** | 0.22 | 0.55 |
+| M1-B | T1 | 96.14 | **3.20** | 0.23 | 0.43 |
+| M1-C1 | T1 | 95.43 | **3.82** | 0.43 | 0.31 |
+| M1-C2 | T1 | 95.79 | **3.57** | 0.06 | 0.58 |
+| M1-I | native T0 | 63.10 | **2.60** | 29.54 | 4.76 |
+| M1-I | T1 | 82.38 | **6.59** | 10.26 | 0.77 |
+
+Q01 is the only quadrant the likelihood channel cannot reach at any threshold: by definition the
+frame is inside the known normal region. Across the four shared conditions its size is 2.36–3.82 %
+of scored frames, per-node median 2.24–2.75 % with a worst node of 5.04–13.01 %. Under T1 it is
+**8.9 to 58.6 times** the size of the unknown-only quadrant, i.e. in the threshold regime §14
+actually decides on, almost everything the instrument says that the likelihood channel does not say
+lives here.
+
+**M1-I is the exception, and for a reason §8 already identified.** Its Q01 is a comparable 2.60 %
+(per-node median 2.40 %), but its Q10 is 29.54 % at T0 and 10.26 % at T1, so the T1 ratio is
+**0.6×** rather than 8.9–58.6×. That is not the scorer channel behaving differently under an
+individual reference; it is the individual unknown floor being vacuous on four of 16 nodes
+(node 4 at 98.3 % unknown, node 5 at 96.8 %). The quadrant comparison is informative only where
+the likelihood channel is itself calibrated, which under M1-I it is not.
+
+Episodes (maximal runs of Q01 frames, native channel, 16 nodes): 785–972 per shared condition, of
+which 230–323 persist beyond 1 h, median 0.25–0.50 h, longest 15.75–25.50 h; M1-I gives 1,247
+episodes, 292 beyond 1 h, median 0.50 h, longest 14.50 h.
+
+**Depth is not severity margin.** `severity_margin` is a distance from the GMM likelihood floor, so
+across Q01 it is negative by construction (largest value −0.001) and carries no information about
+how far the scorer deviation went. Scorer-side depth is the ratio to each scorer's own per-regime
+threshold (§13.3); the mean number of scorers at or over that threshold in a Q01 frame is
+1.35–1.57 across the four shared conditions.
+
+### 13.3 What kind of information: time structure, not multivariate structure
+
+From the `--scorers` pass, which scorer carried the combined score, as a share of each quadrant:
+
+| scorer | reads | M1-B Q01 | M1-B Q11 | M1-C1 Q01 | M1-C1 Q11 |
+|---|---|---|---|---|---|
+| `StreamingStructuralScorer` | delay window 20, multivariate | 50.5 % | 6.9 % | 35.4 % | 15.8 % |
+| `StreamingGradualScorer` | causal Gaussian windows 50/200/500, scalar mean | 31.4 % | 16.1 % | 44.8 % | 25.2 % |
+| `StreamingJumpScorer` | windows 5/20/50/200, scalar mean | 6.9 % | 15.0 % | 4.9 % | 16.9 % |
+| `StreamingReconstructionScorer` | delay window 20, top-5 SVD subspace, multivariate | 6.7 % | 5.5 % | 10.2 % | 9.0 % |
+| `StreamingStructuralDriftScorer` | local window 200, scalar mean | 4.0 % | 19.7 % | 3.7 % | 0.6 % |
+| **`StreamingKernelScorer`** | **current frame alone** | **0.51 %** | **36.9 %** | **0.91 %** | **32.5 %** |
+
+Grouped by whether the scorer holds a time window at all, now for all four shared conditions:
+
+| | M1-A | M1-B | M1-C1 | M1-C2 |
+|---|---|---|---|---|
+| dynamic, **Q01** | **99.91 %** | **99.49 %** | **99.09 %** | **99.34 %** |
+| static, **Q01** | **0.09 %** | **0.51 %** | **0.91 %** | **0.66 %** |
+| dynamic, Q11 | 64.42 % | 63.13 % | 67.51 % | 60.46 % |
+| static, Q11 | 35.58 % | 36.87 % | 32.49 % | 39.54 % |
+
+§13.6 reaches the same separation by a different route, without attribution: counting the frames in
+which `kernel` is over its own threshold at all, rather than which scorer carried the score, it is
+present in 40.2–53.1 % of Q11 frames and 0.09–0.97 % of Q01 frames.
+
+The one scorer that reads `X[t]` alone lives almost entirely where the likelihood channel also
+fires, and is practically absent from the quadrant where the likelihood channel is silent. That is
+what one would expect of two instruments with the same argument: the GMM log-likelihood is also a
+function of the current frame alone. The scorer-only quadrant is dynamic-scorer territory.
+
+The split is robust to how attribution is defined (`nsad_attribution_rules.csv`). Under the
+argmax-ratio rule, under counting every scorer at or over its own regime threshold once each, and
+under the share of frames with at least one such scorer, the static share of Q01 is 0.33–0.97 %.
+The three rules differ only in Q11, where both classes often fire together.
+
+The **input axis does not separate**: splitting the same frames by whether the carrying scorer reads
+the scalar feature mean or the full feature buffer gives 42.3 % against 57.7 % in Q01 and 50.7 %
+against 49.3 % in Q11 for M1-B — no contrast. What distinguishes Q01 is time structure
+specifically, not multivariate-ness.
+
+Which dynamic scorer dominates does move with the input representation: from M1-B to M1-C1, gradual
+rises from 31 % to 45 % of Q01 while structural falls from 50 % to 35 %. The static/dynamic ratio
+does not move. Changing the input adapter changes which axis responds, which is what the relational
+adapter is for; it does not change that the responding axes are the time-structured ones.
+
+### 13.4 Temporal precedence: weak, and not a validity test
+
+Whether a Q01 episode is followed by an unknown state was measured with a matched, censored design
+(§13.4 of the plan's D8 entry). Every Q01 onset is paired with a Q00 anchor on the same node, in the
+same GMM regime, with the same normal-candidate status, within ±7 days, quiescent for the hour
+before it, and at least 48 h away so the two follow-up windows cannot overlap. Windows are taken in
+wall-clock time on the 15-min grid; an anchor whose window runs past the node's record or has under
+50 % scorable coverage is censored. Matching succeeds for 660–1,007 of 785–1,112 anchors; censoring
+removes 1–19 on the case side and 3–4 on the control side.
+
+Enrichment, case rate over matched-control rate:
+
+| channel | condition | 1 h | 3 h | 6 h | 12 h | 24 h | 48 h |
+|---|---|---|---|---|---|---|---|
+| native T0 | M1-A | 1.49 | 1.61 | 1.45 | 1.38 | 1.20 | 0.98 |
+| native T0 | M1-B | 1.65 | 1.69 | 1.44 | 1.34 | 1.17 | 1.01 |
+| native T0 | M1-C1 | 2.33 | 2.33 | 1.91 | 1.77 | 1.25 | 0.98 |
+| native T0 | M1-C2 | 2.29 | 2.10 | 1.90 | 1.74 | 1.36 | 1.02 |
+| T1 | M1-A | 2.43 | 2.37 | 1.40 | 1.34 | 1.09 | 0.93 |
+| T1 | M1-B | 10.53 | 3.85 | 2.10 | 1.90 | 1.42 | 0.99 |
+| T1 | M1-C1 | 2.61 | 2.30 | 1.95 | 1.76 | 1.18 | 1.01 |
+| T1 | M1-C2 | 6.77 | 4.42 | 2.20 | 1.65 | 1.29 | 1.02 |
+
+The effect is real but small and concentrated at 1–6 h; it decays monotonically and is gone at 48 h.
+The McNemar discordant ratios track it (1.98, 2.23, 1.85, 1.66, 1.46, 0.92 for M1-B native).
+
+Three things must be said against it. **It is design-dependent**: the over-matched variant, which
+takes the nearest eligible control and so lets the two windows overlap, gives enrichment below 1 at
+every horizon — the sign reverses. **Volume and precedence come from different scorers**: under T1,
+`StreamingStructuralScorer` produces 389 of 1,103 Q01 episodes with no precedence at all (1.00 at
+6 h, 0.94 at 24 h), while gradual, reconstruction and drift produce 25–186 each with 4–12×.
+**The amplitude split gives no consistent answer**: splitting by whether any §11 subsystem exceeded
+3σ, the relational conditions put nearly all the enrichment in the above-3σ episodes (M1-C1 T1:
+2.95× with, 0.72× without, at 1 h) while M1-A and M1-B at 1–3 h show it in both. An earlier reading
+of this report — that low-amplitude episodes lead by about 9 h — came from row-counted windows that
+do not measure wall-clock time across a gap, and is **withdrawn** (D8).
+
+Two earlier figures in this document's history are also withdrawn: an enrichment of 3.1× at 24 h,
+which compared an episode-level rate against a frame-level base rate, and a 1-day bootstrap block
+length (D3).
+
+**And the framing was wrong.** Asking whether the scorer channel anticipates the likelihood channel
+is asking one instrument to predict another. A scorer that responds to a structural change which
+never becomes a low-likelihood state has not failed; it has measured something the likelihood
+channel does not represent. §13.4 is therefore reported as one descriptive property of Q01 — it has
+weak short-horizon temporal structure relative to matched quiescent anchors — and **not** as the
+justification for the scorer channel. The justification would be a specification, which §13.5 says
+does not yet exist.
+
+### 13.5 Cost, and what is missing
+
+| condition | models | fit s | inference s | ms/frame | peak RSS MB | K |
+|---|---|---|---|---|---|---|
+| M1-A | 1 shared | 328.6 | 667.1 | 3.35 | 2,131.9 | 5 |
+| M1-B | 1 shared | 298.3 | 683.9 | 3.44 | 2,129.6 | 5 |
+| M1-C1 | 1 shared | **148.8** | **441.6** | **2.22** | **1,568.2** | 5 |
+| M1-C2 | 1 shared | 303.8 | 726.6 | 3.65 | 2,295.6 | 5 |
+| M1-I | 16 per node | 3,379.0 | 518.3 | 2.60 | 2,226.7 | 2, 4, 5 |
+
+M1-C1 is the cheapest shared condition in every column — fit, inference, memory — because the
+relational condition feeds the model 4 residual columns instead of 20 calibrated features.
+Normality acquisition and monitoring are separable here: one shared fit of 149–329 s serves all 16
+nodes, and adding a node costs an adapter, not a model. The individual control costs **3,379 s of
+fitting, 10.3–22.7× the shared conditions**, for 16 models that between them select K ∈ {2, 4, 5}
+rather than the shared K = 5 — and two of those models produce the vacuous floors that make M1-I
+fail the §14 ceiling. Its inference is the fastest per frame (2.60 ms) only because several of its
+models are smaller.
+
+Deployment reading, stated plainly because it is the one engineering claim §13.5 supports: the
+cost of acquiring normality scales with the number of **references**, not the number of nodes, and
+the shared relational reference is the cheapest of the five to acquire and the only one of the two
+reference strategies that stays calibrated on every node.
+
+What §13 does **not** establish is what each scorer can and cannot observe. Every scorer has a
+mathematical measurand by definition, and NSAD already calibrates each scorer's per-regime threshold
+statistically against reference-normal data. What is missing is the second calibration stage: the
+response of each scorer to controlled mathematical transformations of the input, and hence its
+sensitivity, detection limit, selectivity, invariance, response and recovery time, bounded blind
+spots and redundancy. Until that exists, "the scorer channel measures a different object" is an
+assertion supported by §13.3's static/dynamic separation and by nothing else, and §13.4's weak
+precedence is what a stage-1-only instrument looks like. A design for that stage is recorded in
+`doc/explorations/nsad_scorer_response_matrix_proposal.md`; it needs no new data and is independent
+of Phase 2.
+
+### 13.6 Co-firing and transition structure
+
+Exploratory, post-freeze, recorded as deviation **D10**, and used in no H1–H6 decision. It reads
+only the pass 2 `--scorers` caches, which §13.3 verified are bit-identical to pass 1 on all seven
+channels for all four shared conditions; the frozen NSAD core, the fitted models and every
+threshold are untouched. The question is not whether the scorers predict faults. It is what the
+six mathematical deviations NSAD observes overlap in, what they compose into, and how those
+compositions move in time — a specification of the instrument's output alphabet.
+
+A frame's **state** is the 6-bit word of which scorers are at or above their own per-regime
+threshold, in the frozen canonical order `jump, gradual, drift, recon, kernel, struct` (bits 0–5);
+an auxiliary 128-state view adds unknown as bit 6. Three rules hold throughout.
+
+* **Real time, never row order.** Each node is put back on its own 15-min grid. A lag-*L*
+  transition is counted only where both ends are present and exactly *L* grid steps apart, so no
+  transition is manufactured across a missing frame, a period boundary or a node boundary. This is
+  the rule §13.4's withdrawn row-counted lead windows broke.
+* **Denominators travel with every number.** Every row of every matrix carries the counts behind
+  it; a conditional probability out of a never-observed state is `NaN` and is not imputed.
+* **Q01 and Q11 are selected on firing.** Their denominators are kept separate and never pooled,
+  and a lift computed inside them is not a statement about independence over all frames. It cannot
+  be: conditioning on "at least one scorer fired" makes the scorers *competitors*, which is why the
+  Q01 off-diagonal lifts below are mostly **below** 1 while the all-frames ones are 10–350.
+
+#### Base rates (all frames, 199,043 scored frames per condition)
+
+| scorer | M1-A | M1-B | M1-C1 | M1-C2 |
+|---|---|---|---|---|
+| jump | 0.36% | 0.31% | 0.28% | 0.31% |
+| gradual | 1.47% | 1.28% | 1.99% | 1.45% |
+| drift | 0.30% | 0.41% | 0.40% | 0.34% |
+| recon | 1.03% | 1.35% | 1.48% | 1.32% |
+| kernel | 0.49% | 0.28% | 0.23% | 0.80% |
+| struct | 1.66% | 1.76% | 1.75% | 1.93% |
+
+#### A. Co-firing: one redundant pair, and otherwise a sparse alphabet
+
+Of the 15 scorer pairs, exactly one is strongly redundant, in every input representation:
+
+| condition | n(recon) | n(struct) | n(both) | Jaccard | lift | P(struct\|recon) | P(recon\|struct) |
+|---|---|---|---|---|---|---|---|
+| M1-A | 2,054 | 3,302 | 1,901 | 0.550 | 56 | 0.926 | 0.576 |
+| M1-B | 2,696 | 3,502 | 2,315 | 0.596 | 49 | 0.859 | 0.661 |
+| M1-C1 | 2,936 | 3,484 | 2,294 | 0.556 | 45 | 0.781 | 0.658 |
+| M1-C2 | 2,633 | 3,841 | 2,151 | 0.498 | 42 | 0.817 | 0.560 |
+
+`recon` fires almost never without `struct` (P = 0.78–0.93); the converse is much weaker
+(P = 0.56–0.66), so `struct` is the broader of the two and `recon` is close to a subset of it. Both
+read the full buffer through a delay embedding, so this is the expected direction: a reconstruction
+residual in a top-5 SVD subspace and an embedded-trajectory structural change are not independent
+measurands. **Per node this is the most reproducible number in §13.6** — median Jaccard 0.479–0.585
+with an interquartile range of roughly 0.37–0.70 over 15–16 nodes. No other pair exceeds a median
+Jaccard of 0.12 anywhere. No pair never co-fires in any condition, so the instrument has no pair of
+mutually exclusive axes.
+
+The next tier is `gradual~recon` and `gradual~struct` (Jaccard 0.076–0.115, lift 9.1–15.0) and
+`drift~recon`/`drift~struct` (Jaccard 0.031–0.092). `jump~kernel` is the one pair that holds
+together across all four representations outside the dynamic cluster — lift 9.5–16.5, Jaccard
+0.015–0.029, on 15–63 co-firing frames — and it pairs the two scorers that are not in the windowed
+cluster at all.
+
+`jump` is otherwise close to independent of the four windowed scorers in M1-A, M1-B and M1-C2
+(lift 0.37–2.78, i.e. at or below independence against gradual and struct), but **not** in M1-C1,
+where it rises to 2.33–9.73 against gradual, recon, struct and drift. The relational
+representation is the one where an abrupt change in a residual coincides with the windowed
+scorers; the counts there are small (22–33 co-firing frames), so this is a difference worth noting
+and not a measured property. One other pair swings by more than an order of magnitude with the
+input representation: `drift~kernel` is Jaccard 0.260 / lift 111 in M1-A and Jaccard 0.001 / lift
+0.4 in M1-B, with M1-C1 and M1-C2 between them. Which pairs associate is a property of the
+representation, not of the scorers alone; `recon~struct` is the one association that is not.
+
+Firing is sparse and mostly single-axis. 95.85–96.36% of frames fire nothing; of the frames that
+do, only 28.0–40.3% have two or more scorers over threshold, and five or six simultaneously is
+essentially never observed (≤ 0.01%). Across the 64 possible patterns, only 29–46 are ever occupied
+and the top pattern holds 25.5–35.5% of all firing frames.
+
+| condition | Q01 frames | Q01 with ≥2 | Q11 frames | Q11 with ≥2 | firing patterns seen |
+|---|---|---|---|---|---|
+| M1-A | 5,687 | 34.2% | 1,841 | 29.6% | 32 / 63 |
+| M1-B | 5,899 | 40.3% | 1,337 | 28.0% | 29 / 63 |
+| M1-C1 | 7,288 | 34.7% | 948 | 37.9% | 46 / 63 |
+| M1-C2 | 4,706 | 39.1% | 3,553 | 37.2% | 35 / 63 |
+
+**The sharpest result of §13.6 restates §13.3 in the co-firing frame.** The one static,
+instantaneous scorer sorts itself almost completely into the quadrant where the likelihood channel
+has already fired:
+
+| kernel base rate | all frames | Q01 (scorer-only) | Q11 (both) |
+|---|---|---|---|
+| M1-A | 0.49% | **0.09%** | **53.12%** |
+| M1-B | 0.28% | **0.51%** | **40.16%** |
+| M1-C1 | 0.23% | **0.97%** | **41.14%** |
+| M1-C2 | 0.80% | **0.66%** | **43.68%** |
+
+In Q11, `kernel` is present in 40–53% of frames; in Q01 it is present in 0.09–0.97%. It is a
+different instrument from the other five in exactly the way its definition says it should be: like
+the GMM log-likelihood, it is a function of the current frame alone. Where Q01 exists — the region
+the likelihood channel cannot reach at any threshold — it is almost entirely the five windowed
+scorers that are speaking. This is a derivation-matching observation, not a measured invariance;
+what would establish it as a specification is the response-matrix experiment, not this table.
+
+#### B. Transitions: a short, repeating excursion from quiescence
+
+| condition | excursions from `none` | median steps | median hours | p90 hours | single-state share |
+|---|---|---|---|---|---|
+| M1-A | 1,029 | 1 | 0.50 | 4.75 | 83.8% |
+| M1-B | 1,152 | 1 | 0.25 | 4.75 | 84.4% |
+| M1-C1 | 980 | 1 | 0.25 | 5.00 | 82.8% |
+| M1-C2 | 1,050 | 1 | 0.50 | 5.00 | 81.9% |
+
+Every excursion in the record returns to `none`; 82–84% pass through a single state and never
+compose. The dominant 3-step path is `none > jump > none` (379–455 occurrences) followed by
+`jump > none > jump` (181–276), which is the signature of a scorer that fires on a single frame and
+clears. Dwell time separates the six axes cleanly and reproducibly:
+
+| state | M1-A | M1-B | M1-C1 | M1-C2 |
+|---|---|---|---|---|
+| | *n* / median h / 24 h revisit | | | |
+| `jump` | 519 / 0.25 / 0.29 | 478 / 0.25 / 0.28 | 457 / 0.25 / 0.29 | 452 / 0.25 / 0.29 |
+| `struct` | 199 / 0.75 / 0.41 | 284 / 0.50 / 0.51 | 231 / 0.50 / 0.49 | 381 / 0.50 / 0.65 |
+| `kernel` | 126 / 0.50 / 0.55 | 104 / 0.25 / 0.53 | 87 / 0.25 / 0.54 | 148 / 0.50 / 0.57 |
+| `recon+struct` | 136 / 2.50 / 0.45 | 254 / 1.00 / 0.55 | 172 / 1.50 / 0.51 | 225 / 1.00 / 0.57 |
+| `gradual` | 211 / 1.75 / 0.54 | 197 / 1.75 / 0.59 | 224 / 2.00 / 0.60 | 253 / 1.00 / 0.67 |
+| `gradual+recon+struct` | 46 / 2.12 / 0.37 | 52 / 1.50 / 0.46 | 56 / 2.00 / 0.39 | 60 / 0.75 / 0.55 |
+
+`jump` sits at the grid floor of 15 min in every condition; `gradual` and the composite states hold
+for 1–2.5 h. These are *dwell* times under the frozen thresholds, not response or recovery times:
+they say how long a crossing persists, not how quickly a scorer reacts to a given input change.
+Only the response-matrix experiment can give the latter, and the two should be compared once it
+exists.
+
+**Unknown inflow and outflow** (128-state view, 15-min lag):
+
+| condition | into unknown | out of unknown | entering with no scorer firing | entering from `recon+struct` | leaving into `recon+struct` |
+|---|---|---|---|---|---|
+| M1-A | 990 | 986 | 82.8% | 26 | 89 |
+| M1-B | 2,483 | 2,477 | 90.8% | 56 | 134 |
+| M1-C1 | 553 | 548 | 62.6% | 19 | 66 |
+| M1-C2 | 3,066 | 3,065 | 88.6% | 58 | 110 |
+
+The likelihood channel overwhelmingly enters unknown with **no scorer firing in the same frame**
+(63–91%); where a scorer does accompany entry it is `jump` (4–24%). And `recon+struct` is 2.0–3.5×
+more frequent on the way *out* of unknown than on the way *in*, in all four conditions. That is
+consistent with §13.4's finding that precedence is weak: at 15-min resolution the scorer cluster
+sits predominantly *after* the likelihood collapse, not before it.
+
+#### C. Time directionality, against two surrogates
+
+Net flux is J_ab = π_a T_ab − π_b T_ba with occupancy π, at the 15-min lag. Two surrogates, 20
+draws each, seeded with `SEED_BLOCKS`:
+
+| surrogate | preserves exactly | destroys |
+|---|---|---|
+| `time_permuted` — permute each node's state sequence in time | state occupancy (verified TV = 0.00000), every scorer base rate (verified max\|Δ\| = 0), and so the whole co-firing composition | all temporal order: dwell, transitions, flux |
+| `scorer_shifted` — circularly shift each scorer's own series by its own offset within the node | each scorer's base rate (verified max\|Δ\| = 0) and its own autocorrelation, and so its dwell statistics | the alignment between scorers, and so every composite state (occupancy TV 0.025–0.030) |
+
+| condition | observed Σ\|J\| | `time_permuted` null mean ± sd | ratio | `scorer_shifted` null mean ± sd | ratio |
+|---|---|---|---|---|---|
+| M1-A | 2.50e−03 | 7.69e−04 ± 9.5e−05 | 3.25× | 2.08e−04 ± 3.9e−05 | 12.0× |
+| M1-B | 2.71e−03 | 9.31e−04 ± 1.3e−04 | 2.90× | 2.92e−04 ± 1.1e−04 | 9.3× |
+| M1-C1 | 2.57e−03 | 1.25e−03 ± 1.1e−04 | 2.06× | 3.35e−04 ± 1.4e−04 | 7.7× |
+| M1-C2 | 2.72e−03 | 1.21e−03 ± 1.3e−04 | 2.25× | 3.16e−04 ± 7.2e−05 | 8.6× |
+
+No draw of either surrogate, in any condition, reached the observed total. With 20 draws the
+smallest attainable one-sided empirical *p* is 1/21 = 0.048, so **0.048 here is the resolution
+limit of the surrogate count, not an estimate**; what the numbers support is that the observed
+asymmetry is 2.1–3.3× the time-permutation null and 7.7–12× the scorer-shift null, 11.7–18.2 null
+standard deviations above the time-permutation mean and 15.9–58.1 above the scorer-shift mean. The gap between the two surrogates is itself informative: a
+time-permuted record keeps far more residual flux than a scorer-shifted one, because preserving
+occupancy alone already fixes much of the asymmetry that rare states impose.
+
+The largest individual flux is the same triangle in every condition:
+
+> `none → recon+struct` positive, `struct → recon+struct` negative, `none → struct` negative
+
+i.e. the composite enters as `recon+struct` and leaves through `struct` before returning to
+quiescence, rather than building up in the other order. Per node, this triangle's three directions
+hold in 15/15, 15/15 and 15/15 determined nodes for M1-B, 12/12–14/15 (81–100%) for M1-A, 13/16–15/15
+(81–100%) for M1-C1, and 11/15–13/15 (73–87%) for M1-C2, which is the weakest of the four. Across
+the ten largest pairs of all four conditions, 32 of 40 reach ≥ 75% node agreement with ≥ 8
+determined nodes. `jump → kernel` is strictly one-directional (18 vs 0, 13 vs 0 and so on) but
+rests on 4–6 determined nodes and should not be read further.
+
+**What this does not say.** An asymmetric observed transition is a property of the measurement
+sequence under frozen thresholds. It is not physical causality, not irreversibility, and not
+evidence that one deviation produces another. The surrogates rule out base rate, occupancy and
+single-scorer autocorrelation as explanations; they do not rule out window length, dwell asymmetry
+or operating regime, and the scorers' own window lengths (5–500 frames) are a sufficient
+alternative explanation for a cluster that enters together and decays apart. Settling that needs
+the measured response and recovery times of the response-matrix experiment, which do not exist yet.
+
+#### Outputs
+
+`cofire_base_rates.csv`, `cofire_pair_matrix.csv`, `cofire_simultaneous_counts.csv`,
+`cofire_state_occupancy.csv`, `state_transition_matrix.csv`, `state_dwell_times.csv`,
+`state_event_transitions.csv`, `state_paths_2step.csv`, `state_paths_3step.csv`,
+`state_excursions_from_none.csv`, `state_net_flux.csv`, `state_net_flux_null.csv`,
+`state_net_flux_per_node.csv`, and the `*_controls.csv` counterparts;
+figures `fig15`–`fig20`. M1-I is **pending** its pass 1 and pass 2 runs.
 
 ## 14.3 Shared vs individual cost
 

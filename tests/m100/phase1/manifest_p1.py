@@ -87,8 +87,8 @@ def main():
     for p in sorted(dp.RES.rglob('*')):
         if p.is_file() and p.parent.name != 'cache' and 'cache' not in p.parts:
             files[str(p.relative_to(dp.RES))] = dict(bytes=p.stat().st_size, sha256=sha(p))
-    code = {str(p.relative_to(dp.REPO_ROOT if hasattr(dp, 'REPO_ROOT') else Path('.'))): sha(p)
-            for p in sorted(Path('tests/m100/phase1').glob('*.py'))}
+    # the glob is already repository-relative; Path.relative_to('.') raises on such a path
+    code = {p.as_posix(): sha(p) for p in sorted(Path('tests/m100/phase1').glob('*.py'))}
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     dirty = subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True).stdout.strip()
     man = dict(

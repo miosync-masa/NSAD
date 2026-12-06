@@ -1,0 +1,11 @@
+{
+ "condition": "M1-A",
+ "total_seconds": 1014.0577394962311,
+ "fit_seconds": 328.550808429718,
+ "inference_seconds": 667.0778856277466,
+ "frames_scored": 199043,
+ "peak_rss_mb": 2131.85546875,
+ "K": [
+  5
+ ]
+}
