@@ -31,12 +31,24 @@ its node's 15-min grid, ``core_ok``, and inside a contiguous scorable run of at 
 present frame dropped only because its run was too short, since that frame genuinely has no
 scorer state. Each node's grid index is its own.
 
-Two state views are reported, both of them frozen quantities and neither of them fitted:
+Three state views are reported, all of them frozen quantities and none of them fitted:
 
-* ``state`` — the published 128-state view (6 scorer bits + the unknown bit), as the frozen core
-  emits it;
-* ``firing_pattern`` — the 6 scorer bits alone (``state & 63``), which is the view a transition
-  analysis of *co-firing* would use.
+* ``firing_pattern`` — the **6 scorer bits**, in the frozen bit order
+  ``jump, gradual, drift, recon, kernel, struct`` (``tests.m100.phase1.cofire.BITS``), each bit set
+  iff that scorer's ratio to its own regime threshold reached 1. This is the view a transition
+  analysis of *co-firing* uses, and it is the one the gate is about;
+* ``firing_pattern_unknown`` — the same with bit 6 = the unknown mask: the 128-state auxiliary view
+  of Phase 1 §13;
+* ``published_state`` — the frozen core's own per-frame output, which is **ternary**
+  (``state = where(unknown, 2, binary)``: 0 normal, 1 alarm, 2 unknown) and not a bit mask. It is
+  reported because it is what the engine emits, not because it carries the firing pattern.
+
+**A correction, kept rather than deleted.** The first version of this module took ``state`` for the
+128-state view and built ``firing_pattern`` as ``state & 63``. That is wrong: ``state`` is the
+ternary label above, so the two "views" were the same column and the module reported *three* states
+and no co-firing at all on Rack 30. The firing pattern has to be rebuilt from the scorer ratios, as
+``cofire.py`` does, and when it is there are 17 distinct patterns including co-firing. The error was
+in this module only; no engine output was affected.
 
 Nothing here fits, selects, ranks or thresholds anything, and no Rack 0 Phase 1 result is read.
 
@@ -50,6 +62,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+from tests.m100.phase1.cofire import BITS, state_label      # frozen bit order and names
 from tests.m100.phase2 import data_p2 as dp
 from tests.m100.phase2.nsad_rack30 import MIN_RUN, eval_runs
 
@@ -58,18 +71,40 @@ LAG_NAME = {1: '15min', 2: '30min', 4: '1h', 12: '3h', 24: '6h', 48: '12h'}
 MIN_OCC = 50                                 # states rarer than this are pooled out of the r table
 
 
+VIEWS = ('firing_pattern', 'firing_pattern_unknown', 'published_state')
+
+
+def firing_pattern(S: pd.DataFrame) -> np.ndarray:
+    """The 6 scorer bits of each frame, in the frozen bit order.
+
+    Bit i is set iff scorer i's ratio to its own regime threshold reached 1 -- which is exactly a
+    scorer that could have raised the binary alarm on its own. The bit order and the ratio
+    convention are Phase 1's (`cofire.BITS`), imported."""
+    B = np.column_stack([S[f'ratio_{c}'].to_numpy(float) >= 1.0 for _, c in BITS])
+    return (B * (1 << np.arange(len(BITS)))).sum(axis=1).astype('int64')
+
+
 def load_scored(cond: str) -> pd.DataFrame:
     """One row per frame the frozen NSAD scored, with an integer grid index per node.
 
     The grid origin is each node's own first evaluation-period frame, so ``k`` counts 15-min
     windows of that node and a hole is simply a ``k`` with no row.
     """
+    S = pd.read_parquet(dp.CACHE / f'nsad_scorers_{cond}.parquet')
     F = pd.read_parquet(dp.CACHE / f'nsad_eval_{cond}.parquet',
                         columns=['node', 'timestamp', 'state', 'unknown', 'binary'])
-    F = F.sort_values(['node', 'timestamp'], kind='mergesort')
+    key = ['node', 'timestamp']
+    S = S.sort_values(key, kind='mergesort').reset_index(drop=True)
+    F = F.sort_values(key, kind='mergesort').reset_index(drop=True)
+    assert len(S) == len(F) and (S.node.to_numpy() == F.node.to_numpy()).all() \
+        and (S.timestamp.to_numpy() == F.timestamp.to_numpy()).all(), \
+        'the scorer record and the state record are not the same frames'
+    F = F.rename(columns={'state': 'published_state'})
+    F['firing_pattern'] = firing_pattern(S)
+    F['firing_pattern_unknown'] = F.firing_pattern + 64 * F.unknown.to_numpy()
+    F['n_scorers_over_1'] = S.n_scorers_over_1.to_numpy()
     t0 = F.groupby('node').timestamp.transform('min')
     F['k'] = ((F.timestamp - t0) // dp.STEP).astype('int64')
-    F['firing_pattern'] = (F.state.astype('int64') & 63)
     return F
 
 
@@ -131,8 +166,16 @@ def main() -> None:
     cond = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else 'P2-A'
     F = load_scored(cond)
     print(f'condition {cond}: {len(F):,} scored evaluation frames, {F.node.nunique()} nodes')
-    print(f'distinct published states: {F.state.nunique()}   '
-          f'distinct 6-bit firing patterns: {F.firing_pattern.nunique()}')
+    print(f'distinct 6-bit firing patterns: {F.firing_pattern.nunique()}   '
+          f'with the unknown bit: {F.firing_pattern_unknown.nunique()}   '
+          f'published ternary states: {sorted(F.published_state.unique())}')
+    occ = F.firing_pattern.value_counts()
+    print('\nfiring-pattern occupancy (6 bits):')
+    for s, c in occ.items():
+        print(f'  {int(s):3d}  {state_label(int(s)):42s} {c:8,d}  '
+              f'{c / len(F):.5f}  bits={bin(int(s)).count("1")}')
+    print(f'  co-firing frames (>= 2 bits): '
+          f'{int((F.n_scorers_over_1 >= 2).sum()):,}')
     cen = eval_grid_census(cond)
     tot = cen[['eval_frames', 'scored', 'absent', 'present_not_core_ok',
                'core_ok_but_run_too_short']].sum()
@@ -142,7 +185,7 @@ def main() -> None:
           f'{tot.core_ok_but_run_too_short:,} in a run shorter than {MIN_RUN} frames')
 
     allR, allP = [], []
-    for view in ('state', 'firing_pattern'):
+    for view in VIEWS:
         R = retention(F, view)
         P = pair_bias(R)
         allR.append(R)

@@ -231,4 +231,33 @@ retention table and excluded from the pair table.
 
 ## 11. Deviations (append-only)
 
-*(none yet)*
+**D1. §9's description of the state views was wrong, and so was the first implementation.**
+§9 above reads, and is left reading:
+
+> **Two views, both frozen quantities.** `state`, the published 128-state view (6 scorer bits + the
+> unknown bit); and `firing_pattern = state & 63`, the 6 scorer bits alone […]
+
+That is not what the frozen core emits. `FrozenNSAD._infer` returns
+`state = np.where(unknown, 2, binary)` — a **ternary** label (0 normal, 1 alarm, 2 unknown), not a
+bit mask. The 128-state view of Phase 1 §13 is built *from the scorer ratios*, in
+`tests/m100/phase1/cofire.py`: bit *i* is set iff scorer *i*'s ratio to its own regime threshold
+reached 1, in the order `jump, gradual, drift, recon, kernel, struct`, with bit 6 = unknown.
+
+The first run of `retention_firing.py` inherited the error and therefore reported **three** states
+and **no co-firing at all** on Rack 30. Rebuilt from the scorer ratios, the same frames carry **17
+distinct firing patterns, 194 of them co-firing**. The module now reports three views —
+`firing_pattern` (6 bits from the ratios), `firing_pattern_unknown` (+ bit 6) and
+`published_state` (the ternary output, reported because it is what the engine emits) — and
+`tests/m100/phase2/test_phase2.py` has two tests that pin the encoding so the misreading cannot
+return. The error was in this plan's §9 and in that module only; no engine output was affected, and
+the inference pass was not re-run.
+
+**D2. The decision rule of §9 needs a count qualifier, which §9 does not state.** §9's two branches
+are about the size of `r`, and they are silent on what to do when `r` is large only because a state
+has very few frames. On Rack 30 the worst pooled `r` at 12 h is 1.1304, from pattern 8 (`recon`, 52
+frames) against pattern 40 (`recon+struct`, 61 frames) — the retention of a 52-frame state is not
+an estimate on which to demand a censoring model. The qualifier applied, and declared here rather
+than in §9 because it was added after the run: the branches of §9 are read on the patterns that
+carry count mass, with the occupancy floor stated with every `r`, and a large `r` confined to states
+below the floor is reported as **count-limited, not bias-limited**. The pair table is written out at
+floor 50 with `occ` on every row, so any other floor can be applied to it.

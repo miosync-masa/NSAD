@@ -150,16 +150,42 @@ def test_a_frame_dropped_for_a_short_run_is_a_hole_and_not_an_absence():
     assert int((~d.present.values).sum()) == 0
 
 
-@pytest.mark.skipif(not (dp.CACHE / 'nsad_eval_P2-A.parquet').exists(),
+def test_the_published_state_is_ternary_and_is_not_a_bit_mask():
+    """The frozen core emits `state = where(unknown, 2, binary)`: 0 normal, 1 alarm, 2 unknown.
+
+    This is the error the first version of `retention_firing` made -- it read `state` as the
+    128-state bit mask and so reported three states and no co-firing on Rack 30. The test is kept
+    so that the misreading cannot come back: the firing pattern must be rebuilt from the scorer
+    ratios, never masked out of `state`."""
+    src = (dp.REPO_ROOT / 'tests' / 'smd' / 'nsad_wrapper.py').read_text()
+    assert 'state = np.where(unknown, 2, binary)' in src
+    assert 'state' not in RF.VIEWS and 'published_state' in RF.VIEWS
+    # the module builds the pattern from the ratios; the only place `state & 63` may still
+    # appear is the preserved note that records the error
+    body = (dp.REPO_ROOT / 'tests' / 'm100' / 'phase2' / 'retention_firing.py').read_text()
+    assert 'state & 63' not in body.split('"""', 2)[2]
+    assert 'A correction, kept rather than deleted' in body
+
+
+@pytest.mark.skipif(not (dp.CACHE / 'nsad_scorers_P2-A.parquet').exists(),
                     reason='P2-A not scored yet')
-def test_the_firing_pattern_view_is_the_six_scorer_bits_of_the_published_state():
-    """§9: `firing_pattern` is `state & 63` -- the unknown bit is dropped and nothing else is."""
+def test_the_firing_pattern_is_the_six_scorer_ratios_in_the_frozen_bit_order():
+    """§9: bit i is set iff scorer i's ratio to its own regime threshold reached 1, in Phase 1's
+    bit order; the 128-state view adds bit 6 = unknown and nothing else."""
+    from tests.m100.phase1.cofire import BITS
+    S = pd.read_parquet(dp.CACHE / 'nsad_scorers_P2-A.parquet').sort_values(
+        ['node', 'timestamp'], kind='mergesort').reset_index(drop=True)
     F = RF.load_scored('P2-A')
-    s = F.state.astype('int64').to_numpy()
-    assert (F.firing_pattern.to_numpy() == (s & 63)).all()
-    assert (F.firing_pattern.to_numpy() <= 63).all()
-    # the unknown bit of the 128-state view agrees with the published unknown mask
-    assert (((s >> 6) & 1) == F.unknown.to_numpy()).all()
+    assert [b[0] for b in BITS] == ['jump', 'gradual', 'drift', 'recon', 'kernel', 'struct']
+    pat = F.firing_pattern.to_numpy()
+    assert (pat <= 63).all()
+    for i, (_, cls) in enumerate(BITS):
+        assert ((pat >> i & 1).astype(bool) == (S[f'ratio_{cls}'].to_numpy() >= 1.0)).all()
+    assert (F.firing_pattern_unknown.to_numpy()
+            == pat + 64 * F.unknown.to_numpy()).all()
+    # a frame with at least two bits up is exactly a co-firing frame
+    assert (((pat[:, None] >> np.arange(6) & 1).sum(1) >= 2)
+            == (F.n_scorers_over_1.to_numpy() >= 2)).all()
 
 @pytest.mark.skipif(not dp.ANOM.exists(), reason='rack-30 raw files absent')
 def test_the_split_is_reproduced_by_the_frozen_rule_from_labels_and_availability_alone():
