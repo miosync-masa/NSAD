@@ -1772,3 +1772,139 @@ no feature the quantity is `NOT_ASSESSED`, not a pass. The 1-D path is unchanged
 No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
 online normality acquisition, no production readiness. Nothing in §19 has been
 run: it is a design, and the arms in §19.3 are unmeasured.
+
+---
+
+## 20. The resolution procedure, pre-registered — and two harness items measured
+
+§19.4 requires a procedure that runs **before** any final evaluation: count the
+independent episodes the primary gate captures, estimate the comparison's power,
+and pre-register the stopping condition for insufficient resolution. This is it.
+§17 and §18 remain frozen; nothing below revises their conditions or numbers.
+
+### 20.1 The floor is derived, not chosen
+
+A paired comparison of two gates on the same episodes carries information only
+in the **discordant** pairs — episodes exactly one arm captured. Concordant pairs
+say the same about both arms. The exact test is the sign test, and at a two-sided
+α = 0.05 the most extreme possible split reaches:
+
+| discordant pairs | most extreme two-sided p | |
+|---|---|---|
+| 1 | 1.00000 | cannot reach 0.05 |
+| 2 | 0.50000 | cannot reach 0.05 |
+| 3 | 0.25000 | cannot reach 0.05 |
+| 4 | 0.12500 | cannot reach 0.05 |
+| 5 | **0.06250** | **cannot reach 0.05** |
+| 6 | 0.03125 | first n that can |
+
+**With five or fewer discordant pairs, no outcome whatsoever reaches
+significance, in either direction.** Six is arithmetic, not a threshold someone
+picked, and `minimum_discordant(alpha)` recomputes it every call so the constant
+is never taken on trust (5 at α = 0.10, 8 at α = 0.01).
+
+Discordant pairs cannot exceed the episodes the primary gate captures, so that
+capture count is a hard ceiling on what any design can resolve.
+
+### 20.2 §18's design, checked in advance
+
+Fed §18's own capture count, the procedure returns:
+
+```
+check_resolution({'rack30_P2-A': 5})
+  -> STOP_UNDERPOWERED
+     "5 captured episode(s) ... at alpha=0.05 no split of fewer than 6
+      discordant pairs can reach significance, so no outcome of this
+      comparison would be interpretable in either direction.
+      Pre-registered action: do not run it, and report this."
+```
+
+§18.2 reached the same conclusion **after** the run and called it "close to
+anecdotal". It was not a matter of taste: the design was provably unable to
+resolve the question before a single window was built. §18's result stands as
+recorded, and this is the correction to the *method*, not to the result.
+
+### 20.3 The stopping condition, and what GO does not mean
+
+- `STOP_NO_EPISODES` — the primary gate captures nothing. Its own decision, not
+  folded into underpowered.
+- `STOP_UNDERPOWERED` — below the floor. **Pre-registered action: do not run the
+  comparison, and report that.** Not "run it and interpret cautiously".
+- `GO` — the ceiling meets the floor. **Necessary, not sufficient**: the
+  discordant count is only known after the run and may still fall below six, and
+  the result carries that sentence so it cannot be read as a power guarantee.
+
+`ResolutionCheck.verdict` raises `TypeError`: the check says whether a design can
+resolve a difference, never what the difference is.
+
+**Sources are not pooled by default.** With 4 / 4 / 3 captured episodes across
+three datasets the answer is `STOP_UNDERPOWERED` on a ceiling of 4, not `GO` on
+11. §19.4 assigns SMD, Ferrara and synthetic deformation *different* verification
+purposes, and a comparison that pools them answers none of them. Pooling must be
+asked for explicitly and is recorded in the result either way.
+
+### 20.4 The episode definition, stated instead of assumed
+
+`independent_episodes(labels, gap_tolerance, missing_policy)`:
+
+- **`gap_tolerance` defaults to 0 — no merging.** §17.4 used 4 frames, which was
+  not derived from anything. On the same label series the count moves 3 → 2 → 1
+  for tolerances 0 → 2 → 4, so the resolution of any comparison depends on this
+  convention and it must be reported with the count.
+- **`missing_policy` must be stated.** The default `MISSING_IS_UNKNOWN` lets a
+  missing label neither start nor end an episode and **blocks a merge across
+  it**, because "no label here" is not "no event here"; the number of merges the
+  missing labels forbade and the number of episodes adjacent to missing labels
+  are both returned. `MISSING_IS_NOT_EVENT` reproduces §17.4's `fillna(0)` —
+  kept because it must reproduce, not because it is right — and
+  `MISSING_IS_EVENT` is the opposite bound. On a six-frame example the three
+  policies give 2 / 2 / 1 episodes, so they do not agree.
+
+18 permanent tests, `tests/gate2/test_power_and_episodes.py`.
+
+### 20.5 Harness audit items 5 and 3, measured on the real data
+
+Two of §19.5's seven could be settled now rather than carried as open questions.
+
+**Item 5 — `state == 1` against the native `binary` column.** Merged on
+(node, timestamp), all 239,320 rows:
+
+| | count |
+|---|---|
+| `state == 1` | 10,105 |
+| native `binary == 1` | 10,760 |
+| `state == 1 & binary == 0` | **0** |
+| `binary == 1 & state != 1` | **655** |
+
+`state == 1` is a **strict subset** of `binary == 1`. All 655 of the difference
+went to `state == 2` (unknown) — none to 0 — of which 523 carry `nc` and 47
+`power_off_like`. The eval and scorer `binary` columns agree exactly (0 rows
+differ), and `state == 2` agrees exactly with `unknown`. So §17 used the
+**narrower, more conservative** alarm set, which it never verified. Recorded;
+the next design states which column it uses and why.
+
+**Item 3 — the real elapsed length of a 32-frame window spanning gaps.** Over
+*all* usable-frame windows the tail is extreme: ~0.9 % exceed twice the nominal
+7.75 h, and node 615's worst spans **9,406 h (392 days)**.
+
+But over the 10,105 windows §17 actually built at Gate-1 alarms:
+
+| | count | share |
+|---|---|---|
+| exactly nominal 7.75 h | 10,009 | **0.9905** |
+| over 2× nominal | 27 | 0.0027 |
+| over 24 h | 25 | 0.0025 |
+| worst | 72.5 h (3.0 days), node 604 | |
+
+So the defect is real but **far smaller in the windows that were used than the
+global tail suggested**, and node 615's alarm windows top out at 13.5 h, not
+392 days. My own expectation in §19.5 that node 615 would bite hardest here was
+wrong, and the measurement is recorded over the guess. The next design still
+carries the elapsed span per window, because 0.27 % of windows being multi-day
+is a property that has to be visible rather than assumed away.
+
+### 20.6 What is still not claimed
+
+Nothing in §19 or §20 has been run as a comparison. §20 is a gate on whether a
+comparison may run, and the M0–M4 arms remain unmeasured. No physical fault
+diagnosis, no causality, no SOTA, no production readiness.
