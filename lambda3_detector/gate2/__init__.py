@@ -17,6 +17,18 @@ means the upstream reference budget of a node is inadequate. They must not
 collapse into one label.
 """
 
+from .combined import (
+    CHANNEL_A,
+    CHANNEL_B,
+    CHANNEL_C,
+    CHANNELS,
+    HOLD_AXIS_REFERENCE_THIN,
+    HOLD_DIAGNOSTIC_FAILED,
+    HOLD_NODE_REFERENCE_BUDGET,
+    REMEDY,
+    CombinedFinding,
+    combine,
+)
 from .direct_structural import (
     DirectStructuralDiagnosis,
     DirectStructuralVerdict,
@@ -71,4 +83,7 @@ __all__ = [
     'minimum_discordant', 'sign_test_two_sided', 'MIN_DISCORDANT_FOR_ALPHA_05',
     'GO', 'STOP_UNDERPOWERED', 'STOP_NO_EPISODES',
     'MISSING_IS_NOT_EVENT', 'MISSING_IS_UNKNOWN', 'MISSING_IS_EVENT',
+    'CombinedFinding', 'combine', 'CHANNELS', 'CHANNEL_A', 'CHANNEL_B', 'CHANNEL_C',
+    'HOLD_AXIS_REFERENCE_THIN', 'HOLD_NODE_REFERENCE_BUDGET',
+    'HOLD_DIAGNOSTIC_FAILED', 'REMEDY',
 ]
