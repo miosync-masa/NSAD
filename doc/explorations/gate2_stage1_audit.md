@@ -1908,3 +1908,129 @@ is a property that has to be visible rather than assumed away.
 Nothing in §19 or §20 has been run as a comparison. §20 is a gate on whether a
 comparison may run, and the M0–M4 arms remain unmeasured. No physical fault
 diagnosis, no causality, no SOTA, no production readiness.
+
+---
+
+## 21. Harness audit items 1, 2 and 6 — and a correction to §18.3's interpretation
+
+§17 and §18 stay frozen: their conditions and their numbers are unchanged.
+§21.3 corrects **my own gloss** on the mechanism in §18.3, not any measurement.
+
+### 21.1 Item 1 — normal candidates versus merely valid reference frames
+
+§17.4 filtered the reference on `present & core_ok` and no feature `NaN`. That is
+**availability, not normality**, and the project has its own declared definition
+of normality: `tests/m100/phase0/audit_m100.py` builds normal-candidate segments
+as frames with `label == 0`, present, no feature `NaN`, at least **6 h** from any
+`label > 0`, `NaN` label or missing row, in contiguous runs of at least **24 h**.
+
+That artifact exists but **not for these nodes**:
+`results/m100_phase0/normal_candidate_segments.csv` carries nodes 2–19, and
+Rack 30's are 601–619. So §17.4 did not substitute carelessly; there was no
+normal-candidate artifact for Rack 30. The definition is reusable, and applying
+it verbatim to Rack 30's reference period gives:
+
+| | frames |
+|---|---|
+| §17.4's filter | 864,850 |
+| Phase 0's normal-candidate definition | **712,088** |
+| ratio | **0.8234** |
+
+**17.7 % of what §17 used as "reference" was not a normal candidate by the
+project's own definition.** Node 615 is the worst at 0.7506; the rest fall in
+0.8157–0.8346.
+
+And the stricter filter is **affordable**: every node still yields at least 503
+non-overlapping 32-frame windows (node 615; median 1,172), far above the 200
+§17.4 took and the 30 Gate 2a requires. So the next design can use the correct
+definition at no cost in reference budget — the only reason not to was not
+knowing the artifact did not cover these nodes.
+
+### 21.2 Item 2 — temporal coverage of the reference windows
+
+§17.4 took "the first 200 non-overlapping windows in time order". Measured, that
+is far narrower than it reads:
+
+| | value |
+|---|---|
+| reference span | 2020-03-09 → 2021-12-24, **655 days** |
+| windows available per node | median **1,541** |
+| windows used | 200 (**0.130** of those available) |
+| span actually covered | 2020-03-09 → **2020-06-19**, 101 days |
+| **fraction of the reference span** | **0.1542** (range 0.1542–0.1573) |
+
+So the normal reference against which every Gate 2a axis was scored came from
+**the first 101 days of a 655-day span**, and the remaining 554 days — including
+everything closer to the eval period — were never used. Regime coverage was
+therefore never established either: it was whatever the spring of 2020 happened
+to contain.
+
+### 21.3 The correction this forces to §18.3's interpretation
+
+§18.3 measured 18.6 % of ordinary non-alarm eval frames reading `DEVIATION`, and
+I glossed it as drift "against a reference from before `B_CAL = 2021-12-25`, five
+months earlier". **The five months is wrong as an account of the axis
+reference.** Standardisation did use the whole reference period, so five months
+is right for that. But the *windows* that set each axis's median and 1.4826·MAD
+ended **2020-06-19**, and the eval period starts 2022-05-09:
+
+| quantity | days | months |
+|---|---|---|
+| gap I claimed in §18.3 (to `B_CAL`) | 135 | 4.4 |
+| **gap of the windows actually used** | **688–689** | **22.6** |
+
+(688 for node 614, whose last used window ends 2020-06-20; 689 for the other
+seventeen, which end 2020-06-19. The harness reports the 688 because it takes
+the latest across nodes.)
+
+The measured 18.6 % stands; what it is drift *over* is nearly two years, not five
+months. That makes the drift unsurprising rather than surprising, and it makes
+the §18.1 verdict harder to attribute to Gate 2a as an instrument: an axis
+reference 23 months stale is a property of the harness.
+
+This does not revise §18's numbers and does not revive its comparison — §20
+already shows that comparison could not resolve anything at five captured
+episodes. It is recorded because I published the five-month figure and it was
+mine, not the data's.
+
+Reference Health now has a real input for its fourth quantity. Node 615 with
+`reference_age = 689` days (its own last used window ends 2020-06-19) moves from two of seven inadequate to **three of
+seven**, with four still unmeasured:
+
+```
+insufficient: effective_frame_count, temporal_coverage, reference_age
+not_assessed: operating_condition_coverage, distribution_stability,
+              shared_versus_individual, volume_and_selection_sensitivity
+```
+
+### 21.4 Item 6 — the severe bypass cannot be pre-calibrated from these artifacts
+
+§17.4 set the severe threshold as a per-node 90th percentile of
+`severity_margin` over **that node's own Gate-1 alarms** — the same data it then
+gated. In-sample calibration, and §19.5 item 6 asks for it to be pre-calibrated.
+
+It cannot be, from what is on disk. `nsad_eval_P2-A.parquet` spans
+2022-05-09 → 2022-09-28; only **3,087** of its 239,320 rows fall before
+`B_EVAL = 2022-05-11`, and those are the guard overlap, not the calibration
+period. **There is no out-of-sample `severity_margin` to calibrate on**, so the
+next design either regenerates the frozen engine's output over the calibration
+period or does not use a severity bypass. Recorded as a blocking constraint
+rather than worked around with a threshold from the evaluation span.
+
+### 21.5 Status of the seven items
+
+| item | state |
+|---|---|
+| 1 normal candidates vs valid frames | **measured** (§21.1): 0.8234, affordable to fix |
+| 2 reference temporal / regime coverage | **measured** (§21.2): 0.1542 of the span |
+| 3 real elapsed window length | measured (§20.5): 0.9905 exactly nominal |
+| 4 Nagios label meaning / missing handling | **partly**: the policy is now explicit and testable (§20.4); what a label *means* is still open |
+| 5 `state == 1` vs native `binary` | measured (§20.5): strict subset, 655 to `state == 2` |
+| 6 severe bypass pre-calibration | **blocked** (§21.4): no out-of-sample `severity_margin` on disk |
+| 7 integrating the two HOLDs | still open |
+
+### 21.6 What is not claimed
+
+Nothing here is a comparison and nothing here revises §17 or §18's numbers. No
+physical fault diagnosis, no causality, no SOTA, no production readiness. Node
+615 still receives no equipment verdict.
