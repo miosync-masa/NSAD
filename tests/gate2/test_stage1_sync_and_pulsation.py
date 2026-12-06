@@ -110,8 +110,16 @@ def test_tie_breaking_is_not_the_mechanism():
     assert abs(neg - pos) / tot < 0.06                          # measured 0.001
 
 
-def test_a_constant_slope_ramp_has_zero_pulsation():
-    """threshold = mean(|diff|) + 2*std(|diff|); a constant slope has std 0, so nothing exceeds."""
+def test_pulsation_is_blind_to_a_constant_slope_by_specification():
+    """Not a defect: an observational blind spot that follows from the specification.
+
+    threshold = mean(|diff|) + 2*std(|diff|); a constant slope has std 0, so no
+    difference exceeds it and all three outputs are exactly 0. Pulsation is an
+    instrument for abrupt change, so being blind to a constant slope is its
+    stated scope, not a fault to repair. It is recorded here so that a later
+    change which makes a ramp register is caught as a change of meaning. What a
+    two-stage gate must not do is rely on pulsation alone to see slow drift.
+    """
     ji, asym, power = pulsation(np.linspace(0.0, 1.0, 200))
     assert (ji, asym, power) == (0.0, 0.0, 0.0)
     # a single step is detected, but its power is diluted by the window length
