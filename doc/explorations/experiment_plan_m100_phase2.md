@@ -261,3 +261,19 @@ than in §9 because it was added after the run: the branches of §9 are read on 
 carry count mass, with the occupancy floor stated with every `r`, and a large `r` confined to states
 below the floor is reported as **count-limited, not bias-limited**. The pair table is written out at
 floor 50 with `occ` on every row, so any other floor can be applied to it.
+
+**D3. The per-node decomposition of P2-I's co-firing, and the availability census that explains it,
+are post-hoc.** §6 pre-registers P2-A and P2-I and §9 pre-registers the gate; both were run as
+written and both are reported. What the plan does *not* pre-register is the analysis in §5.1–§5.2 of
+the results document: the per-node breakdown of where P2-I's 406 co-firing frames sit, the
+reference-frame and grid-availability comparison that identifies node 615, and the run-length
+decomposition of composite `recon ∧ struct` by node. Those were written **after** the P2-I run, in
+response to what it showed — a co-firing count that rose rack-wide only because one node carried
+343 of 406 frames. They are therefore descriptive and post-hoc, and the results document says so.
+
+The consequence is stated rather than worked around: the reference-subsample control arm named in
+§5.2 — refit the other 17 nodes on node 615's 14,062 reference frames and compare composite counts —
+is the experiment that would separate the two explanations, it is **not** in this plan, and it was
+**not run**. No statement about node 615 is made on the strength of a post-hoc decomposition, and
+open item 2 of the results document records the control as unexecuted rather than reporting a
+conclusion the two frozen conditions cannot support.

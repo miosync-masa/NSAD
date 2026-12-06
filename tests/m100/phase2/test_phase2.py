@@ -199,3 +199,29 @@ def test_the_split_is_reproduced_by_the_frozen_rule_from_labels_and_availability
     assert f['B_CAL'] == dp.B_CAL
     assert f['B_EVAL'] == dp.B_EVAL
     assert f['n_frames'] == 1_151_318 and len(f['per_node']) == 18
+
+
+@pytest.mark.skipif(not dp.ANOM.exists(), reason='rack-30 raw files absent')
+def test_node_615_reference_deficit_is_a_data_fact_not_a_fit_outcome():
+    """§5.2 of the results document rests on node 615's availability, so pin it.
+
+    343 of P2-I's 406 co-firing frames are on node 615, and the explanation offered is that its own
+    reference is a third the size of its peers because half its grid is absent *before* B_CAL. That
+    is a property of the raw files, true before any model is fitted. If it ever stops being true,
+    the reading in §5.2 stops being supported, and this test is what says so. Node 619 stands for
+    the peers: one comparison is enough to pin the ratio without rebuilding all 18 nodes."""
+    d615, d619 = dp.build_node(615), dp.build_node(619)
+    p = dp.period_of(d615.index)
+    nc615, nc619 = dp.normal_candidate(d615), dp.normal_candidate(d619)
+    # half the grid is absent, and the labels with it
+    assert int(d615.present.sum()) == 49_291 and len(d615) == 89_610
+    assert d615.present.mean() < 0.60 < 0.85 < d619.present.mean()
+    assert int(d615.label.isna().sum()) == 44_506
+    # the deficit is NOT in the calibration window -- there node 615 is ordinary
+    assert int((nc615 & (p == 'cal')).sum()) == 11_403
+    assert abs(int((nc615 & (p == 'cal')).sum())
+               - int((nc619 & (dp.period_of(d619.index) == 'cal')).sum())) < 200
+    # it is in the reference period, and that is what shrinks the fit's input
+    r615 = int((nc615 & (p == 'ref')).sum())
+    r619 = int((nc619 & (dp.period_of(d619.index) == 'ref')).sum())
+    assert (r615, r619) == (14_187, 35_454) and r615 * 2 < r619
