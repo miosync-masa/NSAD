@@ -2,6 +2,19 @@
 
 The frozen NSAD engine is not imported from here and is not affected by anything
 in this package. Nothing in this package is wired into the streaming scorers.
+
+Three channels, reported side by side and never fused into a severity:
+
+* **A Equipment Health** -- `direct_structural`: is the equipment deviating?
+* **B Reference Health** -- `reference_health`: is the reference sufficient to judge it?
+* **C Diagnostic Health** -- did the computation itself succeed and mean what it says?
+  Its first registered case and fix are the analysis cache keyed on input shape
+  alone (`gate2_stage1_audit.md` sections 9.7 and 10.2).
+
+A and B carry separate hold states on purpose. `direct_structural.HOLD`
+means Gate 2a's own axis reference is thin; `ReferenceHealthReport.holds_channel_a`
+means the upstream reference budget of a node is inadequate. They must not
+collapse into one label.
 """
 
 from .direct_structural import (
@@ -9,5 +22,21 @@ from .direct_structural import (
     DirectStructuralVerdict,
     diagnose_direct,
 )
+from .reference_health import (
+    INSUFFICIENT,
+    NOT_ASSESSED,
+    QUANTITIES,
+    SUFFICIENT,
+    Assessment,
+    ReferenceBudget,
+    ReferenceHealthReport,
+    Thresholds,
+    assess_reference_health,
+)
 
-__all__ = ['DirectStructuralDiagnosis', 'DirectStructuralVerdict', 'diagnose_direct']
+__all__ = [
+    'DirectStructuralDiagnosis', 'DirectStructuralVerdict', 'diagnose_direct',
+    'Assessment', 'ReferenceBudget', 'ReferenceHealthReport', 'Thresholds',
+    'assess_reference_health', 'QUANTITIES',
+    'SUFFICIENT', 'INSUFFICIENT', 'NOT_ASSESSED',
+]

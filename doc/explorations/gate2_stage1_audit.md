@@ -1322,3 +1322,93 @@ that, including that a result showing Gate 2 ineffective is kept. The real-windo
 arm (§11.2, Rack 30, window drawn without consulting any evaluation label) is
 not run. No physical fault diagnosis, no causality and no production readiness
 is claimed.
+
+---
+
+## 16. Channel B: Reference Health
+
+Implemented at `lambda3_detector/gate2/reference_health.py`; 23 permanent tests at
+`tests/gate2/test_gate2b_reference_health.py`. Judged against
+`doc/explorations/reference_health_spec.md`, which was written first and is not
+revised to match the implementation.
+
+### 16.1 The acceptance case, and what it returns
+
+Spec §4 fixes the acceptance condition: node 615's reference is reported
+insufficient **without asserting anything about its equipment**. Run from the
+published table alone, against the three peer budgets:
+
+| quantity | status | value |
+|---|---|---|
+| effective frame count | `INSUFFICIENT` | 0.4024 (14,187 / 35,253) |
+| temporal coverage | `INSUFFICIENT` | 0.5501 (49,291 / 89,610) |
+| operating-condition coverage | `NOT_ASSESSED` | — |
+| reference age | `NOT_ASSESSED` | — |
+| distribution stability | `NOT_ASSESSED` | — |
+| shared versus individual | `NOT_ASSESSED` | — |
+| volume and selection sensitivity | `NOT_ASSESSED` | — |
+
+**Two of seven measured as inadequate, five unmeasured.** That is the honest
+answer from the published table and it is what the caveat line says. The
+candidates/consumed gap is reported even though it is below tolerance (0.00881),
+because conflating the two is the error D4 records.
+
+`NOT_ASSESSED` is deliberately **not a pass**: a report in which nothing was
+measured has an empty `sufficient` list and an empty `insufficient` list, and
+says "not fully assessed". A test holds that distinction, because it is the one
+the whole channel turns on.
+
+### 16.2 The calibration window, kept out on purpose
+
+Spec §4 notes that node 615's calibration window (11,403) is *ordinary* against
+the peer range 11,188–11,519, so a channel built on that one quantity would have
+reported nothing. A test asserts no assessment is keyed on it, so a later
+implementation cannot quietly become that channel.
+
+### 16.3 What it refuses, structurally rather than by convention
+
+Each of §3's four "may not" clauses is a test, and three of them are enforced by
+the type rather than by discipline:
+
+* `equipment_verdict` raises `TypeError` — "Inferring Channel A from Channel B,
+  in either direction, is the error this channel exists to prevent." Both
+  directions are tested: a thin reference yields no abnormal verdict, and a
+  sufficient reference yields no normal verdict.
+* `float()` and `int()` raise `TypeError` — the seven quantities fail in
+  different ways and a scalar cannot say which. `score`, `severity` and
+  `sufficiency` are asserted absent.
+* `may_suppress_alarm` is a class constant `False`. The caveat is a line to
+  carry *alongside* a Channel-A alarm, never a gate on it. This is the one place
+  the channels are deliberately asymmetric.
+* A `ReferenceHealthReport` missing any of the seven quantities, or carrying one
+  twice, is refused at construction; an unknown status string or quantity name is
+  refused on the `Assessment`.
+
+### 16.4 The holds do not collapse
+
+Spec §5's third open item requires that Gate 2a's `HOLD` and this channel's hold
+not become one label. They carry different names in different modules —
+`ReferenceHealthReport.holds_channel_a` against `direct_structural.HOLD` — and a
+test asserts the report exposes no bare `hold` attribute. How the two are
+*presented together* is still undecided and is recorded as such.
+
+### 16.5 Thresholds: declared, not calibrated
+
+Spec §5 forbids setting thresholds from the Rack 30 evaluation labels, because
+that is selection on the outcome. They are implemented as a `Thresholds`
+dataclass whose docstring states they are **comparability conventions** and
+**not claimed to be calibrated against any outcome** — and a test asserts that
+wording stays there, so it cannot drift into an implied calibration. The caller
+can move any of them; a test moves `max_age_days` from 30 to 365 and watches the
+same input change status.
+
+### 16.6 What is not done
+
+Not wired into any detector, and nothing measured on real data beyond the budget
+figures already published. Four of the seven quantities have no input in the
+current feature path: regimes (and §5 has not decided whether they come from the
+frozen engine's own `K = auto` partition or an independent one), sub-span means,
+the P2-A/P2-I verdict pair per node, and the subsample control, which
+`m100_phase2_results.md` §5.2 names and which has never been run. **No conclusion
+about node 615's equipment state is recorded, and this implementation does not
+license one.**
