@@ -1,0 +1,325 @@
+# NSAD additional research task — Adaptive Two-Stage Gate Architecture: asset inventory, mathematical classification, architecture candidates and minimal verification plan
+
+## 0. Status and scope
+
+**This is a registered future exploration task, not work in progress.** Rack 30 Phase 2 has
+priority and is unaffected by this document. Nothing here changes the current experiment plans, the
+frozen engine (`tests/smd/nsad_wrapper.FROZEN_CONFIG`) or any production default. **No two-stage
+gate is implemented**, no detector is fitted, and no detection metric is computed.
+
+What this document does, and all it does, is the §7 deliverable of the task: an inventory of what
+already exists in the repository, a mathematical classification of what those assets measure, the
+architecture candidates, a feasibility statement, and a minimal verification plan.
+
+**Not mixed with Rack 30 Phase 2 verification.** No Rack 30 result is used here, and nothing here
+feeds Rack 30 target selection.
+
+**Two claims are verified numerically in §3.2 and §3.3** against the shipped implementations, at
+machine precision, and pinned by `tests/core/test_gate2_candidate_identities.py` (4 tests). Those
+tests characterise existing modules; they implement no gate. Everything else in §3 is a reading of
+the code and is marked as such.
+
+**Not claimed:** that two-stage gating improves FP or FN. §6 treats that as the hypothesis under
+test, not as a premise.
+
+## 1. The idea, and what distinguishes it from what is already here
+
+- **Gate 1** is not a decision device. It is a high-sensitivity always-on observer whose job is to
+  *request* precise diagnosis.
+- **Gate 2** analyses a deviation candidate by a **different mathematical observation principle**,
+  not by a second threshold on the same score.
+
+The aims to be met together: higher primary sensitivity; fewer operational false positives; fewer
+misses; a detailed description of *what* deviated; adaptive allocation of compute; and an
+explainable diagnostic basis.
+
+**Three constructions already in the repository that this is *not*.** Naming them matters, because
+each is a plausible misreading of the task:
+
+| existing | what it is | why it is not this task |
+|---|---|---|
+| `RegimeAwareDetector` + `combined_tau` (`lambda3_detector/regime/regime_detector.py`, used by the frozen engine) | six scorers, per-regime thresholds, combined score `max_s(raw_s/thr_s[k])/tau[k]` | one stage. A scorer reaching ratio 1 *is* the alarm; there is no second principle and no second budget |
+| `Lambda3DualDetector` (`lambda3_detector/detector_dual.py`, 149 lines) | **parallel** acute/chronic two-track: sparse-path jump+hybrid vs full-path structural+kernel+drift, fused by `max(z_acute, z_chronic)` | both tracks run on **every** frame and are fused into one score. It is a *second principle*, which is the valuable half — but it is not *staged*, so it buys no compute adaptivity and emits no diagnosis |
+| `ScoreIntegrator` (`lambda3_detector/scorers/score_integrator.py`) | weighted combination of component scores | combination, not escalation. And its weight optimiser is supervised (§2.3) |
+
+`Lambda3DualDetector` is therefore the closest existing asset and the natural **starting point for
+Gate 2's principle**, provided it is moved from parallel to staged.
+
+## 2. Inventory of existing assets
+
+Surveyed: `lambda3_detector/` (54 Python files), `phase2_embedded/` (13), `tests/` (175).
+
+### 2.1 A correction to the task's premise: there is no `Future` directory
+
+The task asks that an unused `Future` directory be included in the inventory. **No such directory
+exists** in this repository: `find` over the whole tree matches nothing case-insensitively, no
+branch has one (`main`, `claude/nifty-darwin-88b8ke` and their remotes), and
+`git log --all --name-only` has never recorded a path containing `future`. If the intended assets
+exist, they are outside this repository. The inventory below is of what is actually here.
+
+### 2.2 The assets, by the task's own list
+
+`online` = reachable from the frozen engine's import graph (`nsad_wrapper` →
+`lambda3_detector.regime`, `lambda3_detector.streaming`). Everything marked `offline` is **not** in
+the always-on path today, which is precisely why it is available as Gate 2 material.
+`imp` = modules in `lambda3_detector`/`phase2_embedded` that import it; `tst` = test files that
+reference it. Cost columns are **read off the code, not benchmarked**.
+
+| asset (task §2) | where | path | I/O | cost order | imp / tst |
+|---|---|---|---|---|---|
+| CPU sparse inverse solver | offline | `analysis/structure_tensor_sparse.py` `solve_inverse_problem_sparse`, kernels in `core/inverse_problem_sparse_jit.py` | events (n,d), jump structures → `{i: Λ[i]}` paths + pair stats | data-fit restricted to \|Ω\| significant pairs; regularizers dense `O(n_paths·n)`; one `O(n³)` jump-aware init | 5 / 3 |
+| CPU dense inverse solver | offline | `analysis/structure_tensor.py` `solve_inverse_problem`, `inverse_problem_jump_constrained`; kernels `core/inverse_problem_jit.py` | same | data-fit `O(n_paths·n²)` per iteration | 4 / 2 |
+| GPU sparse inverse solver | offline | `gpu/inverse_sparse_gpu.py` (433 lines, CuPy, custom elementwise kernel), `gpu/backend.py` | same, on device | same with the pair loop on device | 1 / 1 |
+| Gram-structure reconstruction | **both** | `core/kernels_jit.py`, `gpu/scorers_gpu.py` `compute_kernel_gram_matrix_gpu`; online via `streaming/kernel_streaming.py` (`ChunkedKernelScorer` in the wrapper) and `streaming/reconstruction_streaming.py` | window → Gram / residual | `O(W²)` in the window | 3 / 1 |
+| TV, L1, jump, jump-consistency regularization | offline | `core/inverse_problem_jit.py` (`alpha`→TV, `beta`→L1, `jump_weight`), `core/jumps_jit.py` `compute_jump_consistency_term`, GPU twins in `gpu/inverse_sparse_gpu.py` (`_tv_obj_grad`, `_l1_obj_grad`, `_jump_reg_obj_grad`, `_jump_consistency_obj_grad`) | Λ → scalar penalty + gradient | `O(n_paths·n)` | 4 / 0 |
+| Topo regularization | offline | `inverse_problem_topo_objective_jit` / `..._sparse_jit`, `_topo_reg_obj_grad` (GPU), weight `topo_weight` (default 0.1) | Λ → scalar + gradient | `O(n_paths·n)` | — / 0 |
+| Topological charge **and segment stability** | offline | `core/topology_jit.py` `compute_topological_charge_jit(path, n_segments=10)` returns **both** (`Q_Λ`, stability); wrapped by `analysis/physical_quantities.py` `compute_topology`, `compute_jump_aware_topology` | one path → 2 scalars | `O(n)` | 2 / 0 |
+| Shannon / Rényi / Tsallis entropy | offline | `core/entropy_jit.py` (4 functions incl. `compute_all_entropies_jit`, 6 indices); wrapped by `physical_quantities.compute_entropies`, `compute_jump_conditional_entropies` | one path → scalars | `O(n)` | 2 / 0 |
+| Pulsation energy and asymmetry | offline | `core/pulsation_jit.py` `compute_pulsation_energy_from_jumps`, `..._from_path`, `find_jump_indices`; wrapper `physical_quantities.compute_pulsation_energies` | path → (energy, asymmetry, …) | `O(n)` | 6 / 0 |
+| Latent-path / event-space FFT | **both** | `streaming/periodic_streaming.py` `_estimate_period_fft` (online-shaped but **not** in the frozen six), `gpu/scorers_gpu.py` `_estimate_periods_gpu`, `features/extractor.py` frequency features | series → period / spectrum | `O(n log n)` | 1 / 0 |
+| Intra-period phase profile | offline | `features/extractor.py` `extract_cycle_phase_features` (12 bins; `phase_mean`, `phase_slope`, `peak_pos`, `trough_pos`) | one cycle, or a batch → profile | `O(n)` | 3 / 2 |
+| `rise_time` / `settle_time` | offline | same function | cycle → 2 scalars in [0,1) | `O(n)` | 3 / 2 |
+| Projection of latent features into event space | offline | `features/extractor.py` `Lambda3FeatureExtractor.project_to_event_space` | path features → per-event vector | `O(n)` | 3 / 2 |
+| Causal inference / interaction / propagation | **partially — see §2.3** | `core/jumps_jit.py` `sync_rate_at_lag`, `calculate_sync_profile_jit` | two series + lag range → sync profile | `O(n·L)` | 4 / 0 |
+| Multiscale jumps, cross-feature integration, jump clusters | offline | `analysis/multiscale_jumps.py` | events → jump structures | `O(n·scales)` | 4 / 2 |
+| CUSUM drift detection (static and rolling) | **both** | `analysis/drift_detection.py`; online twin `streaming/drift_streaming.py` | series → drift scores | `O(n)` | 3 / 0 |
+| Adaptive window / parameter selection | offline | `core/adaptive_params.py` (FFT-based window sizing, `compute_lambda3_adaptive_parameters`) | events → window, α, β, … | `O(n log n)` | 5 / 2 |
+| Regime detection, commissioning | online | `regime/regime_detector.py` (810 lines), `regime/commissioning.py` | — | — | 1 / 7 |
+| Polarity, hybrid scorer | offline | `scorers/polarity.py`, `scorers/hybrid_scorer.py` (Tikhonov-residual hybrid, uses `topological_charge`) | — | — | 2 / 0 |
+
+### 2.3 Three findings in the inventory that change the design
+
+1. **"Causal inference" does not exist here; a lagged synchronization profile does.**
+   `sync_rate_at_lag(a, b, lag)` and `calculate_sync_profile_jit` measure co-occurrence of jump
+   structure at a lag. That is an *interaction* and *propagation* primitive and a legitimate Gate 2
+   observable. It is **not** causal inference: no intervention, no conditioning on confounders, no
+   identification argument. The task's §3 rule that "code existing and being an effective diagnostic
+   are different things" applies here in its strongest form, and the project's standing constraint
+   that causality is not claimed applies directly.
+
+2. **Two supervised optimisers exist and must be excluded from Gate 2 calibration.**
+   `scorers/score_integrator.py::optimize_component_weights_aggressive` and
+   `features/optimizer.py::FeatureOptimizer.optimize_features` both take `labels` and maximise
+   `roc_auc_score` (and in the latter case fit a model and rank features by correlation with the
+   label). They are label-fitting tools. Using either to set Gate 2's weights or feature set would
+   put the evaluation label inside the detector — exactly the leakage §6 of the task forbids, and
+   exactly what the frozen engine never does. **Recorded as forbidden for Gate 2 calibration**, for
+   any variant of this architecture, unless a strictly separated labelled calibration split is
+   declared in advance and a Phase 1-style test asserts the separation.
+
+3. **The Gate 2 principle already exists, in parallel form.** `Lambda3DualDetector` is the
+   acute/chronic split and it already fuses two genuinely different solvers (sparse jump-localized
+   paths vs full jump-constrained paths). Making it *staged* costs no new mathematics; it costs a
+   trigger, a budget and an interface. That is the cheapest credible route to a first Gate 2.
+
+### 2.4 Test coverage is the binding constraint, not code existence
+
+Of the Gate 2 candidates, those with **zero** test references are: every inverse-problem JIT
+objective, `topology_jit`, `entropy_jit`, `pulsation_jit`, `jumps_jit` (including the sync
+profile), `kernels_jit`, `drift_detection`, `periodic_streaming`, `features/optimizer`,
+`score_integrator`, `polarity`, `hybrid_scorer`, `detector_dual`, `visualization`. Those with tests
+are `structure_tensor`(2), `structure_tensor_sparse`(3), `physical_quantities`(2),
+`multiscale_jumps`(2), `extractor`(2), `adaptive_params`(2), `commissioning`(7),
+`inverse_sparse_gpu`(1), `scorers_gpu`(1).
+
+So the honest feasibility statement is: **the mathematics is implemented; the guarantees are not.**
+Before any of the untested modules can serve as a diagnostic, it needs the treatment Phase 1 gave
+the six online scorers — an identity test against a closed form where one exists, and a declared
+sensitivity/invariance statement where it does not.
+
+## 3. Mathematical classification of the candidates
+
+Phase 1's instrument-characterization method is applied to Gate 2 candidates: measurand,
+sensitivity and invariance, observable domain and blind spots, redundancy (static, dynamic,
+geometric), dependence on a normal reference, window and response characteristic, inverse-problem
+identifiability, numerical stability and cost.
+
+**The rule the task sets, restated: do not feed every existing feature in unconditionally.** The
+two worked examples the task gives are both exactly right, and both are made exact below.
+
+### 3.1 Dependence on a normal reference — the first partition
+
+| candidate | needs a normal reference? |
+|---|---|
+| topological charge, segment stability, entropies, pulsation energy and asymmetry, phase profile, `rise_time`/`settle_time`, period estimate | **no** — each is a functional of the window alone. They describe; they do not detect |
+| Gram reconstruction residual, structural displacement, CUSUM drift, kernel score | **yes** — a calibration distribution sets the threshold (the frozen engine's `thresholds_per_regime`) |
+| inverse-problem path Λ | **ambiguous, and this is the trap** — see §3.4 |
+
+A Gate 2 built only from the first row returns a *description*, never a verdict. That is not a
+defect: the task asks Gate 2 to say *what* deviated, and a reference-free descriptor is what makes
+the answer explainable. But each such descriptor needs its own normal-reference comparison before
+it can support "deviation", and that comparison is a design item, not an inherited one.
+
+### 3.2 Verified: Rényi(α=2) and Tsallis(q=2) are the same instrument, and both are the squared coefficient of variation
+
+Against the shipped `core/entropy_jit.py`, which normalizes `p_i = (|x_i| + ε)/Σ_j(|x_j| + ε)`:
+
+- **R₂ = −log(1 − T₂)** — a strictly monotone transform with **no additional information**, not even
+  the series length. Max relative error over 400 random series of length 8–400: **2.436 × 10⁻¹⁵**.
+- **R₂ = log n − log(1 + CV²)**, where `CV² = Var(|x|+ε)/mean(|x|+ε)²` is the squared coefficient of
+  variation of the amplitude. Max relative error over the same 400: **6.490 × 10⁻¹⁶**.
+
+So the task's example is exact, and stronger than stated: *given n*, Rényi(2) and the normalized
+amplitude variance are mutually convertible — and Tsallis(2) needs not even n. **Feeding R₂, T₂ and
+an amplitude-variance feature into the same Gate 2 is feeding one number three times.**
+
+**Shannon is not redundant with them.** Two series of the same length n = 64 whose CV² agree to
+1.4 × 10⁻⁴ have Rényi(2) differing by 6.9 × 10⁻⁵ — the identity holding — while their Shannon
+entropies differ by **0.031**, some 450 times more. Shannon is therefore *not* a function of
+(n, CV²), and carries information the α = 2 family does not. The α-family's redundancy is a property
+of α = 2, not of entropy.
+
+*Implication for the inventory.* `compute_all_entropies_jit` returns six indices. Before any of them
+enters Gate 2, the α and q grid must be audited for exactly this collapse; the α = 2 / q = 2 pair is
+already known to be one instrument.
+
+### 3.3 Verified: the amplitude spectrum is blind to a cyclic shift, and the phase profile is not
+
+`features/extractor.py::extract_cycle_phase_features`' own docstring states this, and
+`tests/core/test_cycle_phase.py` (4 tests, passing) tests the mechanism. Re-verified here
+independently on a 240-sample two-harmonic cycle, over **all 239 non-trivial cyclic shifts**:
+
+- `max |‖FFT(x)‖ − ‖FFT(roll(x, k))‖| = 2.84 × 10⁻¹⁴` — the amplitude spectrum carries **no** lag;
+- `peak_pos` moves on **239 of 239** shifts, by up to **0.629** of a period.
+
+So the two are exactly complementary: a fault whose signature is *when inside the cycle* something
+happens — a switching delay, `fault duration ≪ aggregation interval` — is **invisible in principle**
+to any amplitude-spectrum path, and visible to the phase profile. Conversely the phase profile is
+not a spectrum and does not resolve harmonic content.
+
+This is the template for the whole §3 exercise: **Gate 1 and Gate 2 must be shown to have different
+blind spots, not merely different code.** A Gate 2 whose blind spots are a superset of Gate 1's buys
+compute cost and nothing else.
+
+### 3.4 The inverse problem: reconstruction quality is not evidence of normality
+
+The task's warning is correct and is the single most important constraint on using the solvers.
+`solve_inverse_problem_sparse` minimises
+`Σ_{(i,j)∈Ω}(G[i,j] − (ΛᵀΛ)[i,j])² + α·TV + β·L1 + jump_reg + topo_weight·topo_reg`.
+With `n_paths = 7` (the config default) and the regularizers at their defaults, **an anomalous
+window is also reconstructible**: a good fit says the model class is expressive enough, not that the
+window is normal. Three consequences:
+
+1. The usable quantity is **not** the residual by itself but the comparison of the *solution* Λ
+   against a normal-reference distribution of solutions — and that reference has to be built, per
+   regime, from reference-period normal candidates only.
+2. **Identifiability must be stated before the solution is interpreted.** The objective is invariant
+   under any orthogonal `Λ → QΛ` acting on the path index for the data-fit term alone; the TV, L1,
+   jump and topo terms are what break that invariance, and they break it *by amount*, not
+   absolutely. Which functionals of Λ are identified — and which are gauge — is an open question,
+   and it is the question that decides whether "which path deviated" is a meaningful diagnosis or an
+   artefact of the initialization (`_initialize_with_jump_structure`).
+3. `use_jump_init=True` makes the solution depend on the jump structure Gate 1 found. That is a
+   feature for a staged design (the escalation carries its own initialization) and a hazard for
+   evaluation (Gate 2's answer is then not independent of Gate 1's).
+
+### 3.5 Window and response characteristic
+
+The response-characteristic work of `nsad_scorer_response_matrix_proposal.md` applies unchanged to
+Gate 2 candidates, and its results constrain them:
+
+- the two measurands with closed forms (`D_R`, `D_S`) are quadratic in a deformation amplitude, and
+  the structural firing boundary is **direction-dependent** (§A4.4 there);
+- **κ = m/(s·thr_S)** governs which structural branches exist at all;
+- the ratio **L/W** of deformation duration to window length is a specification quantity, and the
+  hardware series A/B separate "change the time ratio" from "change the discretization at a fixed
+  ratio".
+
+Any Gate 2 candidate with a window needs the same four entries — measurand, amplitude dependence,
+boundary direction-dependence, and `L/W` — before it is quoted as a diagnostic. None of the offline
+candidates has them today.
+
+## 4. Architecture candidates
+
+What exists to build each, from §2:
+
+| | candidate | trigger | what exists | what is missing |
+|---|---|---|---|---|
+| **A** | plain serial | Gate 1 fired | the frozen engine emits everything A needs | nothing mathematical; A's weakness is structural — **a serial gate cannot recover a Gate 1 false negative**, so A alone cannot meet the "fewer misses" aim |
+| **B** | history-driven | co-firing, re-firing, persistence, recovery path, accumulated weak deviations | the Phase 1/2 scorer cache already carries per-frame ratios, `n_scorers_over_1`, regimes and the unknown mask; the pre-registered A3 termination rule, re-firing counts and composite-run machinery exist in `tests/m100/phase1/{cofire,dt_rec_field}.py` | a trigger that is a *function of history* rather than of the frame, and its own calibration. Rack 30 Phase 2 shows why this matters: co-firing there is 194 frames in 239,320 (0.081 %), so a co-firing trigger is cheap, and a "weak accumulated deviation" trigger is where the volume would come from |
+| **C** | adaptive diagnostic | which Gate 1 axis fired → which Gate 2 diagnostic runs | the axis is already recorded (the 6-bit firing pattern); the diagnostics exist as §2.2 lists them | the **map** from axis to diagnostic, which is exactly the §3 complementarity analysis and does not exist yet. Without it C is a dispatch table with arbitrary entries |
+| **D** | audit path | periodic or random escalation from Gate 1's *normal* region | nothing — this is new | the sampling design, and the accounting that makes a recovered miss attributable. **D is the only candidate that can estimate Gate 1's false-negative rate**, so it is not optional if "fewer misses" is a stated aim |
+
+**Gate 2's output is not binary.** The candidate set is: *consistent with normal* / *supports
+deviation* / *verdict withheld*. The third is what makes the "do not confuse mathematical deviation
+with an operational fault decision" constraint expressible in the output type instead of only in
+prose.
+
+**Notification latency.** A path must exist on which a severe primary alarm is **not** delayed until
+Gate 2 finishes. Gate 2 then annotates after the fact. Otherwise the architecture trades a miss for
+a delay and the trade is invisible in FP/FN.
+
+## 5. Gate 1 → Gate 2 interface
+
+Minimum payload. Marked ✓ where the Phase 1/Phase 2 caches already carry it per frame, so a first
+Gate 2 experiment needs no new instrumentation of Gate 1.
+
+| field | status |
+|---|---|
+| node / subsystem | ✓ (`node`; the 10-subsystem map is `data_p1.GROUP`/`SUBSYSTEMS`) |
+| candidate interval, **with the series before and after it** | ✓ interval; the series is in the node cache |
+| which scorers fired | ✓ the 6-bit pattern from `ratio_* ≥ 1` |
+| raw scores and threshold ratios | ✓ `raw_*`, `ratio_*`, `top_scorer`, `top_ratio` |
+| regime and unknown state | ✓ `regime`, `unknown` |
+| firing history, re-firing | ✓ derivable; the pre-registered rule and re-firing counts exist |
+| operating condition, command, environment | **partially** — Rack 30's operating states, job metadata and `allowed_for_online_regime_selection` flags exist (`m100_phase2_rack30_preparation.md` §2); Rack 0 has no job table |
+| missingness and observation quality | ✓ `present`, `core_ok`, `row_state`, `power_off_like`, plus the hole census of Phase 2 §4 |
+
+Gate 2 returns **which mathematical property departed from the normal reference**, not only a final
+score. The split of CPU always-on observation from central GPU precise diagnosis is supported today
+in principle: `gpu/backend.py` chooses the device and `gpu/inverse_sparse_gpu.py` is a complete
+device-side solver, so Gate 2 can be placed off-node. It has one test file.
+
+## 6. Minimal verification plan (exploratory, on existing datasets)
+
+Arms:
+
+1. current NSAD alone;
+2. NSAD alone with Gate 1's sensitivity raised;
+3. Gate 2 alone;
+4. two-stage gate;
+5. two-stage gate with the audit path.
+
+Measures: FP / FN; retention by Gate 2 of true anomalies Gate 1 caught; Gate 2's exclusion rate of
+Gate 1's FP candidates; the audit path's recovery rate of Gate 1 misses; event-level detection;
+notification latency; escalation frequency; CPU/GPU time and memory; throughput under simultaneous
+events; and the complementarity of the diagnostic information.
+
+**Comparison conditions, which are the whole point.** Arms are compared at *matched* inspection
+budget, matched final notification rate, or matched anomaly-capture rate — otherwise the result is
+indistinguishable from moving a threshold. This is not a hypothetical concern: Phase 1's §A3.1
+conclusion **reversed** when the comparison quantity and the termination rule were unified
+(recorded as D13/§A4.2 of the response-matrix proposal). The same discipline applies here, and the
+termination rule and the comparison quantity are to be fixed *before* the arms are run.
+
+**Separations required.** Do not evaluate overall performance on Gate-1-selected candidates only
+(that is conditioning on the thing under test). Keep the normal reference, Gate 2's calibration and
+the evaluation interval disjoint, with a guard at least as long as the longest lookback, and assert
+it with tests, as Phase 1 §15 and Phase 2 §10 do.
+
+**Ground truth.** On datasets without physical fault truth, a mathematical deviation is not an
+operational fault decision. Both arms are reported, and no confirmed diagnosis is asserted.
+
+**The hypothesis is a hypothesis.** That two-stage gating improves FP/FN is to be tested, and a
+negative result is to be reported as such.
+
+## 7. Work scope, and what this document deliberately does not do
+
+Delivered here: the inventory (§2), the mathematical classification with two machine-precision
+verifications (§3), the architecture candidates against what exists (§4), the interface (§5) and the
+minimal verification plan (§6).
+
+Not done, and not to be started while Rack 30 Phase 2 is open: any implementation; any fit; any
+metric; any change to the frozen engine or to a production default; any mixing with Rack 30
+verification.
+
+**Feasibility, stated plainly.** Every mathematical component the architecture needs is already
+implemented in this repository, on CPU and partly on GPU, and the Gate 1 side already emits the
+whole minimum payload of §5. The gaps are not mathematical. They are: (a) no test or identity
+characterization for most Gate 2 candidates (§2.4); (b) no complementarity map from a Gate 1 axis to
+a Gate 2 diagnostic, which is what candidate C *is* (§4); (c) the inverse problem's identifiability
+and its normal-reference comparison are unresolved (§3.4); and (d) the audit path of candidate D
+does not exist in any form, and it is the only one of the four that can measure Gate 1's misses.
+
+The guiding principle stands as stated: **always-on observation light, precise diagnosis deep;
+allocate compute to the observation that needs it.**
