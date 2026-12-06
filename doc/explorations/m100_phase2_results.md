@@ -53,9 +53,17 @@ same rule applied to disjoint data and landed within two weeks of each other; Ra
 not adjusted towards Rack 0's, and the freeze code reads no rack-0 value. A test re-derives both
 constants from the rack-30 files and asserts them.
 
-**Budgets.** Reference-period normal-candidate frames per node: 14,062 (node 615) to 42,276
-(node 602), median 38,317. The `compact` quota is therefore **2,128 frames per node**, 41,176 in
-total (P2-A); `all` totals **669,102** (P2-I).
+**Budgets.** Two counts differ and are kept apart throughout, because conflating them was an error
+in the first revision of this document:
+
+- **Reference-period normal candidates** — the Phase 0 rule's output on the reference period:
+  **14,187** (node 615) to 42,760 (node 602), 677,512 in total.
+- **Frames the fit consumes** — those candidates after `blocks_per_node` drops any remainder shorter
+  than `MIN_BLOCK` (96 frames, 24 h): **14,062** (node 615) to 42,276 (node 602), median 38,317,
+  **669,102** in total. On node 615 the drop is 125 frames; on the others 334 – 623.
+
+The `compact` quota is therefore **2,128 frames per node**, 41,176 in total (P2-A); `all` is the
+second count above, **669,102** (P2-I).
 
 ## 3. Condition P2-A: what the frozen engine did
 
@@ -178,6 +186,18 @@ Under the decision rule of the plan's §9 with the count qualifier of **D2**:
 > 52–67 frames the retention itself is not estimated well enough to demand or exclude a censoring
 > model.
 
+**The scope of that verdict, stated as a limit and not as a clearance.** It holds for the state
+views listed in §4.1 (`firing_pattern`, `firing_pattern_unknown`, `published_state`), at the six
+lags 1, 2, 4, 12, 24 and 48 frames, for the estimator pair of D12 (published `π` over all present
+frames versus exit-eligible `π_a = tot_a/Σtot`), on the Rack 30 evaluation grid of this split and on
+the two conditions run here. It does **not** extend to other lags, to a state view built on another
+encoding, to another estimator, or to another rack or split.
+
+It also does not remove the uncertainty on the low-occupancy states: "count-limited, not
+bias-limited" says the data cannot decide, **not** that the bias there is small. The patterns below
+the 200-frame floor keep their uncertainty, and any later analysis that uses them must carry it
+rather than inherit this verdict.
+
 ### 4.4 Why the re-run was necessary, and what it changed
 
 The operating-state answer was **not** carried over, and the comparison shows it should not have
@@ -233,8 +253,15 @@ It is not, because of where the frames are:
 | P2-I | 406 | **343 (node 615)** | **3 of 18** |
 
 **343 of P2-I's 406 co-firing frames, and 327 of its 355 composite frames, are on node 615 alone.**
-Excluding that node leaves 63 co-firing frames across the other 17 — *fewer* than P2-A's 194. The
-rise is not a property of the rack under per-node modelling; it is one node.
+The comparison that follows from this must remove the same node from both arms, not from one:
+
+| | all 18 nodes | node 615 excluded | node 615 alone |
+|---|---|---|---|
+| P2-A co-firing frames | 194 | **189** | 5 |
+| P2-I co-firing frames | 406 | **63** | 343 |
+
+On the 17 nodes common to both arms the count **falls**, 189 → 63, under per-node modelling. The
+rack-wide rise from 194 to 406 is one node's, and the like-for-like comparison runs the other way.
 
 ### 5.2 Why node 615, and why that is a question about the diagnostic
 
@@ -242,7 +269,8 @@ Node 615 is the node whose own reference is a third the size of its peers:
 
 | | node 615 | the other 17 |
 |---|---|---|
-| reference frames used by the fit | **14,062** | 34,767 – 42,276 |
+| reference-period normal candidates | **14,187** | 35,253 – 42,760 |
+| of those, frames the fit consumed | **14,062** | 34,767 – 42,276 |
 | grid rows present | **49,291 of 89,610 (55.0 %)** | 77,581 – 86,651 (86.6 – 96.7 %) |
 | frames with no label | **44,506** | 12,333 – 20,459 |
 | normal candidates, full grid | **40,723** | 61,364 – 69,299 |
@@ -263,9 +291,19 @@ co-firing frames, 0 composite frames and an unremarkable 0.0395 firing rate, is 
 both: a shared model dilutes a real single-node deviation exactly as it dilutes a reference-size
 artefact.
 
-The experiment that would separate them is a control arm that subsamples the other 17 nodes'
-references down to 14,062 frames and refits. It is not in the frozen plan, it is **not run here**,
+The experiment that would narrow them is a control arm that subsamples the other 17 nodes' fit input
+down to node 615's 14,062 frames and refits. It is not in the frozen plan, it is **not run here**,
 and it is registered as open item 2 below.
+
+**What that control could and could not settle.** It measures the effect of *reference volume* on
+composite firing, and nothing else. If the other 17 nodes' composite counts rose toward node 615's
+under a 14,062-frame reference, that would show the reference budget is sufficient to produce this
+much composite firing; it would not show that node 615's own firing has no other cause, because the
+two are not exclusive. If they did not rise, that would weaken the volume explanation without
+establishing a deviation, because volume is one axis of reference adequacy and the control varies
+only that axis — not the *temporal coverage*, the operating-regime coverage, or the age of the
+reference, all of which differ on node 615 as well. **In neither direction does the control on its
+own establish the presence or absence of an equipment deviation on node 615.**
 
 Until it is run, **no statement about node 615's equipment is licensed by either condition**, and
 the disagreement between P2-A and P2-I on that node is recorded as a property of the reference
@@ -288,7 +326,12 @@ Retention on the mass-carrying states is ≥ 0.9761 at every lag, and `struct` (
 best-retained axis — 0.9998 at 15 min, 0.9972 at 12 h. The widest interval, 0.8841 – 1.1311 in the
 unknown-bit view, comes from state 80 (`struct` + unknown, 69 frames) against state 120 (52 frames):
 count-limited, as on P2-A, not bias-limited. **No censoring model is required on either condition**,
-and the exit-eligible estimator form is safe for both.
+and the exit-eligible estimator form is safe for both — within the scope §4.3 states, and with the
+low-occupancy uncertainty intact.
+
+The gate says nothing about node 615. It is a statement about the *estimator* on the states and lags
+examined; node 615's 343 co-firing frames pass through it as counts like any others, and §5.2's two
+explanations are untouched by it.
 
 ## 6. What this does not license
 
@@ -315,9 +358,10 @@ The gate clears the *estimator*. It does not supply the counts a transition anal
    question. It rises, 194 → 406, but 343 of the 406 are one node, and excluding it the count
    *falls* to 63. **The recovery-order question stays unanswerable on this rack at 15-min
    resolution.** What is now open is narrower and is a question about the diagnostic, not the rack:
-   the reference-subsample control arm of §5.2 — refit the other 17 nodes on 14,062 reference frames
-   each and see whether their composite counts move toward node 615's. It is not in the frozen plan
-   and was not run.
+   the reference-subsample control arm of §5.2 — refit the other 17 nodes on 14,062 frames of fit
+   input each and see whether their composite counts move toward node 615's. It is not in the frozen
+   plan and was not run. It would verify the effect of reference *volume* only, and on its own
+   settles neither the presence nor the absence of an equipment deviation on node 615 (§5.2).
 3. The 7,624 feature-incomplete evaluation frames are not characterised by cause here; the
    preparation write-up's `row_state` has the breakdown on the full grid.
 4. **Q4-C** remains an unexecuted open research question. It is not to be merged with §3.2.
