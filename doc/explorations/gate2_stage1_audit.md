@@ -896,9 +896,101 @@ Tests: `test_stage2_segment_charge.py`, 14.
 
 ### 10.5 Still open in Stage 2
 
-In the order the audit's findings rank them: the jump-consistency sign, which changes the minimiser and
-therefore belongs with a comparison arm rather than an in-place edit; wiring a smoothed penalty
-and its `jac` into a solver variant, which is a Stage 5 experiment and not an edit to the
-shipped drivers; and the §9.4 sensitivity measurement — how far a diagnosis moves when `α`,
-`β`, `topo_weight` and the penalty *form* change with the data held fixed — which gates whether
-any per-path functional is worth recovering at all. The GPU items (§7) stay unrun.
+**The jump-consistency sign — why it is deliberately not corrected here.** The term is named a
+consistency *penalty* and lowers the objective, which §2's classification calls a mathematical
+mismatch. But a sign flip is not the available repair, and nothing else is obviously the right
+one:
+
+- Flipping the sign makes large differences at jump frames *costly*, which inverts the stated
+  intent of the term rather than correcting its expression of that intent.
+- A non-negative form that preserves the intent — penalising a jump frame whose difference falls
+  *short* of what is expected — needs a target magnitude per frame. No such target exists in the
+  current formulation, and inventing one here would be a new modelling choice presented as a bug
+  fix.
+- Bounding the reward (for example `−w·δ/(1+δ)`, saturating at `−w`) removes the unbounded
+  descent direction, but §9.4 established the *whole* objective is already bounded below by the
+  quartic diagonal fit, so that repairs a problem the objective does not have.
+
+So the mismatch is recorded and the term is left exactly as shipped. Choosing among these forms
+is a comparison, not an audit finding, and §4 of the re-integration instruction is explicit that
+an asset found redundant or unidentifiable need not be forced into Gate 2. Writing a variant now
+would be exactly the forcing that warns against.
+
+**The rest, in the order the audit's findings rank them.** Wiring a smoothed penalty and its
+`jac` into a solver variant, which is a Stage 5 experiment and not an edit to the shipped
+drivers; and the §9.4 sensitivity measurement — how far a diagnosis moves when `α`, `β`,
+`topo_weight` and the penalty *form* change with the data held fixed — which gates whether any
+per-path functional is worth recovering at all. The GPU items (§7) stay unrun.
+
+---
+
+## 11. The §9.4 sensitivity measurement, pre-registered
+
+Written before running it, because it is the measurement that decides whether any per-path
+functional is recoverable at all, and that makes it the one most easily bent toward a wanted
+answer.
+
+### 11.1 What it measures, and what it is not
+
+**The question.** With the data held fixed, how far does a per-path diagnostic move when the
+regularisation changes? §9.4 established that the data fit is invariant under `Λ → UΛ` to
+machine precision while every penalty varies over the same orbit, so the solver's landing point
+inside the unidentified directions is selected by the penalty. This measures the size of that
+selection effect on the quantities Gate 2 would read.
+
+**It is not a tuning study.** No configuration is to be preferred, reported as better, or
+carried forward. The output is a spread, not an optimum. If a sweep produced a configuration
+with a visibly nicer diagnosis, that is not a result and must not be reported as one.
+
+### 11.2 Design
+
+Fixed inputs: one synthetic set with a known jump structure, and one real window drawn from the
+Rack 30 features **without using any evaluation label to pick it**. Selecting the window by
+whether it contains a labelled event would be selection on the outcome.
+
+Varied, one factor at a time and then in a small factorial:
+
+| factor | levels |
+|---|---|
+| `alpha` (TV) | ×{0.1, 1, 10} of the shipped value |
+| `beta` (L1) | ×{0.1, 1, 10} |
+| `topo_weight` | {0, shipped, ×10} |
+| jump penalty form | indicator (shipped), hinge, squared hinge |
+| threshold | adaptive (shipped), fixed |
+| initialisation | jump-aware (shipped), eigenvector, random with 5 seeds |
+| pair selection | shipped jump-vicinity, anchor (§9.3), full Gram |
+
+Reported for each cell, all of them, including the cells that fail to converge:
+
+1. the solver's convergence state, which the shipped drivers discard (§3.2);
+2. the data-fit value at the returned point, so cells that fit worse are visible;
+3. the gauge-invariant quantities — Gram, singular values, latent distances, trajectory step
+   norms — which should move little if the data is doing the work;
+4. the per-path quantities Gate 2 would read — corrected charge, segment-charge rate,
+   pulsation, entropies — which are the ones at risk;
+5. the winding quality channels (§9.2), so a path whose embedding passes near the origin is not
+   read as unstable;
+6. `n_nondiff` where a smoothed penalty is used.
+
+### 11.3 The decision rule, fixed in advance
+
+- If the per-path quantities move **less** than the gauge-invariant ones across the sweep, the
+  penalties are not driving them and per-path functionals go to Stage 3 as candidates.
+- If they move **comparably or more**, a per-path functional is reporting the regularisation as
+  much as the series, and it is **not** recovered for Gate 2 — the gauge-invariant quantities go
+  forward instead.
+- If the sweep cannot be completed (non-convergence in a large fraction of cells), that is the
+  result: the inverse problem is not a stable instrument at these settings, and it is recorded as
+  such rather than retried with settings chosen to converge.
+
+Writing the rule down first is the point. Reading the spread and then deciding what counts as
+"small" is how this measurement would otherwise produce whatever answer the rest of the work
+wants.
+
+### 11.4 What it still will not settle
+
+It measures sensitivity to the penalty, not identifiability. A quantity that is stable across
+every penalty in the sweep may still be undetermined by the data and merely stabilised by a
+feature all the penalties share — all of TV, L1, jump and topo prefer smooth, small, sparse Λ.
+A direct structural diagnosis with no inverse problem remains the mandatory comparison arm
+(Stage 3), precisely because it has no penalty to be stabilised by.
