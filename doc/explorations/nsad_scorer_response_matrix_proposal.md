@@ -688,6 +688,128 @@ an arbitrary projection removes.
 **Design rule.** Do not prune a scorer on co-firing rate alone. State the observation information
 the deployment must keep, then choose the set. Reconstruction and structural both stay for now.
 
+### A4.1 Open research questions, fixed after §A3.2 and before the next experiment
+
+§A3.2 left a measured, quantified gap: the bench reproduces the sign and the modal value of the
+field recovery asymmetry and reproduces neither its spread nor half of its distribution. These are
+the questions that gap raises, written down **now**, before any new deformation is chosen, so that
+the next experiment is designed against a fixed list rather than fitted to the field distribution.
+None of them is a hypothesis about the object.
+
+**Q1. Separate four things that are all called "memory".** They are different quantities and this
+study has so far conflated at least the first and the third.
+
+| | what it is | where it is fixed | measured? |
+|---|---|---|---|
+| mathematical memory | the last frame whose score a deformation can change: \(T+W-1\) and \(T+W\) | the scorer's own definition; an identity | yes, exactly, 204/204 runs |
+| statistical calibration | \(m\), \(s\), the percentile threshold — what counts as large | the calibration window | partly; the field \(m, s\) are not cached |
+| decisional memory | how long the *ratio* stays at or above 1, and the termination rule's \(W\)-frame hold | the A3 rule, a choice | yes, on both sides, as \(\Delta t_{\mathrm{rec}}\) |
+| the object's own history dependence | whether the system's state at \(t\) depends on its past | the physical system | **not measured, and not claimed** |
+
+**The mathematical memory identity is maintained, and it is not an upper bound on
+\(\Delta t_{\mathrm{rec}}\).** It says that after \(T+W\) the score equals its undeformed value; it
+says nothing about when the *ratio* falls below 1 and stays there, which depends on the undeformed
+series, the threshold, and the \(W\)-frame hold of the rule. The field's \(\lvert\Delta t\rvert\)
+reaches 48 frames, well past \(W = 20\), and that is **not** a violation of the identity — it is
+the difference between the two rows of the table above. Any future statement that reads the bound
+as a bound on the return-time difference is wrong.
+
+**Q2. Separate threshold *level* sensitivity from threshold *switching*.** §A3.2 measured the
+first: re-reading all 204 bench runs against each of 20 production per-regime threshold pairs
+leaves the ordering intact in 20 of 21 sets but moves the \(\Delta t = +1\) concentration over
+0.083–0.735. It did **not** measure the second: production can change regime *inside* a run, which
+moves both thresholds mid-recovery, and the bench has no analogue of that at all. The next rig must
+be able to switch thresholds at a chosen frame, so that a fixed-threshold response and a
+switching-threshold response are two separate measurements rather than one unresolved mixture.
+
+**Q3. Three new deformation classes, chosen before seeing how they compare.**
+
+* **staged release** — the deformation is removed in two or more steps instead of one, so that the
+  "completely released" assumption of §A3 is relaxed in a controlled, known way;
+* **repeated pulses** — a train at several inter-pulse spacings relative to \(W\), because the field
+  shows 42–292 reconstruction and 64–300 structural re-fires per condition and the bench tests a
+  single episode;
+* **near-threshold deformations** — amplitudes placed so that the ratio hovers at 1 rather than
+  crossing it decisively, because the \(W\)-frame hold of the termination rule is exactly where a
+  marginal crossing is expected to behave unlike a clear one.
+
+**Q4. What produces a short co-firing run?** This is the sharpest single question §A3.2 leaves. The
+bench's 5th percentile co-firing run is 17 frames; the field's median is 6 and 47 % of its runs are
+shorter than anything the bench produced. Until some input produces a run of 1–5 frames, half the
+field distribution has no bench counterpart and no comparison over it is possible. Candidate
+mechanisms to test, in this order: a near-threshold amplitude (Q3), a regime switch that raises the
+threshold mid-run (Q2), and a deformation whose direction has low in-subspace energy so that
+reconstruction crosses only marginally.
+
+**Q5. Compare more than the recovery order, on the same observables and the same rule.** §13.6 and
+§13.7 measured re-firing, cycles and net directional flux in the field; the bench so far reports a
+state path and an exit-eligible flux per run but these have never been set beside the field figures.
+All four — recovery order, re-firing rate, the `none → recon+struct → struct → none` cycle and the
+net flux — should be compared under one termination rule and stratified on the observed co-firing
+duration, as §A3.2 did for the order alone. Flux comparison must use the exit-eligible estimator
+(D12) on both sides, and must report lost cycles by name and against a random-axis baseline, per
+§A4 above.
+
+**Q6. Fix the design before the comparison, not after.** The deformation classes, amplitudes,
+durations and directions of the next run are to be fixed and written down before any of them is
+compared with the field distribution. Choosing a shape or an amplitude *because* it matches the
+field's \(\Delta t\) histogram would make the match uninformative: it would fit the instrument model
+to the data it is supposed to explain, and the result could no longer distinguish "the instrument
+does this" from "a parameter was tuned until it did". This is the reason §A3.1's widened amplitude
+grid was published as a probe rather than quietly adopted, and the same rule applies to everything
+in Q2–Q4.
+
+**Q7. Cache what is needed to settle the sign.** §A3.2 could not measure the field's over- against
+under-displacement split because the pass 2 cache stores \(\lvert z\rvert\) and the per-regime
+\(m, s\) are not kept. Future caches should carry the **signed** structural z, or at minimum \(m\)
+and \(s\) per (condition, regime) — one or two floats, which also makes the exact criterion
+\(m/s < \mathrm{threshold}\) checkable in the field. This is a change to **what is recorded**, in a
+new pass that writes new files; **the frozen engine is not modified**, no scorer is recalibrated and
+no existing cache is overwritten. Even once the sign is measured, the sign alone will not separate
+an object-side from an instrument-side cause — the flat interior of a bench rectangle is below-mean
+with nothing behind it — so Q7 removes a blind spot, it does not answer Q1's fourth row.
+
+**And the constraint that outlives all of them.** Whatever these questions return, the part of the
+field distribution the instrument does not reproduce is **not** attributed to the object's physical
+recovery dynamics. That attribution needs a measurement designed to make it falsifiable — a known
+mechanical input on instrumented hardware, §A5 — and not a residual left over from a bench test.
+
+### A4.2 A methodological result: the comparison quantity and the termination rule are part of the claim
+
+This is kept as a finding in its own right, with its history intact, because the correction was
+larger than the thing corrected.
+
+§A3.1 concluded that the bench reproduces the §13.7 ordering "at roughly twice the field magnitude",
+and from that, that hypothesis B was sufficient and the field observation carried no residual. The
+numbers behind it were correct. The conclusion was wrong, for two reasons that had nothing to do
+with the numbers:
+
+1. **the two sides were stratified on quantities that are not the same quantity.** The bench knob is
+   the input duration \(L\); the field has no \(L\). What both have is the observed co-firing run
+   duration — and on the bench these two are nearly independent, because the observed duration is
+   set by \(W\): at \(L = 1\) it is already 19–20 frames, at \(L = 60\) it is 17–38. Matching on
+   \(L\) was therefore matching on almost nothing.
+2. **the two sides were read under different termination rules.** The bench ratio came from the
+   pre-registered A3 rule, which measures a signed gap; the field ratio came from §13.7's one-step
+   rule, which measures only which scorer and calls 39 % of runs "together".
+
+Fixing both — one observable, one rule — **reversed the direction of the conclusion**: the bench
+does not over-produce the asymmetry at twice the field magnitude, it **under**-produces it
+(struct-last : recon-last of 2.13 and 1.70 against the field's 4.84 and 12.0 in the two buckets
+where the two overlap), and it fails to reach half the field distribution at all. Both the
+superseded table and this account are kept in place; nothing is deleted.
+
+The general lesson, which is what makes this worth recording rather than merely admitting: **a
+quantitative agreement between a bench model and a field measurement is only as meaningful as the
+observable they are matched on and the decision rule they are read under.** Both of those are
+choices, both were made separately on the two sides, and neither appeared in the claim. A
+reproduction claim should therefore state, as part of the claim: the observable both sides are
+stratified on, the termination or decision rule applied to both, and the share of the field
+distribution that lies inside the range the bench actually reaches. §A3.2's figures are reported in
+that form. The third of those is the one this episode nearly cost us: 47 % of field runs had no
+bench counterpart at all, and no amount of agreement over the other 53 % would have said anything
+about them.
+
 ## A5. Mechanical systems — recovery dynamics monitoring
 
 A machine returning to its commanded position, speed or pressure is not the same event as its
@@ -706,6 +828,81 @@ stiffness, damping, friction, control response — each mathematical measurand t
 Phase 1 or in this proposal establishes any such correspondence, and a scorer responding to a
 synthetic deformation says nothing about the rate at which a real mechanism would move it.
 
+### A5.1 A calibration and validation plan for instrumented hardware
+
+**No claim about any real machine is made here, and none is added by this section.** No mechanical
+data has been examined. What follows is a plan, written at the point where §A3.2 made clear what
+such a plan has to supply, and it is to be read as a specification of work not yet done.
+
+**What hardware adds that neither source so far can give.** The two measurements in hand are
+complementary and both incomplete in the same place:
+
+| | the release time \(T\) | an object behind the signal | an independent measurement of the physical recovery |
+|---|---|---|---|
+| M100 field (§13.7, §A3.2) | unknown | yes | no |
+| bench (§A3.1, §A3.2) | known exactly | **no** | not applicable |
+| instrumented hardware | known, commanded | yes | **yes, by design** |
+
+Every ambiguity §A3.2 reports comes from that table. The field cannot say when the deformation
+ended, so a return time cannot be separated from an onset time; the bench knows when it ended but
+has no mechanism, so it can specify the instrument and nothing else. Hardware is the only
+arrangement in which a **known input**, a **real mechanism** and an **independent measurement of
+that mechanism's recovery** are present together, and it is therefore the only one in which the
+fourth row of Q1 — the object's own history dependence — can be addressed at all.
+
+**The ground truth must come from outside NSAD.** The recovery of the physical quantity is to be
+measured by an instrument NSAD does not read: a displacement, vibration or pressure channel sampled
+well above the monitoring rate, recorded in parallel and analysed separately. Without it, "the
+scorer returned at \(t\)" is compared only against another output of the same pipeline, which is
+what makes the M100 reading undecidable. This is a hardware and wiring requirement, not an analysis
+choice, and it is the one item that cannot be added afterwards.
+
+**The first experiment follows directly from \(L/W\), and it needs no new mechanism.** §A3.2's whole
+result is that the response is governed by the ratio of the input duration to the window length. On
+hardware the sampling interval is a *settable* quantity, so **the same physical event can be placed
+at several values of \(L/W\) by changing the sampling rate alone** — one mechanical disturbance,
+recorded at several rates, scored with the same frozen \(W = 20\). That isolates the instrument's
+duration dependence from everything about the mechanism, because the mechanism is identical across
+the conditions by construction. It is also the cheapest discriminating experiment available, and it
+should be run before any attempt to interpret a scorer's response as a mechanical property. Note
+that M100's 15-minute grid fixed \(L/W\) accidentally and unobservably; nothing in Phase 1 varied it.
+
+**The design, in the order the questions have to be answered.**
+
+1. *Instrument response, known input, no interpretation.* Commanded disturbances of known shape,
+   amplitude, duration and release — including the staged release, repeated pulses and
+   near-threshold cases of Q3 — against the independent channel. Record \(L/W\), the observed
+   co-firing run duration, the signed structural z and the per-regime calibration constants
+   (Q7). Apply the pre-registered A3 termination rule, and the legacy rule beside it, on both the
+   scorer output and the independent channel.
+2. *Statistical calibration.* Establish \(m\), \(s\) and the threshold on the machine's own normal
+   operation, and measure how the whole response moves when the calibration window moves. Q2's
+   threshold-switching case is to be exercised deliberately here, by changing regime mid-recovery.
+3. *Decisional memory.* Measure \(\Delta t_{\mathrm{rec}}\) and the co-firing duration distribution
+   on hardware and compare with both §A3.2 distributions — on the shared observable, under one rule,
+   reporting the share of each distribution that lies inside the range the other reaches, per §A4.2.
+4. *Only then, the object's history dependence.* Repeat the identical command and the identical
+   disturbance at intervals over the machine's life and ask whether the response changes. This is
+   the only step that is about the machine rather than the instrument, it is last for that reason,
+   and it is not attempted until steps 1–3 have specified what the instrument does by itself.
+
+**What would falsify the useful claim, written before the data exists.** The claim worth testing is
+narrow: *that a scorer's recovery measurement carries information about the physical recovery beyond
+what the instrument's own memory and calibration already determine.* It is falsified if, on
+hardware, the scorer return times are predicted by \(L/W\), the thresholds and the termination rule
+alone — that is, if the bench model of §A3.2 fits the hardware response as well as it fits the bench
+— and if the independent channel's recovery time adds nothing to that prediction. That outcome is a
+real result and would be reported as one: it would make these scorers a well-specified detector of
+structural change with no recovery-dynamics content, which is a smaller claim than the one in the
+title of §A5 and an honest one.
+
+**What is explicitly out of scope, at this stage and in this plan.** No correspondence between any
+measurand and a named physical mechanism — stiffness, damping, friction, control response — is
+asserted or will be asserted from a synthetic deformation. No fault diagnosis, no prediction, no
+causal claim, no comparison against any other method, and no statement of production readiness. The
+purpose stays the one §A6 states: measure the structural change, describe the process it goes
+through.
+
 ## A6. Order of work
 
 Phase 1's completion report and the rack-30 preparation come first and are not displaced.
@@ -714,10 +911,20 @@ Phase 1's completion report and the rack-30 preparation come first and are not d
    (`tests/m100/phase1/test_scorer_identities.py`);
 2. memory-length and invariance predictions fixed in writing — **done**, A2 above, with the
    numerical verification in the same file;
-3. pulse response tests under known deformations;
-4. reproducibility of the recovery order and of the net flux;
-5. comparison against the §13.7 field observation;
-6. connection to a mechanical validation plan.
+3. pulse response tests under known deformations — **done**, §A3.1 and §A3.2
+   (`tests/m100/phase1/pulse_test.py`, 204 runs, the memory bound exact in all of them);
+4. reproducibility of the recovery order and of the net flux — **partly done**: the recovery order
+   is reproduced and shown threshold-robust in 20 of 21 production threshold sets (§A3.2), and the
+   open part is now Q5 of §A4.1 — re-firing, cycles and net flux have **not** been set beside the
+   field figures under one rule and one observable;
+5. comparison against the §13.7 field observation — **done, and it reversed the first reading**:
+   §A3.2 on the shared observable and one termination rule, with §A4.2 recording why that mattered;
+6. connection to a mechanical validation plan — **drafted**, §A5.1. No mechanical data examined and
+   no claim about any real machine made.
+
+Items 3–5 also produced the list that governs the next experiment: **§A4.1, Q1–Q7**, fixed in
+writing before any new deformation is chosen, so that the next run is designed against that list and
+not fitted to the field distribution (Q6).
 
 The purpose is unchanged from NSAD's original one — extracting structural-change events from a
 noisy trajectory against a reference of normality — and is **not** fault prediction. Measure the
