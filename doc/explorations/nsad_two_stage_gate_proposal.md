@@ -41,6 +41,7 @@ each is a plausible misreading of the task:
 | `RegimeAwareDetector` + `combined_tau` (`lambda3_detector/regime/regime_detector.py`, used by the frozen engine) | six scorers, per-regime thresholds, combined score `max_s(raw_s/thr_s[k])/tau[k]` | one stage. A scorer reaching ratio 1 *is* the alarm; there is no second principle and no second budget |
 | `Lambda3DualDetector` (`lambda3_detector/detector_dual.py`, 149 lines) | **parallel** acute/chronic two-track: sparse-path jump+hybrid vs full-path structural+kernel+drift, fused by `max(z_acute, z_chronic)` | both tracks run on **every** frame and are fused into one score. It is a *second principle*, which is the valuable half — but it is not *staged*, so it buys no compute adaptivity and emits no diagnosis |
 | `ScoreIntegrator` (`lambda3_detector/scorers/score_integrator.py`) | weighted combination of component scores | combination, not escalation. And its weight optimiser is supervised (§2.3) |
+| `Lambda3ZeroShotDetector` (`lambda3_detector/detector.py`, 630 lines) | the full batch pipeline: inverse problem → scorers → event-space projection → `explain_anomaly` (§2.1b) | it is **batch**, not triggered, and it is the *whole* analysis rather than a stage. It is the richest Gate 2 candidate body, and the closest thing here to the explainability requirement |
 
 `Lambda3DualDetector` is therefore the closest existing asset and the natural **starting point for
 Gate 2's principle**, provided it is moved from parallel to staged.
@@ -49,13 +50,60 @@ Gate 2's principle**, provided it is moved from parallel to staged.
 
 Surveyed: `lambda3_detector/` (54 Python files), `phase2_embedded/` (13), `tests/` (175).
 
-### 2.1 A correction to the task's premise: there is no `Future` directory
+### 2.1 `features/` exists and is not unused — a correction to this document's first revision
 
-The task asks that an unused `Future` directory be included in the inventory. **No such directory
-exists** in this repository: `find` over the whole tree matches nothing case-insensitively, no
-branch has one (`main`, `claude/nifty-darwin-88b8ke` and their remotes), and
-`git log --all --name-only` has never recorded a path containing `future`. If the intended assets
-exist, they are outside this repository. The inventory below is of what is actually here.
+The task asks that an unused `Future` directory be included in the inventory. There is no directory
+whose name is `Future`: `find` over the whole tree matches nothing case-insensitively, no branch has
+one (`main`, `claude/nifty-darwin-88b8ke` and their remotes), and `git log --all --name-only` has
+never recorded a path containing `future`.
+
+**But `lambda3_detector/features/` does exist, and the first revision of this document was wrong
+about what that means.** It read:
+
+> **No such directory exists** in this repository […] If the intended assets exist, they are outside
+> this repository.
+
+That sentence is kept here rather than deleted, because it under-reported the inventory in exactly
+the direction that matters: it implied the assets were absent when they are present, wired in and
+tested. The facts:
+
+| | |
+|---|---|
+| contents | `extractor.py` (393 lines, `Lambda3FeatureExtractor`, `extract_cycle_phase_features`), `optimizer.py` (145 lines, `Lambda3FeatureOptimizer`), `__init__.py` |
+| exported | **yes** — `lambda3_detector/__init__.py` re-exports both classes as part of the package's public surface, and `adapters/__init__.py` re-exports `extract_cycle_phase_features` |
+| used | **yes** — `detector.py` instantiates both in `Lambda3ZeroShotDetector.__init__` and calls `project_to_event_space` at line 492 |
+| tested | **yes** — `tests/core/test_cycle_phase.py` (4 tests), `tests/core/test_gate2_candidate_identities.py` (4), `tests/hydraulic/hydraulic_datasets.py` |
+
+So `features/` is not unused. What is true of it is only what §2.2 marks: it is **outside the frozen
+always-on path**, because `nsad_wrapper` imports `lambda3_detector.regime` and
+`lambda3_detector.streaming` and nothing else. That is the property that makes it Gate 2 material,
+and it is a different claim from "unused".
+
+### 2.1b `Lambda3ZeroShotDetector` is already a complete Gate-2-shaped pipeline
+
+The first revision also missed the single largest asset. `lambda3_detector/detector.py` (630 lines)
+holds `Lambda3ZeroShotDetector`, which is not a scorer but a whole **batch** pipeline:
+
+| step | method | what it does |
+|---|---|---|
+| solve | `analyze(events, n_paths)` | dispatches to the GPU sparse solver, the CPU sparse solver or the dense solver, and returns `Lambda3Result` with `paths` and `jump_structures` |
+| score | `detect_anomalies(result, events)` | component scorers, jump-based rescoring, adaptive standardization, integration |
+| propagation | `_compute_sync_anomaly_scores(jump_structures)` | a **wired-in** cross-feature synchronization score: per feature, the mean of its `sync_matrix` row; where that exceeds 0.7 the feature's jumps are added, weighted by the synchronization |
+| normal reference | `_select_clear_samples(...)` | selects the clear (normal-candidate) samples |
+| event space | `_compute_with_optimized_features(...)` | `project_to_event_space` of the latent features |
+| **explanation** | `explain_anomaly(event_idx, result, events)` | returns a dict with `jump_based` (including the list of **synchronized features** and cluster membership), `topological`, `energetic`, `entropic`, `kernel_space` and a `recommendation` |
+
+Nothing in `lambda3_detector/` imports `Lambda3ZeroShotDetector` except the package facade, but
+**eleven** test and benchmark files do (`tests/nab/benchmark_nab.py`, `tests/core/test_scorer_statelessness.py`,
+and nine under `tests/legacy/`). It is exercised code, not dead code.
+
+**This changes the feasibility statement, not the architecture.** The task's requirement of
+"診断根拠の説明可能性" — an explainable diagnostic basis — is not a thing to be designed from
+nothing: `explain_anomaly` already returns per-event topological, energetic, entropic and kernel
+accounts plus the synchronized-feature list. What it does **not** do is compare any of those
+accounts against a normal reference (§3.1), and it is batch, not escalation-triggered. So the gap is
+the same as everywhere else in this inventory: the quantities exist, the reference comparison and
+the guarantees do not.
 
 ### 2.2 The assets, by the task's own list
 
@@ -89,17 +137,21 @@ reference it. Cost columns are **read off the code, not benchmarked**.
 
 ### 2.3 Three findings in the inventory that change the design
 
-1. **"Causal inference" does not exist here; a lagged synchronization profile does.**
-   `sync_rate_at_lag(a, b, lag)` and `calculate_sync_profile_jit` measure co-occurrence of jump
-   structure at a lag. That is an *interaction* and *propagation* primitive and a legitimate Gate 2
-   observable. It is **not** causal inference: no intervention, no conditioning on confounders, no
-   identification argument. The task's §3 rule that "code existing and being an effective diagnostic
-   are different things" applies here in its strongest form, and the project's standing constraint
-   that causality is not claimed applies directly.
+1. **"Causal inference" does not exist here; synchronization and propagation do, and they are
+   already wired into a score.** `sync_rate_at_lag(a, b, lag)` and `calculate_sync_profile_jit`
+   measure co-occurrence of jump structure at a lag; `multiscale_jumps.integrate_cross_feature_jumps`
+   builds the `sync_matrix` and the jump clusters; and `Lambda3ZeroShotDetector._compute_sync_anomaly_scores`
+   turns them into a per-event score, while `explain_anomaly` reports which features synchronized.
+   These are *interaction* and *propagation* observables and legitimate Gate 2 material. They are
+   **not** causal inference: no intervention, no conditioning on confounders, no identification
+   argument. The task's §3 rule that "code existing and being an effective diagnostic are different
+   things" applies here in its strongest form, and the project's standing constraint that causality
+   is not claimed applies directly. *(The first revision of this document called these a bare
+   "primitive" and did not know the score and the explanation existed.)*
 
 2. **Two supervised optimisers exist and must be excluded from Gate 2 calibration.**
    `scorers/score_integrator.py::optimize_component_weights_aggressive` and
-   `features/optimizer.py::FeatureOptimizer.optimize_features` both take `labels` and maximise
+   `features/optimizer.py::Lambda3FeatureOptimizer.optimize_features` both take `labels` and maximise
    `roc_auc_score` (and in the latter case fit a model and rank features by correlation with the
    label). They are label-fitting tools. Using either to set Gate 2's weights or feature set would
    put the evaluation label inside the detector — exactly the leakage §6 of the task forbids, and
@@ -117,10 +169,16 @@ reference it. Cost columns are **read off the code, not benchmarked**.
 Of the Gate 2 candidates, those with **zero** test references are: every inverse-problem JIT
 objective, `topology_jit`, `entropy_jit`, `pulsation_jit`, `jumps_jit` (including the sync
 profile), `kernels_jit`, `drift_detection`, `periodic_streaming`, `features/optimizer`,
-`score_integrator`, `polarity`, `hybrid_scorer`, `detector_dual`, `visualization`. Those with tests
-are `structure_tensor`(2), `structure_tensor_sparse`(3), `physical_quantities`(2),
-`multiscale_jumps`(2), `extractor`(2), `adaptive_params`(2), `commissioning`(7),
-`inverse_sparse_gpu`(1), `scorers_gpu`(1).
+`score_integrator`, `polarity`, `hybrid_scorer`, `visualization`. Those with tests are
+`structure_tensor`(2), `structure_tensor_sparse`(3), `physical_quantities`(2),
+`multiscale_jumps`(2), `features/extractor`(3, counting §3's new file), `adaptive_params`(2),
+`commissioning`(7), `inverse_sparse_gpu`(1), `scorers_gpu`(1).
+
+The two top-level pipelines are a separate case, and the first revision mis-filed them.
+`Lambda3ZeroShotDetector` is referenced by **eleven** test and benchmark files and
+`Lambda3DualDetector` by one (`tests/legacy/benchmark_dual_per_scenario.py`). Those are
+*benchmarks*, not identity or invariance tests: they exercise the pipeline end to end on datasets,
+which is evidence that it runs, not a characterization of what it measures.
 
 So the honest feasibility statement is: **the mathematics is implemented; the guarantees are not.**
 Before any of the untested modules can serve as a diagnostic, it needs the treatment Phase 1 gave
@@ -315,11 +373,17 @@ verification.
 
 **Feasibility, stated plainly.** Every mathematical component the architecture needs is already
 implemented in this repository, on CPU and partly on GPU, and the Gate 1 side already emits the
-whole minimum payload of §5. The gaps are not mathematical. They are: (a) no test or identity
-characterization for most Gate 2 candidates (§2.4); (b) no complementarity map from a Gate 1 axis to
-a Gate 2 diagnostic, which is what candidate C *is* (§4); (c) the inverse problem's identifiability
-and its normal-reference comparison are unresolved (§3.4); and (d) the audit path of candidate D
-does not exist in any form, and it is the only one of the four that can measure Gate 1's misses.
+whole minimum payload of §5. More than the mathematics exists: a whole batch
+pipeline with an `explain_anomaly` entry point and a wired-in cross-feature synchronization score is
+already there (§2.1b). The gaps are not mathematical. They are: (a) no identity or invariance
+characterization for most Gate 2 candidates — the eleven benchmarks that exercise
+`Lambda3ZeroShotDetector` show that it runs, not what it measures (§2.4); (b) no complementarity map
+from a Gate 1 axis to a Gate 2 diagnostic, which is what candidate C *is* (§4); (c) the inverse
+problem's identifiability and its normal-reference comparison are unresolved, and `explain_anomaly`
+compares none of its accounts against a normal reference (§3.1, §3.4); (d) the audit path of
+candidate D does not exist in any form, and it is the only one of the four that can measure Gate 1's
+misses; and (e) everything in §2.1b is **batch**, so the escalation trigger and the budget are the
+engineering that is genuinely missing.
 
 The guiding principle stands as stated: **always-on observation light, precise diagnosis deep;
 allocate compute to the observation that needs it.**
