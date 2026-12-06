@@ -36,6 +36,29 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 # Outcome labels, kept as module constants so a caller cannot invent a fifth.
+# ---------------------------------------------------------------------------
+# What CONSISTENT does and does not mean.
+#
+# CONSISTENT means exactly: no significant deviation from the normal reference
+# was confirmed **on the axes this diagnosis measured**. It does NOT negate
+# Gate 1's reason for firing, and it is not evidence that the equipment is
+# normal.
+#
+# The reason is measured, not asserted. Five of the seven axes -- gram_fro,
+# sv_top_share, eff_rank, cos_mean, cos_std -- are invariant under a permutation
+# of the window's frames, to 1e-16 relative over 200 random permutations. They
+# are functions of the Gram's spectrum and of the multiset of its off-diagonal
+# entries, both of which a row permutation leaves alone. Only step_mean and
+# step_max see time order (relative deviation 8.6e-02 and 2.7e-01 over the same
+# permutations).
+#
+# So this diagnosis is largely blind to the ordering of a window, and Gate 1's
+# scorers are not: they are dynamic observers.
+# The two observers have different-blind-spots, which is why a CONSISTENT here
+# cannot overrule a Gate-1 alarm.
+# Pinned in tests/gate2/test_gate2a_axis_blindspots.py.
+# ---------------------------------------------------------------------------
+
 CONSISTENT = 'CONSISTENT'
 DEVIATION = 'DEVIATION'
 HOLD = 'HOLD'

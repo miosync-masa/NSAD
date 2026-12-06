@@ -22,6 +22,32 @@ from .direct_structural import (
     DirectStructuralVerdict,
     diagnose_direct,
 )
+from .power import (
+    GO,
+    MIN_DISCORDANT_FOR_ALPHA_05,
+    MISSING_IS_EVENT,
+    MISSING_IS_NOT_EVENT,
+    MISSING_IS_UNKNOWN,
+    STOP_NO_EPISODES,
+    STOP_UNDERPOWERED,
+    ResolutionCheck,
+    check_resolution,
+    independent_episodes,
+    minimum_discordant,
+    sign_test_two_sided,
+)
+from .quadrants import (
+    NON_QUADRANT,
+    Q00,
+    Q01,
+    Q10,
+    Q11,
+    QUADRANTS,
+    UNDECIDED,
+    QuadrantTally,
+    classify,
+    tally,
+)
 from .reference_health import (
     INSUFFICIENT,
     NOT_ASSESSED,
@@ -39,4 +65,10 @@ __all__ = [
     'Assessment', 'ReferenceBudget', 'ReferenceHealthReport', 'Thresholds',
     'assess_reference_health', 'QUANTITIES',
     'SUFFICIENT', 'INSUFFICIENT', 'NOT_ASSESSED',
+    'QuadrantTally', 'classify', 'tally', 'QUADRANTS', 'NON_QUADRANT',
+    'Q00', 'Q01', 'Q10', 'Q11', 'UNDECIDED',
+    'ResolutionCheck', 'check_resolution', 'independent_episodes',
+    'minimum_discordant', 'sign_test_two_sided', 'MIN_DISCORDANT_FOR_ALPHA_05',
+    'GO', 'STOP_UNDERPOWERED', 'STOP_NO_EPISODES',
+    'MISSING_IS_NOT_EVENT', 'MISSING_IS_UNKNOWN', 'MISSING_IS_EVENT',
 ]
