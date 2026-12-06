@@ -1054,6 +1054,22 @@ decide that.
 **Outputs.** `state_excursions_from_none.csv` (with the `returned` flag now meaningful),
 `state_recon_struct_order.csv`, `state_alphabet_collapse.csv`.
 
+**How much of this the instrument produces by itself (D13).** The clear-order asymmetry above has
+since been read against a bench test in which a known deformation is applied to a real undeformed
+rack-0 series and released exactly, with no object dynamics at all, and against the signed gap
+Δt_rec = t_struct,off − t_recon,off measured from the same pass 2 caches under one common
+termination rule. Every number in this section is left exactly as it is. In short: the ordering
+**stands** and is threshold-robust — structural clears last in a majority in 20 of 21 production
+per-regime threshold sets, and the one-step rule used here is reproduced on the recomputed runs to
+within one run per condition — but a released deformation with nothing behind it produces the same
+asymmetry in the same direction, so this measurement cannot by itself be evidence about the object.
+It does **not** reproduce the field's distribution: it never produces a short co-firing run, so
+about half the field's runs have no bench counterpart, and within the overlap it produces a positive
+gap of two frames or more in 3 % of runs against the field's 39 %. That remainder is **not**
+attributed to object-side recovery dynamics. §A3.2 of
+`nsad_scorer_response_matrix_proposal.md` has the measurement and D13 of the plan the deviations;
+`dt_rec_field_*.csv` and `pulse_*.csv` hold the numbers.
+
 **Estimator check (D12).** The net flux of §13.6 and of the ablation above is formed as
 `J_ab = π_a T_ab − π_b T_ba` with π taken over every present frame while `T` is conditioned on
 having a valid successor at the lag. Those two populations differ wherever frames are missing, and
