@@ -733,7 +733,9 @@ switching-threshold response are two separate measurements rather than one unres
   crossing it decisively, because the \(W\)-frame hold of the termination rule is exactly where a
   marginal crossing is expected to behave unlike a clear one.
 
-**Q4. What produces a short co-firing run?** This is the sharpest single question §A3.2 leaves. The
+**Q4. What produces a short co-firing run?** *(Q4-A and Q4-B answered analytically in §A4.3:
+constructible in all five durations, but only on amplitude intervals of order \(10^{-4}\) relative,
+none of which survives a \(\pm 10\,\%\) perturbation. Q4-C not started.)* This is the sharpest single question §A3.2 leaves. The
 bench's 5th percentile co-firing run is 17 frames; the field's median is 6 and 47 % of its runs are
 shorter than anything the bench produced. Until some input produces a run of 1–5 frames, half the
 field distribution has no bench counterpart and no comparison over it is possible. Candidate
@@ -810,6 +812,133 @@ that form. The third of those is the one this episode nearly cost us: 47 % of fi
 bench counterpart at all, and no amount of agreement over the other 53 % would have said anything
 about them.
 
+### A4.3 Q4 answered analytically: short co-firing runs are constructible, on a knife edge
+
+`tests/m100/phase1/firing_boundary.py`. **Not an amplitude sweep, and nothing here is fitted to the
+field histogram.** Nothing fits or changes the frozen core, no §13 or Phase 1 result is touched, no
+existing cache is read or written, and none of this is used to select anything on Rack 30.
+
+#### Q4-A. The closed forms, and what they settle before any run
+
+Put the deformed series at \(x'_t = x_t + a h_t\), \(h\) a fixed shape times a fixed unit direction,
+with the normalization, the basis \(V\), the calibration constants and the thresholds held fixed.
+Then both delay-embedded measurands are **exactly quadratic in \(a\)**. With
+\(d_s = x_s - x_{s-1}\), \(e_s = h_s - h_{s-1}\), \(\eta_t\) the delay vector of \(h\),
+\(g_t = (I-P)\eta_t\) and \(w_t = (I-P)(z_t-\mu)\):
+
+$$D_S(t;a)^2 = A_t a^2 + 2B_t a + C_t,\qquad
+A_t=\textstyle\sum_s\lVert e_s\rVert^2,\;\; B_t=\sum_s\langle d_s,e_s\rangle,\;\; C_t=D_S(t;0)^2$$
+
+$$D_R(t;a)^2 = P_t a^2 + 2Q_t a + R_t,\qquad
+P_t=\lVert g_t\rVert^2,\;\; Q_t=\langle w_t,g_t\rangle,\;\; R_t=D_R(t;0)^2$$
+
+with \(A_t, P_t \ge 0\), so both parabolas open upwards. **Checked against the shipped
+implementation over 850 (shape, duration, direction, amplitude, frame) combinations: maximum
+relative error \(6.1\times10^{-16}\) for structural and \(5.4\times10^{-16}\) for reconstruction.**
+Both identities are now permanent tests (`test_scorer_identities.py`, 9 tests).
+
+**The two firing rules are different shapes, read off the shipped code and not assumed.**
+`StreamingReconstructionScorer.score` returns \(D_R\) itself, uncentred — **one-sided**, fires iff
+\(D_R \ge \mathrm{thr}_R\). `StreamingStructuralScorer.score` returns \(\lvert (D_S-m)/s\rvert\)
+against a threshold calibrated on \(\lvert z\rvert\) — **two-sided**, fires iff \(D_S \ge U := m+s\,
+\mathrm{thr}_S\) **or** \(D_S \le L := m-s\,\mathrm{thr}_S\). So, with \(A_t>0\):
+
+* reconstruction fires **outside** the roots of \(P_t a^2 + 2Q_t a + (R_t - \mathrm{thr}_R^2)\);
+* structural fires **outside** the roots of \(A_t a^2 + 2B_t a + (C_t - U^2)\), and **between** the
+  roots of \(A_t a^2 + 2B_t a + (C_t - L^2)\).
+
+**Squaring adds no spurious solutions, and the reason is a condition to test rather than a
+remark.** \(D_S \ge U \Leftrightarrow D_S^2 \ge U^2\) because \(D_S\ge 0\) and \(U>0\);
+\(D_S \le L \Leftrightarrow D_S^2 \le L^2\) because \(D_S\ge 0\) **and only when \(L\ge 0\)**. On
+this calibration \(m = 10.9088\), \(s = 5.0774\), \(\mathrm{thr}_S = 4.4694\), so
+
+$$L = m - s\,\mathrm{thr}_S = -11.78 < 0 .$$
+
+**The structural lower branch is therefore empty for every amplitude, every shape and every
+direction**, and the module solves no quadratic whose roots would not be roots of the original
+inequality. This upgrades a §A3.1 observation into a consequence: "all 88 structural tails lay
+above the calibration mean" is not an empirical regularity of that run but what
+\(m/s = 2.1485 < \mathrm{thr}_S\) forces — the exact criterion §A3.2 reported, now shown to hold at
+every amplitude rather than at the ones that happened to be tried. It is also a *calibration*
+property, not a property of the scorer: a calibration with \(m/s \ge \mathrm{thr}_S\) would reopen
+the branch, which is why the test asserts the equivalence and skips rather than passes when the
+branch is reachable.
+
+**Negative \(a\) is kept.** \(-a\,h\) is the same shape applied in the opposite direction and is as
+physical an input as \(+a\,h\), so a negative critical amplitude is a boundary and not an artefact.
+Of the widest short-run intervals found below, half are at \(a \approx -340\).
+
+**Direction and amplitude separate, and asymmetrically.** For a unit \(u\) and scalar shape \(g\),
+\(e_s = (g_s-g_{s-1})u\), so \(A_t = \lVert u\rVert^2\sum_s (g_s-g_{s-1})^2\) **cannot depend on the
+direction**; measured, \(\lvert A^{\mathrm{in}}_t - A^{\mathrm{out}}_t\rvert \le 4\times10^{-16}\).
+\(P_t\) does: for a rectangle of \(L = W\) the out-of-subspace direction gives \(P_t = 20.0\)
+against \(2.58\) in-subspace, a factor of **7.8**. The cross term \(B_t\) does depend on \(u\)
+(it pairs the deformation against the undeformed series) but the *leading* coefficient does not. So
+turning the direction moves the reconstruction boundary and leaves the structural one where it was
+— which is exactly why putting reconstruction near its threshold is a two-knob problem, and the
+reason §A4.1's Q4 listed direction and amplitude as separate candidates.
+
+**The partition.** The union of all critical amplitudes over the horizon cuts the \(a\)-axis into
+open intervals on which every frame's reconstruction and structural bit is constant, hence on which
+the whole bit sequence is. Over 34 (shape, duration, direction) cells and \(\lvert a\rvert \le 512\)
+this gives **5,038 intervals**, of which 3,310 have a co-firing run. The partition is exact for
+these two scorers only — the other four are not quadratic in \(a\) — and they are not needed,
+because the co-firing run of Q4 is defined by exactly these two bits. **Verified numerically at 992
+representative interval midpoints: the predicted bit sequence is identical to the measured one in
+992 of 992, with 0 bit mismatches over the whole horizon, and the predicted co-firing duration
+matches the measured one in 992 of 992.** The below-mean fraction of every structural tail at those
+992 points is exactly 0.000, as \(L<0\) requires; signed-\(z\) tail means run \(+4.47\) to
+\(+112.09\).
+
+#### Q4-B. Short co-firing runs: yes, and only on a knife edge
+
+**A co-firing run of 1–5 frames is constructible in a fixed regime with a single pulse.** All five
+durations occur, in both directions, in 17 of the 34 cells: 973 of the 3,310 firing intervals carry
+one. So the constructibility question is answered **positively**, and the bench's failure in §A3.2
+to produce any run shorter than 17 frames was a property of the amplitude grid that was tried, not
+of the instrument.
+
+**But the amplitude intervals that do it are extremely narrow, and the structure is bimodal.**
+
+| mechanism | intervals | max width | max relative width | median relative width |
+|---|---|---|---|---|
+| the whole response is short (one co-firing run, ≤ 5 frames total) | 178 | **0.269** | **0.96 %** | 0.10 % |
+| short *first* episode of a fragmented response (e.g. `3\|56`) | 795 | 17.43 | 5.12 % | 0.03 % |
+
+* **Stability: 12 of 973 short-run intervals (1.2 %) survive a \(\pm 1\,\%\) perturbation of the
+  amplitude. None of 973 survives \(\pm 10\,\%\).** Against a median \(\lvert a\rvert\) of 31, the
+  median interval is 0.01–0.02 wide.
+* **A genuinely short whole response is never wider than 0.27 in amplitude**, i.e. under 1 % of the
+  amplitude, in any shape, duration or direction tried.
+* The wide intervals all belong to the second mechanism and to one identifiable configuration:
+  `reversed`, \(L = 60 > W\), \(\lvert a\rvert \approx 320\!-\!365\), every one of them with
+  `struct_refires = 1`, state path `0 → 1 → 3 → 2`, \(\Delta t_{\mathrm{rec}} = +1\), reconstruction
+  firing for 72–73 frames and structural for 59–62. The short run there is the first of two
+  co-firing episodes in a long fragmented response — **the structural bit drops out briefly and
+  re-fires** — not a short response.
+
+**What this does and does not say.** It says a single pulse in a fixed regime *can* produce a short
+co-firing run, and it says the amplitude set that does so has measure on the order of \(10^{-4}\)
+relative. It does **not** say this is what the field does, and no inference about the field's 594
+short runs is drawn from it: constructibility and frequency of occurrence are different questions,
+and §A4.1's Q6 forbids choosing an amplitude because it would match the field. What the analysis
+does supply, without any fitting, is a **direction for Q4-C**: the one mechanism that produced short
+co-firing runs over amplitude intervals two orders of magnitude wider than the rest was
+**re-firing**, and re-firing is what the field has most of (42–292 reconstruction and 64–300
+structural re-fires per condition, §A3.2). That is a lead derived from the geometry, not from the
+histogram, and it is the first thing Q4-C should test.
+
+**Q4-C is not started, and the fixed-threshold analysis above is not to be mixed with it.**
+Everything in §A4.3 holds one regime and one threshold pair fixed. The pre-registered order stays:
+(1) near-threshold deformations, (2) a threshold switch inside a run, (3) a change of deformation
+direction, (4) staged release and repeated pulses if needed. A regime-switching analysis is a
+separate measurement and will be reported separately, because mixing it with this one would make
+neither interpretable.
+
+**Outputs.** `firing_boundary_identities.csv` (850), `firing_boundary_intervals.csv` (5,038),
+`firing_boundary_duration_census.csv` (74), `firing_boundary_verification.csv` (992),
+`firing_boundary_constants.csv` (2). Three permanent tests added.
+
 ## A5. Mechanical systems — recovery dynamics monitoring
 
 A machine returning to its commanded position, speed or pressure is not the same event as its
@@ -856,6 +985,37 @@ well above the monitoring rate, recorded in parallel and analysed separately. Wi
 scorer returned at \(t\)" is compared only against another output of the same pipeline, which is
 what makes the M100 reading undecidable. This is a hardware and wiring requirement, not an analysis
 choice, and it is the one item that cannot be added afterwards.
+
+**Two series, and they must not be pooled.** "Change the sampling rate" is ambiguous and the two
+readings answer different questions. From one high-rate recording, derive:
+
+* **Series A — hold \(W\) fixed, change the sampling interval \(\Delta t\).** The physical window
+  \(W\Delta t\) then moves with the rate, so this varies \(L/W\) *and* the physical memory length
+  together. It is the series that reproduces what M100 and the bench did, where \(W = 20\) was
+  frozen and \(\Delta t\) was whatever the archive gave.
+* **Series B — hold the physical window \(W\Delta t\) fixed, change \(W\) and \(\Delta t\)
+  together.** The instrument then looks at the same stretch of physical time at different
+  resolutions, and \(L/W\) moves while the physical memory does not. This is the series that
+  separates "the window is 5 hours long" from "the window is 20 samples long", which no M100
+  measurement can separate because both were fixed at once.
+
+A result that holds in A but not in B, or the reverse, is informative; a result pooled over both is
+not. Three things have to be controlled across every derived series, and each can forge the effect
+being looked for:
+
+1. **Aliasing.** Downsampling without an anti-alias decision folds high-frequency content into the
+   band the scorers see, and the structural measurand is a first difference, so it is the one most
+   exposed. Decimation rule (plain subsampling, block mean, or filtered) is to be declared per
+   series and **the same rule used in A and B**.
+2. **Calibration.** \(m\), \(s\), the basis \(V\) and both thresholds are functions of the series
+   they are fitted on, so **each derived series needs its own calibration** on its own normal
+   period. Carrying one calibration across rates would make every difference a calibration
+   artefact.
+3. **The thresholds that follow.** Since the firing boundary is set by \(\mathrm{thr}_R\) and by
+   \(U = m+s\,\mathrm{thr}_S\), and §A4.3 shows the lower branch opens or closes on whether
+   \(m/s < \mathrm{thr}_S\), the per-series value of \(m/s\) is to be recorded and reported beside
+   every comparison. A rate change that crosses that inequality changes which branches exist, which
+   would look like a change in the mechanism and would not be one.
 
 **The first experiment follows directly from \(L/W\), and it needs no new mechanism.** §A3.2's whole
 result is that the response is governed by the ratio of the input duration to the window length. On
@@ -921,6 +1081,16 @@ Phase 1's completion report and the rack-30 preparation come first and are not d
    §A3.2 on the shared observable and one termination rule, with §A4.2 recording why that mattered;
 6. connection to a mechanical validation plan — **drafted**, §A5.1. No mechanical data examined and
    no claim about any real machine made.
+
+7. Q4-A and Q4-B of §A4.1 — **done analytically**, §A4.3
+   (`tests/m100/phase1/firing_boundary.py`): the two measurands are exactly quadratic in the
+   deformation amplitude, verified to \(6\times10^{-16}\); the amplitude axis is partitioned
+   exactly rather than swept; short co-firing runs are constructible but only on a knife edge; and
+   the structural lower branch is **empty at every amplitude** on this calibration, which turns a
+   §A3.1 observation into a consequence of \(m/s < \mathrm{thr}_S\). Q4-C — near-threshold
+   deformations, a threshold switch inside a run, a change of direction, then staged release and
+   repeated pulses — is **not started**, and the fixed-threshold analysis is not to be mixed with
+   a regime-switching one.
 
 Items 3–5 also produced the list that governs the next experiment: **§A4.1, Q1–Q7**, fixed in
 writing before any new deformation is chosen, so that the next run is designed against that list and
