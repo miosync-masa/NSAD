@@ -42,6 +42,7 @@ quietly.
 | score standardisation (`_standardize_scores`, `_adaptive_standardize`) | yes | 12 | **the magnitude of the anomaly is removed before any threshold sees it** |
 | `explain_anomaly` | yes | 12 | **no normal reference; thresholds are window units; zero entropy reported as missing** |
 | reported reconstruction error | yes | 12 | **not the functional that was minimised** |
+| CPU solver iteration budget | yes | 6 | **both drivers set `maxiter` and not `maxfun`; 1 iteration at 500 frames** (§12.1) |
 | `Lambda3DualDetector` | yes | 4 | **late `max(z, z)` inherits §5.1's blindness; both tracks re-seed the global RNG** (§9.6) |
 | analysis cache key (`Lambda3ZeroShotDetector.analyze`) | yes | 7 | **Diagnostic Health failure: a second segment of equal shape silently returns the first's result** (§9.7) |
 | anchor-type sparse Gram (proposed alternative) | yes | 5 | identity `G = gᵀK⁻¹g` **exact at exact rank**; removes the §3.3 freedom at O(n·r) pairs (§9.3) |
@@ -566,7 +567,10 @@ diagonal pairs that `compute_significant_pairs` forces for every frame, is there
 The term's sign remains a mathematical mismatch — a quantity named a consistency *penalty* that
 lowers the objective — but "the objective is unbounded" was an overstatement and is withdrawn.
 
-**What the regularisers do to the unidentified directions — the priority item.** Over 60 random
+**What the regularisers do to the unidentified directions — the priority item.** The conclusion
+drawn below is **corrected in §12.2**: the penalties are not gauge-invariant, as measured here,
+but in the solver as shipped the *initialisation* dominates the diagnosis and the penalty form
+barely moves it, because the run is truncated long before a minimiser (§12.1). Over 60 random
 rotations `Λ → UΛ` of a fixed Λ:
 
 | term | spread over the orbit |
@@ -994,3 +998,100 @@ every penalty in the sweep may still be undetermined by the data and merely stab
 feature all the penalties share — all of TV, L1, jump and topo prefer smooth, small, sparse Λ.
 A direct structural diagnosis with no inverse problem remains the mandatory comparison arm
 (Stage 3), precisely because it has no penalty to be stabilised by.
+
+---
+
+## 12. The sensitivity measurement, run — and what it found instead
+
+The sweep specified in §11 was run on the synthetic arm (26 cells,
+`tests/gate2/experiments/sensitivity_synthetic.py`). It answered its own question, and on the way
+it found something larger that **corrects §9.4's attribution**.
+
+### 12.1 The pre-registered third branch fired: 0 of 26 cells converged
+
+Every cell returned `success = False`, `status = 1`,
+`STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT`, at 28–54 iterations against the
+`maxiter = 1000` that was asked for.
+
+**The cause is in the shipped drivers, not in the sweep.** Both
+`structure_tensor.solve_inverse_problem` and
+`structure_tensor_sparse.solve_inverse_problem_sparse` call
+
+```python
+minimize(..., method='L-BFGS-B', options={'maxiter': 1000})
+```
+
+and never set `maxfun`. Because no `jac` is passed (§3.2), L-BFGS-B finite-differences the
+gradient, so **one iteration costs about `n_vars + 1` function evaluations** and scipy's default
+`maxfun = 15000` ends the run. The iteration limit the code sets is unreachable at every size
+measured, and the budget **collapses as the window grows**:
+
+| n_events | n_paths | n_vars | iterations actually performed | nfev |
+|---|---|---|---|---|
+| 80 | 3 | 240 | **54** | 15,183 |
+| 150 | 4 | 600 | **17** | 15,025 |
+| 300 | 5 | 1,500 | **3** | 15,010 |
+| 500 | 5 | 2,500 | **1** | 15,006 |
+
+At 500 frames the solver performs **one iteration and returns**. So the longer the window, the
+closer the returned Λ is to its initialisation — and since both drivers discard `res.success`,
+nothing reports it. Raising the budget converges normally: on the sweep's fixture, nit 50 → 484
+and the objective **−2.856616 → −4.840133**; on the test fixture, nit 63 → 501 and 0.994303 →
+0.501189. That gap is not a tuning gain. It is the distance between what the shipped driver
+returns and a minimiser of the objective it claims to minimise.
+
+This also sharpens §3.6. The abs-MAX composition was recorded as "not a minimiser of either
+parent". Neither parent is a minimiser of anything.
+
+Per the §11.3 rule this is recorded as the result — **the inverse problem is not a stable
+instrument at these settings** — and is *not* retried with settings chosen to converge. Wiring a
+raised `maxfun`, or the analytic `jac` from §10.3, into a driver would move every number the
+inverse problem has ever produced, so it is a Stage 5 comparison and not an in-place edit.
+
+### 12.2 The spread, decomposed by factor — and the correction to §9.4
+
+§11.3's other branch also fires, and the decomposition says why. Relative spread
+(range ÷ median) across cells, with one factor varied at a time:
+
+| factor varied | gauge invariants (median) | per-path quantities (median) | ratio |
+|---|---|---|---|
+| **initialisation only** (5 random seeds) | 0.030 | **1.130** | **38×** |
+| regularisation weights only (α, β, topo) | 0.013 | 0.092 | 7× |
+| penalty form and threshold only | 0.002 | **0.004** | 2× |
+
+**§9.4 said the penalties select the gauge. That is true as stated and wrong as an explanation of
+what happens in the solver.** §9.4 measured penalty *values* over a rotation orbit and found they
+vary — so the penalties are not gauge-invariant, which still holds. But operationally the
+penalty form barely moves the diagnosis at all (0.004), while the **initialisation moves it by of
+order its own size** (1.130, with `data_fit` ranging 3.71 to 179.28 across the five seeds). The
+reason is §12.1: the run is truncated at ~50 iterations and never gets far enough for the
+penalty's preference to assert itself, so **where you start decides where you land**. The
+corrected statement is that the penalties break the gauge in principle and the initialisation
+decides in practice.
+
+### 12.3 What is recovered, and what is not
+
+Applying §11.3 as written:
+
+- **Per-path functionals are not recovered for Gate 2.** The corrected charge, the segment-charge
+  rate and the pulsation power all move comparably to or more than the gauge invariants, and the
+  dominant factor is an arbitrary initialisation. A quantity that is re-drawn by the random seed
+  is not a measurement of the equipment.
+- **The gauge invariants go forward, but not all of them.** The set is narrower than §11 assumed:
+  `gram_fro` (0.001) and the top singular value (0.000) are stable across seeds; the **smallest**
+  singular value (0.424) and the mean trajectory step norm (0.426) are not. Only the stable ones
+  are candidates, and this is why the comparison was run per key rather than as a single score.
+- **No configuration is carried forward.** The cell with the lowest `data_fit` is not "better" and
+  is not reported as such. The sweep's output is the spread.
+
+One negative result worth recording because it was looked for: **no cell produced a path passing
+through the origin** (`min_seg_distance` 0 in 0 of 26), so the §9.2 winding-quality channel did
+not have to excuse any instability here. The instability is the solver's, not the embedding's.
+
+### 12.4 Not done
+
+The real-window arm of §11.2 is not run. It would be measured on Rack 30 features with the window
+drawn without consulting any evaluation label, and on the evidence of §12.1 the result at a
+realistic window length is predictable in direction but not in size — at 300–500 frames the
+solver performs 1–3 iterations, so the per-path quantities there are closer to a function of the
+initialisation than of the data. Predictable is not measured, and it is not claimed.
