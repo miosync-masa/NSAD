@@ -221,3 +221,100 @@ def compute_winding_quality_jit(path: np.ndarray) -> Tuple[float, float, float]:
             max_dphi = np.abs(dphi)
 
     return min_point / amp, min_seg / amp, max_dphi / np.pi
+
+
+@njit
+def compute_charge_segments_closed_jit(path: np.ndarray, n_segments: int = 10
+                                       ) -> Tuple[float, np.ndarray, float]:
+    """Segment charges that tile the cycle, in turns, with a length-free spread.
+
+    Returns ``(Q, segment_charges, stability_rate)``.
+
+    Three corrections to `compute_topological_charge_jit`'s ``stability``, all
+    recorded in the Stage 1 audit (§2.3) and none applied to the shipped
+    function, which `physical_quantities`, `detector`, `detector_dual`,
+    `features/extractor` and the batch scorers all consume:
+
+    1. **Units.** The shipped ``stability`` is the std of per-segment sums in
+       *radians*, while ``Q_Lambda`` is in *turns*. Here every returned quantity
+       is in turns, so ``segment_charges`` and ``Q`` can be compared and added.
+    2. **The segments did not tile the cycle.** Each shipped segment summed the
+       differences strictly inside it, dropping the ``n_segments - 1``
+       inter-segment steps and the closing one, so ``sum(Q_segments)`` was not
+       ``2*pi*Q_Lambda`` (measured -2.964626 against -2.999292). The ``n``
+       wrapped differences of the closed cycle are partitioned contiguously
+       here, so ``sum(segment_charges) == Q`` exactly, which is fixed as a test.
+    3. **Segment length leaked into the spread.** ``n // n_segments`` leaves
+       segments of unequal length, and a longer segment accumulates
+       proportionally more phase, so the shipped std mixed length with
+       instability. ``stability_rate`` is the std of charge **per step** (turns
+       per step), which removes that proportional growth.
+
+    What correction 3 does **not** do, stated because it is easy to assume:
+
+    * It does not make the value comparable across ``n_segments``. The std of a
+      per-segment mean still shrinks as segments lengthen, roughly as
+      1/sqrt(length): on one 100-point path the rate reads 0.0561 at
+      ``n_segments=10``, 0.0336 at 7 and 0.0177 at 3. **``n_segments`` is part of
+      the observable and must be reported with it.**
+    * There is no "uniform rotation" baseline at which it vanishes. The delay
+      embedding of a sinusoid is an ellipse, not a circle, and its per-step
+      phase advance is strongly non-uniform -- on a 600-point cosine the steps
+      run from -1.570796 to -0.000055 rad. A nonzero rate on such a path is the
+      embedding's geometry, not an instability of the series.
+
+    ``stability_rate`` is 0.0 when fewer than two segments carry any step. Read
+    it with `compute_winding_quality_jit`: a large spread on an orbit that
+    passes close to the origin is a statement about the embedding, not about the
+    series.
+    """
+    n = len(path)
+    if n < 2 or n_segments < 1:
+        return 0.0, np.zeros(max(n_segments, 0)), 0.0
+
+    theta = np.empty(n)
+    for i in range(n - 1):
+        theta[i] = np.arctan2(path[i + 1], path[i])
+    theta[n - 1] = np.arctan2(path[0], path[n - 1])
+
+    d = np.empty(n)
+    for i in range(n):
+        x = theta[(i + 1) % n] - theta[i]
+        if x > np.pi:
+            x -= 2 * np.pi
+        elif x < -np.pi:
+            x += 2 * np.pi
+        d[i] = x
+
+    seg = np.zeros(n_segments)
+    seg_len = np.zeros(n_segments)
+    for s in range(n_segments):
+        start = s * n // n_segments
+        end = (s + 1) * n // n_segments
+        acc = 0.0
+        for i in range(start, end):
+            acc += d[i]
+        seg[s] = acc / (2.0 * np.pi)
+        seg_len[s] = end - start
+
+    Q = 0.0
+    for s in range(n_segments):
+        Q += seg[s]
+
+    # spread of charge per step, so unequal segment lengths do not leak in
+    n_used = 0
+    mean_rate = 0.0
+    for s in range(n_segments):
+        if seg_len[s] > 0:
+            mean_rate += seg[s] / seg_len[s]
+            n_used += 1
+    if n_used < 2:
+        return Q, seg, 0.0
+    mean_rate /= n_used
+
+    var = 0.0
+    for s in range(n_segments):
+        if seg_len[s] > 0:
+            r = seg[s] / seg_len[s] - mean_rate
+            var += r * r
+    return Q, seg, np.sqrt(var / n_used)

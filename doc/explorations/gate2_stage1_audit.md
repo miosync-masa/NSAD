@@ -692,7 +692,8 @@ does not construct this class — `test_the_frozen_engine_does_not_import_the_la
 holds that as a test — so no published number can move through this path. **Reproduction on real
 data has not been attempted, and this is a separate matter from the Rack 30 Phase 2 results.**
 
-Tests: `test_stage1_diagnostic_health.py`, 5 passing + 2 strict xfail.
+Tests: `test_stage1_diagnostic_health.py`. **Corrected in Stage 2 — see §10.2**; the file now
+holds the regression tests and the strict xfail markers are gone.
 
 ### 9.8 Tally after the amendments
 
@@ -726,3 +727,178 @@ repair: the charge (corrected, with an honest quality channel), the sync profile
 five), the jump penalty (a smoothed form with the threshold's own derivative), and the cache key.
 The per-path functionals are not on that list until §9.4's sensitivity measurement is done, because
 the number they produce is currently selected by an uncalibrated modelling choice.
+
+---
+
+## 10. Stage 2 — corrections made and assets recovered
+
+Two corrections so far. In both the shipped behaviour is either left in place or
+reproduced exactly, so nothing downstream moves except where the old behaviour had no
+defensible meaning.
+
+### 10.1 The lagged synchronisation observer, recovered
+
+`calculate_sync_profile_jit` is **unchanged** — `analysis/multiscale_jumps.py` consumes its
+`(max_sync, optimal_lag)` — and two siblings are added in the same module.
+
+`sync_profile_channels_jit` returns **three profiles and the overlap count**, with no reduction:
+
+| channel | what it is | scale behaviour |
+|---|---|---|
+| `cross_moment` | `mean(a·b)` over the overlap — the shipped quantity | degree one in amplitude |
+| `correlation` | Pearson over the same overlap | invariant |
+| `studentised` | centred cross-moment ÷ `sd(a)·sd(b)/√n_overlap` | invariant |
+| `overlap` | the number of products averaged | — |
+
+`sync_profile_reduce_jit` returns the **five quantities separately**: signed maximum and its
+lag, largest absolute value and its lag, the sign there, and the overlap count there.
+
+What each repair fixes, against the §9.5 measurements:
+
+- **No initialiser is ever returned as if observed.** The first finite value seeds both maxima;
+  an all-NaN profile returns NaN in every field rather than 0.0 at lag 0.
+- **The two maxima keep their own lags**, because they need not coincide (+17 against +6).
+- **`studentised` is the only channel an argmax may be taken over**, because it is the only one
+  whose null distribution does not depend on the lag. Fixed as a test: the end/middle argmax
+  density ratio falls from above 1.3 on the raw profile to below 1.3 on this one.
+- **The unnormalised cross-moment is kept, not replaced.** Being degree one in amplitude is
+  information about amplitude, not an error; the correlation is a *second* observable. Both are
+  returned and neither is presented as a rescaling of the other.
+
+Applicability is **enforced rather than documented**: a lag whose overlap is below
+`min_overlap` is NaN in every channel instead of 0.0, and a correlation needs non-zero variance
+in both overlapping segments or it is NaN. The module comment states that every channel is an
+observation of synchrony, association or propagation candidacy and that **no channel is evidence
+of a causal direction, whatever the sign of the lag**.
+
+The recovery is held to the old meaning by
+`test_the_cross_moment_channel_reproduces_the_shipped_statistic`: with `min_overlap=1` the new
+`cross_moment` matches `calculate_sync_profile_jit`'s profile to 1e−12, and the overlap counts
+match `n − |lag|` exactly. Tests: `test_stage2_sync_recovery.py`, 7.
+
+### 10.2 The analysis cache key, corrected
+
+The collision in §9.7 has no defensible semantics — `analyze` returning another segment's
+result is not a design choice — so this one is **fixed in place** rather than duplicated.
+
+The key now carries a blake2b digest of the canonical C-contiguous bytes together with the
+shape and dtype, so two segments of equal shape no longer collide and a reshaped or re-typed
+view of the same bytes does not collide with the original either. The cost is microseconds
+against a solve measured in seconds.
+
+**One finding dissolves as a consequence.** `update_global_constants` still runs before the
+cache check, so a cached call is still not a pure lookup; but a hit now means the input is
+byte-identical, and the adaptive window sizes are a function of those same bytes, so the
+mutation can no longer leave the returned result paired with constants it was not computed
+under. The measured 17/25 → 37/55 divergence is gone. The residual — that a cached call does
+redundant work — is recorded, not repaired.
+
+The cache is now **bounded** (`_analysis_cache_max`, default 32, insertion-order eviction) and
+`clear_analysis_cache()` is exposed, which was the other half of the §9.7 finding and the
+condition Stage 7 needs before one instance can be reused across segments.
+
+`tests/gate2/test_stage1_diagnostic_health.py` is rewritten as **regression tests**: the strict
+xfail markers are gone, `r2 is r1` has become `r2 is not r1`, one cache entry for two segments
+has become two, and both orders now match the standalone analysis to 1e−8. The measured defect
+is kept in the module docstring so a reversion is legible.
+
+Scope, restated because it has not changed: the frozen six-scorer engine does not construct
+this class, which is held as a test, so **no published number moves**. Reproduction on real
+data was never attempted, and this remains separate from the Rack 30 Phase 2 results.
+
+### 10.3 The jump penalty, made differentiable with an exact gradient
+
+`lambda3_detector/core/jump_penalty_smooth_jit.py` is **new and wired into nothing**. It offers
+the hinge and squared-hinge forms §9.4 named, each returning its value *and* its exact
+gradient, plus `jump_penalty_indicator_jit`, the shipped indicator isolated so the three forms
+are comparable on one input (held to the shipped `jump_reg` block to 1e−12 by a test).
+
+**The gradient is the gradient.** Verified against central finite differences of the same
+smoothed objective, in all four variants (hinge / squared hinge × adaptive / fixed threshold):
+worst relative error **4.2e−10**. This is what the shipped path cannot claim, since neither CPU
+driver passes `jac` and the function being finite-differenced is discontinuous.
+
+**The threshold's own derivative is carried, and is not droppable.** With
+`θ = mean(δ) + 2.5·std(δ)`,
+
+> `dJ₂/dδ_u = 2w·r_u − 2w·R·( 1/T + 2.5(δ_u − m)/(T·s) )`,  `r_t = max(0, δ_t − θ)`, `R = Σ r_t`
+
+so θ couples every difference in a path to every other one. Measured on a 3×40 Λ: a path with
+**one** difference above θ has a nonzero derivative at **all 40 frames**; a path with none has
+an identically zero gradient, because `R = 0` kills both terms; and with θ fixed the support is
+local instead. A gradient computed as if θ were constant has strictly smaller support than the
+true one, so it is not an approximation of it.
+
+**The discontinuity, measured at a real crossing.** 31 frames, 30 equal steps of 0.30, one step
+grown across θ:
+
+| | step at the knee | median later step | max step |
+|---|---|---|---|
+| indicator (shipped) | **0.175000** | 0.025000 | 0.175000 |
+| hinge | 0.012948 | 0.012948 | 0.012948 |
+| squared hinge | 0.000335 | — | 0.011735 |
+
+The indicator's knee step is **7×** its own later steps and **>10×** the squared hinge's largest
+step anywhere. The hinge's steps are uniform; the squared hinge's grow from near zero.
+
+**A defect found in my own code and fixed.** The degeneracy test on `s` was absolute (`s == 0`)
+and would almost never fire: a mathematically constant slope is not exactly constant in float64,
+with `std(δ) = 3.5e−17` for `linspace(0, 1, 50)` and `4.2e−16` for a `cumsum`, so only an
+exactly representable slope such as `arange(50)*1.0` reached it. An absolute test both misses
+every realistic constant slope and leaves the `1/(T·s)` factor free to blow up just above zero.
+It is now relative, `s ≤ 1e−12·mean(δ)`, which catches all three and bounds the factor. The
+`n_nondiff` return value reports every substitution of a subgradient for a derivative, so a
+caller can see it happened rather than infer it.
+
+Whether a smoothed penalty improves a diagnosis is **not claimed**: that is a Stage 5/6
+comparison, and the shipped indicator stays the baseline arm. Tests:
+`test_stage2_jump_penalty.py`, 9.
+
+### 10.4 Segment charges, retiled and put in one unit
+
+`compute_topological_charge_jit` is still unchanged. `compute_charge_segments_closed_jit` is the
+corrected sibling, fixing the two §2.3 findings and one more that only showed up on measurement.
+
+| | shipped | corrected |
+|---|---|---|
+| `Q` on a 97-point path | −12.599061 | **−13.000000** |
+| `sum(segment sums)` equals `Q`? | **no** | **yes, to 1e−12** |
+| units of the spread | radians | turns |
+| spread on that path | 2.781075 | 0.040488 turns/step |
+
+1. **Units.** The shipped `stability` is the std of per-segment sums in *radians* while
+   `Q_Lambda` is in *turns*, so the two could not be compared or added. Everything returned is
+   now in turns.
+2. **The segments did not tile the cycle.** Each shipped segment summed only the differences
+   strictly inside it, dropping the `n_segments − 1` inter-segment steps and the closing one.
+   The `n` wrapped differences of the closed cycle are now partitioned contiguously, so
+   `sum(segment_charges) == Q` exactly — fixed as a test across three path lengths and three
+   segment counts.
+3. **Segment length leaked into the spread.** `n // n_segments` leaves unequal segments and a
+   longer one accumulates proportionally more phase. The returned `stability_rate` is the std of
+   charge **per step**, verified to equal `std(seg / length)` to 1e−12.
+
+**Two things correction 3 does not buy, measured rather than assumed.** The second is a
+correction to my own first docstring for it.
+
+- **It is not comparable across `n_segments`.** The std of a per-segment mean still shrinks as
+  segments lengthen: on one 100-point path the rate reads 0.0561 at `n_segments=10`, 0.0336 at 7
+  and 0.0177 at 3. **`n_segments` is part of the observable** and has to be reported with it.
+  That is an applicability condition, not a defect.
+- **There is no uniform-rotation baseline at which it vanishes.** I first wrote that a uniform
+  rotation would leave it at 0. That is wrong: the delay embedding of a sinusoid is an ellipse,
+  not a circle, and its per-step phase advance runs from **−1.570796 to −0.000055 rad** on a
+  600-point cosine (std 0.0984). A nonzero rate on such a path is the embedding's geometry, not
+  an instability of the series, so the quantity has no zero to compare against and only
+  differences between comparable paths mean anything.
+
+Tests: `test_stage2_segment_charge.py`, 14.
+
+### 10.5 Still open in Stage 2
+
+In the order the audit's findings rank them: the jump-consistency sign, which changes the minimiser and
+therefore belongs with a comparison arm rather than an in-place edit; wiring a smoothed penalty
+and its `jac` into a solver variant, which is a Stage 5 experiment and not an edit to the
+shipped drivers; and the §9.4 sensitivity measurement — how far a diagnosis moves when `α`,
+`β`, `topo_weight` and the penalty *form* change with the data held fixed — which gates whether
+any per-path functional is worth recovering at all. The GPU items (§7) stay unrun.

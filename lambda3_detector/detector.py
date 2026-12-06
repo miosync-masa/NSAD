@@ -11,6 +11,7 @@ It exposes the same public surface (``analyze``, ``detect_anomalies``,
 pre-split monolith for drop-in compatibility.
 """
 
+import hashlib
 from typing import Dict, Tuple
 
 import numpy as np
@@ -66,6 +67,10 @@ class Lambda3ZeroShotDetector:
         self.feature_optimizer = Lambda3FeatureOptimizer()
         self.jump_analyzer = None
         self._analysis_cache = {}
+        # Stage 2: the cache is bounded and clearable. It was previously
+        # unbounded with no exposed way to clear it, so a long-lived instance
+        # accumulated one entry per distinct input for the life of the process.
+        self._analysis_cache_max = 32
         # 異常パターン生成関数の初期化（テストからattachされる; 未attach時はNone）
         self.anomaly_patterns: Dict[str, callable] = {}
 
@@ -79,7 +84,18 @@ class Lambda3ZeroShotDetector:
         _config.update_global_constants(adaptive_params)
 
         # キャッシュチェック
-        cache_key = f"{events.shape}_{n_paths}"
+        # Stage 2 correction. The key was f"{events.shape}_{n_paths}", a function
+        # of the frame count, the sensor count and n_paths and never of the
+        # contents, so two different segments of the same shape collided and the
+        # second call returned the FIRST segment's result object, with nothing
+        # raised and nothing warned. Reproduced in both orders with paths
+        # differing by up to 0.3355; see tests/gate2/test_stage1_diagnostic_health.py.
+        # The contents now enter the key through a digest of the canonical bytes.
+        # Impact: a cache hit now means the input is byte-identical, so the hit
+        # returns the analysis that input would have received alone. Nothing else
+        # about analyze() changes, and the frozen six-scorer engine does not
+        # construct this class at all.
+        cache_key = self._cache_key(events, n_paths)
         if cache_key in self._analysis_cache:
             return self._analysis_cache[cache_key]
 
@@ -140,10 +156,33 @@ class Lambda3ZeroShotDetector:
             jump_structures=jump_structures
         )
 
-        # キャッシュ保存
+        # キャッシュ保存（上限付き・挿入順に追い出す）
+        if len(self._analysis_cache) >= self._analysis_cache_max:
+            self._analysis_cache.pop(next(iter(self._analysis_cache)))
         self._analysis_cache[cache_key] = result
 
         return result
+
+    @staticmethod
+    def _cache_key(events: np.ndarray, n_paths: int) -> str:
+        """A key that separates two segments of equal shape but different content.
+
+        The digest is taken over the canonical C-contiguous bytes together with
+        the shape and dtype, so an array and a reshaped or re-typed view of the
+        same bytes do not collide. blake2b at 16 bytes costs microseconds
+        against a solve that costs seconds.
+        """
+        buf = np.ascontiguousarray(events)
+        digest = hashlib.blake2b(buf.tobytes(), digest_size=16)
+        digest.update(str(buf.shape).encode())
+        digest.update(str(buf.dtype).encode())
+        return f"{events.shape}_{n_paths}_{digest.hexdigest()}"
+
+    def clear_analysis_cache(self) -> int:
+        """Drop every cached analysis; returns how many entries were dropped."""
+        n = len(self._analysis_cache)
+        self._analysis_cache.clear()
+        return n
 
     def detect_anomalies(self, result: Lambda3Result, events: np.ndarray,
                     use_adaptive_weights: bool = False) -> np.ndarray:
