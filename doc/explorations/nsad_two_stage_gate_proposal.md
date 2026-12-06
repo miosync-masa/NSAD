@@ -15,7 +15,7 @@ architecture candidates, a feasibility statement, and a minimal verification pla
 feeds Rack 30 target selection.
 
 **Two claims are verified numerically in §3.2 and §3.3** against the shipped implementations, at
-machine precision, and pinned by `tests/core/test_gate2_candidate_identities.py` (4 tests). Those
+machine precision, and pinned by `tests/core/test_gate2_candidate_identities.py` (9 tests, 4 of them for this section). Those
 tests characterise existing modules; they implement no gate. Everything else in §3 is a reading of
 the code and is marked as such.
 
@@ -387,3 +387,288 @@ engineering that is genuinely missing.
 
 The guiding principle stands as stated: **always-on observation light, precise diagnosis deep;
 allocate compute to the observation that needs it.**
+
+---
+
+# Addendum A — Re-integration of the existing assets: four-layer responsibility split, and the audits that must precede any dispatch map
+
+Registered after the §2.1/§2.1b correction showed that `Lambda3ZeroShotDetector`,
+`Lambda3DualDetector` and `Lambda3FeatureExtractor` exist and are exercised. **The development
+direction is updated: do not develop a new precise diagnostic from scratch. Connect the existing
+Lambda³ diagnostic system selectively to the current NSAD always-on path.**
+
+Rack 30 Phase 2 keeps priority; this addendum interrupts no fit. Still no implementation, no fit,
+no metric, no change to the frozen engine or to a production default, and no mixing with Rack 30
+verification.
+
+**Four claims are verified numerically below** (§A3.1, §A3.3, §A6.1, §A6.2) against the shipped
+code, and pinned by `tests/core/test_gate2_candidate_identities.py` (9 tests in all). One of them —
+§A3.1 — changes what a large part of the inventory can be used for.
+
+## A1. The four-layer responsibility split
+
+| layer | responsibility | what provides it | status |
+|---|---|---|---|
+| **1 — always-on observation** | normal regimes, the six scorers, unknown, firing strength and history, co-firing, re-firing, recovery path. **Observes mathematical deviation; confirms no physical fault** | the frozen engine, unchanged; the per-frame scorer record of Phase 1/2 | **exists** |
+| **2 — diagnostic orchestrator** | escalation condition; selection of the interval; selection of the diagnostic; CPU/GPU budget; priority and simultaneous-event handling; the audit path out of the normal region; validity of a diagnosis and when to re-diagnose | — | **the principal new design object. Nothing here provides it** |
+| **3 — precise structural diagnosis** | `Lambda3ZeroShotDetector`, `Lambda3DualDetector`, CPU/GPU inverse solvers, `Lambda3FeatureExtractor`, phase / entropy / pulsation / frequency analysis, intra-cycle phase with `rise_time`/`settle_time`, the lagged synchronization profile, event-space projection, `explain_anomaly` | §2.2, §2.1b | **implemented, and in large part not characterised (§A3, §A6)** |
+| **4 — diagnostic judgement and notification** | holds the diagnosis against a normal reference and distinguishes *consistent with normal* / *supports structural deviation* / *verdict withheld* / **the diagnostic computation itself did not succeed** | — | **new. The fourth value is the one nothing in the repository can express today (§A4)** |
+
+**Gate 1's threshold becomes a request for computation, not only a verdict.** The frozen engine
+already emits what that needs: `ratio_s = raw_s/thr_s[k]/tau[k]`, so "a scorer that could have
+raised the alarm on its own" is `ratio ≥ 1` and the continuum below 1 is available as an escalation
+variable without touching a threshold.
+
+**The independent notification path is a hard requirement.** A severe primary alarm must not be
+delayed or suppressed by Gate 2. Otherwise the architecture converts a miss into a latency, and the
+conversion is invisible in FP/FN — which is why notification latency is a first-class measure in §6
+and in §A7.
+
+## A2. Keep the acute and chronic information, not only its maximum
+
+`Lambda3DualDetector` fuses by `max(z_acute, z_chronic)`. That discards everything the two-track
+structure knows. Candidates to retain as **independent** diagnostic information:
+
+| quantity | why it is not recoverable from the max |
+|---|---|
+| acute-track response | the max keeps only the larger |
+| chronic-track response | likewise |
+| simultaneous response of both | the max cannot distinguish "both at z = 3" from "one at z = 3" |
+| **time difference between the two responses** | a sequence; the max is a per-frame scalar |
+| difference from the normal reference, per track | the tracks have no per-track reference today |
+| recovery process and re-firing | Phase 1's pre-registered A3 termination rule and re-firing counts apply unchanged |
+
+**The physical reading stays open.** Until the two tracks' mathematical complementarity is shown
+(§A6), "acute" and "chronic" are names of two solver settings — `solve_inverse_problem_sparse` with
+jump-localized pairs against `inverse_problem_jump_constrained` on the full problem — and not a
+physical classification. **The current `max` composition is preserved as the comparison arm**, as
+Phase 1 preserved the legacy §13.7 rule beside the pre-registered one.
+
+## A3. Audit of the inverse solvers
+
+### A3.1 Identifiability — verified, and it disqualifies the per-path diagnostics as they stand
+
+The data-fit term `Σ_{(i,j)∈Ω}(G[i,j] − (ΛᵀΛ)[i,j])²` is invariant under `Λ → UΛ` for any
+orthogonal `U` acting on the path index. Classified as the task asks, over 100 random
+(Λ, U) pairs with k = 7 paths and n = 96 frames:
+
+**Invariant under the orthogonal gauge** (max deviation over the 100 pairs):
+
+| quantity | max deviation |
+|---|---|
+| the Gram `ΛᵀΛ` | 1.79 × 10⁻¹⁵ |
+| the singular values of Λ | 8.88 × 10⁻¹⁵ |
+| pairwise distances between latent column vectors | 6.22 × 10⁻¹⁵ |
+| step norms of the trajectory `‖Λ[:,i+1] − Λ[:,i]‖` | 4.44 × 10⁻¹⁵ |
+
+**Gauge-dependent** (max change over the same pairs):
+
+| quantity | max change |
+|---|---|
+| per-path Shannon entropy (`entropy_jit` on `paths[i]`) | 0.158 |
+| per-path topological charge (`topology_jit` on `paths[i]`) | **10.46** |
+| TV of Λ | 23.84 |
+| L1 of Λ | 15.39 |
+
+**The consequence, stated plainly.** `paths` is `{i: Λ[i, :]}` — a **row** of Λ, and rows mix under
+`U`. So *every* per-path functional in the inventory is computed on a gauge-dependent object:
+`topology_jit` (charge and segment stability), `entropy_jit` (all six indices),
+`pulsation_jit` (energy and asymmetry), everything `physical_quantities.compute_*` wraps, and
+therefore the `topological`, `energetic` and `entropic` accounts of `explain_anomaly`.
+
+The regularizers are what break the gauge — and they are themselves gauge-dependent (TV 23.8,
+L1 15.4 above), so **the solver does not return a gauge-free solution; it returns the gauge its
+regularizer prefers.** Whether that gauge is *identified by the data and the penalty* or is an
+artefact of `_initialize_with_jump_structure` is an empirical question, and it is the same question
+as the initialization- and sparse-pair-stability items of §A3.2.
+
+The three-way classification the task asks for therefore reads:
+
+1. **invariant under the orthogonal gauge** — the four quantities in the first table. These are
+   safe diagnostic material *subject to* §A3.3;
+2. **comparable once the coordinate system is fixed** — the per-path functionals, *provided* the
+   gauge is shown to be stable across initializations, pair selections and neighbouring windows.
+   Until then "which path deviated" is not a diagnosis;
+3. **identifiability unknown** — whether the invariants of (1) are themselves uniquely determined
+   from the **sparse** pair set Ω is open. `compute_significant_pairs` forces the diagonal `(i,i)`
+   to anchor each column's norm, which is an argument that norms are pinned, not a proof that the
+   off-diagonal structure is. This is the item to settle first, because (1) rests on it.
+
+### A3.2 Numerical audit items, registered (no code is modified)
+
+| # | item | what is known now |
+|---|---|---|
+| 1 | objective ↔ gradient consistency of the GPU path | `gpu/inverse_sparse_gpu.py` returns `(obj, grad)` from six separate `_*_obj_grad` helpers plus `_full_objective_grad`. No finite-difference check exists in any test |
+| 2 | smoothed gradients of TV and L1 against a non-smooth objective | `_smooth_sign(x, eps=1e-8)`. The reported objective uses `|·|`; the gradient uses a smoothed sign, so the pair is not an exact (f, ∇f) at small \|x\| |
+| 3 | behaviour at the jump-mask switching boundary | the mask enters `_jump_reg_obj_grad` and `_jump_consistency_obj_grad`; crossing it changes the objective's active set discontinuously |
+| 4 | `atan2` near the origin and the phase-wrap boundary | `gpu/inverse_sparse_gpu.py:241` — `phase[i] = atan2(path[i+1], path[i])`, `raw_q[m] = phase[m+1] − phase[m]`. Ill-conditioned as `(path[i], path[i+1]) → 0`, and the raw difference wraps at ±π unless unwrapped. `grep` finds **no** `unwrap` anywhere in `lambda3_detector/` |
+| 5 | CPU ↔ GPU numerical agreement | the CPU twins are `core/inverse_problem_sparse_jit.py`; no cross-check test exists |
+| 6 | initialization dependence | `use_jump_init=True` by default, and §A3.1 makes this a gauge question, not only a convergence question |
+| 7 | sparse-pair-selection dependence | `compute_significant_pairs(expand_window=5, n_static_samples=50, seed=0)` — a **seeded random** static sample. The solution's dependence on that seed is unmeasured |
+| 8 | float32 error on the GPU path | — |
+| 9 | convergence criteria | — |
+
+### A3.3 The abs-MAX composition is not objective-preserving — verified
+
+`solve_inverse_problem_sparse` solves the objective twice, without and with the topo term, and
+composes `L_max = np.maximum(np.abs(L_no), np.abs(L_to))` (line 171). Two properties:
+
+- **it discards the sign**, so the composite is not in the span of either solution;
+- **it is not a minimiser of either objective.** Over 200 random Λ pairs (k = 7, n = 48) against the
+  shipped `inverse_problem_objective_jit`, the composite's objective is worse than **both** parents
+  in **200 of 200** trials, by 7.2 % to 15.7 % (median 11.1 %).
+
+**The limitation of that measurement, stated.** Random Λ are not two near-minimisers of neighbouring
+objectives, which is what the solver actually composes; on real solution pairs the degradation could
+be much smaller. What the test establishes is the **mechanism** — elementwise abs-max is not an
+objective-preserving operation and cannot be assumed to inherit the Gram constraint — not the
+magnitude in use. Measuring that magnitude on real pairs is registered as audit item 10, and
+**keeping `L_no`, `L_to` and `L_max` separately** is the candidate the task asks for, so that any
+diagnosis can state which of the three it was computed on.
+
+## A4. The diagnostic's own health — a separate output channel
+
+Gate 2 must report the quality of the *computation*, independently of the state of the equipment:
+solver convergence status; objective value and residual; stability against the initialization;
+stability against the sparse-pair selection; applicability of the normal reference; number of valid
+observations and the missing-data fraction; budget overrun; and the reason diagnosis was impossible.
+
+**A failure of the inverse problem to converge must never be reported as an equipment anomaly.**
+Nothing in the repository can currently express this: `Lambda3Result` carries the solution, and
+`explain_anomaly` returns an `anomaly_score` with no field in which "the solver did not converge"
+differs from "nothing was wrong". That is why *"the diagnostic computation itself did not succeed"*
+is a required fourth value of Layer 4 and not a nicety.
+
+The Phase 2 hole census is the precedent to follow: Rack 30's evaluation grid was reported as
+239,320 scored, 7,624 feature-incomplete and 18 dropped for a short run — three *named* causes
+rather than one "unscorable" bucket. Layer 4's output needs the same discipline.
+
+## A5. Making `explain_anomaly` reference-based
+
+`explain_anomaly` is the starting point and it is already structured by physical account
+(`jump_based`, `topological`, `energetic`, `entropic`, `kernel_space`, `recommendation`). What it
+does **not** do is compare any account against a normal reference: it reports absolute feature
+values. Candidate record per diagnosis:
+
+measurand · observed value · **normal reference** (matched operating condition, normal regime and
+observation window) · deviation direction and strength from that reference · the position and
+interval of the deviation · **the instrument's blind spot** · the validity of the diagnosis
+(§A4) · related observation channels.
+
+Two constraints:
+
+- the **synchronization profile is an observation of synchrony, association and candidate
+  propagation** — `_compute_sync_anomaly_scores` and the `synchronized_features` list of
+  `explain_anomaly` — and is distinguished from any determination of causality;
+- if an LLM is added for the write-up, **the generation of the mathematical diagnosis and its
+  verbalization for humans stay separate stages**, so that the record above is the artefact and the
+  prose is a rendering of it.
+
+Note that §A3.1 bears directly here: three of `explain_anomaly`'s five accounts are per-path and
+therefore gauge-dependent as things stand.
+
+## A6. Gate-to-Gate complementarity
+
+Per diagnostic, classify: exact invariances; constructible blind spots; sensitivity to a
+deformation; **exact** mathematical redundancy; redundancy **under specific conditions**; and the
+additional observation capability relative to Gate 1.
+
+### A6.1 The shipped entropy vector contains one exact redundancy — and it is not the one named
+
+`compute_all_entropies_jit` returns six numbers: `[0]` Shannon, `[1]` Rényi(α = 2), `[2]` **Tsallis
+(q = 1.5)**, `[3]` max p, `[4]` min p, `[5]` population variance of p.
+
+- The task is right that Rényi and Tsallis are exactly convertible **at the same order** and that
+  the shipped pair must be distinguished: the implementation's Tsallis is **q = 1.5**, not q = 2, and
+  it is **not** convertible with Rényi(2). Verified counterexample: two series of length 64 whose
+  Rényi(2) agree to 6.8 × 10⁻⁵ have Tsallis(1.5) differing by **0.021**, some 300 times more.
+- **But indices `[1]` and `[5]` of the shipped vector are exactly the same number.** Since
+  `Σp² = n·Var(p) + 1/n` identically,
+
+  `entropies[1] = −log(n · entropies[5] + 1/n)`
+
+  verified at max relative error **4.99 × 10⁻¹⁶** over 300 random series of length 8–400. **Rényi(2)
+  and the variance index are one measurement appearing twice in the returned feature vector.** The
+  α/q grid audit the task asks for therefore has a concrete first result, and it is inside the
+  existing output rather than between two candidate features.
+- Shannon remains non-redundant with both (§3.2).
+
+### A6.2 The FFT/phase complementarity holds only when the cycle origin is exogenous — verified
+
+§3.3 showed the amplitude spectrum is invariant to all 239 cyclic shifts of a 240-sample cycle
+(2.8 × 10⁻¹⁴) while `peak_pos` moves on 239 of 239, by up to 0.629 of a period. The task asks that
+the condition under which the cycle's reference position is defined be made explicit. It is:
+
+| cycle origin | result over the same 239 shifts |
+|---|---|
+| **exogenous** — an external trigger, a command edge, absolute time; the segment start is independent of the waveform | `peak_pos` moves on **239 of 239**, max 0.629. The complement is present |
+| **endogenous** — the segment is re-aligned to a feature of the waveform itself (here, its maximum) | `peak_pos` ≡ **0.000** on every shift. **The complement vanishes identically** |
+
+So the phase features complement the spectrum **only** if the cycle boundary comes from outside the
+signal. This is not hypothetical for this project: `_estimate_period_fft` and `_estimate_periods_gpu`
+estimate the **period** from the amplitude spectrum, which is itself shift-invariant and supplies no
+origin. Any pipeline that segments cycles from a spectral period estimate alone inherits an
+undefined origin, and the phase channel then carries no information the spectrum lacks. **A phase
+diagnostic must declare its origin source.**
+
+### A6.3 The dispatch map is designed after this, not before
+
+The map from a Gate 1 firing axis to a Gate 2 diagnostic is **not** fixed now. §A3.1, §A6.1 and
+§A6.2 are three cases where a plausible dispatch entry would have been wrong: a per-path functional
+is gauge-dependent; two entries of one feature vector are the same number; a phase channel is empty
+unless its origin is exogenous. Fixing an arbitrary table first would have embedded all three.
+
+## A7. Staged minimal verification
+
+| stage | content | gate on the next stage |
+|---|---|---|
+| **0** | mathematical and numerical audit of the existing assets: §A3.1's identifiability question (3), §A3.2's ten items, §A3.3's magnitude on real solution pairs, §A6's redundancy and blind-spot classification | a candidate with no exact invariance statement and no blind-spot statement does not enter Stage 1 |
+| **1** | Gate 1 vs Gate 2 **response characteristic** under the *same* normal reference and the *same* input deformations — the method of `nsad_scorer_response_matrix_proposal.md`, including the amplitude quadratics, the direction dependence of the firing boundary, κ, and `L/W` | no complementarity shown ⇒ no dispatch entry |
+| **2** | offline replay: precise diagnosis driven by the **stored** Gate 1 output of existing data (the Phase 1/2 scorer caches), no new inference pass | — |
+| **3** | whole-system evaluation **including the audit path** out of the normal region | — |
+| **4** | comparison at matched inspection budget, matched notification rate and matched capture rate | — |
+| **5** | implementation of the event-driven orchestrator (Layer 2) | — |
+| **6** | correspondence between diagnostic results and physical state on real equipment | — |
+
+Two exclusions carried from the task:
+
+- **The supervised optimisers are excluded from this normal-reference calibration path**
+  (`score_integrator.optimize_component_weights_aggressive`,
+  `features/optimizer.Lambda3FeatureOptimizer.optimize_features`; §2.3).
+- On data with no physical fault truth, **the audit path's rate of additional deviation discovery is
+  distinguished from a true false-negative recovery rate.** The first is measurable without truth;
+  the second is not, and must not be reported as if it were.
+
+## A8. Summary of the four categories the task asks to be made explicit
+
+**Reusable as implemented** — the frozen engine and its per-frame scorer record (Layer 1 complete);
+the CPU dense, CPU sparse and GPU sparse solvers; `Lambda3ZeroShotDetector` as the Layer 3 body,
+including `_compute_sync_anomaly_scores`, `_select_clear_samples`, `project_to_event_space` and
+`explain_anomaly`'s structure; `Lambda3DualDetector`'s two solver settings; `Lambda3FeatureExtractor`
+including `extract_cycle_phase_features`; the gauge-**invariant** quantities of §A3.1.
+
+**Needs new design** — Layer 2 in its entirety (escalation condition, interval and diagnostic
+selection, budget, priority, audit path, re-diagnosis); Layer 4's four-valued output, above all *"the
+diagnostic computation did not succeed"*; the per-track retention of §A2; the reference comparison of
+§A5; the dispatch map, after §A7 Stage 1.
+
+**Missing mathematical guarantees** — the identifiability of the gauge-invariant quantities from the
+**sparse** pair set (§A3.1 class 3); gauge stability for every per-path functional, which is
+currently the basis of three of `explain_anomaly`'s five accounts; what the abs-MAX composite
+inherits of the Gram constraint (§A3.3); the α/q grid beyond the one redundancy now proved (§A6.1);
+and a declared origin source for every phase diagnostic (§A6.2).
+
+**Missing numerical guarantees** — all ten items of §A3.2, none of which has a test today; and more
+broadly the 13 modules of §2.4 with zero test references.
+
+**Minimal verification order** — §A7, Stages 0 → 6, with Stage 0 as a hard gate.
+
+**Independence from the current NSAD** — Layer 1 is the frozen engine *unchanged*; every asset in
+Layers 2–4 is outside the frozen import graph (`nsad_wrapper` → `regime`, `streaming`); no
+production default is involved; and the Gate 1 → Gate 2 interface of §5 is satisfied by the existing
+scorer record, so no new instrumentation of the always-on path is required.
+
+**The design principle, as given.** Not to increase observation capability unconditionally, but:
+*decide what needs to be observed next from what has been observed — and report the limits of one's
+own diagnostic capability.* §A4 is the second half of that sentence, and it is the half the
+repository cannot express yet.
