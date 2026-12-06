@@ -220,23 +220,29 @@ def dwell_and_paths(G: dict, cond: str, channel: str) -> tuple:
                 paths3[tuple(chain[-3:])] += 1
             elif len(chain) == 2:
                 paths2[tuple(chain[-2:])] += 1
-        # excursions away from the no-firing state and back
+        # Excursions away from the no-firing state. An excursion that a gap or the end of the
+        # node's record cut short is CENSORED, not a return: counting only the ones that reached
+        # state 0 would make the return rate 1.0 by construction.
+        def _emit(chain, returned):
+            if chain:
+                excur.append(dict(condition=cond, channel=channel, node=int(n),
+                                  steps=len(chain), frames=sum(c[1] for c in chain),
+                                  hours=sum(c[1] for c in chain) * .25,
+                                  path='>'.join(state_label(c[0]) for c in chain[:4]),
+                                  first_state=chain[0][0], last_state=chain[-1][0],
+                                  returned=returned))
         chain, last_end = [], None
         for s, i, j in rr:
             if last_end is not None and i != last_end:
+                _emit(chain, False)          # a hole in the grid ended it; outcome unknown
                 chain = []
             last_end = j
             if s == 0:
-                if chain:
-                    excur.append(dict(condition=cond, channel=channel, node=int(n),
-                                      steps=len(chain), frames=sum(c[1] for c in chain),
-                                      hours=sum(c[1] for c in chain) * .25,
-                                      path='>'.join(state_label(c[0]) for c in chain[:4]),
-                                      first_state=chain[0][0], last_state=chain[-1][0],
-                                      returned=True))
+                _emit(chain, True)
                 chain = []
             else:
                 chain.append((s, j - i))
+        _emit(chain, False)                  # still firing at the end of the record
         # revisit: does the state recur within REVISIT_H of leaving it?
         for k, (s, i, j) in enumerate(rr):
             w = a[j:j + rev]
@@ -253,6 +259,75 @@ def dwell_and_paths(G: dict, cond: str, channel: str) -> tuple:
 
 
 # ---------------------------------------------------------------- C. net flux and controls
+
+def collapse_test(S: pd.DataFrame, cond: str, channel: str, drop: str, keep: str) -> pd.DataFrame:
+    """Is a co-firing-redundant scorer also redundant in the description of the sequence?
+
+    Removing `drop` from the alphabet is exactly what a deployment would do on the strength of a
+    high Jaccard. The test asks what the state sequence loses: how many distinct states and
+    distinct observed transitions survive, and how much of the net flux survives. A pair that is
+    redundant per frame can still carry the sequence, because the two bits can clear in a
+    different order from the one in which they set.
+    """
+    rows = []
+    d = NAMES.index(drop)
+    for tag, col in (('full', 'state'), (f'without_{drop}', 'collapsed')):
+        T = S.copy()
+        if col == 'collapsed':
+            F = np.column_stack([T[f'f_{x}'].values for x in NAMES])
+            F[:, d] = False                           # the scorer is simply not there
+            T['collapsed'] = (F * (1 << np.arange(6))).sum(axis=1)
+        G = grids(T, col)
+        f = net_flux(G, cond, channel, 64, 0.25, tag)
+        occ = pd.concat([pd.Series(a[a >= 0]) for _, a in G.values()])
+        tr = transitions(G, cond, channel, 64, tag)
+        tr = tr[(tr.lag_h == 0.25) & (~tr.self_transition)]
+        rows.append(dict(condition=cond, channel=channel, alphabet=tag, dropped=drop, kept=keep,
+                         distinct_states=int(occ.nunique()),
+                         distinct_firing_states=int((occ[occ > 0]).nunique()),
+                         distinct_transitions=int(len(tr)),
+                         sum_abs_J=float(f.J_ab.abs().sum()),
+                         n_pairs=int(len(f))))
+    a, b = rows
+    for r in rows:
+        r['states_retained'] = b['distinct_states'] / a['distinct_states']
+        r['transitions_retained'] = b['distinct_transitions'] / a['distinct_transitions']
+        r['flux_retained'] = b['sum_abs_J'] / a['sum_abs_J'] if a['sum_abs_J'] else np.nan
+    return pd.DataFrame(rows)
+
+
+def set_clear_order(S: pd.DataFrame, cond: str, channel: str, a_name: str, b_name: str,
+                    view: str = 'observed'):
+    """In a run where both bits are up, which one sets first and which clears first?
+
+    Entry and exit are read from the time-adjacent run on the grid, so a run bounded by a gap or
+    by the record's end contributes nothing: `censored` counts those rather than guessing.
+    """
+    ia, ib = NAMES.index(a_name), NAMES.index(b_name)
+    both = (1 << ia) | (1 << ib)
+    rows = []
+    for n, (idx, arr) in grids(S, 'state').items():
+        rr = runs_of(idx, arr)
+        for k, (st, i, j) in enumerate(rr):
+            if st & both != both:
+                continue
+            prev = rr[k - 1] if k > 0 and rr[k - 1][2] == i else None
+            nxt = rr[k + 1] if k + 1 < len(rr) and rr[k + 1][1] == j else None
+            def who(s, up):
+                if s is None:
+                    return 'censored'
+                v = s[0]
+                pa, pb = bool(v >> ia & 1), bool(v >> ib & 1)
+                if pa == pb:
+                    return 'together' if up else 'together'
+                # entering: the bit already up before the run is the one that set first
+                # leaving:  the bit still up after the run is the one that cleared last
+                return (a_name if pa else b_name)
+            rows.append(dict(condition=cond, channel=channel, view=view, node=int(n),
+                             state=int(st), hours=(j - i) * .25,
+                             set_first=who(prev, True), cleared_last=who(nxt, False)))
+    return pd.DataFrame(rows)
+
 
 def net_flux(G: dict, cond: str, channel: str, n_states: int, lag_h: float, tag: str) -> pd.DataFrame:
     L = int(round(lag_h * 4))
@@ -523,7 +598,7 @@ def main():
             conds = sys.argv[i + 1].split(',')
     R = {k: [] for k in ('base', 'pair', 'count', 'pattern', 'trans', 'dwell', 'event',
                          'path2', 'path3', 'excursion', 'flux', 'flux_control',
-                         'trans_control', 'pair_control', 'pattern_control', 'flux_null', 'flux_node')}
+                         'trans_control', 'pair_control', 'pattern_control', 'flux_null', 'flux_node', 'collapse', 'order')}
     missing = []
     for cond in conds:
         for channel in ('native_T0', 'T1'):
@@ -569,6 +644,20 @@ def main():
             R['flux_node'].append(flux_per_node(
                 S, cond, channel,
                 {(int(r.state_a), int(r.state_b)): float(r.J_ab) for _, r in top.iterrows()}))
+            R['collapse'].append(collapse_test(S, cond, channel, 'recon', 'struct'))
+            R['collapse'].append(collapse_test(S, cond, channel, 'struct', 'recon'))
+            R['order'].append(set_clear_order(S, cond, channel, 'recon', 'struct'))
+            # The clear-order asymmetry has an obvious alternative explanation: struct simply
+            # fires more often, so it is likelier to be the one still up. The circular shift
+            # preserves each scorer's base rate and its own autocorrelation exactly and destroys
+            # only the alignment between them, so it is the control that separates the two.
+            rngo = np.random.default_rng(dp.SEED_BLOCKS + 1)
+            for draw in range(N_SURR):
+                Sx = controls(S, cond, channel, rngo)['scorer_shifted']
+                o = set_clear_order(Sx, cond, channel, 'recon', 'struct',
+                                    view=f'control_scorer_shifted')
+                o['draw'] = draw
+                R['order'].append(o)
             obs_sum = float(obs.J_ab.abs().sum())
             for name, v in null.items():
                 v = np.array(v)
@@ -599,7 +688,9 @@ def main():
                  pair_control='cofire_pair_matrix_controls.csv',
                  pattern_control='cofire_state_occupancy_controls.csv',
                  flux_null='state_net_flux_null.csv',
-                 flux_node='state_net_flux_per_node.csv')
+                 flux_node='state_net_flux_per_node.csv',
+                 collapse='state_alphabet_collapse.csv',
+                 order='state_recon_struct_order.csv')
     for k, fn in files.items():
         parts = [x for x in R[k] if len(x)]
         if parts:

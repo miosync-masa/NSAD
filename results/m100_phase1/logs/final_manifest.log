@@ -1,0 +1,23 @@
+        stage                    condition  fit_seconds  inference_seconds  models  eval_frames  peak_rss_mb  bytes_per_node
+0   nsad_full                         M1-A   328.550808         667.077886       1     199043.0  2131.855469             NaN
+1   nsad_full           M1-A_pass2_scorers   334.806729         704.209536       1     199043.0  2125.152344             NaN
+2   nsad_full                         M1-B   298.283922         683.942377       1     199043.0  2129.613281             NaN
+3   nsad_full           M1-B_pass2_scorers   297.916367         699.269752       1     199043.0  2149.761719             NaN
+4   nsad_full                        M1-C1   148.756950         441.588928       1     199043.0  1568.179688             NaN
+5   nsad_full          M1-C1_pass2_scorers   146.177360         430.851137       1     199043.0  1568.207031             NaN
+6   nsad_full                        M1-C2   303.839157         726.591837       1     199043.0  2295.636719             NaN
+7   nsad_full          M1-C2_pass2_scorers   306.040657         679.917278       1     199043.0  2289.031250             NaN
+8   nsad_full                         M1-I  3378.963985         518.301091      16     199043.0  2226.656250             NaN
+9   nsad_full           M1-I_pass2_scorers  3095.355783         506.545230      16     199043.0  2268.074219             NaN
+10    gmm_fit                     M1-I/all    55.000000                NaN       1          NaN          NaN             NaN
+11    gmm_fit                 M1-A/compact     3.000000                NaN       1          NaN          NaN             NaN
+12    gmm_fit                 M1-B/compact     3.000000                NaN       1          NaN          NaN             NaN
+13    gmm_fit                M1-C1/compact     2.000000                NaN       1          NaN          NaN             NaN
+14    gmm_fit                M1-C2/compact     5.000000                NaN       1          NaN          NaN             NaN
+15    gmm_fit                 M1-A/matched    85.000000                NaN       1          NaN          NaN             NaN
+16    gmm_fit                 M1-B/matched    67.000000                NaN       1          NaN          NaN             NaN
+17    gmm_fit                M1-C1/matched    23.000000                NaN       1          NaN          NaN             NaN
+18    gmm_fit                M1-C2/matched    93.000000                NaN       1          NaN          NaN             NaN
+19       lono        M1-B+M1-C2 x 16 folds   171.000000                NaN      32          NaN          NaN             NaN
+20    storage  per-node calibration record          NaN                NaN      16          NaN          NaN           640.0
+122 result files, 23 code files recorded

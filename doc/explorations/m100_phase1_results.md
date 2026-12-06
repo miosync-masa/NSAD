@@ -1,6 +1,6 @@
 # M100 ExaData Phase 1 — Shared relational normality on Rack 0: results
 
-Status: **pre-registered study. GMM-level results complete; full NSAD validation (§13) complete for all five conditions except the §13.3/§13.6 scorer-level analyses of M1-I, whose second pass is still running at the time of writing.**
+Status: **pre-registered study. GMM-level results complete; full NSAD validation (§13) complete for all five conditions.**
 
 - Plan: [`experiment_plan_m100_phase1.md`](experiment_plan_m100_phase1.md), frozen at `f3db6ee`. Numbered sections below follow the plan's section numbers (§); the unnumbered sections at the end are additions.
 - Data: M100 ExaData time-aggregated anomaly-detection dataset (Zenodo 7541722, CC-BY-4.0), rack 0, 16 compute nodes (2–11, 13, 14, 16–19), 15-minute IPMI aggregates, 2020-03 to 2022-09. Data facts: [`m100_phase0_dataset_audit.md`](m100_phase0_dataset_audit.md).
@@ -503,12 +503,12 @@ block-aware calibration from `BlockNSAD`), on the fixed M1 conditions. No scorer
 threshold optimised. Inference is causal and never crosses a gap or a period boundary: each maximal
 run of contiguous scorable evaluation frames is scored as its own series from a cold start.
 
-**State of the runs.** M1-A, M1-B, M1-C1 and M1-C2 completed (199,043 frames each, K = 5 for all).
-M1-I was still fitting its 16 per-node models when this section was written and its rows are marked
-*pending* rather than filled; nothing below is an M1-I result. A second pass with `--scorers`
-(§13.3) completed for M1-B and M1-C1 and reproduced the first pass exactly — 199,043 frames, zero
-mismatches on binary, unknown, state, regime, score, log-likelihood and severity margin
-(`nsad_pass2_identity_check.csv`) — so the attribution below describes the same models.
+**State of the runs.** All five conditions completed, 199,043 frames each: M1-A, M1-B, M1-C1 and
+M1-C2 with one shared model and K = 5, M1-I with 16 per-node models and K ∈ {2, 4, 5}. The second
+pass with `--scorers` (§13.3) completed for all five and reproduced the first pass exactly in every
+case — 199,043 frames, zero mismatches on binary, unknown, state, regime, score, log-likelihood and
+severity margin (`nsad_pass2_identity_check.csv`) — so §13.3, §13.6 and §13.7 describe the same
+models as §13.1 and §13.2.
 
 Sources: `nsad_summary_<cond>.json`, `nsad_profile_<cond>.csv`, `nsad_state_summary.csv`,
 `nsad_episodes.csv`, `nsad_vs_gmm.csv`, `nsad_cost.csv`, `nsad_quadrant_counts.csv`,
@@ -605,16 +605,23 @@ From the `--scorers` pass, which scorer carried the combined score, as a share o
 
 Grouped by whether the scorer holds a time window at all, now for all four shared conditions:
 
-| | M1-A | M1-B | M1-C1 | M1-C2 |
-|---|---|---|---|---|
-| dynamic, **Q01** | **99.91 %** | **99.49 %** | **99.09 %** | **99.34 %** |
-| static, **Q01** | **0.09 %** | **0.51 %** | **0.91 %** | **0.66 %** |
-| dynamic, Q11 | 64.42 % | 63.13 % | 67.51 % | 60.46 % |
-| static, Q11 | 35.58 % | 36.87 % | 32.49 % | 39.54 % |
+| | M1-A | M1-B | M1-C1 | M1-C2 | M1-I |
+|---|---|---|---|---|---|
+| dynamic, **Q01** | **99.91 %** | **99.49 %** | **99.09 %** | **99.34 %** | **99.28 %** |
+| static, **Q01** | **0.09 %** | **0.51 %** | **0.91 %** | **0.66 %** | **0.72 %** |
+| dynamic, Q11 | 64.42 % | 63.13 % | 67.51 % | 60.46 % | 87.16 % |
+| static, Q11 | 35.58 % | 36.87 % | 32.49 % | 39.54 % | 12.84 % |
+
+The Q01 row is the stable one: 0.09–0.91 % static across the four shared conditions and 0.72 % for
+the individual control, which reproduces the separation on a model family fitted per node. The Q11
+row is **not** comparable for M1-I: its Q11 is inflated by the vacuous unknown floors of §13.2, so
+the quadrant holds frames the likelihood channel mislabels rather than frames both channels agree
+on, and the static share falls to 12.84 % because the denominator is different in kind.
 
 §13.6 reaches the same separation by a different route, without attribution: counting the frames in
 which `kernel` is over its own threshold at all, rather than which scorer carried the score, it is
-present in 40.2–53.1 % of Q11 frames and 0.09–0.97 % of Q01 frames.
+present in 40.2–53.1 % of Q11 frames and 0.09–0.97 % of Q01 frames in the shared conditions
+(16.3 % against 0.74 % for M1-I, under the same caveat).
 
 The one scorer that reads `X[t]` alone lives almost entirely where the likelihood channel also
 fires, and is practically absent from the quadrant where the likelihood channel is silent. That is
@@ -765,6 +772,7 @@ Of the 15 scorer pairs, exactly one is strongly redundant, in every input repres
 | M1-B | 2,696 | 3,502 | 2,315 | 0.596 | 49 | 0.859 | 0.661 |
 | M1-C1 | 2,936 | 3,484 | 2,294 | 0.556 | 45 | 0.781 | 0.658 |
 | M1-C2 | 2,633 | 3,841 | 2,151 | 0.498 | 42 | 0.817 | 0.560 |
+| M1-I | 3,106 | 3,441 | 2,365 | 0.566 | 44 | 0.761 | 0.687 |
 
 `recon` fires almost never without `struct` (P = 0.78–0.93); the converse is much weaker
 (P = 0.56–0.66), so `struct` is the broader of the two and `recon` is close to a subset of it. Both
@@ -791,7 +799,8 @@ input representation: `drift~kernel` is Jaccard 0.260 / lift 111 in M1-A and Jac
 0.4 in M1-B, with M1-C1 and M1-C2 between them. Which pairs associate is a property of the
 representation, not of the scorers alone; `recon~struct` is the one association that is not.
 
-Firing is sparse and mostly single-axis. 95.85–96.36% of frames fire nothing; of the frames that
+Firing is sparse and mostly single-axis. 95.85–96.36% of frames fire nothing (92.64% for M1-I,
+which fires more because its per-node thresholds are looser); of the frames that
 do, only 28.0–40.3% have two or more scorers over threshold, and five or six simultaneously is
 essentially never observed (≤ 0.01%). Across the 64 possible patterns, only 29–46 are ever occupied
 and the top pattern holds 25.5–35.5% of all firing frames.
@@ -830,7 +839,9 @@ what would establish it as a specification is the response-matrix experiment, no
 | M1-C1 | 980 | 1 | 0.25 | 5.00 | 82.8% |
 | M1-C2 | 1,050 | 1 | 0.50 | 5.00 | 81.9% |
 
-Every excursion in the record returns to `none`; 82–84% pass through a single state and never
+97.8–98.6 % of excursions return to `none` and the remainder are censored by a gap or by the end
+of the record (§13.7 corrects a first draft of this line, which counted only excursions that
+returned and so reported 100 % by construction); 82–84 % pass through a single state and never
 compose. The dominant 3-step path is `none > jump > none` (379–455 occurrences) followed by
 `jump > none > jump` (181–276), which is the signature of a scorer that fires on a single frame and
 clears. Dwell time separates the six axes cleanly and reproducibly:
@@ -882,6 +893,7 @@ draws each, seeded with `SEED_BLOCKS`:
 | M1-B | 2.71e−03 | 9.31e−04 ± 1.3e−04 | 2.90× | 2.92e−04 ± 1.1e−04 | 9.3× |
 | M1-C1 | 2.57e−03 | 1.25e−03 ± 1.1e−04 | 2.06× | 3.35e−04 ± 1.4e−04 | 7.7× |
 | M1-C2 | 2.72e−03 | 1.21e−03 ± 1.3e−04 | 2.25× | 3.16e−04 ± 7.2e−05 | 8.6× |
+| M1-I | 3.83e−03 | 2.03e−03 ± 1.1e−04 | 1.89× | 4.68e−04 ± 8.4e−05 | 8.2× |
 
 No draw of either surrogate, in any condition, reached the observed total. With 20 draws the
 smallest attainable one-sided empirical *p* is 1/21 = 0.048, so **0.048 here is the resolution
@@ -918,7 +930,129 @@ the measured response and recovery times of the response-matrix experiment, whic
 `state_event_transitions.csv`, `state_paths_2step.csv`, `state_paths_3step.csv`,
 `state_excursions_from_none.csv`, `state_net_flux.csv`, `state_net_flux_null.csv`,
 `state_net_flux_per_node.csv`, and the `*_controls.csv` counterparts;
-figures `fig15`–`fig20`. M1-I is **pending** its pass 1 and pass 2 runs.
+figures `fig15`–`fig20`. All five conditions, M1-I included.
+
+### 13.7 Onset and recovery are not symmetric, and the redundant pair is not redundant
+
+Three further measurements, same frozen caches, same exploratory status (D10). Each of them exists
+because reading §13.6 raised a question §13.6 could not answer.
+
+#### Correction first: "always returns" was circular
+
+§13.6's first draft reported that every excursion from the no-firing state returns to it. That was
+an artefact of the code, which only recorded an excursion once it reached state 0, so excursions
+cut short by a gap or by the end of the node's record were silently dropped and the return rate was
+1.0 by construction. Counting them as **censored** instead:
+
+| condition | excursions | returned | censored | return rate | median h | max h |
+|---|---|---|---|---|---|---|
+| M1-A | 1,047 | 1,029 | 18 | 0.9828 | 0.50 | 121.25 |
+| M1-B | 1,169 | 1,152 | 17 | 0.9855 | 0.25 | 80.00 |
+| M1-C1 | 1,000 | 980 | 20 | 0.9800 | 0.25 | 46.50 |
+| M1-C2 | 1,074 | 1,050 | 24 | 0.9777 | 0.50 | 115.50 |
+| M1-I | 1,523 | 1,497 | 26 | 0.9829 | 0.50 | 64.25 |
+
+The conclusion survives — 97.8–98.6 % of excursions return — but the statement is now about a
+measured rate with a censored remainder, not about a property of the instrument.
+
+#### The clear order is asymmetric; the set order is not
+
+§13.6's dominant flux triangle says the composite enters as `recon+struct` and leaves through
+`struct`. Read at the level of individual runs: in every maximal run where both bits are up, which
+bit was already up in the time-adjacent run **before** it (set first), and which is still up in the
+time-adjacent run **after** it (cleared last)? A run bounded by a gap or by the record's end
+contributes nothing to that end.
+
+There is an obvious alternative explanation — `struct` simply fires more often (1.66–1.93 % against
+`recon`'s 1.03–1.48 %), so it is likelier to be the one still up. The control that separates the
+two is the per-scorer circular shift, which preserves each scorer's base rate **and its own
+autocorrelation** exactly and destroys only the alignment between them, 20 draws.
+
+**Cleared last** — which bit outlasts the other:
+
+| condition | runs | together | struct last | recon last | ratio | control ratio, 20 draws | draws ≥ observed |
+|---|---|---|---|---|---|---|---|
+| M1-A | 204 | 89 | 97 | 18 | **5.39** | 1.21 ± 0.72 (max 2.50) | 0/20 |
+| M1-B | 359 | 211 | 120 | 28 | **4.29** | 0.74 ± 0.55 (max 1.60) | 0/20 |
+| M1-C1 | 303 | 155 | 107 | 40 | **2.67** | 1.55 ± 2.12 (max 10.00) | 2/20 |
+| M1-C2 | 344 | 147 | 160 | 37 | **4.32** | 1.74 ± 1.74 (max 7.00) | 2/20 |
+| M1-I | 469 | 304 | 125 | 32 | **3.91** | 2.02 ± 1.54 (max 7.00) | 2/20 |
+
+**Set first** — which bit precedes the other:
+
+| condition | together | recon first | struct first | ratio | control ratio | draws ≥ observed |
+|---|---|---|---|---|---|---|
+| M1-A | 182 | 6 | 16 | 0.38 | 1.41 ± 1.39 | 17/20 |
+| M1-B | 310 | 35 | 14 | 2.50 | 2.24 ± 1.26 | 10/20 |
+| M1-C1 | 234 | 30 | 39 | 0.77 | 1.69 ± 1.16 | 16/20 |
+| M1-C2 | 188 | 24 | 132 | 0.18 | 1.47 ± 1.40 | 20/20 |
+| M1-I | 409 | 24 | 36 | 0.67 | 1.72 ± 1.23 | 17/20 |
+
+A double dissociation. **Recovery order is consistent and survives the control**: `recon` falls
+silent before `struct` in all four representations, at 2.67–5.39:1, reached by 0–2 of 20 surrogate
+draws. **Onset order does not**: its direction reverses with the representation (2.50:1 toward
+`recon` in M1-B, 0.18:1 toward `struct` in M1-C2) and the surrogate reaches or exceeds it in 10–20
+of 20 draws every time. Onset is mostly simultaneous (`together` in 55–89 % of runs) and what
+departs from simultaneity carries no stable information. Recovery is where the asymmetry lives.
+
+**Limit of the control.** The shifted surrogate cannot manufacture composite runs — it produces
+6.8–16.1 of them per draw against 204–359 observed, because destroying the alignment is precisely
+what destroys the composite state. The null ratio is therefore estimated on one to two orders of
+magnitude fewer runs than the observed one, and its spread (sd up to 2.12) reflects that. What the
+comparison supports is the direction and the rough magnitude, not a calibrated p-value.
+
+**What it cannot distinguish.** `recon` measures the residual from a fitted normal subspace;
+`struct` measures the step norm of the embedded trajectory. That these recover in a fixed order is
+consistent with two mechanisms that this measurement cannot tell apart:
+
+* **the object** — returning to the normal *subspace* and returning to normal *trajectory motion*
+  are different things, and the former completes first;
+* **the instrument** — both scorers hold a delay window of 20 frames, but a residual norm and a
+  step norm need not relax at the same rate after the same input change.
+
+Both produce the same ordering. The experiment that separates them is a pulse: apply a known
+mathematical deformation, hold it, release it completely, and measure each scorer's response and
+recovery time directly. If a single artificial deformation reproduces the ordering, it is an
+instrument characteristic; if it does not, what remains in the real record is a candidate property
+of the machine. That experiment is the response matrix
+(`nsad_scorer_response_matrix_proposal.md`), and this is now a concrete prediction it can test
+rather than an open-ended calibration exercise.
+
+#### Static redundancy is not dynamic redundancy
+
+`recon~struct` is the one strongly redundant pair (§13.6), and a cost argument would drop one of
+them. What does the sequence lose? Removing one bit from the alphabet — exactly what dropping the
+scorer would do — and recomputing:
+
+| condition | dropped | firing states | distinct transitions | Σ\|J\| | states kept | transitions kept | **flux kept** |
+|---|---|---|---|---|---|---|---|
+| M1-A | recon | 32 → 22 | 114 → 75 | 2.50e−03 → 1.22e−03 | 0.70 | 0.66 | **0.49** |
+| M1-A | struct | 32 → 20 | 114 → 67 | 2.50e−03 → 1.12e−03 | 0.64 | 0.59 | **0.45** |
+| M1-B | recon | 29 → 18 | 113 → 72 | 2.71e−03 → 1.13e−03 | 0.63 | 0.64 | **0.42** |
+| M1-B | struct | 29 → 20 | 113 → 72 | 2.71e−03 → 1.18e−03 | 0.70 | 0.64 | **0.44** |
+| M1-C1 | recon | 46 → 27 | 182 → 113 | 2.57e−03 → 1.33e−03 | 0.60 | 0.62 | **0.52** |
+| M1-C1 | struct | 46 → 27 | 182 → 117 | 2.57e−03 → 1.20e−03 | 0.60 | 0.64 | **0.47** |
+| M1-C2 | recon | 35 → 20 | 166 → 100 | 2.72e−03 → 1.75e−03 | 0.58 | 0.60 | **0.64** |
+| M1-C2 | struct | 35 → 21 | 166 → 89 | 2.72e−03 → 1.60e−03 | 0.61 | 0.54 | **0.59** |
+| M1-I | recon | 49 → 28 | 273 → 166 | 3.83e−03 → 2.20e−03 | 0.58 | 0.61 | **0.58** |
+| M1-I | struct | 49 → 28 | 273 → 171 | 3.83e−03 → 2.33e−03 | 0.58 | 0.63 | **0.61** |
+
+Dropping either member of the redundant pair costs 34–46 % of the distinct observed transitions
+and **36–58 % of the net directional flux**, in every condition and in both directions. The two
+scorers agree on *when* far more than they agree on *how it ends*, and it is the ending that the
+flux is made of: with one bit gone, the `none → recon+struct → struct → none` path collapses to
+`none → X → none` and the recovery asymmetry above becomes unobservable by construction.
+
+So the redundancy measured per frame does not transfer to the description of the sequence. A
+co-firing matrix is the wrong instrument for deciding what to prune from an observation system
+whose output is a trajectory through states; it answers "do these two fire together", not "does
+removing one cost me a distinction I was using". This is stated as a property of **this** record
+under **these** frozen thresholds, not as a general law, and it says nothing about whether either
+scorer is worth its cost for any particular purpose — only that the co-firing matrix alone cannot
+decide that.
+
+**Outputs.** `state_excursions_from_none.csv` (with the `returned` flag now meaningful),
+`state_recon_struct_order.csv`, `state_alphabet_collapse.csv`.
 
 ## 14.3 Shared vs individual cost
 
@@ -945,9 +1079,9 @@ Plan items without a dedicated test: 5 (LONO folds contain no target-node data b
 
 | deliverable | status |
 |---|---|
-| Result files named in §16 | present, except `computational_profile.csv` and `run_manifest.json` |
+| Result files named in §16 | present, `computational_profile.csv` and `run_manifest.json` included (122 result files, 23 code files in the manifest) |
 | Additional files | `gmm_diagnostics_summary.csv`, `gmm_diagnostics_node.csv`, `node_metrics_labels.csv`, `non_inferiority.json`, `lono_vs_insample.json`, `subsystem_models.csv`, `subsystem_cooccurrence.csv`, `node7_reference_sensitivity.csv`, `rack_wide_events.csv`, `relational_model_fit.json`, `logs/` |
-| Figures | 13 of 14 present (fig1–fig13); `fig14_computational_cost.png` pending §13 |
+| Figures | all 14 present (fig1–fig14), plus `fig15`–`fig20` for §13.6 |
 
 ## 18. Deviations from the plan
 
@@ -976,7 +1110,11 @@ Recorded here for transfer to the plan's append-only §18.
 - **The relational intercept drifts across periods**, and R3 is weakly identifiable. The relations were fitted on idle data with narrow predictor ranges.
 - **The 15-minute grid** limits onset ordering and recovery measurement; nothing inside a window is resolved.
 - **Statistics.** One seed, one GMM initialisation per fit, 15 paired nodes, and a node-level rather than block-level bootstrap. Nodes of one rack share common events, so they are not independent.
-- **GMM likelihood channel only** so far; the six NSAD scorers are pending (§13).
+- **The six scorers are characterised only as they behave on this record.** §13.3, §13.6 and
+  §13.7 describe what they overlap in, compose into and move through on rack 0 under the frozen
+  thresholds. There is still no measured response specification — sensitivity, detection limit,
+  selectivity, response and recovery time, bounded blind spots — so no statement here says what a
+  scorer would do to a change it did not happen to see.
 - **No causal or diagnostic claim.** In particular none about node 7's fan.
 - **No production-readiness claim.** No production default was changed.
 - **Out of scope for Phase 1:** Rack 30 and any workload-conditioned normality.

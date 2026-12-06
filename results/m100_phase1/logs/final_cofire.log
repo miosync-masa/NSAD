@@ -1,0 +1,55 @@
+M1-A/native_T0: 199043 frames, 33 of 64 states seen, 45 of 128 with unknown
+M1-A/T1: 199043 frames, 33 of 64 states seen, 48 of 128 with unknown
+M1-B/native_T0: 199043 frames, 30 of 64 states seen, 45 of 128 with unknown
+M1-B/T1: 199043 frames, 30 of 64 states seen, 44 of 128 with unknown
+M1-C1/native_T0: 199043 frames, 47 of 64 states seen, 66 of 128 with unknown
+M1-C1/T1: 199043 frames, 47 of 64 states seen, 64 of 128 with unknown
+M1-C2/native_T0: 199043 frames, 36 of 64 states seen, 55 of 128 with unknown
+M1-C2/T1: 199043 frames, 36 of 64 states seen, 50 of 128 with unknown
+M1-I/native_T0: 199043 frames, 50 of 64 states seen, 71 of 128 with unknown
+M1-I/T1: 199043 frames, 50 of 64 states seen, 81 of 128 with unknown
+
+wrote cofire_base_rates.csv, cofire_pair_matrix.csv, cofire_simultaneous_counts.csv, cofire_state_occupancy.csv, state_transition_matrix.csv, state_dwell_times.csv, state_event_transitions.csv, state_paths_2step.csv, state_paths_3step.csv, state_excursions_from_none.csv, state_net_flux.csv, state_net_flux_controls.csv, state_transition_matrix_controls.csv, cofire_pair_matrix_controls.csv, cofire_state_occupancy_controls.csv, state_net_flux_null.csv, state_net_flux_per_node.csv, state_alphabet_collapse.csv, state_recon_struct_order.csv
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+fig15_cofire_lift_native_T0.png
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+/home/user/NSAD/tests/m100/phase1/cofire.py:475: RuntimeWarning: divide by zero encountered in log10
+  V = np.log10(M.values.astype(float))
+fig15_cofire_lift_T1.png
+fig16_cofire_state_occupancy.png
+fig17_cofire_simultaneous.png
+fig18_state_transitions_M1-A.png
+fig18_state_transitions_M1-B.png
+fig18_state_transitions_M1-C1.png
+fig18_state_transitions_M1-C2.png
+fig18_state_transitions_M1-I.png
+fig19_state_net_flux.png
+/home/user/NSAD/tests/m100/phase1/cofire.py:584: MatplotlibDeprecationWarning: vert: bool was deprecated in Matplotlib 3.11 and will be removed in 3.13. Use orientation: {'vertical', 'horizontal'} instead.
+  ax.boxplot([d.hours[d.label == s].values for s in top], vert=False, widths=.6,
+/home/user/NSAD/tests/m100/phase1/cofire.py:584: MatplotlibDeprecationWarning: vert: bool was deprecated in Matplotlib 3.11 and will be removed in 3.13. Use orientation: {'vertical', 'horizontal'} instead.
+  ax.boxplot([d.hours[d.label == s].values for s in top], vert=False, widths=.6,
+/home/user/NSAD/tests/m100/phase1/cofire.py:584: MatplotlibDeprecationWarning: vert: bool was deprecated in Matplotlib 3.11 and will be removed in 3.13. Use orientation: {'vertical', 'horizontal'} instead.
+  ax.boxplot([d.hours[d.label == s].values for s in top], vert=False, widths=.6,
+/home/user/NSAD/tests/m100/phase1/cofire.py:584: MatplotlibDeprecationWarning: vert: bool was deprecated in Matplotlib 3.11 and will be removed in 3.13. Use orientation: {'vertical', 'horizontal'} instead.
+  ax.boxplot([d.hours[d.label == s].values for s in top], vert=False, widths=.6,
+/home/user/NSAD/tests/m100/phase1/cofire.py:584: MatplotlibDeprecationWarning: vert: bool was deprecated in Matplotlib 3.11 and will be removed in 3.13. Use orientation: {'vertical', 'horizontal'} instead.
+  ax.boxplot([d.hours[d.label == s].values for s in top], vert=False, widths=.6,
+fig20_state_dwell.png

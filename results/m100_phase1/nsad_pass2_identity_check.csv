@@ -1,6 +1,6 @@
-condition,status,detail,frames_pass1,frames_pass2,mismatch_binary,mismatch_unknown,mismatch_state,mismatch_regime,mismatch_score,mismatch_log_likelihood,mismatch_severity_margin
-M1-I,missing,pass1=False pass2=False,,,,,,,,,
-M1-A,identical,,199043.0,199043.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-M1-B,identical,,199043.0,199043.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-M1-C1,identical,,199043.0,199043.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-M1-C2,identical,,199043.0,199043.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+condition,frames_pass1,frames_pass2,mismatch_binary,mismatch_unknown,mismatch_state,mismatch_regime,mismatch_score,mismatch_log_likelihood,mismatch_severity_margin,status
+M1-I,199043,199043,0,0,0,0,0,0,0,identical
+M1-A,199043,199043,0,0,0,0,0,0,0,identical
+M1-B,199043,199043,0,0,0,0,0,0,0,identical
+M1-C1,199043,199043,0,0,0,0,0,0,0,identical
+M1-C2,199043,199043,0,0,0,0,0,0,0,identical

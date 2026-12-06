@@ -8,7 +8,7 @@
   "phase0b": "00dde43",
   "rack30_prep_and_draft_archive": "8eaea07"
  },
- "head_at_manifest": "a7892a83e94ad6bdcc6751bb516d73fedf7338ce",
+ "head_at_manifest": "11562f01217098ccb442416f95061ea4f585c76f",
  "working_tree_dirty": true,
  "frozen_nsad_config": {
   "K": "auto",
@@ -152,39 +152,39 @@
   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
   "cpu_count": 4
  },
- "generated_utc": "2026-12-05T23:42:52Z",
+ "generated_utc": "2026-12-06T00:44:13Z",
  "result_files": {
   "calibration_ladder.csv": {
    "bytes": 1311,
    "sha256": "e9172a5def08bfb25a9d170f49c3cab1357d2f2a39e74e4c692c7b1351201e8c"
   },
   "cofire_base_rates.csv": {
-   "bytes": 121863,
-   "sha256": "cafad881c2c2c29e4283a299044bed9d712952c3c337daf78ab411442747a04f"
+   "bytes": 153203,
+   "sha256": "b8beff4fa871692b2e164f3687ca0967a5234d957fe6aadc6efa982a181140dd"
   },
   "cofire_pair_matrix.csv": {
-   "bytes": 1727703,
-   "sha256": "7111992f7250101e7e833d3ba27b77d1baf6d76a84a4eb9134aab0aff66bc9e5"
+   "bytes": 2189499,
+   "sha256": "38ca80fe132eacad5e3d5f23d204107e3883aa66960d76996d9dda80aa1f04ad"
   },
   "cofire_pair_matrix_controls.csv": {
-   "bytes": 302387,
-   "sha256": "177fc7efe6dd9b5a36912d45381e5c9297f8ff0091907c3d35e19d889b4399c3"
+   "bytes": 380789,
+   "sha256": "8e08df4dc32d0b1c7eb08b05fa95afc3a231b6794cb870abd3c80590e7f4b11d"
   },
   "cofire_simultaneous_counts.csv": {
-   "bytes": 115148,
-   "sha256": "55f17bc24025a7ffbcf436360a86ebc34448380c3876674dfb6e591ad688fac0"
+   "bytes": 144931,
+   "sha256": "d7d2024195193e6badce00e622efe46c5716bb56e4659c9641dd9e6a6e589934"
   },
   "cofire_state_occupancy.csv": {
-   "bytes": 97845,
-   "sha256": "021465b51d0417d6350de924a6dbf805e837731df9a14de5dbccb35fb8d9ebab"
+   "bytes": 123591,
+   "sha256": "03bf39836be28a93758a92e6559bcbb4e901d56185fbe9450afe30a085b87ce8"
   },
   "cofire_state_occupancy_controls.csv": {
-   "bytes": 257509,
-   "sha256": "c6ec772513f437d302f91e2741c4966c206c3f62260fdcefb44ec52322dbfa07"
+   "bytes": 323203,
+   "sha256": "6f159f6db97e0858db44670675803c5024d3b893919d6d37168c05a169edd912"
   },
   "computational_profile.csv": {
-   "bytes": 1212,
-   "sha256": "99d73caad7ac3fad478ae400860f6a384cf5bcacf95c8c078a90a147ca873a99"
+   "bytes": 1304,
+   "sha256": "e370d458a2415e3c03a051e98d102c7f88eb0944e0ad7416acade453ed22ecc9"
   },
   "event_onset_order.csv": {
    "bytes": 75720,
@@ -237,6 +237,22 @@
   "logs/evaluate_nodebootstrap_only.log": {
    "bytes": 4721,
    "sha256": "6d2d8ec9b9bf46801fd1a192c8b6957f8a4460c465b88dcf1266671adf47b0a4"
+  },
+  "logs/final_cofire.log": {
+   "bytes": 4580,
+   "sha256": "8334d9cfb4d0d0781293d317e94672af2d84c3f717cee73093324bb0e154cc01"
+  },
+  "logs/final_lead.log": {
+   "bytes": 46786,
+   "sha256": "8ad1bf4fc4d4f0220e723505876a5329ea1535b781998db5517afd51613dbd4c"
+  },
+  "logs/final_manifest.log": {
+   "bytes": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "logs/final_scorer_attr.log": {
+   "bytes": 10477,
+   "sha256": "d18a6204fbde80b77ac5b85fa560825431205e7cc6c2d0c94fedf5c32a8602bc"
   },
   "logs/gmm_diag.log": {
    "bytes": 1830,
@@ -315,8 +331,8 @@
    "sha256": "387d482728b478e2d0e1554dede05ee9c6b0a07d33babbde5f024c6b2f0dfe6b"
   },
   "logs/nsad_pass2_M1-I.log": {
-   "bytes": 0,
-   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   "bytes": 1239,
+   "sha256": "40edca8b7b0a2be8de13787d6e0f4fd7e6c7589338a7cfa374dad2ed3016b0e5"
   },
   "logs/nsad_timing.log": {
    "bytes": 23,
@@ -387,16 +403,16 @@
    "sha256": "52880dd1fda90fecde374673c764443159e0056a7335ebfbe0bd3678746a011a"
   },
   "nsad_lead_matched_scorer_split.csv": {
-   "bytes": 54869,
-   "sha256": "0a9c4e8d34471bbde43b1ed6dd56cc3ad8f9d4048c2a3aa7f3dd66292ec51006"
+   "bytes": 69117,
+   "sha256": "19d0a332607169153446592ac8def9fc5c733ad56845497e7b0c930990b067ac"
   },
   "nsad_lead_matched_summary.csv": {
    "bytes": 20815,
    "sha256": "0a5696837521c2a0a07abb628d058e7545f8107c46eb85a85b71841102277411"
   },
   "nsad_pass2_identity_check.csv": {
-   "bytes": 474,
-   "sha256": "774b0bb3fc9e8c42fc2c4bf05b52e163f77d694babc54e4052877c883251c4d6"
+   "bytes": 388,
+   "sha256": "80c6edb8688a2d80042094990c4fe3739e402ecf3bdd4174c15bfc0432a41cb2"
   },
   "nsad_profile_M1-A.csv": {
    "bytes": 1212,
@@ -434,6 +450,10 @@
    "bytes": 1842,
    "sha256": "98c737b6af93b17985fdd91a39b5923b915eebbc5fb7620d0b4bd96906c97b2d"
   },
+  "nsad_profile_M1-I_pass2_scorers.csv": {
+   "bytes": 1892,
+   "sha256": "1fcdf4d90ea9dd6ecd86e8addb574ce263629966b89c1e2935a27a50702383ee"
+  },
   "nsad_q01_episodes.csv": {
    "bytes": 4513489,
    "sha256": "3e845c832c4e20da9f2a62486e1e3a2e77ce6334dcdd85c90d2f50ad780a930b"
@@ -447,12 +467,12 @@
    "sha256": "71825a214050169e0e5ab1983ff2e2050bac87b37f53bd3198dfd666453b9d45"
   },
   "nsad_scorer_episodes.csv": {
-   "bytes": 574805,
-   "sha256": "49e502f877fda983354bbc81ed0d99f11d9a85a2893f44649188e511c16d254e"
+   "bytes": 779353,
+   "sha256": "137c17bef05f59ec0720dae7e3a478edc13503b5e79b012c7bd87bbd5fd1f582"
   },
   "nsad_scorer_frames.csv": {
-   "bytes": 5715,
-   "sha256": "8d409525a215d9587404efd01824179798024cf156d49a202ad7ce9bcb48e27d"
+   "bytes": 7145,
+   "sha256": "e702c37ed5377a1a8b5302adfaf2871f06644ba9fe1575cfe711a6ede7a1ee62"
   },
   "nsad_state_summary.csv": {
    "bytes": 17626,
@@ -494,6 +514,10 @@
    "bytes": 218,
    "sha256": "c3837532f903805b673b9f5607b7800e5807fd34603f3eb80cb39ae90a7a5e04"
   },
+  "nsad_summary_M1-I_pass2_scorers.json": {
+   "bytes": 220,
+   "sha256": "dcffe454f55660b7b3b4233054cc67ff589bb72d57d097e44ecfb216b789f28c"
+  },
   "nsad_vs_gmm.csv": {
    "bytes": 16849,
    "sha256": "472ab838f9b0752aee8ba037e99c6c093e579dc025a0d04afba99c8ae8603504"
@@ -534,53 +558,65 @@
    "bytes": 34646,
    "sha256": "154e1a00c7b7fed0f9daa891937e716ecad41527b5be606e6091be5263535825"
   },
+  "run_manifest.json": {
+   "bytes": 20700,
+   "sha256": "81abe903aeaedea74b18a28254e689a32fc62ce50113beb459ba62e12fcdf1d2"
+  },
   "split_manifest.csv": {
    "bytes": 5108,
    "sha256": "24b62f97546694e46895f4d3925b6367c88a54afc4412c7e4d77b9314f3f5528"
   },
+  "state_alphabet_collapse.csv": {
+   "bytes": 5059,
+   "sha256": "8acc7ad782210707cbf7cde02766fc8c6a498552ec05a4806fed9fde60bc8224"
+  },
   "state_dwell_times.csv": {
-   "bytes": 817009,
-   "sha256": "39e2320e8f6c48f02dd8a2524a25df673d5064435f0fc4400643531b489fa89a"
+   "bytes": 1115073,
+   "sha256": "3f9518357225cc9a517c8f19250856687d9989dea521140cfdcd30009f48e1e7"
   },
   "state_event_transitions.csv": {
-   "bytes": 459314,
-   "sha256": "f7e2b192bfcd8709d9a00751450efff0089fe8b206575bf0bd9835ea5f83632e"
+   "bytes": 624974,
+   "sha256": "21d5bfd193bca8d76c0f03cb56a184d8bbda4abde2b7ad484b6566fc9ed92639"
   },
   "state_excursions_from_none.csv": {
-   "bytes": 369196,
-   "sha256": "d553345ee8be859638c6547a176126ec11f80de7ab2725548763825c4ef31d97"
+   "bytes": 511832,
+   "sha256": "50e1d3c63c0a2b489bbdb03809f8ff55a7c1a8844399f36dd634b793ac6aa5bb"
   },
   "state_net_flux.csv": {
-   "bytes": 1147470,
-   "sha256": "2b42d181b145badacf36e8c65d9040062787eb5411af5662dee62d0b1ac45114"
+   "bytes": 1690718,
+   "sha256": "3c625a558a6e8ddcc3593f37d8a76517366c50659dd9c5dbd192b33a264e4567"
   },
   "state_net_flux_controls.csv": {
-   "bytes": 4019359,
-   "sha256": "523eb07c672b76db2b272f3b4b760da561c54ab49a723f81c816c4ce3f245008"
+   "bytes": 5715870,
+   "sha256": "14fa7b35650811d04c2cf140112455e498defe914ebc6f07ce8adefd3dcb7f24"
   },
   "state_net_flux_null.csv": {
-   "bytes": 3452,
-   "sha256": "4048e0c7de54926f31268ee63fe2ef30cb6f2a68906b2f1a1f4b2fb97f3a8c9b"
+   "bytes": 4270,
+   "sha256": "54ed4d7fb8b4a6074f4b9055f6ea1591723e4217d7183a01ec87c6f75621ca87"
   },
   "state_net_flux_per_node.csv": {
-   "bytes": 6920,
-   "sha256": "bb590bd85dbd250b993b8710649b1e1ff87bb5d9c8b1d9f728a84ea20f08641b"
+   "bytes": 8554,
+   "sha256": "c66445140ed95aa865b4e2760a66d918fec55f7b8c81fde6043e05af547fb097"
   },
   "state_paths_2step.csv": {
-   "bytes": 5632,
-   "sha256": "534fe35aae99086e6b8043abc5498d1d6dfb64021e495de7e39108a6cab0f256"
+   "bytes": 7588,
+   "sha256": "f6294e42d6797cb1217572fbc20a21db062bff801eebf1189f9b64a8f945cd65"
   },
   "state_paths_3step.csv": {
-   "bytes": 7668,
-   "sha256": "80dffb814a733bbfabd3b4d66b02775bcdc88cecf157321f41ca3abbfc1237fb"
+   "bytes": 10075,
+   "sha256": "020cfc223fbaa477af3ad35b878a8608904b4b22b686b8369fc3f22a0d796113"
+  },
+  "state_recon_struct_order.csv": {
+   "bytes": 339281,
+   "sha256": "691ca95b1a987a7080faa88a1c1235ab58377f613fa42fb7482fb8ff71a8aeeb"
   },
   "state_transition_matrix.csv": {
-   "bytes": 2279667,
-   "sha256": "2ab37eddb97f5d316ef1b3ac4ff7ae06c7309b01bca77d6ed1ad257dded673ce"
+   "bytes": 3343936,
+   "sha256": "90922199978bb1cb1bfceb9a8cb405e9947ee06f2198139a1992195f896cbf0e"
   },
   "state_transition_matrix_controls.csv": {
-   "bytes": 1480106,
-   "sha256": "b5be8ddfeef67d203e0d2013481e850fd05be54d4ed9eaff0c656f32d3bd0d50"
+   "bytes": 2066027,
+   "sha256": "02a2c1439a8a94b2c6ec0967a1700d621338590304a2bf48f12aa834c19e4375"
   },
   "structural_recovery.csv": {
    "bytes": 99975,
@@ -610,7 +646,7 @@
  "code_sha256": {
   "tests/m100/phase1/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "tests/m100/phase1/cases.py": "1e581eee18a7b4e4dc94da6583155ad7464bf1c069dc4ac1bec024cc13484516",
-  "tests/m100/phase1/cofire.py": "a3a2aa4357ea022f5f59cbadbae4c7dfa0930b9eff25fa0fe53ecb09eb4a2370",
+  "tests/m100/phase1/cofire.py": "7611415dda6cc997563e4509b2fb5bb8bc8f1880a5640ae501af172f5be847e5",
   "tests/m100/phase1/conditions.py": "5421856ba5fe252c92a038c07363bf651232adc0e2ae8afe4b66be7a0b50fe7c",
   "tests/m100/phase1/data_p1.py": "db7d9717548c1d57e2003fe6f5f9e3d08f45840950978f2ffacf52e2531c948c",
   "tests/m100/phase1/evaluate.py": "ec5effd4dea0df4d06e0edb46377aedb44bb8bce8815a5b2246e14f6ec6980ca",
@@ -629,7 +665,8 @@
   "tests/m100/phase1/scorer_attr.py": "5b0d486def9b5489c0ce39539c46770d779d622c10cb79e0090dc8907198a8b2",
   "tests/m100/phase1/subsys_individual.py": "3b7b3342892b3f3bd93343ebc3645cc7051d03eafeedea0f4af92d9dc2676076",
   "tests/m100/phase1/subsystems.py": "6971bc18423544b1577cf0e8d59915c053d7897c507462416d9956d894d5c2e4",
-  "tests/m100/phase1/test_m100_phase1.py": "a3a12b85c01f5775a35f5bd1a47bde319def172c3ef91e53245e7852dc522413"
+  "tests/m100/phase1/test_m100_phase1.py": "a3a12b85c01f5775a35f5bd1a47bde319def172c3ef91e53245e7852dc522413",
+  "tests/m100/phase1/test_scorer_identities.py": "2b9b851cd7c40407f6f9d16223abd9b4af0be9274b761be5a02b0997baf5e64b"
  },
  "note": "Raw data and the feature cache are gitignored; results/m100_phase1/cache is not listed."
 }
