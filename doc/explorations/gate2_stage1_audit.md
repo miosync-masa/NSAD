@@ -21,7 +21,7 @@ a frozen number, and an import added later by gate work fails that test rather t
 quietly.
 
 **Baseline.** `nsad_baseline_m0.md` (M0, repository at `11aecd5`). **Tests.** `tests/gate2/`
-(27 passing) and `tests/core/test_gate2_candidate_identities.py` (9 passing).
+(39 passing) and `tests/core/test_gate2_candidate_identities.py` (9 passing).
 
 ---
 
@@ -38,10 +38,11 @@ quietly.
 | FFT amplitude, intra-period phase | yes | — | complementary **only with an exogenous cycle origin** |
 | pulsation energy, asymmetry | yes | 9 | **drift-blind; not length-normalised; asymmetry not invariant** |
 | lagged synchronisation profile | yes | 9 | **reports a value it never attains** on negative profiles |
-| latent projection into event space | not yet | — | queued |
-| `Lambda3ZeroShotDetector` | not yet | — | queued |
-| `Lambda3DualDetector` | not yet | — | queued |
-| `explain_anomaly` | partly (§A5, gauge) | — | queued |
+| latent projection into event space | yes | 12 | **sign-discarding**; invariant under the ±1 gauge subgroup only |
+| score standardisation (`_standardize_scores`, `_adaptive_standardize`) | yes | 12 | **the magnitude of the anomaly is removed before any threshold sees it** |
+| `explain_anomaly` | yes | 12 | **no normal reference; thresholds are window units; zero entropy reported as missing** |
+| reported reconstruction error | yes | 12 | **not the functional that was minimised** |
+| `Lambda3DualDetector` | not yet | — | queued (§6) |
 | CPU vs GPU solver agreement, float32 | **not attempted** | — | no GPU in this container; see §6 |
 
 ---
@@ -243,20 +244,114 @@ propagation candidacy**, not of causality, and nothing in this audit changes tha
 
 ---
 
-## 5. Stage 2 classification, so far
+## 5. The detector level: standardisation, explanation, projection
+
+### 5.1 The magnitude of the anomaly is removed before any threshold sees it
+
+`_standardize_scores` is `(s − median) / (1.5 · IQR)`, which is **exactly affine-invariant in the
+window**: verified to 1e-8 under `s → a·s + b` for a ∈ {1e-6, 10, 1e6} and b up to 1e9. So the
+absolute size of a deviation is discarded, and the hard-coded `> 2.0` / `> 1.0` of `explain_anomaly`
+are window units, not physical ones.
+
+In those units: 1.5 · IQR of a standard normal is **2.0235 σ**, so the "Critical" threshold is
+**4.05 σ** and the "Moderate" threshold is **2.02 σ**. On a **pure-noise** window of 200,000
+samples, 3.0e-5 of frames exceed 2.0 and **2.15 %** exceed 1.0 — so about one frame in fifty of a
+perfectly normal window receives *"Moderate anomaly detected. Monitor adjacent events for cascading
+effects."* by construction.
+
+**The decisive case.** A window whose scores all sit at 50 + noise standardises to the **identical
+array** as the noise alone — to 1e-9, at offsets of 50, 1e3 and 1e6. The ladder's verdict never
+sees the offset. **No threshold on a window-standardised score can detect a uniform deviation**;
+only a normal reference outside the window can. That is §A5's requirement, as a number.
+
+Two mechanisms by which the verdict nevertheless moves without the data moving:
+
+- **The constant set.** If IQR and standard deviation are both exactly 0 the function returns its
+  input unchanged. So a constant window at 1e6 reads "Critical" and a constant window at 1.0 reads
+  "Low" — the function is affine-invariant everywhere *except* on the constant set, where it is the
+  identity.
+- **Quantisation.** A 1e-9 ripple on an offset X is progressively destroyed as X grows:
+
+  | X | distinct values | standardised max | verdict |
+  |---|---|---|---|
+  | 0 | 500 | 1.4630 | Moderate |
+  | 1e5 | 230 | 1.4626 | Moderate |
+  | 1e6 | 48 | 1.3846 | Moderate |
+  | **1e7** | **4** | **3.2616** | **Critical** — manufactured by rounding |
+  | 1e8 | 1 | 1.0000e8 | Critical — the identity branch |
+
+  For one input family the verdict moves from noise-like to critical as a function of the offset
+  alone, and at 1e7 the mechanism is float64 quantisation of the ripple.
+
+`_adaptive_standardize` carries a third: its MAD branch and its standard-deviation branch differ by
+a factor of about **8** across an infinitesimal change in the input (maximum 8.57 when MAD is
+exactly 0, **69.1** when MAD is 1e-9). It also evaluates `log1p(|z| − 2)` on **every** element
+because `np.where` is eager, so the call emits `invalid value encountered in log1p` on any input
+with |z| < 1. The result is correct — the NaNs land in the discarded branch — but a rewrite that
+stops discarding them would leak NaN into the score.
+
+### 5.2 `explain_anomaly`
+
+Beyond §5.1's thresholds:
+
+- It calls `self.detect_anomalies(result, events)` — the **whole scoring pipeline** — to explain a
+  **single** event index. Explaining m events costs m pipelines.
+- `'jump_conditional': float(jump_entropy) if jump_entropy else None` is a **falsy-zero**: an
+  entropy of exactly 0, which is the most concentrated distribution there is and therefore the most
+  structured case, is reported as a missing value, indistinguishable from "not computed".
+- Its topological section triggers on `|ΔΛ| > 2·std(ΔΛ)` of the path's own steps — self-referential,
+  like the jump regulariser and the pulsation threshold — and reads `charge`, `stability`,
+  `classification` **per path**, which §A3.1 shows is gauge-dependent. Its energetic section reads
+  `paths[p][event_idx]**2`, also per path. Its entropic section reads per-path Shannon. **Three of
+  the five accounts are gauge-dependent**, as Addendum A stated; this audit adds that the trigger is
+  self-referential as well.
+- `recommendation` is a fixed string ladder computed inside the numeric function, which is exactly
+  the fusion §5 of the instruction asks to be separated: the mathematical diagnosis and its
+  verbalisation are one call.
+
+### 5.3 The reported reconstruction error is not the objective
+
+`compute_lambda3_reconstruction_error` divides **both** Grams by their Frobenius norms before
+differencing. Verified: scaling Λ by 10 changes the per-event error by 5.6e-17, and scaling the
+events by 10 by the same. So the error is blind to the scale of either side and cannot see a
+magnitude mismatch at all — while the objective the solver minimised is the **unnormalised** fit.
+Minimising one does not minimise the other, and the published paths have in any case been abs-MAXed
+and row-normalised (§3.6), which removes scale a second time.
+
+### 5.4 The latent-to-event projection
+
+`compute_lambda3_hybrid_tikhonov_scores` forms
+`structural_component[i] = Σ_p |Λ[p, i]| · path_anomaly[p]`.
+
+- **Sign is discarded by construction.** Flipping the sign of whole paths changes the output by
+  **exactly 0.0**. Since `diag(±1)` is orthogonal, this is a *positive* result stated precisely: the
+  score is **gauge-invariant under the ±1 subgroup**. Under a general rotation it is not — the
+  charges and stabilities are computed from the rotated rows and move with them (§A3.1 measured up
+  to 10.46), and the score then changes by more than 0.1.
+- The output is **standardised within the window**: mean 0 to 1e-12 and standard deviation exactly
+  1 by construction. So §5.1's conclusion applies here too — a window in which every event is
+  equally anomalous scores ≈ 0.
+- The `use_union=False` branch selects a "main path" by `|Σ ΔΛ|`, which **telescopes** to
+  `|Λ[p, −1] − Λ[p, 0]|`: the ranking is by net displacement between the first and last frame, and
+  is O(1) to compute. Not wrong, but it is not a topological quantity and the name suggests one.
+
+---
+
+## 6. Stage 2 classification, so far
 
 | category | assets |
 |---|---|
 | **reusable as is** | the phase-wrap arithmetic (CPU and GPU agree exactly); the jump mask's scale invariance; pulsation intensity and power as degree-1 homogeneous quantities *within one window length*; the Gram, singular values, latent distances and trajectory step norms as gauge invariants (§A3.1) |
 | **needs a mathematical correction** | the topological charge (done, as an added sibling); `calculate_sync_profile_jit`'s `max_sync` initialiser; `stability`'s units and its missing inter-segment steps; the jump-consistency term's sign |
 | **needs a numerical correction** | an analytic gradient for the CPU solver, or an optimiser that does not assume differentiability; `_smooth_sign`'s eps against the exact `|·|`; the GPU topo gradient's `+eps` denominator; the discontinuity of the jump regulariser itself |
-| **needs calibration or reference management** | pulsation power (length normalisation); the sync statistic (standardisation); `explain_anomaly` (reference-based, §A5); anything read off a column that is not identifiable (§3.3) |
+| **needs calibration or reference management** | pulsation power (length normalisation); the sync statistic (standardisation); **`explain_anomaly` and every window-standardised score — §5.1 shows a uniform deviation is provably invisible to them, so a reference outside the window is not an improvement but a prerequisite**; anything read off a column that is not identifiable (§3.3) |
 | **redundant with another observer** | `entropies[1]` and `entropies[5]` — Rényi(2) and the normalised variance are one measurement, exact to 5.0e-16; the corrected charge and the FFT amplitude spectrum, *for cyclic shift* |
-| **identifiability insufficient as a diagnostic** | every per-path functional, until gauge stability is shown (§A3.1); specifically, any quantity read off a column appearing in no off-diagonal pair (§3.3) |
+| **identifiability insufficient as a diagnostic** | every per-path functional, until gauge stability is shown (§A3.1); specifically, any quantity read off a column appearing in no off-diagonal pair (§3.3); three of `explain_anomaly`'s five accounts (§5.2) |
+| **the verbalisation must be separated from the measurement** | `explain_anomaly`'s `recommendation` ladder (§5.2) |
 
 ---
 
-## 6. Not attempted, and why
+## 7. Not attempted, and why
 
 - **CPU versus GPU solver agreement, and float32.** `lambda3_detector/gpu/` requires CuPy and a CUDA
   device; this container has neither, and the Phase 2 baseline exercised the CPU path only. The two
@@ -268,16 +363,21 @@ propagation candidacy**, not of causality, and nothing in this audit changes tha
   §3.3 (a per-column freedom fixed by the regulariser) but the *magnitude* on real data is not
   measured, because that requires running the solver over many seeds on the Rack 30 features, which
   is Stage 3 work and not an audit.
-- **`Lambda3ZeroShotDetector`, `Lambda3DualDetector`, `explain_anomaly`, the latent projection into
-  event space.** Queued; §A5's requirement that `explain_anomaly` become reference-based stands, and
-  three of its five accounts are gauge-dependent by §A3.1.
+- **`Lambda3DualDetector`.** Queued. `Lambda3ZeroShotDetector`'s standardisation, explanation and
+  projection are audited in §5; the dual detector's own two-path composition is not, and it is the
+  asset §2 of the re-integration instruction asks to keep as acute and chronic channels, so it needs
+  its own pass before that reading is fixed.
+- **The detector pipelines end to end on real features.** §5 audits the pure functions -- the
+  standardisers, the projection, the reconstruction error, the explanation's arithmetic -- because
+  those are the parts whose properties are provable. Running `analyze` and `detect_anomalies` over
+  Rack 30's features to see what the composition does on real data is Stage 4 work, not an audit.
 - **The abs-MAX composition on real near-minimiser pairs.** §A3.3's 200/200 result uses random Λ,
   which are not two near-minimisers of nearby objectives, so it pins the mechanism and not the
   magnitude. Measuring the magnitude needs real solver output: Stage 3.
 
 ---
 
-## 7. What Stage 1 has established for the architecture
+## 8. What Stage 1 has established for the architecture
 
 1. **The isolation is real and is now tested.** The frozen engine imports none of this. Gate 2 can be
    developed without touching M0.
@@ -290,6 +390,13 @@ propagation candidacy**, not of causality, and nothing in this audit changes tha
    invariant, a pulsation that cannot see drift, a synchronisation that reports zero for perfect
    anti-synchronisation, two entropy slots that are one measurement, and a phase channel that is
    empty without an exogenous origin.
-4. **"The code exists" is the weakest of the three claims.** Of ten observers audited, the
-   mathematics is implemented in all ten; **six** have a defect that disqualifies them as measuring
-   instruments until corrected; and at least **two** pairs are redundant.
+4. **"The code exists" is the weakest of the three claims.** Of fourteen observers audited, the
+   mathematics is implemented in all fourteen; **ten** have a defect that disqualifies them as
+   measuring instruments until corrected; and at least **two** pairs are redundant.
+5. **A window-relative score cannot be a Gate 2 output.** §5.1 is the sharpest result of Stage 1 for
+   the architecture: three of the stack's score paths — `_standardize_scores`,
+   `_adaptive_standardize` and the hybrid projection — are affine-invariant or standardised inside
+   their window, which makes a uniform deviation **provably** invisible, and makes a verdict movable
+   by float64 quantisation alone. Gate 2's three channels of §3 of the instruction (equipment,
+   reference, diagnostic health) cannot be built on a quantity that discards the magnitude of what
+   it measures.
