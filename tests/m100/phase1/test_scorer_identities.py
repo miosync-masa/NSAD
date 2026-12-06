@@ -118,3 +118,98 @@ def test_memory_length_is_exactly_the_predicted_last_affected_frame(X, scorer, l
     changed = [t for t in range(T, T + W + 4)
                if abs(s.score(Y, t) - s.score(X, t)) > 1e-9]
     assert max(changed) == T + last_affected, (scorer, max(changed), T + last_affected)
+
+
+# --------------------------------------------------------------------------------------------
+# Q4-A: the amplitude quadratics. Permanent tests, same status as the memory-bound identity
+# above: checks of code against derivation, producing no empirical claim.
+# --------------------------------------------------------------------------------------------
+
+def _deform(X, T, L, amp, u):
+    g = np.zeros(len(X))
+    g[T:T + L] = 1.0
+    return amp * np.outer(g, u)
+
+
+def test_both_measurands_are_exactly_quadratic_in_the_deformation_amplitude(X):
+    """D_S(t;a)^2 = A a^2 + 2B a + C and D_R(t;a)^2 = P a^2 + 2Q a + R, to machine precision.
+
+    This is what makes the amplitude axis enumerable instead of searchable (Q4-A): the firing
+    boundaries are the roots of two quadratics per frame and not the output of a sweep.
+    """
+    s = StreamingStructuralScorer(delay_window=W)
+    r = StreamingReconstructionScorer(n_components=5, delay_window=W)
+    s.calibrate(X[:800])
+    r.calibrate(X[:800])
+    rng = np.random.default_rng(20261206)
+    u = rng.normal(size=X.shape[1])
+    u /= np.linalg.norm(u)
+    T, L = 1000, 7
+    H = _deform(X, T, L, 1.0, u)
+    V, mu = r._V, r._mean
+    for t in (T + 3, T + L - 1, T + W - 1, T + W, T + W + 5):
+        d, e = np.diff(X, axis=0), np.diff(H, axis=0)
+        sl = slice(t - W, t)
+        A = float(np.einsum('ij,ij->i', e, e)[sl].sum())
+        B = float(np.einsum('ij,ij->i', d, e)[sl].sum())
+        C = float(np.einsum('ij,ij->i', d, d)[sl].sum())
+        z = X[t - W + 1:t + 1].reshape(-1) - mu
+        eta = H[t - W + 1:t + 1].reshape(-1)
+        w = z - (z @ V.T) @ V
+        g = eta - (eta @ V.T) @ V
+        P, Q, R = float(g @ g), float(w @ g), float(w @ w)
+        for a in (-11.0, -1.0, 0.0, 0.5, 23.0):
+            Y = X + a * H
+            assert np.isclose(s._step_distance(Y, t) ** 2, A * a * a + 2 * B * a + C,
+                              rtol=1e-12, atol=1e-9), (t, a, 'struct')
+            assert np.isclose(r._residual(r._delay_vec(Y, t)) ** 2, P * a * a + 2 * Q * a + R,
+                              rtol=1e-12, atol=1e-9), (t, a, 'recon')
+
+
+def test_structural_leading_coefficient_is_direction_free_and_reconstruction_is_not(X):
+    """A_t = ||u||^2 sum_s (g_s - g_{s-1})^2 for a unit direction, so it cannot depend on u.
+
+    P_t = ||(I-P) eta_t||^2 can and does. This is why direction and amplitude are separate knobs:
+    turning the direction moves the reconstruction boundary and leaves the structural one alone.
+    """
+    r = StreamingReconstructionScorer(n_components=5, delay_window=W)
+    r.calibrate(X[:800])
+    V = r._V.reshape(r._V.shape[0], W, X.shape[1])
+    S = V.sum(axis=1)
+    M = S.T @ S
+    w, U = np.linalg.eigh(M)
+    T, L, t = 1000, 20, 1015
+    A, P = [], []
+    for u in (U[:, -1], U[:, 0]):                       # most and least in-subspace energy
+        H = _deform(X, T, L, 1.0, u)
+        e = np.diff(H, axis=0)
+        A.append(float(np.einsum('ij,ij->i', e, e)[t - W:t].sum()))
+        eta = H[t - W + 1:t + 1].reshape(-1)
+        g = eta - (eta @ r._V.T) @ r._V
+        P.append(float(g @ g))
+    assert np.isclose(A[0], A[1], rtol=0, atol=1e-12), A    # identical
+    assert P[1] > 2.0 * P[0]                                # and the other one is not
+
+
+def test_the_structural_lower_branch_is_empty_exactly_when_m_over_s_is_below_the_threshold(X):
+    """`m - s*thr < 0`  <=>  `m/s < thr`  =>  no amplitude, shape or direction can fire below
+    the calibration mean.
+
+    §A3.1 observed that all 88 structural tails lay above the calibration mean. For a calibration
+    with `m/s < thr` that is not an observation but a consequence: the lower firing branch
+    `D_S <= m - s*thr` asks for a negative distance, and `D_S >= 0`.
+    """
+    s = StreamingStructuralScorer(delay_window=W)
+    s.calibrate(X[:800])
+    m, sd, thr = float(s._cal_mean), float(s._cal_std), float(s.threshold)
+    assert (m - sd * thr < 0.0) == (m / sd < thr)
+    if m - sd * thr >= 0.0:
+        pytest.skip('this calibration can reach the lower branch; the implication is vacuous here')
+    rng = np.random.default_rng(7)
+    u = rng.normal(size=X.shape[1])
+    u /= np.linalg.norm(u)
+    for a in (-512.0, -37.0, -1.0, 0.25, 9.0, 512.0):
+        Y = X + _deform(X, 1000, 11, a, u)
+        for t in range(1000, 1000 + 2 * W):
+            if s.score(Y, t) >= thr:
+                assert s._step_distance(Y, t) > m, (a, t)   # firing implies above the mean

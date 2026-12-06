@@ -72,3 +72,36 @@ def test_obs_grid_and_coverage_invariants():
     assert (L['job_elapsed_at_window_end_s'] > 0).all()
     k = L['job_end_if_known_at_window_end'].notna()
     assert (L.loc[k, 'job_end_if_known_at_window_end'] <= L.loc[k, 'window_start'] + pd.Timedelta('15min')).all()
+
+
+def test_retention_r_is_reciprocal_and_the_reversal_window_is_what_it_claims():
+    """Pure logic, no data: the two facts the D12 diagnostic rests on.
+
+    `r = (occ_a/tot_a) / (occ_b/tot_b)` is reciprocal under swapping the pair, so tabulating only
+    `a < b` loses nothing; and the published direction can be reversed only when the count
+    asymmetry lies between equality and `r`, i.e. when `(C_ab - C_ba)(r*C_ab - C_ba) < 0`.
+    """
+    for ra, rb in ((1.0, 1.0), (1.0, 0.94), (0.9417, 0.9982)):
+        r = (1 / ra) / (1 / rb)
+        assert np.isclose(r * ((1 / rb) / (1 / ra)), 1.0)
+        for c_ab, c_ba in ((100, 100), (100, 99), (100, 80), (80, 100), (0, 5)):
+            flips = (c_ab - c_ba) * (r * c_ab - c_ba) < 0
+            if flips:
+                # a flip requires c_ba strictly between c_ab and r*c_ab
+                lo, hi = sorted((c_ab, r * c_ab))
+                assert lo < c_ba < hi, (ra, rb, c_ab, c_ba)
+        # with r == 1 nothing can flip
+        if np.isclose(r, 1.0):
+            assert not any((a - b) * (r * a - b) < 0 for a, b in ((100, 99), (3, 7), (0, 5)))
+
+
+@pytest.mark.skipif(not (RES / 'rack30_state_retention.csv').exists(), reason='outputs not generated')
+def test_rack30_retention_is_a_share_on_the_scorable_population():
+    R = pd.read_csv(RES / 'rack30_state_retention.csv')
+    assert R['node_id'].nunique() == 18
+    assert 'monitoring_unavailable' not in set(R['primary_state'])   # it is a hole, not a state
+    assert (R['tot'] <= R['occ']).all()
+    assert R['retention'].between(0, 1).all()
+    P = pd.read_csv(RES / 'rack30_flux_bias_pairs.csv')
+    assert (P['r'] > 0).all()
+    assert P['state_a'].lt(P['state_b']).all()                      # one row per unordered pair

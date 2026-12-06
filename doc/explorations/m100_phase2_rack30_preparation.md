@@ -7,7 +7,9 @@
 - No detection metric was computed.
 - Nothing was ranked by detection performance. Candidate periods (§5) are chosen by declared physical or metadata criteria only.
 - Nothing was downloaded. Only local files from Phase 0 / 0B were used.
-- Nothing was committed or pushed.
+- §6 is a go/no-go check on an estimator (D12 of the Rack 0 plan), not an analysis of Rack 30's
+  transitions, and it selects nothing.
+- **No Rack 0 Phase 1 result was used to select or re-rank anything here.**
 
 **What did not change:**
 - Rack 0 Phase 1 files (`tests/m100/phase1`, `results/m100_phase1`, `doc/explorations/experiment_plan_m100_phase1.md`);
@@ -18,8 +20,8 @@
 
 | kind | path |
 |---|---|
-| code | `tests/m100/phase2_prep/`: `common.py`, `build_observations.py`, `states.py`, `cohorts.py`, `candidates.py`, `test_phase2_prep.py` (7 tests pass) |
-| run order | `PYTHONPATH=. python -m tests.m100.phase2_prep.{build_observations,states,cohorts,candidates}` (about 1.5 min in total) |
+| code | `tests/m100/phase2_prep/`: `common.py`, `build_observations.py`, `states.py`, `cohorts.py`, `candidates.py`, `retention_diag.py`, `test_phase2_prep.py` (9 tests pass) |
+| run order | `PYTHONPATH=. python -m tests.m100.phase2_prep.{build_observations,states,cohorts,candidates,retention_diag}` (about 2 min in total) |
 | results (small, committable, ≈ 0.8 MB) | `results/m100_phase2_prep/*.csv`, `*.json` |
 | large derived tables | `results/m100_phase2_prep/cache/`, gitignored (`.gitignore` entry added), ≈ 150 MB |
 | raw data | `M100/`, gitignored, unchanged |
@@ -448,7 +450,88 @@ Per-metric needs, by category:
    - otherwise apply a per-node constant offset estimated on this pilot week, and re-check it on a second, disjoint week.
    - No anomaly label or detector output is involved.
 
-## 6. What remains unverified
+## 6. The successor-retention diagnostic D12 requires before any transition structure is read
+
+Added after Rack 0 Phase 1 found the estimator defect recorded as **D12** of the Phase 1 plan. The
+net transition flux published in §13.6/§13.7 of the Rack 0 results is
+\(J_{ab} = \pi_a T_{ab} - \pi_b T_{ba}\) with \(\pi\) formed over every present frame while
+\(T = C/C.\mathrm{sum}(1)\) is conditioned on having a valid successor at the lag. Those are two
+different populations wherever frames are missing, and with
+
+$$r = \frac{occ_a/tot_a}{occ_b/tot_b}$$
+
+(\(occ\) = frames of the state, \(tot\) = those with a valid successor) the published direction is
+reversed exactly when \((C_{ab}-C_{ba})(r\,C_{ab}-C_{ba}) < 0$. D12 required that **Rack 30 be
+checked against this diagnostic before its transition structure is read**, and that a large
+state-dependent bias be answered with a censoring model rather than with either estimator form.
+
+`tests/m100/phase2_prep/retention_diag.py` answers it from the tables this phase already has. It
+fits nothing, selects nothing and reads no Rack 0 Phase 1 result, so no Phase 1 finding can
+influence what Rack 30 looks at. A frame is **scorable** if it is on its node's 15-min grid,
+present in `rack30_states.parquet`, and not `monitoring_unavailable` — that state has no thermal or
+power features at all, so no pass could score it and no transition out of it could be counted.
+`job_info_unavailable` *is* scorable: the job table is silent, the monitoring is not.
+Of 1,612,980 window-rows, **1,341,476 (83.17 %) are scorable** over all 18 nodes.
+
+**Per-state successor retention, pooled over the 18 nodes.**
+
+| state | 15 min | 30 min | 1 h | 3 h | 6 h | 12 h |
+|---|---|---|---|---|---|---|
+| `job_info_unavailable` | 0.9982 | 0.9976 | 0.9968 | 0.9945 | 0.9915 | 0.9861 |
+| `job_start` | 0.9965 | 0.9953 | 0.9964 | 0.9897 | 0.9862 | 0.9780 |
+| `post_job_thermal_recovery` | 0.9959 | 0.9936 | 0.9908 | 0.9888 | 0.9817 | 0.9631 |
+| `sustained_workload` | 0.9945 | 0.9937 | 0.9926 | 0.9908 | 0.9878 | 0.9807 |
+| `job_completion` | 0.9928 | 0.9935 | 0.9890 | 0.9876 | 0.9834 | 0.9629 |
+| `idle` | 0.9924 | 0.9914 | 0.9885 | 0.9799 | 0.9668 | 0.9601 |
+| `unattributed_load_no_pm100_job` | 0.9908 | 0.9889 | 0.9875 | 0.9805 | 0.9716 | 0.9577 |
+| **`power_off`** | **0.9774** | **0.9562** | **0.9417** | **0.9310** | 0.9516 | 0.9502 |
+
+Across nodes at 15 min the spread is narrow for every state (`job_info_unavailable` 0.9981–0.9995,
+`sustained_workload` 0.9932–0.9963, `idle` 0.9863–0.9960) and widest for `power_off`
+(0.9640–0.9903). `power_off` being the worst retention is the one result here that needs no
+explanation: a node that is powered off stops reporting, so its successor frame is the one most
+likely to be a hole.
+
+**The implied bias.** Pooled over nodes, the factor \(r\) between any two states stays inside
+
+| lag | 15 min | 30 min | 1 h | 3 h | 6 h | 12 h |
+|---|---|---|---|---|---|---|
+| \(r\) range | 0.979–1.018 | 0.959–1.039 | 0.945–1.054 | 0.936–1.064 | 0.960–1.038 | 0.964–1.032 |
+
+so **the largest distortion anywhere is 6.4 %**, at the 3 h lag, and the worst pair at almost every
+lag is `job_info_unavailable` against `power_off` — the most-retained state against the least. Since
+a reversal requires \(C_{ba}\) to lie strictly between \(C_{ab}\) and \(r\,C_{ab}\), only pairs
+**within about 6 % of equality** can have their direction decided by the choice of estimator. That
+is the same situation Rack 0 was in, and the conclusion is the same:
+
+> **Rack 30's missingness is only weakly state-dependent. A censoring model is not required.** The
+> exit-eligible form \(\pi_a = tot_a/\Sigma tot\), under which the flux reduces identically to
+> \((C - C^{\!\top})/C.\mathrm{sum}()\), is the form to use, and any state pair whose counts are
+> within ~6 % of equality is to be reported as estimator-dependent rather than given a direction.
+
+**Three limits on that answer, all of which matter.**
+
+1. **These are operating states, not scorer firing patterns.** The diagnostic transfers because the
+   estimator's bias depends only on which frames have a successor, which is a property of the grid.
+   But the actual NSAD state retention could differ from this if firing were to correlate with
+   monitoring gaps, and **this diagnostic must be re-run on the real scorer states once they
+   exist**. What it establishes now is that the *grid* carries no large state-dependent hole
+   structure — which is the part that could have ruled the transition analysis out in advance.
+2. **It is not a claim that missingness is state-independent in general**, only that it is weakly
+   so *in this record*. The 16.83 % of rows that are `monitoring_unavailable` are not random: §1
+   leaves unexplained why node 615 is absent for 379 days and why 8 nodes are absent for 90 days
+   from 2021-07-28. A hole structure that correlates with something physical would still satisfy
+   this diagnostic as long as it does not concentrate in one state.
+3. **It selects nothing.** No candidate period, node or cohort is chosen or re-ranked by it, and no
+   Phase 1 result entered it. It is a go/no-go check on an estimator, run before the analysis it
+   guards, and the answer is go.
+
+**Outputs.** `rack30_state_retention.csv` (864 rows: 18 nodes × 8 states × 6 lags),
+`rack30_state_retention_pooled.csv` (48), `rack30_flux_bias_pairs.csv` (168 ordered-pair rows).
+Two tests added (`test_phase2_prep.py`, now 9): the reciprocal-\(r\) and reversal-window algebra as
+pure logic, and the shape invariants of the output.
+
+## 7. What remains unverified
 
 - **PM100 power definition.** PSU-input sum, ~20 s, summed over nodes: inferred in Phase 0B.
   - Full-job per-node averages here are the job mean / `num_nodes_alloc`. They are exact only for single-node jobs (`job_power_exact_per_node`).
