@@ -213,3 +213,78 @@ def test_the_structural_lower_branch_is_empty_exactly_when_m_over_s_is_below_the
         for t in range(1000, 1000 + 2 * W):
             if s.score(Y, t) >= thr:
                 assert s._step_distance(Y, t) > m, (a, t)   # firing implies above the mean
+
+
+def test_amplitude_symmetrization_splits_the_quadratic_into_a_direction_free_and_a_direction_part(X):
+    """[D_S(a)^2 + D_S(-a)^2]/2 = A a^2 + C   and   D_S(a)^2 - D_S(-a)^2 = 4 a B(u).
+
+    The symmetrized part carries only A and C and cannot see the direction; the antisymmetrized
+    part is exactly 4aB(u) and is *all* of the direction dependence and all of the dependence on
+    the sign of the amplitude (§A4.4). Preserved as an identity so the response-characteristic
+    study does not have to rediscover it.
+    """
+    s = StreamingStructuralScorer(delay_window=W)
+    s.calibrate(X[:800])
+    rng = np.random.default_rng(20261206)
+    T, L = 1000, 9
+    for _ in range(3):
+        u = rng.normal(size=X.shape[1])
+        u /= np.linalg.norm(u)
+        H = _deform(X, T, L, 1.0, u)
+        d, e = np.diff(X, axis=0), np.diff(H, axis=0)
+        for t in (T + 2, T + W - 1, T + W, T + W + 4):
+            sl = slice(t - W, t)
+            A = float(np.einsum('ij,ij->i', e, e)[sl].sum())
+            B = float(np.einsum('ij,ij->i', d, e)[sl].sum())
+            C = float(np.einsum('ij,ij->i', d, d)[sl].sum())
+            for a in (0.7, 4.0, 37.0):
+                dp = s._step_distance(X + a * H, t) ** 2
+                dm = s._step_distance(X - a * H, t) ** 2
+                assert np.isclose(0.5 * (dp + dm), A * a * a + C, rtol=1e-12, atol=1e-8)
+                assert np.isclose(dp - dm, 4 * a * B, rtol=1e-9, atol=1e-8)
+
+
+def test_the_structural_firing_boundary_is_not_direction_free_even_though_its_leading_term_is(X):
+    """A_t cannot depend on u, but the critical amplitudes do, through B_t(u) (§A4.4).
+
+    This is the test that would have caught the claim §A4.3 first made and §A4.4 corrects.
+    """
+    s = StreamingStructuralScorer(delay_window=W)
+    r = StreamingReconstructionScorer(n_components=5, delay_window=W)
+    s.calibrate(X[:800])
+    r.calibrate(X[:800])
+    U = float(s._cal_mean) + float(s._cal_std) * float(s.threshold)
+    V = r._V.reshape(r._V.shape[0], W, X.shape[1])
+    Sm = V.sum(axis=1)
+    w, Uv = np.linalg.eigh(Sm.T @ Sm)
+    T, L, t = 1000, W, 1015
+    got = []
+    for u in (Uv[:, -1], Uv[:, 0]):
+        H = _deform(X, T, L, 1.0, u)
+        d, e = np.diff(X, axis=0), np.diff(H, axis=0)
+        sl = slice(t - W, t)
+        A = float(np.einsum('ij,ij->i', e, e)[sl].sum())
+        B = float(np.einsum('ij,ij->i', d, e)[sl].sum())
+        C = float(np.einsum('ij,ij->i', d, d)[sl].sum())
+        disc = B * B - A * (C - U * U)
+        assert disc > 0 and A > 0
+        got.append((A, B, (-B + np.sqrt(disc)) / A))
+    assert np.isclose(got[0][0], got[1][0], rtol=0, atol=1e-12)        # A is direction-free
+    assert not np.isclose(got[0][1], got[1][1], rtol=0, atol=1e-6)     # B is not
+    assert not np.isclose(got[0][2], got[1][2], rtol=0, atol=1e-6)     # nor is the boundary
+
+
+def test_kappa_decides_which_structural_branches_exist(X):
+    """kappa = m / (s * thr_S).  kappa < 1 <=> the lower branch is empty; kappa == 1 <=> D_S == 0.
+
+    One dimensionless calibration number, to be recorded per calibration (§A4.4 item 2).
+    """
+    s = StreamingStructuralScorer(delay_window=W)
+    s.calibrate(X[:800])
+    m, sd, thr = float(s._cal_mean), float(s._cal_std), float(s.threshold)
+    kappa = m / (sd * thr)
+    L_ = m - sd * thr
+    assert (kappa < 1.0) == (L_ < 0.0)
+    assert (kappa > 1.0) == (L_ > 0.0)
+    assert np.isclose(L_, sd * thr * (kappa - 1.0), rtol=1e-12, atol=1e-9)
+    assert kappa > 0.0

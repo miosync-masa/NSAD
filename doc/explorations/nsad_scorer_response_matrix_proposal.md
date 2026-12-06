@@ -735,7 +735,8 @@ switching-threshold response are two separate measurements rather than one unres
 
 **Q4. What produces a short co-firing run?** *(Q4-A and Q4-B answered analytically in §A4.3:
 constructible in all five durations, but only on amplitude intervals of order \(10^{-4}\) relative,
-none of which survives a \(\pm 10\,\%\) perturbation. Q4-C not started.)* This is the sharpest single question §A3.2 leaves. The
+none of which survives a \(\pm 10\,\%\) perturbation; four results preserved in §A4.4. **Q4-C
+remains an open research question and is not executed**, and the bench is not widened further.)* This is the sharpest single question §A3.2 leaves. The
 bench's 5th percentile co-firing run is 17 frames; the field's median is 6 and 47 % of its runs are
 shorter than anything the bench produced. Until some input produces a run of 1–5 frames, half the
 field distribution has no bench counterpart and no comparison over it is possible. Candidate
@@ -868,15 +869,24 @@ branch is reachable.
 physical an input as \(+a\,h\), so a negative critical amplitude is a boundary and not an artefact.
 Of the widest short-run intervals found below, half are at \(a \approx -340\).
 
-**Direction and amplitude separate, and asymmetrically.** For a unit \(u\) and scalar shape \(g\),
-\(e_s = (g_s-g_{s-1})u\), so \(A_t = \lVert u\rVert^2\sum_s (g_s-g_{s-1})^2\) **cannot depend on the
-direction**; measured, \(\lvert A^{\mathrm{in}}_t - A^{\mathrm{out}}_t\rvert \le 4\times10^{-16}\).
-\(P_t\) does: for a rectangle of \(L = W\) the out-of-subspace direction gives \(P_t = 20.0\)
-against \(2.58\) in-subspace, a factor of **7.8**. The cross term \(B_t\) does depend on \(u\)
-(it pairs the deformation against the undeformed series) but the *leading* coefficient does not. So
-turning the direction moves the reconstruction boundary and leaves the structural one where it was
-— which is exactly why putting reconstruction near its threshold is a two-knob problem, and the
-reason §A4.1's Q4 listed direction and amplitude as separate candidates.
+**Direction and amplitude separate, and asymmetrically — but less cleanly than the leading
+coefficients suggest.** For a unit \(u\) and scalar shape \(g\), \(e_s = (g_s-g_{s-1})u\), so
+\(A_t = \lVert u\rVert^2\sum_s (g_s-g_{s-1})^2\) **cannot depend on the direction**; measured,
+\(\lvert A^{\mathrm{in}}_t - A^{\mathrm{out}}_t\rvert \le 4\times10^{-16}\). \(P_t\) does: for a
+rectangle of \(L = W\) the out-of-subspace direction gives \(P_t = 20.0\) against \(2.58\)
+in-subspace, a factor of **7.8**. So putting reconstruction near its threshold is a two-knob
+problem, which is why §A4.1's Q4 listed direction and amplitude as separate candidates.
+
+> **Correction.** An earlier draft of this paragraph concluded from \(A_t\) that "turning the
+> direction moves the reconstruction boundary and leaves the structural one where it was". That is
+> **wrong**, and §A4.4 states the correct version: the cross term \(B_t(u) = \sum_s\langle d_s,
+> e_s\rangle\) pairs the deformation against the undeformed series and *is* direction-dependent,
+> and the critical amplitudes are \((-B_t \pm \sqrt{B_t^2 - A_t(C_t-U^2)})/A_t\), so they move with
+> the direction too. Measured on this series the smallest positive upper-branch critical amplitude
+> shifts by 0.33 % (rectangle, \(L=W\)) and 0.41 % (`reversed`, \(L=60\)) between the two extreme
+> directions, and the largest root displacement is **4.14 amplitude units** — one to two orders of
+> magnitude more than the widths of the Q4-B short-run intervals below. Direction-independence holds
+> for the leading coefficient, not for the boundary.
 
 **The partition.** The union of all critical amplitudes over the horizon cuts the \(a\)-axis into
 open intervals on which every frame's reconstruction and structural bit is constant, hence on which
@@ -939,6 +949,109 @@ neither interpretable.
 `firing_boundary_duration_census.csv` (74), `firing_boundary_verification.csv` (992),
 `firing_boundary_constants.csv` (2). Three permanent tests added.
 
+### A4.4 Four results preserved from Q4, for the response-characteristic study
+
+Q4-A and Q4-B are **closed** at §A4.3 and the bench is not widened further; Q4-C stays an open
+research question, unexecuted. What follows is kept because it is cheap to state and expensive to
+rediscover, and because two items correct statements made above. **No additional experiment is
+required for any of it**; everything here is either an identity or a figure already measured.
+
+#### 1. The amplitude symmetrization identities, and why the firing boundary is *not* direction-free
+
+The quadratic splits into a part that cannot see the direction and a part that is nothing but the
+direction. For the structural measurand, at fixed \(t\) and fixed unit direction \(u\):
+
+$$\frac{D_S(t;a,u)^2 + D_S(t;-a,u)^2}{2} = A_t\,a^2 + C_t,
+\qquad
+D_S(t;a,u)^2 - D_S(t;-a,u)^2 = 4\,a\,B_t(u)$$
+
+The **symmetrized** part carries \(A_t\) and \(C_t\) and is direction-free: \(A_t\) because
+\(e_s = (g_s-g_{s-1})u\) makes it \(\sum_s (g_s-g_{s-1})^2\) for any unit \(u\), and \(C_t\) because
+it is the undeformed value. The **antisymmetrized** part is exactly \(4aB_t(u)\) and is *all* of the
+direction dependence, and all of the dependence on the sign of the amplitude. Checked against the
+implementation over three shapes, both directions, three amplitudes and every seventh frame of the
+horizon: maximum relative error \(4.9\times10^{-16}\) for the symmetric identity and
+\(1.4\times10^{-11}\) for the antisymmetric one (the latter larger only because \(4aB_t\) passes
+through zero, so a relative error is the wrong denominator there).
+
+**The consequence, which corrects §A4.3.** \(A_t\) being direction-free does **not** make the
+structural firing boundary direction-free, because the critical amplitudes are
+
+$$a_{\pm} = \frac{-B_t(u) \pm \sqrt{B_t(u)^2 - A_t\,(C_t - U^2)}}{A_t}$$
+
+and \(B_t(u)\) sits in both terms. Measured between the two extreme directions on this series: the
+smallest positive upper-branch critical amplitude shifts by **0.33 %** for a rectangle of \(L=W\)
+and **0.41 %** for `reversed`, \(L=60\), and the largest displacement of a matched root is **4.14
+amplitude units**. Set against §A4.3's short-run intervals — a median width of 0.01–0.02 and a
+maximum of 0.269 for a genuinely short whole response — **the direction shift is one to two orders
+of magnitude larger than the intervals themselves**, so the knife-edge amplitudes that produce a
+short co-firing run are not merely narrow: they are not in the same place for two different
+directions. Any future response-characteristic table must therefore index the structural boundary by
+\((shape, L/W, \text{direction})\) and not by \((shape, L/W)\) alone.
+
+#### 2. \(\kappa\): one dimensionless number decides which structural branches exist
+
+$$\boxed{\;\kappa \;=\; \frac{m}{s\,\mathrm{thr}_S}\;}$$
+
+* \(\kappa < 1 \iff L = m - s\,\mathrm{thr}_S < 0\): **the lower branch is empty**, at every
+  amplitude, shape and direction. Structural can then fire only above its calibration mean, and the
+  over- / under-displacement question has one answer by construction.
+* \(\kappa = 1\): \(L = 0\), so the lower branch is the single boundary condition \(D_S = 0\) — a
+  **perfectly frozen trajectory** over the whole window, and nothing else.
+* \(\kappa > 1\): the lower branch is a genuine interval \(0 \le D_S \le m - s\,\mathrm{thr}_S\), and
+  an abnormally *quiet* window fires.
+
+On this reference series \(\kappa = \mathbf{0.4807}\), which is why §A4.3 finds the lower branch
+empty and why §A3.1's "all 88 structural tails lay above the calibration mean" was never an
+empirical regularity. \(\kappa\) is a property of the **calibration**, not of the scorer and not of
+the object: it is the ratio of the normal step distance to the width the threshold allows, so a
+quieter calibration window or a lower percentile raises it. It is therefore to be **recorded
+per calibration** — per condition, per regime, per node, and per derived series in the hardware work
+(§A5.1, item 3) — and reported beside any statement about the sign of a structural excursion.
+\(\kappa\) is also the single number that makes the field question decidable: §A3.2 could not settle
+the field's over- against under-displacement split because \(m\) and \(s\) are not cached, and
+caching \(\kappa\) alone would settle **which branches exist**, though not which one a given frame
+is on.
+
+#### 3. The two hardware sampling series, stated so they cannot be confused
+
+From one high-rate recording of one physical event, with \(L_{\mathrm{phys}}\) the event duration
+and \(\Delta t\) the derived sampling interval:
+
+| | \(W\) | \(\Delta t\) | physical window \(W\Delta t\) | \(L/W\) | what it varies |
+|---|---|---|---|---|---|
+| **A** | fixed | varied | **varies** | **varies** \(= L_{\mathrm{phys}}/(W\Delta t)\) | the time ratio of the phenomenon to the memory |
+| **B** | varied | varied | **fixed** | **fixed** \(= L_{\mathrm{phys}}/W_{\mathrm{phys}}\) | the discretization resolution, at a fixed time ratio |
+
+In B, \(L = L_{\mathrm{phys}}/\Delta t\) and \(W = W_{\mathrm{phys}}/\Delta t\) scale together, so
+\(L/W\) is fixed **up to the rounding of \(L\) to an integer number of samples** — the only residual
+is that discretization error, which should be reported per derived series rather than ignored. B is
+thus the control for A: a response difference in A at matched \(L/W\) cannot be attributed to the
+time ratio, and a response difference in B cannot be attributed to it at all, since the ratio did
+not move. The three controls of §A5.1 — the decimation rule, a separate calibration per series, and
+\(\kappa\) per series — apply to both and must be identical across them.
+
+#### 4. A design principle for event and excursion management
+
+§A4.3 found two mechanically different objects that both present as a short co-firing run, and the
+field's own convention (a maximal interval with both bits up) cannot tell them apart:
+
+* an **independent short response** — one co-firing episode, ≤ 5 frames in total;
+* a **fragment of a long response** — a short first episode followed by a long one (`3|56`),
+  produced by the structural bit dropping out and re-firing, with `struct_refires ≥ 1` and a state
+  path that leaves and re-enters the composite state.
+
+In §A4.3 these differ by two orders of magnitude in how wide an amplitude interval produces them
+(maximum 0.269 against 17.43), so they are not a distinction of degree. **Any event or excursion
+management built on these scorers must separate them**, and the separation is cheap: record, per
+composite run, the number of co-firing episodes in the enclosing response, the total co-firing
+frames, and each scorer's re-firing count — all of which `dt_rec_field.py` and `pulse_test.py`
+already emit. Counting maximal intervals alone will merge a genuinely brief excursion with a
+fragment of a long one and will report the second as a population of the first. This is a statement
+about **how to count**, not about which of the two the field contains; §A3.2's re-firing counts
+(42–292 reconstruction and 64–300 structural per condition) say only that the question is not
+hypothetical.
+
 ## A5. Mechanical systems — recovery dynamics monitoring
 
 A machine returning to its commanded position, speed or pressure is not the same event as its
@@ -991,13 +1104,19 @@ readings answer different questions. From one high-rate recording, derive:
 
 * **Series A — hold \(W\) fixed, change the sampling interval \(\Delta t\).** The physical window
   \(W\Delta t\) then moves with the rate, so this varies \(L/W\) *and* the physical memory length
-  together. It is the series that reproduces what M100 and the bench did, where \(W = 20\) was
-  frozen and \(\Delta t\) was whatever the archive gave.
+  together: it is the experiment that **changes the time ratio of the phenomenon to the memory**. It
+  is also the series that reproduces what M100 and the bench did, where \(W = 20\) was frozen and
+  \(\Delta t\) was whatever the archive gave.
 * **Series B — hold the physical window \(W\Delta t\) fixed, change \(W\) and \(\Delta t\)
   together.** The instrument then looks at the same stretch of physical time at different
-  resolutions, and \(L/W\) moves while the physical memory does not. This is the series that
-  separates "the window is 5 hours long" from "the window is 20 samples long", which no M100
-  measurement can separate because both were fixed at once.
+  resolutions. **\(L/W\) is then fixed too**, not varied: with one physical event,
+  \(L = L_{\mathrm{phys}}/\Delta t\) and \(W = W_{\mathrm{phys}}/\Delta t\), so
+  \(L/W = L_{\mathrm{phys}}/W_{\mathrm{phys}}\) up to the rounding of \(L\) to an integer number
+  of samples. B therefore varies **the discretization resolution alone**, at a fixed ratio of event
+  duration to memory length. (An earlier draft of this bullet said \(L/W\) moves in B. It does
+  not; that is what makes B the control for A.) This is the series that separates "the window is
+  5 hours long" from "the window is 20 samples long", which no M100 measurement can separate
+  because both were fixed at once.
 
 A result that holds in A but not in B, or the reverse, is informative; a result pooled over both is
 not. Three things have to be controlled across every derived series, and each can forge the effect
