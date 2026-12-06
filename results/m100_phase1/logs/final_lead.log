@@ -1,0 +1,453 @@
+=== matching ===
+                                     anchors  matched  match_rate  gap_h_median
+condition unknown_channel variant                                              
+M1-A      T1              nearest        944      920       0.975          0.75
+                          separated      944      854       0.905         48.00
+          native_T0       nearest        785      770       0.981          1.25
+                          separated      785      699       0.890         48.00
+M1-B      T1              nearest       1103     1086       0.985          2.00
+                          separated     1103      988       0.896         48.00
+          native_T0       nearest        972      946       0.973          2.50
+                          separated      972      860       0.885         48.00
+M1-C1     T1              nearest        997      975       0.978          1.25
+                          separated      997      852       0.855         48.25
+          native_T0       nearest        929      893       0.961          1.50
+                          separated      929      787       0.847         48.00
+M1-C2     T1              nearest       1112     1087       0.978          1.75
+                          separated     1112     1007       0.906         48.00
+          native_T0       nearest        850      732       0.861          2.25
+                          separated      850      660       0.776         48.00
+M1-I      T1              nearest       1455     1390       0.955          2.25
+                          separated     1455     1297       0.891         48.00
+          native_T0       nearest       1247     1106       0.887          4.75
+                          separated     1247     1033       0.828         48.50
+
+=== horizon curve: case vs matched control, censored excluded ===
+
+=== horizon curve split by subsystem amplitude (separated variant) ===
+Replaces the row-counted lead-time medians of the first pass, which are withdrawn.
+
+[T1]
+horizon_h                          1      3      6      12     24     48
+condition amp                                                           
+M1-A      no subsystem>3sigma   2.294  1.839  0.759  1.201  1.110  0.942
+          subsystem>3sigma      2.403  2.485  1.805  1.415  1.068  0.918
+M1-B      no subsystem>3sigma   9.884  2.438  0.994  1.290  1.243  0.956
+          subsystem>3sigma     10.599  4.838  4.126  2.809  1.634  1.025
+M1-C1     no subsystem>3sigma   0.722  0.907  0.628  0.920  0.896  0.912
+          subsystem>3sigma      2.945  2.863  2.780  2.439  1.352  1.059
+M1-C2     no subsystem>3sigma   2.726  1.554  0.673  1.024  0.980  0.847
+          subsystem>3sigma      7.104  5.417  3.347  2.034  1.502  1.141
+M1-I      no subsystem>3sigma   1.652  1.580  1.124  1.277  1.209  0.964
+          subsystem>3sigma      3.340  3.082  1.960  1.665  1.253  1.097
+episodes per split:
+                               episodes  case_rate  ctrl_rate
+condition amp                                                
+M1-A      no subsystem>3sigma       497     0.1397     0.1258
+          subsystem>3sigma          447     0.2081     0.1949
+M1-B      no subsystem>3sigma       631     0.2109     0.1696
+          subsystem>3sigma          472     0.3047     0.1864
+M1-C1     no subsystem>3sigma       424     0.1787     0.1995
+          subsystem>3sigma          573     0.3225     0.2385
+M1-C2     no subsystem>3sigma       492     0.1619     0.1652
+          subsystem>3sigma          620     0.2943     0.1960
+M1-I      no subsystem>3sigma       946     0.2545     0.2106
+          subsystem>3sigma          509     0.3604     0.2877
+
+[native_T0]
+horizon_h                         1      3      6      12     24     48
+condition amp                                                          
+M1-A      no subsystem>3sigma  1.429  1.624  1.405  1.381  1.225  1.001
+          subsystem>3sigma     1.605  1.577  1.547  1.368  1.152  0.939
+M1-B      no subsystem>3sigma  2.005  1.865  1.399  1.338  1.159  1.019
+          subsystem>3sigma     1.239  1.458  1.497  1.325  1.204  0.976
+M1-C1     no subsystem>3sigma  0.772  1.129  1.075  1.269  1.102  0.945
+          subsystem>3sigma     2.965  2.978  2.429  2.189  1.336  1.000
+M1-C2     no subsystem>3sigma  2.257  2.104  1.839  1.740  1.398  1.057
+          subsystem>3sigma     2.322  2.033  2.049  1.705  1.283  0.949
+M1-I      no subsystem>3sigma  1.323  1.188  1.129  1.121  1.136  0.987
+          subsystem>3sigma     1.628  1.615  1.436  1.454  1.267  1.221
+episodes per split:
+                               episodes  case_rate  ctrl_rate
+condition amp                                                
+M1-A      no subsystem>3sigma       520     0.4855     0.3964
+          subsystem>3sigma          265     0.4697     0.4077
+M1-B      no subsystem>3sigma       667     0.5430     0.4685
+          subsystem>3sigma          305     0.6225     0.5171
+M1-C1     no subsystem>3sigma       436     0.3271     0.2969
+          subsystem>3sigma          493     0.5041     0.3773
+M1-C2     no subsystem>3sigma       604     0.6186     0.4424
+          subsystem>3sigma          246     0.5861     0.4567
+M1-I      no subsystem>3sigma      1048     0.7512     0.6613
+          subsystem>3sigma          199     0.7588     0.5988
+
+=== horizon curve split by the carrying scorer (separated variant) ===
+
+[T1 / temporal] enrichment (blank = no control event, ratio undefined)
+horizon_h                           1       3      6      12     24     48
+condition scorer_class                                                    
+M1-A      dynamic_window         2.470   2.484  1.414  1.348  1.089  0.938
+          static_instantaneous   1.905   0.952  0.952  0.952  0.952  0.476
+M1-B      dynamic_window        10.164   3.740  2.054  1.856  1.427  0.998
+          static_instantaneous     NaN     NaN  4.531  6.344  1.208  0.725
+M1-C1     dynamic_window         2.584   2.277  1.933  1.777  1.288  1.063
+          static_instantaneous     NaN     NaN    NaN  0.741  0.347  0.304
+M1-C2     dynamic_window         5.026   3.674  1.855  1.431  1.133  0.931
+          static_instantaneous  25.113  10.000  5.286  4.531  3.662  2.124
+M1-I      dynamic_window         1.927   1.815  1.356  1.351  1.178  0.965
+          static_instantaneous     NaN  27.732  2.508  2.164  1.568  1.410
+                                episodes  case_rate  ctrl_rate
+condition scorer_class                                        
+M1-I      dynamic_window            1112     0.1712     0.1263
+          static_instantaneous       343     0.0994     0.0396
+M1-A      dynamic_window             923     0.0937     0.0663
+          static_instantaneous        21     0.0952     0.1000
+M1-B      dynamic_window            1071     0.1269     0.0618
+          static_instantaneous        32     0.1562     0.0345
+M1-C1     dynamic_window             947     0.1548     0.0801
+          static_instantaneous        50     0.0000     0.0000
+M1-C2     dynamic_window            1014     0.1151     0.0620
+          static_instantaneous        98     0.3776     0.0714
+
+[T1 / input_axis] enrichment (blank = no control event, ratio undefined)
+horizon_h                          1      3      6      12     24     48
+condition scorer_class                                                  
+M1-A      multivariate_buffer   1.482  1.804  0.830  1.060  0.865  0.752
+          scalar_signal_mean    2.958  2.716  1.842  1.480  1.247  1.045
+M1-B      multivariate_buffer  16.269  3.015  1.346  1.235  1.063  0.853
+          scalar_signal_mean    9.054  4.843  3.847  3.097  2.131  1.163
+M1-C1     multivariate_buffer   2.268  2.600  2.205  1.673  0.971  0.889
+          scalar_signal_mean    2.826  2.164  1.820  1.814  1.352  1.099
+M1-C2     multivariate_buffer   7.012  4.960  2.301  1.667  1.424  1.178
+          scalar_signal_mean    6.368  3.715  2.059  1.629  1.161  0.896
+M1-I      multivariate_buffer   2.633  2.401  1.435  1.453  1.336  1.053
+          scalar_signal_mean    2.163  1.926  1.531  1.409  1.131  0.974
+                               episodes  case_rate  ctrl_rate
+condition scorer_class                                       
+M1-I      multivariate_buffer       779     0.1518     0.1058
+          scalar_signal_mean        676     0.1570     0.1026
+M1-A      multivariate_buffer       289     0.0807     0.0973
+          scalar_signal_mean        655     0.0994     0.0540
+M1-B      multivariate_buffer       468     0.1336     0.0993
+          scalar_signal_mean        635     0.1234     0.0321
+M1-C1     multivariate_buffer       382     0.1516     0.0688
+          scalar_signal_mean        615     0.1445     0.0794
+M1-C2     multivariate_buffer       447     0.2081     0.0905
+          scalar_signal_mean        665     0.0919     0.0446
+
+[T1 / scorer] enrichment (blank = no control event, ratio undefined)
+horizon_h                                     1       3       6      12     24     48
+condition scorer_class                                                               
+M1-A      StreamingGradualScorer           0.923   1.547   1.578  0.965  0.874  0.612
+          StreamingJumpScorer              4.471   3.912   2.017  2.063  1.646  1.841
+          StreamingKernelScorer            1.905   0.952   0.952  0.952  0.952  0.476
+          StreamingReconstructionScorer    2.580   5.160   1.204  1.720  1.147  0.764
+          StreamingStructuralDriftScorer   2.000   1.500   1.500  1.000  1.333  1.500
+          StreamingStructuralScorer        1.112   1.554   0.705  0.897  0.799  0.760
+M1-B      StreamingGradualScorer             NaN   7.527  11.761  3.184  1.836  0.661
+          StreamingJumpScorer              6.827   4.657   2.756  2.786  2.053  2.203
+          StreamingKernelScorer              NaN     NaN   4.531  6.344  1.208  0.725
+          StreamingReconstructionScorer      NaN   9.362   6.553  3.557  1.810  1.036
+          StreamingStructuralDriftScorer     NaN   3.000   4.000  6.240  6.400  7.040
+          StreamingStructuralScorer       11.697   2.273   1.002  0.926  0.938  0.830
+M1-C1     StreamingGradualScorer           4.987   3.571   2.296  1.994  1.467  0.931
+          StreamingJumpScorer              2.332   1.742   1.591  1.676  1.251  1.414
+          StreamingKernelScorer              NaN     NaN     NaN  0.741  0.347  0.304
+          StreamingReconstructionScorer      NaN     NaN     NaN    NaN  1.478  0.989
+          StreamingStructuralScorer        2.176   2.309   2.001  1.592  1.148  1.008
+M1-C2     StreamingGradualScorer             NaN   3.186   3.824  1.548  0.994  0.557
+          StreamingJumpScorer              7.259   4.168   1.991  1.884  1.495  1.769
+          StreamingKernelScorer           25.113  10.000   5.286  4.531  3.662  2.124
+          StreamingReconstructionScorer    0.000   5.276   1.407  1.759  1.319  0.919
+          StreamingStructuralDriftScorer   0.000   1.000   0.500  0.800  0.625  1.222
+          StreamingStructuralScorer        4.700   3.487   1.729  1.126  1.068  1.002
+M1-I      StreamingGradualScorer           1.946   1.807   1.807  1.341  1.070  0.867
+          StreamingJumpScorer              2.354   2.021   1.531  1.832  1.467  1.335
+          StreamingKernelScorer              NaN  27.732   2.508  2.164  1.568  1.410
+          StreamingReconstructionScorer    1.405   1.927   1.221  1.990  1.512  0.977
+          StreamingStructuralDriftScorer   2.660   2.027   0.760  0.898  0.760  0.977
+          StreamingStructuralScorer        1.780   1.689   1.187  1.174  1.212  0.952
+                                          episodes  case_rate  ctrl_rate
+condition scorer_class                                                  
+M1-I      StreamingGradualScorer               332     0.1566     0.0867
+          StreamingJumpScorer                  269     0.1679     0.1096
+          StreamingKernelScorer                343     0.0994     0.0396
+          StreamingReconstructionScorer         72     0.1714     0.1404
+          StreamingStructuralDriftScorer        75     0.1200     0.1579
+          StreamingStructuralScorer            364     0.1978     0.1667
+M1-A      StreamingGradualScorer               195     0.0872     0.0552
+          StreamingJumpScorer                  454     0.0993     0.0493
+          StreamingKernelScorer                 21     0.0952     0.1000
+          StreamingReconstructionScorer         50     0.1400     0.1163
+          StreamingStructuralDriftScorer         6     0.5000     0.3333
+          StreamingStructuralScorer            218     0.0654     0.0928
+M1-B      StreamingGradualScorer               186     0.1344     0.0114
+          StreamingJumpScorer                  424     0.1069     0.0388
+          StreamingKernelScorer                 32     0.1562     0.0345
+          StreamingReconstructionScorer         47     0.2979     0.0455
+          StreamingStructuralDriftScorer        25     0.3200     0.0800
+          StreamingStructuralScorer            389     0.1117     0.1114
+M1-C1     StreamingGradualScorer               225     0.1607     0.0700
+          StreamingJumpScorer                  383     0.1375     0.0864
+          StreamingKernelScorer                 50     0.0000     0.0000
+          StreamingReconstructionScorer         69     0.1014     0.0000
+          StreamingStructuralDriftScorer         7     0.0000     0.0000
+          StreamingStructuralScorer            263     0.1931     0.0965
+M1-C2     StreamingGradualScorer               227     0.0705     0.0184
+          StreamingJumpScorer                  408     0.1057     0.0531
+          StreamingKernelScorer                 98     0.3776     0.0714
+          StreamingReconstructionScorer         58     0.1379     0.0980
+          StreamingStructuralDriftScorer        30     0.0667     0.1333
+          StreamingStructuralScorer            291     0.1643     0.0951
+
+[native_T0 / temporal] enrichment (blank = no control event, ratio undefined)
+horizon_h                          1      3      6      12     24     48
+condition scorer_class                                                  
+M1-A      dynamic_window        1.489  1.605  1.451  1.375  1.198  0.978
+M1-B      dynamic_window        1.664  1.703  1.445  1.333  1.159  0.996
+          static_instantaneous  0.000  0.000  0.667  1.333  2.333  1.600
+M1-C1     dynamic_window        2.158  2.287  1.837  1.734  1.259  0.971
+          static_instantaneous    NaN  3.573  4.083  2.421  1.277  1.233
+M1-C2     dynamic_window        2.233  2.047  1.861  1.700  1.374  1.022
+          static_instantaneous    NaN    NaN    NaN    NaN  1.000  1.000
+M1-I      dynamic_window        1.357  1.235  1.161  1.153  1.145  1.009
+          static_instantaneous    NaN    NaN    NaN    NaN  4.500  2.600
+                                episodes  case_rate  ctrl_rate
+condition scorer_class                                        
+M1-I      dynamic_window            1233     0.5764     0.4966
+          static_instantaneous        14     0.4286     0.0000
+M1-A      dynamic_window             780     0.2670     0.1841
+          static_instantaneous         5     0.0000     0.0000
+M1-B      dynamic_window             956     0.3183     0.2202
+          static_instantaneous        16     0.1250     0.1875
+M1-C1     dynamic_window             880     0.2374     0.1293
+          static_instantaneous        49     0.2500     0.0612
+M1-C2     dynamic_window             839     0.4414     0.2372
+          static_instantaneous        11     0.6364     0.0000
+
+[native_T0 / input_axis] enrichment (blank = no control event, ratio undefined)
+horizon_h                         1      3      6      12     24     48
+condition scorer_class                                                 
+M1-A      multivariate_buffer  0.961  1.489  1.286  1.354  1.120  0.883
+          scalar_signal_mean   2.096  1.708  1.603  1.390  1.260  1.054
+M1-B      multivariate_buffer  1.860  1.785  1.416  1.357  1.190  1.009
+          scalar_signal_mean   1.412  1.584  1.455  1.314  1.157  1.000
+M1-C1     multivariate_buffer  2.776  2.599  2.060  1.763  1.113  0.933
+          scalar_signal_mean   1.968  2.126  1.747  1.766  1.378  1.020
+M1-C2     multivariate_buffer  1.690  1.699  1.590  1.611  1.257  0.970
+          scalar_signal_mean   3.131  2.577  2.248  1.836  1.467  1.069
+M1-I      multivariate_buffer  1.663  1.379  1.241  1.285  1.261  1.038
+          scalar_signal_mean   1.255  1.182  1.136  1.106  1.098  1.006
+                               episodes  case_rate  ctrl_rate
+condition scorer_class                                       
+M1-I      multivariate_buffer       458     0.4857     0.3914
+          scalar_signal_mean        789     0.6261     0.5512
+M1-A      multivariate_buffer       271     0.3296     0.2563
+          scalar_signal_mean        514     0.2315     0.1444
+M1-B      multivariate_buffer       451     0.3764     0.2658
+          scalar_signal_mean        521     0.2620     0.1800
+M1-C1     multivariate_buffer       386     0.2943     0.1429
+          scalar_signal_mean        543     0.1981     0.1134
+M1-C2     multivariate_buffer       339     0.4837     0.3042
+          scalar_signal_mean        511     0.4176     0.1858
+
+[native_T0 / scorer] enrichment (blank = no control event, ratio undefined)
+horizon_h                                    1      3       6      12     24     48
+condition scorer_class                                                             
+M1-A      StreamingGradualScorer          1.571  1.346   1.316  1.045  1.091  0.828
+          StreamingJumpScorer             2.786  2.230   1.863  1.791  1.398  1.316
+          StreamingReconstructionScorer   1.528  2.361   1.167  1.157  1.007  0.926
+          StreamingStructuralDriftScorer    NaN    NaN     NaN    NaN    NaN  3.000
+          StreamingStructuralScorer       0.817  1.346   1.315  1.411  1.143  0.868
+M1-B      StreamingGradualScorer          1.172  1.379   1.407  1.203  1.140  0.841
+          StreamingJumpScorer             1.694  1.694   1.524  1.571  1.279  1.286
+          StreamingKernelScorer           0.000  0.000   0.667  1.333  2.333  1.600
+          StreamingReconstructionScorer   1.560  2.407   2.574  2.528  1.443  1.066
+          StreamingStructuralDriftScorer  3.387  5.323   1.815  1.355  1.067  1.100
+          StreamingStructuralScorer       1.954  1.736   1.339  1.254  1.126  0.982
+M1-C1     StreamingGradualScorer          1.523  2.319   1.714  1.510  1.166  0.793
+          StreamingJumpScorer             2.146  2.033   1.805  2.095  1.634  1.411
+          StreamingKernelScorer             NaN  3.573   4.083  2.421  1.277  1.233
+          StreamingReconstructionScorer   5.833  9.917  12.250  3.354  1.201  0.783
+          StreamingStructuralDriftScorer    NaN    NaN   0.714  2.143  3.571  4.286
+          StreamingStructuralScorer       2.158  2.130   1.644  1.532  1.076  0.916
+M1-C2     StreamingGradualScorer          2.947  2.356   2.033  1.579  1.277  0.948
+          StreamingJumpScorer             1.989  1.971   1.832  1.734  1.363  1.179
+          StreamingKernelScorer             NaN    NaN     NaN    NaN  1.000  1.000
+          StreamingReconstructionScorer   1.445  1.505   1.230  1.467  1.230  1.135
+          StreamingStructuralDriftScorer  8.065  8.065   8.387  8.710  9.032  1.129
+          StreamingStructuralScorer       1.602  1.597   1.614  1.518  1.271  0.918
+M1-I      StreamingGradualScorer          1.054  1.054   1.066  1.069  1.092  0.935
+          StreamingJumpScorer             1.835  1.666   1.562  1.445  1.258  1.295
+          StreamingKernelScorer             NaN    NaN     NaN    NaN  4.500  2.600
+          StreamingReconstructionScorer   1.764  1.388   1.293  1.349  1.374  1.156
+          StreamingStructuralDriftScorer  1.317  1.138   1.032  1.000  1.000  1.000
+          StreamingStructuralScorer       1.595  1.332   1.175  1.220  1.198  0.981
+                                          episodes  case_rate  ctrl_rate
+condition scorer_class                                                  
+M1-I      StreamingGradualScorer               409     0.5550     0.5207
+          StreamingJumpScorer                  178     0.3820     0.2446
+          StreamingKernelScorer                 14     0.4286     0.0000
+          StreamingReconstructionScorer         87     0.6118     0.4730
+          StreamingStructuralDriftScorer       202     0.9851     0.9549
+          StreamingStructuralScorer            357     0.4579     0.3896
+M1-A      StreamingGradualScorer               166     0.3313     0.2517
+          StreamingJumpScorer                  345     0.1797     0.0965
+          StreamingKernelScorer                  5     0.0000     0.0000
+          StreamingReconstructionScorer         48     0.4375     0.3750
+          StreamingStructuralDriftScorer         3     0.6667     0.0000
+          StreamingStructuralScorer            218     0.3134     0.2383
+M1-B      StreamingGradualScorer               182     0.3681     0.2616
+          StreamingJumpScorer                  308     0.1765     0.1158
+          StreamingKernelScorer                 16     0.1250     0.1875
+          StreamingReconstructionScorer         47     0.4681     0.1818
+          StreamingStructuralDriftScorer        31     0.4839     0.2667
+          StreamingStructuralScorer            388     0.3756     0.2806
+M1-C1     StreamingGradualScorer               215     0.1953     0.1140
+          StreamingJumpScorer                  321     0.2013     0.1115
+          StreamingKernelScorer                 49     0.2500     0.0612
+          StreamingReconstructionScorer         72     0.2917     0.0238
+          StreamingStructuralDriftScorer         7     0.1429     0.2000
+          StreamingStructuralScorer            265     0.3030     0.1843
+M1-C2     StreamingGradualScorer               229     0.5808     0.2857
+          StreamingJumpScorer                  251     0.2160     0.1179
+          StreamingKernelScorer                 11     0.6364     0.0000
+          StreamingReconstructionScorer         77     0.6753     0.5490
+          StreamingStructuralDriftScorer        31     0.8387     0.1000
+          StreamingStructuralScorer            251     0.4177     0.2587
+
+[variant=separated  channel=native_T0]
+                     anchors  matched  case_event  case_censored  case_rate  ctrl_event  ctrl_censored  ctrl_rate  enrichment_x  complete_pairs  pair_case_only  pair_ctrl_only  mcnemar_ratio
+condition horizon_h                                                                                                                                                                           
+M1-I      1             1247     1033         569              1     0.4567         345              2     0.3346        1.3647            1030             148              80         1.8500
+          3             1247     1033         678              2     0.5446         451              2     0.4374        1.2449            1029             117              70         1.6714
+          6             1247     1033         715              3     0.5748         505              2     0.4898        1.1734            1028              99              72         1.3750
+          12            1247     1033         806              3     0.6479         573              3     0.5563        1.1647            1027             130              87         1.4943
+          24            1247     1033         936              3     0.7524         671              3     0.6515        1.1550            1027             140              79         1.7722
+          48            1247     1033        1046              3     0.8408         851              3     0.8262        1.0177            1027              82              93         0.8817
+M1-A      1              785      699         101              0     0.1287          60              4     0.0863        1.4903             695              59              40         1.4750
+          3              785      699         174              1     0.2219          96              4     0.1381        1.6067             694              85              45         1.8889
+          6              785      699         208              1     0.2653         127              4     0.1827        1.4519             694              90              55         1.6364
+          12             785      699         280              1     0.3571         179              9     0.2594        1.3767             689             129              85         1.5176
+          24             785      699         376              2     0.4802         273             17     0.4003        1.1996             680             132              99         1.3333
+          48             785      699         466              4     0.5967         414             20     0.6097        0.9786             675              68              97         0.7010
+M1-B      1              972      860         151              2     0.1557          81              3     0.0945        1.6470             857              91              46         1.9783
+          3              972      860         247              3     0.2549         129              3     0.1505        1.6934             856             134              60         2.2333
+          6              972      860         305              4     0.3151         188              4     0.2196        1.4346             855             135              73         1.8493
+          12             972      860         395              7     0.4093         261              9     0.3067        1.3346             847             156              94         1.6596
+          24             972      860         548              7     0.5679         411             10     0.4835        1.1744             846             163             112         1.4554
+          48             972      860         670              8     0.6950         587             11     0.6914        1.0052             843              99             108         0.9167
+M1-C1     1              929      787         113              2     0.1219          41              5     0.0524        2.3250             781              76              36         2.1111
+          3              929      787         168              4     0.1816          61              3     0.0778        2.3343             781             115              50         2.3000
+          6              929      787         220              5     0.2381          98              3     0.1250        1.9048             780             136              63         2.1587
+          12             929      787         296              8     0.3214         141             10     0.1815        1.7711             770             180              81         2.2222
+          24             929      787         388              8     0.4213         260             16     0.3372        1.2493             764             175             116         1.5086
+          48             929      787         504              8     0.5472         427             19     0.5560        0.9842             761             113             138         0.8188
+M1-C2     1              850      660         284              0     0.3341          96              2     0.1459        2.2901             658              95              29         3.2759
+          3              850      660         339              2     0.3998         125              4     0.1905        2.0980             654             120              41         2.9268
+          6              850      660         376              3     0.4439         153              4     0.2332        1.9033             654             128              47         2.7234
+          12             850      660         441              3     0.5207         196              7     0.3002        1.7347             651             157              69         2.2754
+          24             850      660         516              3     0.6092         291              9     0.4470        1.3629             649             152              94         1.6170
+          48             850      660         617              4     0.7293         464             10     0.7138        1.0217             647              70              89         0.7865
+
+[variant=separated  channel=T1]
+                     anchors  matched  case_event  case_censored  case_rate  ctrl_event  ctrl_censored  ctrl_rate  enrichment_x  complete_pairs  pair_case_only  pair_ctrl_only  mcnemar_ratio
+condition horizon_h                                                                                                                                                                           
+M1-I      1             1455     1297         138              1     0.0949          51              3     0.0394        2.4081            1293              71              35         2.0286
+          3             1455     1297         185              5     0.1276          76              3     0.0587        2.1723            1290              93              41         2.2683
+          6             1455     1297         223              9     0.1542         135              3     0.1043        1.4782            1286             100              74         1.3514
+          12            1455     1297         306             13     0.2122         191              5     0.1478        1.4354            1280             152             107         1.4206
+          24            1455     1297         420             15     0.2917         305              9     0.2368        1.2317            1274             186             146         1.2740
+          48            1455     1297         569             24     0.3976         502             14     0.3913        1.0162            1260             142             169         0.8402
+M1-A      1              944      854          46              0     0.0487          17              5     0.0200        2.4336             849              33              13         2.5385
+          3              944      854          68              4     0.0723          26              4     0.0306        2.3650             847              49              19         2.5789
+          6              944      854          88              5     0.0937          57              4     0.0671        1.3975             847              59              42         1.4048
+          12             944      854         119              7     0.1270          80             11     0.0949        1.3383             838              84              61         1.3770
+          24             944      854         161              8     0.1720         132             19     0.1581        1.0881             829             100              91         1.0989
+          48             944      854         245             10     0.2623         233             27     0.2817        0.9310             819             101             122         0.8279
+M1-B      1             1103      988          59              1     0.0535           5              5     0.0051       10.5258             983              49               2        24.5000
+          3             1103      988         103              6     0.0939          24              3     0.0244        3.8535             981              87              20         4.3500
+          6             1103      988         140              7     0.1277          60              4     0.0610        2.0949             980             112              51         2.1961
+          12            1103      988         196             11     0.1795          92             12     0.0943        1.9041             969             158              78         2.0256
+          24            1103      988         274             11     0.2509         172             15     0.1768        1.4194             966             179             105         1.7048
+          48            1103      988         370             14     0.3398         332             21     0.3433        0.9896             956             149             160         0.9312
+M1-C1     1              997      852          79             10     0.0800          26              5     0.0307        2.6075             845              54              18         3.0000
+          3              997      852         117             16     0.1193          44              3     0.0518        2.3013             842              83              34         2.4412
+          6              997      852         144             19     0.1472          64              3     0.0754        1.9532             839              96              45         2.1333
+          12             997      852         195             24     0.2004          95             16     0.1136        1.7636             822             137              70         1.9571
+          24             997      852         253             28     0.2611         183             24     0.2210        1.1813             813             154             119         1.2941
+          48             997      852         345             16     0.3517         288             28     0.3495        1.0062             811             125             136         0.9191
+M1-C2     1             1112     1007          90              1     0.0810          12              4     0.0120        6.7709            1003              75              10         7.5000
+          3             1112     1007         132              3     0.1190          27              4     0.0269        4.4216            1001             109              21         5.1905
+          6             1112     1007         153              6     0.1383          63              4     0.0628        2.2024             999             120              48         2.5000
+          12            1112     1007         190              9     0.1723         104             11     0.1044        1.6497             989             144              80         1.8000
+          24            1112     1007         260              9     0.2357         181             14     0.1823        1.2932             986             177             123         1.4390
+          48            1112     1007         363              9     0.3291         319             18     0.3225        1.0203             982             192             188         1.0213
+
+[variant=nearest  channel=native_T0]
+                     anchors  matched  case_event  case_censored  case_rate  ctrl_event  ctrl_censored  ctrl_rate  enrichment_x  complete_pairs  pair_case_only  pair_ctrl_only  mcnemar_ratio
+condition horizon_h                                                                                                                                                                           
+M1-I      1             1247     1106         569              1     0.4567         484              0     0.4376        1.0435            1105             120             164         0.7317
+          3             1247     1106         678              2     0.5446         611              0     0.5524        0.9858            1104              65             134         0.4851
+          6             1247     1106         715              3     0.5748         677              0     0.6121        0.9390            1103              35             134         0.2612
+          12            1247     1106         806              3     0.6479         745              0     0.6736        0.9619            1103              28             104         0.2692
+          24            1247     1106         936              3     0.7524         871              0     0.7875        0.9554            1103               9              81         0.1111
+          48            1247     1106        1046              3     0.8408         948              0     0.8571        0.9810            1103               5              44         0.1136
+M1-A      1              785      770         101              0     0.1287         210              0     0.2727        0.4718             770              45             160         0.2812
+          3              785      770         174              1     0.2219         268              0     0.3481        0.6377             769              33             135         0.2444
+          6              785      770         208              1     0.2653         306              0     0.3974        0.6676             769              18             126         0.1429
+          12             785      770         280              1     0.3571         360              0     0.4675        0.7639             769              21             112         0.1875
+          24             785      770         376              2     0.4802         432              0     0.5610        0.8559             768              14              81         0.1728
+          48             785      770         466              4     0.5967         499              3     0.6506        0.9171             766               9              55         0.1636
+M1-B      1              972      946         151              2     0.1557         252              0     0.2664        0.5844             945              64             177         0.3616
+          3              972      946         247              3     0.2549         337              0     0.3562        0.7155             944              74             177         0.4181
+          6              972      946         305              4     0.3151         385              0     0.4070        0.7742             943              68             165         0.4121
+          12             972      946         395              7     0.4093         462              3     0.4899        0.8355             938              57             143         0.3986
+          24             972      946         548              7     0.5679         591              3     0.6267        0.9061             938              38             100         0.3800
+          48             972      946         670              8     0.6950         686              5     0.7290        0.9534             937              25              62         0.4032
+M1-C1     1              929      893         113              2     0.1219         177              2     0.1987        0.6136             890              53             136         0.3897
+          3              929      893         168              4     0.1816         239              2     0.2682        0.6771             889              58             149         0.3893
+          6              929      893         220              5     0.2381         267              3     0.3000        0.7937             888              60             129         0.4651
+          12             929      893         296              8     0.3214         331              7     0.3736        0.8603             885              57             115         0.4957
+          24             929      893         388              8     0.4213         410              7     0.4628        0.9104             885              42              88         0.4773
+          48             929      893         504              8     0.5472         517              8     0.5842        0.9367             885              23              65         0.3538
+M1-C2     1              850      732         284              0     0.3341         235              0     0.3210        1.0407             732              80             137         0.5839
+          3              850      732         339              2     0.3998         300              1     0.4104        0.9741             729              79             146         0.5411
+          6              850      732         376              3     0.4439         335              1     0.4583        0.9687             728              63             129         0.4884
+          12             850      732         441              3     0.5207         383              2     0.5247        0.9924             728              56             106         0.5283
+          24             850      732         516              3     0.6092         450              2     0.6164        0.9883             728              46              88         0.5227
+          48             850      732         617              4     0.7293         537              3     0.7366        0.9901             727              27              56         0.4821
+
+[variant=nearest  channel=T1]
+                     anchors  matched  case_event  case_censored  case_rate  ctrl_event  ctrl_censored  ctrl_rate  enrichment_x  complete_pairs  pair_case_only  pair_ctrl_only  mcnemar_ratio
+condition horizon_h                                                                                                                                                                           
+M1-I      1             1455     1390         138              1     0.0949         165              0     0.1187        0.7995            1389              44             105         0.4190
+          3             1455     1390         185              5     0.1276         250              1     0.1800        0.7089            1385              28             128         0.2188
+          6             1455     1390         223              9     0.1542         291              3     0.2098        0.7351            1381              36             142         0.2535
+          12            1455     1390         306             13     0.2122         347              7     0.2509        0.8458            1377              35             116         0.3017
+          24            1455     1390         420             15     0.2917         466              7     0.3369        0.8656            1375              22             109         0.2018
+          48            1455     1390         569             24     0.3976         581             11     0.4213        0.9438            1366              18              78         0.2308
+M1-A      1              944      920          46              0     0.0487         101              0     0.1098        0.4439             920              16              76         0.2105
+          3              944      920          68              4     0.0723         122              1     0.1328        0.5449             916              13              72         0.1806
+          6              944      920          88              5     0.0937         146              3     0.1592        0.5886             916              14              78         0.1795
+          12             944      920         119              7     0.1270         181              5     0.1978        0.6420             914              13              81         0.1605
+          24             944      920         161              8     0.1720         214              5     0.2339        0.7355             913              13              73         0.1781
+          48             944      920         245             10     0.2623         285              9     0.3128        0.8385             911              10              59         0.1695
+M1-B      1             1103     1086          59              1     0.0535          96              0     0.0884        0.6057            1086              33              71         0.4648
+          3             1103     1086         103              6     0.0939         139              0     0.1280        0.7336            1081              41              78         0.5256
+          6             1103     1086         140              7     0.1277         186              2     0.1716        0.7444            1080              44              91         0.4835
+          12            1103     1086         196             11     0.1795         235             11     0.2186        0.8211            1074              49              90         0.5444
+          24            1103     1086         274             11     0.2509         307             11     0.2856        0.8786            1074              44              80         0.5500
+          48            1103     1086         370             14     0.3398         424             14     0.3955        0.8590            1070              19              78         0.2436
+M1-C1     1              997      975          79             10     0.0800         105              2     0.1079        0.7417             965              44              75         0.5867
+          3              997      975         117             16     0.1193         161              4     0.1658        0.7193             960              46              97         0.4742
+          6              997      975         144             19     0.1472         175              6     0.1806        0.8153             957              48              86         0.5581
+          12             997      975         195             24     0.2004         204             17     0.2129        0.9411             952              59              76         0.7763
+          24             997      975         253             28     0.2611         272             20     0.2848        0.9167             947              40              68         0.5882
+          48             997      975         345             16     0.3517         355             16     0.3702        0.9500             959              33              52         0.6346
+M1-C2     1             1112     1087          90              1     0.0810          94              1     0.0866        0.9359            1085              50              58         0.8621
+          3             1112     1087         132              3     0.1190         147              1     0.1354        0.8793            1083              51              71         0.7183
+          6             1112     1087         153              6     0.1383         188              2     0.1733        0.7984            1080              46              86         0.5349
+          12            1112     1087         190              9     0.1723         234              8     0.2169        0.7943            1077              42              91         0.4615
+          24            1112     1087         260              9     0.2357         296              8     0.2743        0.8593            1077              39              81         0.4815
+          48            1112     1087         363              9     0.3291         399              9     0.3701        0.8892            1077              31              74         0.4189

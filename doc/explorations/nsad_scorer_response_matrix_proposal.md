@@ -265,3 +265,214 @@ Independent of Phase 2 (conditional normality on rack 30), which needs real work
 data. This proposal needs no new data at all: reference-normal frames and a fitted model are
 enough. It could therefore run in parallel with Phase 2 data preparation, and its output is what a
 later phase would need in order to say which scorer to read for which kind of departure.
+
+---
+
+# Addendum — recovery dynamics and dynamic redundancy
+
+Added after §13.6 and §13.7 of the Phase 1 results. Those sections observed, in all four input
+representations, that the composite firing state enters as `recon+struct` and leaves through
+`struct`: reconstruction falls silent before structural at 2.67–5.39:1, a ratio that 0–2 of 20
+base-rate-and-autocorrelation-preserving surrogate draws reach. Onset order shows no such
+consistency. This addendum turns that observation into something the response matrix can test.
+
+The separation of record kept throughout: **derived** (follows from a definition), **predicted**
+(fixed before the experiment), **observed** (measured), **unresolved** (physical interpretation).
+Nothing in the first two categories is revised after seeing a result.
+
+## A1. Derived: what the two delay-embedded scorers measure
+
+With window \(W\), normalized observation \(x_t \in \mathbb{R}^d\), and the delay embedding
+\(z_t = (x_{t-W+1}, \dots, x_t) \in \mathbb{R}^{Wd}\):
+
+$$D_R(t) = \lVert (I - P_r)(z_t - \mu)\rVert, \quad P_r = V_r^{\!\top} V_r \qquad
+D_S(t) = \lVert z_t - z_{t-1}\rVert$$
+
+Because \(z_t\) and \(z_{t-1}\) overlap in \(W-1\) blocks, the difference is the stack of one-step
+displacements, and
+
+$$D_S(t)^2 \;=\; \sum_{s=t-W+1}^{t} \lVert x_s - x_{s-1}\rVert^2
+\qquad
+D_S(t)^2 - D_S(t-1)^2 \;=\; \lVert x_t - x_{t-1}\rVert^2 - \lVert x_{t-W} - x_{t-W-1}\rVert^2$$
+
+So the structural measurand is a window-integrated squared displacement in the **original**
+observation space, updated by one displacement entering and one leaving. The reconstruction
+measurand is a perpendicular distance from a fitted subspace. The two are geometrically different
+objects:
+
+| idealized mathematical state | \(D_R\) | \(D_S\) (the measurand) |
+|---|---|---|
+| inside the normal subspace, ordinary motion | small | typical |
+| inside the normal subspace, excessive motion | small | large |
+| outside the normal subspace, at rest | large | small |
+| outside the normal subspace, excessive motion | large | large |
+
+**Status: derived, and checked against the shipped code.**
+`tests/m100/phase1/test_scorer_identities.py` verifies both identities on a real normalized M100
+feature buffer to machine precision (atol 1e-9 and 1e-8), and verifies that
+\(P_r = V_r^{\!\top}V_r\) is symmetric idempotent and that flipping the sign of every stored basis
+vector leaves the residual bit-identical. Delay vectors overlap, so a test input must be built as
+a sequence in \(x\), never as independent \(z\) vectors.
+
+### A1.1 One property the geometry alone does not show
+
+The table above is about the **measurand**. The published score is not the measurand in both
+cases, and the difference matters for every prediction below.
+
+| scorer | published score | shape |
+|---|---|---|
+| reconstruction | \(D_R(t)\) | one-sided, monotone in the measurand |
+| structural | \(\bigl\lvert (D_S(t) - m_{\text{cal}}) / s_{\text{cal}} \bigr\rvert\) | **two-sided** |
+
+Structural publishes the absolute calibrated z-score of its measurand, so an abnormally **small**
+step distance scores as highly as an abnormally large one. A frozen trajectory is not a silent
+frame for this scorer; the test file asserts this directly (a held-constant segment gives a
+measurand below the calibration mean and a score above 1.0). Reading the third row of the table as
+"structural stays quiet while the system sits displaced and still" is therefore wrong.
+
+This has a direct consequence for the recovery asymmetry of §13.7, and it is a **hypothesis-B
+mechanism sharper than "different relaxation rates"**: if the system is transiently quieter than
+calibration-normal while settling after a disturbance ends, structural keeps firing on the quiet
+side of its own two-sided statistic while reconstruction, being one-sided, has already cleared.
+That would reproduce "structural clears last" with no dynamical property of the machine
+whatsoever. The pulse test must therefore record the **signed** z-score of \(D_S\), not only its
+absolute value, so that a late structural firing can be classified as above-mean or below-mean.
+A below-mean tail is instrument; an above-mean tail is not explained this way.
+
+## A2. Predicted: memory length, fixed before any pulse is run
+
+Let the deformation be present for the last time at frame \(T\) and the series be returned exactly
+to the undeformed one from \(T+1\). Neither delay-embedded scorer carries recursive state — both
+are pure functions of the current window given a frozen calibration — so the last frame whose
+score the deformation can change is fixed by the window alone:
+
+| observer | last frame the deformation can affect | why |
+|---|---|---|
+| GMM | \(T\) | function of the current frame |
+| kernel | \(T\) | reads \(X[t]\) alone |
+| reconstruction | \(T + W - 1\) | reads \(z_t\) |
+| structural | \(T + W\) | reads \(z_t\) **and** \(z_{t-1}\) |
+
+**Status: predicted and already verified numerically**, by the parametrized test in the file
+above: a one-frame impulse changes the score at exactly \(T+W-1\) and \(T+W\) respectively and not
+one frame later. At \(W = 20\) and a 15-minute frame this is a 5 h window with a **15-minute**
+difference between the two.
+
+This is the range over which the input deformation can still reach the score. It is **not** a
+prediction that the measured difference in threshold-crossing recovery time will be 15 minutes.
+The crossing times depend on the projection direction, the deformation strength and shape, the
+underlying series and the two thresholds, and nothing fixes them to the memory bound. Observing
+\(\Delta t_{\mathrm{rec}}\) much larger than 15 min would not contradict this table; observing a
+response **after** \(T+W\) would, and would mean the implementation holds state it is not supposed
+to hold.
+
+## A3. The pulse test
+
+Against the same undeformed reference series as control:
+
+- impulse; rectangular pulse; ramp; damped oscillation; time-reversed pulse,
+- several strengths, several durations (shorter than \(W\), comparable to \(W\), longer than
+  \(W\)), several directions in feature space — including directions inside and outside the
+  retained subspace \(\mathrm{range}(V_r)\), since the two scorers' geometry says that is the axis
+  that separates them.
+
+The rectangular pulse is the discriminating case and is why it is listed. During the flat interior
+of an additive rectangular pulse the one-step displacement is unchanged, so the structural
+measurand returns to its undeformed value while reconstruction stays displaced; the two edges, by
+contrast, inject a displacement that stays in the structural window for \(W\) frames. A single
+rectangle therefore drives the two scorers in different parts of its own duration, which is the
+cleanest available separation of "displaced" from "moving".
+
+Recorded per run: raw score difference against the control series; each scorer's ratio to its own
+threshold; **signed** structural z-score; firing start and end; residual response after release;
+
+$$\Delta t_{\mathrm{rec}} = t_{\mathrm{struct\ off}} - t_{\mathrm{recon\ off}}$$
+
+together-off rate, struct-last rate, recon-last rate; the firing bit pattern and the path through
+it; and the net flux of the resulting state sequence.
+
+**Termination rules, fixed now and not after seeing a run.** A scorer is *off* at the first frame
+at which its ratio is below 1 and stays below 1 for \(W\) consecutive frames; the off time is that
+first frame. A run that has not satisfied this by \(T + 4W\) is **censored** and contributes to no
+rate — not counted as "never recovered" and not dropped silently, the mistake §13.7 corrects in
+§13.6. A scorer that re-crosses after being declared off starts a **new** episode and the original
+off time stands.
+
+### What the test can and cannot settle
+
+| | mechanism | what the pulse test shows |
+|---|---|---|
+| **B — the instrument** | the scorers' definitions, windows, projections, thresholds and the two-sidedness of A1.1 produce an ordering even for a deformation that is released completely | the ordering is reproduced from a known single deformation |
+| **A — the object** | the machine's own motion structure stays disturbed after its position has returned | the ordering is **not** reproduced, or not at the observed magnitude |
+
+Whatever B reproduces becomes part of the instrument specification. Whatever remains is a question
+for the next study and **not** evidence for A: the residual is a measurement that A would explain,
+not a proof that A is the explanation. It could equally be a deformation shape not in the test set.
+
+## A4. Four kinds of redundancy
+
+§13.6 measured a strong per-frame overlap between reconstruction and structural (Jaccard
+0.50–0.60). §13.7 measured what the sequence loses if either is dropped: 34–46 % of the distinct
+observed transitions and 36–58 % of the net directional flux, in every condition and both
+directions, and the recovery asymmetry becomes unobservable by construction. These are different
+quantities and the design must name which one it is using.
+
+| kind | what it compares |
+|---|---|
+| static | firing overlap at the same instant |
+| dynamic | overlap in transitions, order, dwell and recovery path |
+| geometric | the measurands themselves and their responses to deformation |
+| engineering | whether removal loses information the stated purpose needs |
+
+Deleting an observation axis is a projection \(f\) on the state space, under which
+
+$$J'_{uv} = \sum_{a:\,f(a)=u}\ \sum_{b:\,f(b)=v} J_{ab}
+\qquad\Longrightarrow\qquad
+\sum_{u,v}\lvert J'_{uv}\rvert \;\le\; \sum_{a,b}\lvert J_{ab}\rvert$$
+
+on the same transition counts, by the triangle inequality. **The decrease is therefore a property
+of the projection and is not by itself evidence that the axis was needed** — any projection
+decreases it, and a flux that was pure noise would decrease too. What §13.7 measured that does
+carry information is *which* transitions and *which* cycle disappear: the
+`none → recon+struct → struct → none` triangle, whose asymmetry is the one structure in §13.6 that
+beat both surrogates. A future pruning study should therefore report the lost cycles by name, not
+only the lost flux total, and should check a randomly chosen axis as a baseline for how much flux
+an arbitrary projection removes.
+
+**Design rule.** Do not prune a scorer on co-firing rate alone. State the observation information
+the deployment must keep, then choose the set. Reconstruction and structural both stay for now.
+
+## A5. Mechanical systems — recovery dynamics monitoring
+
+A machine returning to its commanded position, speed or pressure is not the same event as its
+internal dynamic response returning to normal. The quantities A1–A3 give that distinction a
+measurable form, and these are the candidates to carry into hardware work:
+
+- time to return to the normal subspace;
+- time for the dynamic displacement to normalize;
+- the difference between the two;
+- the firing order along the recovery path, and whether the path is a cycle;
+- how those change over the life of the machine under the *same* command and the *same*
+  disturbance.
+
+**Unresolved, and to be established only by instrumented hardware:** which physical mechanism —
+stiffness, damping, friction, control response — each mathematical measurand tracks. Nothing in
+Phase 1 or in this proposal establishes any such correspondence, and a scorer responding to a
+synthetic deformation says nothing about the rate at which a real mechanism would move it.
+
+## A6. Order of work
+
+Phase 1's completion report and the rack-30 preparation come first and are not displaced.
+
+1. mathematical identities against the implementation — **done**, 6 tests pass
+   (`tests/m100/phase1/test_scorer_identities.py`);
+2. memory-length and invariance predictions fixed in writing — **done**, A2 above, with the
+   numerical verification in the same file;
+3. pulse response tests under known deformations;
+4. reproducibility of the recovery order and of the net flux;
+5. comparison against the §13.7 field observation;
+6. connection to a mechanical validation plan.
+
+The purpose is unchanged from NSAD's original one — extracting structural-change events from a
+noisy trajectory against a reference of normality — and is **not** fault prediction. Measure the
+structural change; describe the process it goes through.
