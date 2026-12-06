@@ -2027,10 +2027,71 @@ rather than worked around with a threshold from the evaluation span.
 | 4 Nagios label meaning / missing handling | **partly**: the policy is now explicit and testable (§20.4); what a label *means* is still open |
 | 5 `state == 1` vs native `binary` | measured (§20.5): strict subset, 655 to `state == 2` |
 | 6 severe bypass pre-calibration | **blocked** (§21.4): no out-of-sample `severity_margin` on disk |
-| 7 integrating the two HOLDs | still open |
+| 7 integrating the two HOLDs | **decided** (§22): they are reported side by side, not merged |
 
 ### 21.6 What is not claimed
 
 Nothing here is a comparison and nothing here revises §17 or §18's numbers. No
 physical fault diagnosis, no causality, no SOTA, no production readiness. Node
 615 still receives no equipment verdict.
+
+## 22. Harness audit item 7 — the two HOLDs, presented together and not merged
+
+Item 7 was the last of §19.5's seven and the only one `reference_health_spec.md`
+§5 left undecided. §16.4 recorded the state exactly: both channels can withhold
+judgement, and "how the two are *presented together* is still undecided."
+
+### 22.1 The decision
+
+**They are not merged.** `lambda3_detector/gate2/combined.py` reports each hold
+by its own name, side by side with the other two channels, and refuses to
+produce a single `hold` or a single `severity`.
+
+The reason is not taxonomic tidiness — it is that **the two holds have different
+remedies**, and one label would send an operator after the wrong one:
+
+| hold | channel | remedy |
+|---|---|---|
+| `gate2a_axis_reference_thin` | A, via the diagnosis | hand the diagnosis more reference windows — a harness change, and §21.1/§21.2 measured that the windows exist: 503 available under the correct filter, 200 used, covering 0.1542 of the span |
+| `node_reference_budget_inadequate` | B | **often nothing.** The node's history is what it is; node 615's 14187 candidates against its peers' 35000–43000 cannot be increased after the fact |
+| `diagnostic_did_not_compute` | C | fix the diagnostic. Says nothing about the equipment and nothing about the reference |
+
+Collapsing the first two into one "inconclusive" would tell an operator to wait
+for windows that, for node 615, are never coming. Collapsing the third in would
+report a software failure as a measurement about a machine.
+
+### 22.2 The invariant
+
+`CombinedFinding.may_suppress` is `False`
+
+- whenever the primary alarm is severe — spec §3's deliberate asymmetry, the one
+  place the channels are *not* symmetric, and it holds for all four Gate 2a
+  outcomes and with or without a reference report;
+- whenever **any** channel is holding, because a hold is not evidence;
+
+and `True` only where Gate 2a actually decided `CONSISTENT` on a non-severe
+alarm with no holds. `notifiable_by_gate1_alone` is never reduced by a hold.
+
+Permitted is not wise, and the docstring says so: §18 measured that acting on
+`CONSISTENT` lost four of five captured episodes. The module chooses **no**
+notification policy — the M0–M4 arms of §19.3 do that — and holds this invariant
+whichever arm runs. `severity`, `float()` and `hold` raise `TypeError`.
+
+An absent reference report means Channel B was **not assessed**, which is not the
+same as adequate; a report whose seven quantities are all `NOT_ASSESSED` says so
+explicitly, and unmeasured is not a hold.
+
+### 22.3 Fixed in tests
+
+`tests/gate2/test_combined_channels.py`, 16 tests: the holds named separately
+and `hold` refused; each hold carrying its own distinct remedy; a severe alarm
+unsuppressible over every combination; any hold blocking suppression; the three
+channels readable independently and never fused; construction refusing an
+unknown outcome and severe-without-fired; and the module importing nothing
+beyond its siblings and the stdlib.
+
+### 22.4 What is not claimed
+
+This wires nothing into any detector. No notification rate changes, no
+comparison is run, no §17/§18 number is revised. It fixes a presentation
+invariant so that the next design cannot accidentally suppress on a hold.
