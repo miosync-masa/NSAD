@@ -1412,3 +1412,107 @@ the P2-A/P2-I verdict pair per node, and the subsample control, which
 `m100_phase2_results.md` §5.2 names and which has never been run. **No conclusion
 about node 615's equipment state is recorded, and this implementation does not
 license one.**
+
+---
+
+## 17. The Gate 1 / Gate 2a comparison, pre-registered
+
+**Written before running it**, as §11 was, and for the same reason: this is the
+measurement the rest of the work would most like a particular answer from. The
+decision rule is fixed below. Reading the numbers and then deciding what counts
+as an improvement is how this measurement would otherwise produce whatever
+answer is wanted.
+
+### 17.1 The data, and that it exists
+
+The Rack 30 per-node features are present in this checkout at
+`results/m100_phase2/cache/node6*.parquet` — 18 nodes, 89,608–89,610 rows each on
+a 15-minute grid — together with the frozen engine's own output at
+`nsad_eval_P2-A.parquet` (239,320 rows; `state` 0/1/2 counts 224,507 / 10,105 /
+4,708) and `nsad_scorers_P2-A.parquet`. §11.2's real-window arm was recorded as
+"not run" and I had assumed the source data was absent from a fresh container.
+It is not. The arm is runnable and is being run.
+
+Node 615's published Reference Health figures are confirmed against the primary
+data rather than against the published table: 49,291 of 89,610 rows present
+(0.550061) and 44,506 unlabelled frames, both exact. Its coverage sits outside
+the entire peer range (0.8658–0.9670), the next lowest being node 618.
+
+### 17.2 What is compared
+
+**Gate 1** is the frozen engine, unchanged: a primary alarm is `state == 1`.
+`state == 2` is `unknown` and is not an alarm.
+
+**The two-stage gate** is Gate 1 followed by Gate 2a
+(`lambda3_detector/gate2/direct_structural.py`) on the window ending at each
+Gate-1 alarm frame. Per the standing directive's §7, a severe primary alarm must
+be notifiable without waiting for Gate 2, so the run reports two variants
+separately and does not merge them:
+
+* **strict** — notify only when Gate 1 fires *and* Gate 2a returns `DEVIATION`.
+* **with-severe-bypass** — notify when Gate 1 fires and either Gate 2a returns
+  `DEVIATION` or the alarm is severe, severity being taken from the frozen
+  engine's own `severity_margin` at a quantile fixed in §17.4 and **not** from
+  any label.
+
+`HOLD` and `UNCOMPUTABLE` are counted and reported as their own outcomes in both
+variants. They are never recoded as `DEVIATION` or as `CONSISTENT`.
+
+### 17.3 Equal inspection budget
+
+Gate 1 alone emits `N` alarms; the two-stage gate emits `N' ≤ N`. Comparing those
+two directly would credit Gate 2 for nothing but emitting less. So the baseline is
+**Gate 1 truncated to the same count**: its alarm frames ranked by its own
+`score`, descending, and cut at `N'`. The comparison is then
+`Gate1-top-N'` against `two-stage-N'` at identical budget, as the directive
+requires ("同一検査予算、同一最終通知率").
+
+Both arms are also reported at full `N` so the truncation's own cost is visible.
+
+### 17.4 Everything numeric, fixed now
+
+| parameter | value | why it is this and not tuned |
+|---|---|---|
+| window length `W` | 32 frames (8 h) | ≥ 4·(number of feature columns used) so the Gram is not rank-starved |
+| features | the 14 `DIRECT` power/temperature columns, `present & core_ok` rows only | fixed by `data_p1.DIRECT`, not chosen here |
+| standardisation | mean/sd from the **reference period only** (`< B_CAL = 2021-12-25`) | an eval-period statistic would leak the window being judged |
+| Gate 2a reference windows | non-overlapping `W`-frame windows from `< B_CAL`, capped at 200 per node | selected by **time**, never by label |
+| `z_threshold` | 4.0 | the shipped default, unchanged |
+| `min_reference_windows` | 30 | the shipped default, unchanged |
+| `min_axes_for_decision` | 4 | the shipped default, unchanged |
+| severe quantile | 90th percentile of `severity_margin` over that node's own Gate-1 alarms | from the frozen engine's output, not from labels |
+| episode definition | maximal run of `label != 0` on a node, merging gaps ≤ 4 frames (1 h) | fixed before the run |
+| capture | an episode is captured if ≥ 1 notified frame falls inside it | fixed before the run |
+
+Labels are read **only** to score capture after the fact. They are not used to
+pick windows, pick nodes, set a threshold, or choose the severe quantile.
+
+### 17.5 The decision rule, fixed in advance
+
+Let `C₁` be Gate 1's episode capture at budget `N'` and `C₂` the two-stage gate's
+at the same `N'`.
+
+- `C₂ > C₁` — Gate 2 adds diagnostic value at this budget. Report the margin and
+  the variant it came from.
+- `C₂ = C₁` — **no added value.** Gate 2 reorders without improving, and that is
+  the result.
+- `C₂ < C₁` — Gate 2 is discarding true episodes. That is the result, reported as
+  plainly as the opposite would be.
+- If `HOLD` or `UNCOMPUTABLE` covers a large fraction of the alarms, that is the
+  result: Gate 2a is not a usable instrument on these windows at these settings,
+  recorded as such **rather than retried with settings chosen to make it
+  decide.** One re-run is permitted only to fix an outright error (a crash, a
+  misaligned index), never to move a verdict.
+
+Per the directive: 性能改善を前提に実験を組まない, and 有効性が示されない場合も
+結果として保存する. A null or negative result is written to
+`tests/gate2/experiments/` and kept.
+
+### 17.6 What will not be claimed, whatever comes out
+
+No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
+online normality acquisition, no production readiness. A capture-rate difference
+on one rack over one eval span is not any of those. Node 615 in particular gets
+no equipment verdict: §16's Reference Health report holds Channel A for it, and
+this comparison does not overturn that — if node 615 appears in the results, its
+row carries the reference caveat.
