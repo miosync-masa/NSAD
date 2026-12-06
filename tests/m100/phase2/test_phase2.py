@@ -225,3 +225,13 @@ def test_node_615_reference_deficit_is_a_data_fact_not_a_fit_outcome():
     r615 = int((nc615 & (p == 'ref')).sum())
     r619 = int((nc619 & (dp.period_of(d619.index) == 'ref')).sum())
     assert (r615, r619) == (14_187, 35_454) and r615 * 2 < r619
+    # D4: the candidate count and the count the fit consumes are different numbers, and the
+    # difference is the block builder dropping any remainder shorter than MIN_BLOCK. Both are
+    # pinned, because conflating them was the error D4 records.
+    D = {615: d615.assign(nc=nc615, period=p),
+         619: d619.assign(nc=nc619, period=dp.period_of(d619.index))}
+    bl = C.blocks_per_node(D, [615, 619])
+    used = {n: sum(b - a for a, b in bl[n]) for n in (615, 619)}
+    assert (used[615], used[619]) == (14_062, 34_926)
+    assert r615 - used[615] == 125 and r619 - used[619] == 528
+    assert all(b - a >= dp.MIN_BLOCK for n in (615, 619) for a, b in bl[n])

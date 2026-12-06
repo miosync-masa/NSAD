@@ -161,9 +161,11 @@ Phase 1's two budgets, with the Phase 1 code:
 - **`compact`** (P2-A): an equal per-node quota of `median_i(N_i) / n_nodes`, drawn as whole blocks
   by the 10-stratum time-stratified sampler with the frozen seed.
 
-Reference-period normal-candidate frames per node run 14,062 (node 615) to 42,276 (node 602),
-median 38,317, so the compact quota is **2,128 frames per node**, 41,176 in total; `all` totals
-669,102.
+Two counts differ and are kept apart (see **D4**). Reference-period **normal candidates** per node
+run 14,187 (node 615) to 42,760 (node 602), 677,512 in total. The frames a fit **consumes** are
+those candidates after the block builder drops any remainder shorter than `MIN_BLOCK`: 14,062 (node
+615) to 42,276 (node 602), median 38,317, 669,102 in total. The compact quota is taken from the
+second: **2,128 frames per node**, 41,176 in total; `all` is the second count itself, 669,102.
 
 ## 8. Inference protocol
 
@@ -272,8 +274,32 @@ response to what it showed — a co-firing count that rose rack-wide only becaus
 343 of 406 frames. They are therefore descriptive and post-hoc, and the results document says so.
 
 The consequence is stated rather than worked around: the reference-subsample control arm named in
-§5.2 — refit the other 17 nodes on node 615's 14,062 reference frames and compare composite counts —
-is the experiment that would separate the two explanations, it is **not** in this plan, and it was
-**not run**. No statement about node 615 is made on the strength of a post-hoc decomposition, and
-open item 2 of the results document records the control as unexecuted rather than reporting a
-conclusion the two frozen conditions cannot support.
+§5.2 — refit the other 17 nodes on node 615's 14,062 frames of fit input and compare composite
+counts — is the experiment that would **narrow** the two explanations, it is **not** in this plan,
+and it was **not run**. It varies reference *volume* only, so on its own it establishes neither the
+presence nor the absence of an equipment deviation on node 615; the results document states what it
+could and could not settle. No statement about node 615 is made on the strength of a post-hoc
+decomposition, and open item 2 of the results document records the control as unexecuted rather than
+reporting a conclusion the two frozen conditions cannot support.
+
+**D4. §7 called 14,062 the reference-period normal-candidate count. It is the count after block
+construction.** The two numbers differ by the block builder: `blocks_per_node` drops any remainder
+shorter than `MIN_BLOCK` (96 frames, 24 h), so on node 615 the Phase 0 rule yields **14,187**
+candidate frames of which **14,062** reach the fit, and on the other 17 nodes 35,253 – 42,760 yield
+34,767 – 42,276. The totals are 677,512 and 669,102. Only the second is a budget; the first is what
+the normal-candidate rule found.
+
+The old wording of §7, kept rather than deleted:
+
+> Reference-period normal-candidate frames per node run 14,062 (node 615) to 42,276 (node 602),
+> median 38,317, so the compact quota is **2,128 frames per node**, 41,176 in total; `all` totals
+> 669,102.
+
+The figure 669,102 was right throughout, and every fit consumed the frames it was supposed to, so no
+run is affected and nothing is re-run. What was wrong was the label on the per-node range. The same
+mislabelling reached §2 and §5.2 of the results document, both corrected there, and two artefacts
+that cannot be rewritten: commit `973dd3a`'s body and the description of pull request #14 both name
+"14,187 reference frames" as the control arm's target, where the target is the fit input, **14,062**.
+Those texts stand as written; this entry is the correction of record, and a test
+(`test_node_615_reference_deficit_is_a_data_fact_not_a_fit_outcome`) pins both counts so the
+distinction cannot quietly collapse again.
