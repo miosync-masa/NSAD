@@ -304,3 +304,65 @@ def test_the_module_imports_nothing_from_the_frozen_engine():
     assert mods, 'the scan found no imports at all'
     for mod in mods:
         assert mod.split('.')[0] in {'numpy', 'dataclasses', 'typing', '__future__'}, mod
+
+
+# ====================== the 2-D distribution-stability path, added after merge
+
+def test_distribution_stability_accepts_a_per_feature_matrix_and_names_the_worst():
+    """A scalar per sub-span cannot say which feature moved; spec section 3 asks
+    the channel to report what is responsible, so the 2-D form is preferred."""
+    # cv measured: steady 0.0074, drifting 0.32778 against the 0.25 convention.
+    # An earlier fixture used 130/70/115 and gave 0.2138, under the threshold --
+    # it read SUFFICIENT, which was the fixture's fault, not the code's.
+    means = [[10.0, 100.0], [10.1, 160.0], [9.9, 60.0], [10.05, 120.0]]
+    b = _healthy(reference_subspan_means=means,
+                 reference_subspan_feature_names=['steady', 'drifting'])
+    a = assess_reference_health(b, PEERS).assessments['distribution_stability']
+    assert a.status == INSUFFICIENT
+    assert a.detail['worst_feature'] == 'drifting'
+    assert a.detail['n_features'] == 2 and a.detail['n_subspans'] == 4
+    assert a.detail['cv_per_feature']['steady'] < 0.02
+    assert a.detail['cv_per_feature']['drifting'] == pytest.approx(0.32778, abs=5e-5)
+    assert a.value == pytest.approx(a.detail['cv_per_feature']['drifting'])
+    assert 'drifting' in a.basis
+
+
+def test_the_scalar_path_still_works_unchanged():
+    good = _healthy(reference_subspan_means=[10.0, 10.1, 9.9, 10.05])
+    a = assess_reference_health(good, PEERS).assessments['distribution_stability']
+    assert a.status == SUFFICIENT
+    assert a.detail['n_features'] == 1
+    assert a.detail['worst_feature'] == 'f0'        # unnamed, so positional
+
+
+def test_a_zero_mean_feature_is_excluded_and_named_not_treated_as_stable():
+    means = [[-1.0, 10.0], [1.0, 10.05], [-1.0, 9.95], [1.0, 10.0]]
+    b = _healthy(reference_subspan_means=means,
+                 reference_subspan_feature_names=['centred', 'steady'])
+    a = assess_reference_health(b, PEERS).assessments['distribution_stability']
+    assert a.detail['excluded_zero_mean'] == ['centred']
+    assert 'centred' not in a.detail['cv_per_feature']
+    assert a.detail['worst_feature'] == 'steady'
+    assert a.status == SUFFICIENT
+    assert 'excluded for a zero mean' in a.basis
+
+
+def test_all_features_zero_mean_is_not_assessed_rather_than_a_pass():
+    b = _healthy(reference_subspan_means=[[-1.0, -2.0], [1.0, 2.0]])
+    a = assess_reference_health(b, PEERS).assessments['distribution_stability']
+    assert a.status == NOT_ASSESSED
+    assert 'not a pass' in a.basis
+
+
+def test_mismatched_feature_names_fall_back_to_positional_rather_than_failing():
+    b = _healthy(reference_subspan_means=[[1.0, 2.0], [1.1, 2.2]],
+                 reference_subspan_feature_names=['only_one'])
+    a = assess_reference_health(b, PEERS).assessments['distribution_stability']
+    assert set(a.detail['cv_per_feature']) == {'f0', 'f1'}
+
+
+def test_a_three_dimensional_input_is_refused_rather_than_flattened():
+    b = _healthy(reference_subspan_means=np.zeros((2, 2, 2)) + 1.0)
+    a = assess_reference_health(b, PEERS).assessments['distribution_stability']
+    assert a.status == NOT_ASSESSED
+    assert '3 dimensions' in a.basis

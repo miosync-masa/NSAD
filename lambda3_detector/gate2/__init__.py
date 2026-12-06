@@ -22,6 +22,18 @@ from .direct_structural import (
     DirectStructuralVerdict,
     diagnose_direct,
 )
+from .quadrants import (
+    NON_QUADRANT,
+    Q00,
+    Q01,
+    Q10,
+    Q11,
+    QUADRANTS,
+    UNDECIDED,
+    QuadrantTally,
+    classify,
+    tally,
+)
 from .reference_health import (
     INSUFFICIENT,
     NOT_ASSESSED,
@@ -39,4 +51,6 @@ __all__ = [
     'Assessment', 'ReferenceBudget', 'ReferenceHealthReport', 'Thresholds',
     'assess_reference_health', 'QUANTITIES',
     'SUFFICIENT', 'INSUFFICIENT', 'NOT_ASSESSED',
+    'QuadrantTally', 'classify', 'tally', 'QUADRANTS', 'NON_QUADRANT',
+    'Q00', 'Q01', 'Q10', 'Q11', 'UNDECIDED',
 ]

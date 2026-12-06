@@ -109,8 +109,13 @@ class ReferenceBudget:
     # regime(s) the equipment is now running in. Both must be supplied.
     reference_regimes: Optional[Sequence[Any]] = None
     current_regimes: Optional[Sequence[Any]] = None
-    # distribution stability: a per-sub-span summary of the reference itself
-    reference_subspan_means: Optional[Sequence[float]] = None
+    # distribution stability: a per-sub-span summary of the reference itself.
+    # 1-D (sub-spans,) for a single summary per sub-span, or 2-D
+    # (sub-spans, features) to keep which feature drifted. The 2-D form is
+    # preferred: a scalar per sub-span cannot say which feature moved, and spec
+    # section 3 requires the channel report what is responsible.
+    reference_subspan_means: Optional[Sequence[Any]] = None
+    reference_subspan_feature_names: Optional[Sequence[str]] = None
     # shared vs individual: did a pooled reference and this node's own agree?
     shared_verdict: Optional[str] = None
     individual_verdict: Optional[str] = None
@@ -313,25 +318,57 @@ def _q4_age(t: ReferenceBudget, th: Thresholds) -> Assessment:
 
 
 def _q5_distribution_stability(t: ReferenceBudget, th: Thresholds) -> Assessment:
+    """Internal consistency of the reference over its own span.
+
+    Accepts a 1-D sequence (one summary per sub-span) or a 2-D array
+    (sub-spans x features). In the 2-D case a coefficient of variation is
+    computed **per feature** and the worst one is reported with its name, so the
+    channel can say which feature is responsible rather than only that something
+    is. A feature whose sub-span means average to zero has an undefined CV and
+    is excluded and named, not silently treated as stable; if that leaves no
+    feature, the quantity is NOT_ASSESSED rather than a pass.
+    """
     m = t.reference_subspan_means
     if m is None or len(m) < 2:
         return Assessment("distribution_stability", NOT_ASSESSED, None,
                           "reference_subspan_means not supplied (needs at least 2 sub-spans)")
     a = np.asarray(m, dtype=float)
+    if a.ndim > 2:
+        return Assessment("distribution_stability", NOT_ASSESSED, None,
+                          f"reference_subspan_means has {a.ndim} dimensions; expected 1 or 2")
     if not np.all(np.isfinite(a)):
         return Assessment("distribution_stability", NOT_ASSESSED, None,
                           "reference_subspan_means contains a non-finite value")
-    mean = float(a.mean())
-    if abs(mean) <= 1e-12:
+    if a.ndim == 1:
+        a = a.reshape(-1, 1)
+    n_spans, n_feat = a.shape
+    names = list(t.reference_subspan_feature_names or [])
+    if len(names) != n_feat:
+        names = [f"f{i}" for i in range(n_feat)]
+
+    means = a.mean(axis=0)
+    usable = np.abs(means) > 1e-12
+    excluded = [names[i] for i in range(n_feat) if not usable[i]]
+    if not usable.any():
         return Assessment("distribution_stability", NOT_ASSESSED, None,
-                          "the sub-span means average to zero, so a coefficient of "
-                          "variation is undefined; not a pass")
-    cv = float(a.std() / abs(mean))
+                          "every feature's sub-span means average to zero, so no "
+                          "coefficient of variation is defined; not a pass",
+                          {"excluded_zero_mean": excluded, "n_subspans": n_spans})
+
+    cvs = np.full(n_feat, np.nan)
+    cvs[usable] = a[:, usable].std(axis=0) / np.abs(means[usable])
+    worst = int(np.nanargmax(cvs))
+    cv = float(cvs[worst])
     status = INSUFFICIENT if cv > th.max_subspan_cv else SUFFICIENT
+    per_feature = {names[i]: float(cvs[i]) for i in range(n_feat) if usable[i]}
     return Assessment("distribution_stability", status, cv,
-                      f"coefficient of variation {cv:.4f} over {len(a)} sub-spans: "
-                      f"whether 'normal' means one thing across the reference's own span",
-                      {"n_subspans": int(a.size), "cv": cv})
+                      f"worst coefficient of variation {cv:.4f} on {names[worst]!r} over "
+                      f"{n_spans} sub-spans of {n_feat} feature(s): whether 'normal' means "
+                      f"one thing across the reference's own span"
+                      + (f"; excluded for a zero mean: {excluded}" if excluded else ""),
+                      {"n_subspans": n_spans, "n_features": n_feat, "cv": cv,
+                       "worst_feature": names[worst], "cv_per_feature": per_feature,
+                       "excluded_zero_mean": excluded})
 
 
 def _q6_shared_vs_individual(t: ReferenceBudget) -> Assessment:

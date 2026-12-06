@@ -1611,3 +1611,164 @@ improve capture, and the one number it moved, it moved the wrong way.
 
 The honest summary is that **the first pre-registered Gate 1 / Gate 2a comparison
 did not resolve the question, and the result is kept as it came out.**
+
+---
+
+## 19. The next design: separating observation capability from alarm rejection
+
+**§17 and §18 are frozen.** Their conditions and their numbers are not revised,
+and M1's negative result stays in the comparison rather than being dropped from
+it. Everything here is a *new* design, recorded so that the next experiment is
+pre-registered against it.
+
+The purpose, stated so it is not mistaken later: **the aim is not to negate Gate
+1 with Gate 2.** It is to mobilise different mathematical observers adaptively
+and so extend diagnostic capability. §18's negative result is about one
+composition of two observers, not about either observer.
+
+### 19.1 What a Gate 2a `CONSISTENT` means, narrowed
+
+`CONSISTENT` now means exactly: **no significant deviation from the normal
+reference was confirmed on the axes this diagnosis measured.** It does not
+negate Gate 1's reason for firing and it is not evidence that the equipment is
+normal.
+
+The ground for that limit is measured, not asserted. Over 200 random
+permutations of a fixed window, **five of the seven axes are invariant to 1e-16
+relative**:
+
+| axis | worst relative deviation over 200 permutations | |
+|---|---|---|
+| `gram_fro` | 1.3e-16 | invariant |
+| `sv_top_share` | 8.1e-16 | invariant |
+| `eff_rank` | 8.4e-16 | invariant |
+| `cos_mean` | 3.5e-16 | invariant |
+| `cos_std` | 1.4e-16 | invariant |
+| `step_mean` | 8.6e-02 | order-dependent |
+| `step_max` | 2.7e-01 | order-dependent |
+
+The reason is structural: a row permutation conjugates the Gram, leaving its
+spectrum and the multiset of its off-diagonal entries untouched. Only the two
+step axes read `np.diff` and so see time order.
+
+The consequence, on a constructed case: a monotone ramp and the **identical
+frames shuffled** give the five invariant axes the same values to 1e-15, while
+`step_mean` moves by **11.2×** and `step_max` by **19.6×**. Same frames, same
+Gram, two entirely different trajectories.
+
+So Gate 2a is largely blind to ordering and Gate 1's scorers — dynamic observers
+— are not. Two instruments with *different* blind spots do not overrule each
+other, which is why a `CONSISTENT` here cannot dismiss a Gate-1 alarm. Pinned in
+`tests/gate2/test_gate2a_axis_blindspots.py` (5 tests), including a test that the
+narrowed wording cannot drift back out of the source.
+
+### 19.2 The four quadrants, and the two that are easy to misread
+
+`lambda3_detector/gate2/quadrants.py`, 10 permanent tests.
+
+| | Gate 2a no deviation | Gate 2a deviation |
+|---|---|---|
+| **Gate 1 silent** | `Q00` neither | `Q01` Gate 2a only |
+| **Gate 1 fired** | `Q10` Gate 1 only | `Q11` both |
+
+**Q10 is not a false positive**, and the type refuses to let it be read as one:
+`QuadrantTally.false_positives` raises `TypeError`. Gate 1 fired on a dynamic
+axis and five of Gate 2a's seven axes cannot see frame order, so their
+disagreement is not evidence against Gate 1. Q10 is exposed as
+`further_observer_candidates` — the condition under which a different
+mathematical instrument is worth starting.
+
+**Q01 requires auditing the normal region.** A pipeline that runs Gate 2a only on
+Gate-1 alarms has no information about Q01, so `gate2a_only` returns **`None`,
+not `0`** unless the caller states the normal region was sampled; and supplying
+Gate-1-silent frames while claiming it was not is refused.
+
+`HOLD` and `UNCOMPUTABLE` are a fifth state, `UNDECIDED`, and are never folded
+into `CONSISTENT`: "the reference could not decide" and "no deviation was found"
+are different claims. The module imports nothing but `dataclasses`, `typing` and
+its own sibling, reads no label and computes no metric — a test scans its
+identifiers and imports to hold that.
+
+### 19.3 The M0–M4 comparison structure
+
+| arm | composition |
+|---|---|
+| **M0** | Gate 1 alone |
+| **M1** | Gate 1 + Gate 2a strict — **§18's negative result; retained, not dropped** |
+| **M2** | Gate 1 + Gate 2a as added diagnostic grounds, **no alarm suppression** |
+| **M3** | Gate 1 + a further diagnosis triggered by Gate 1 / Gate 2a disagreement |
+| **M4** | adaptive diagnosis including a normal-region audit |
+
+**Three separate budgets**, never summed into one number: notification count,
+precise-diagnosis invocation count, and compute cost. M2 by construction has the
+same notification count as M0 and a different diagnosis budget, which a single
+combined budget would hide.
+
+### 19.4 Evaluation design, and what Rack 30 cannot be used for
+
+**Rack 30's Nagios labels are not ground truth for equipment failure.** §18's
+comparison is therefore **not** an evaluation of physical anomaly-detection
+performance, and is not to be cited as one. That restriction applies
+retroactively to §18's own numbers as a matter of interpretation; §18's text is
+unchanged and this is where the restriction is recorded.
+
+Candidate datasets for the next comparison, each with a *different* verification
+purpose, assigned rather than pooled: **SMD**, **Ferrara**, and **controlled
+synthetic deformation**. A single dataset answering several purposes at once is
+how a confirmation becomes a selection.
+
+**Before any final evaluation**, a procedure must run first: count the
+independent episodes the primary gate captures, and estimate the comparison's
+power. §18.2 is the case for this — a comparison resting on five episodes
+resolves nothing, and that was discovered after the run rather than before.
+**The stopping condition for insufficient resolution is pre-registered too**: if
+the power procedure says the design cannot resolve the question, the comparison
+is not run and that is reported, instead of running it and reading the noise.
+
+**A design that used known evaluation results is distinguished from an
+independent confirmation experiment**, in writing, per arm. §17 was the former in
+one respect — the eval span and the episode definition were chosen with Rack 30's
+published behaviour already known — and the next design says so for each arm it
+contains.
+
+### 19.5 Harness audit items for the next design
+
+Carried forward as requirements, not as repairs to the old harness:
+
+1. **Normal candidates versus merely valid reference frames** — `present &
+   core_ok` is availability, not normality, and §17.4 used it as the reference
+   filter.
+2. **Reference window temporal coverage and regime coverage** — §17.4 took the
+   first 200 non-overlapping windows in time order, which covers the start of
+   the reference span and not its regimes.
+3. **The real elapsed length of a 32-frame window that spans gaps** — windows
+   were built from usable rows, so a "8-hour" window can span far more wall-clock
+   time where rows are missing. Node 615, at 55 % coverage, is where this bites
+   hardest.
+4. **What a Nagios label means, and how missing labels are handled** — §17.4's
+   episode definition treated `NaN` as not-an-event via `fillna(0)`.
+5. **`state == 1` against the native `binary` column** — §17 used `state`, and the
+   two are not verified to agree.
+6. **Pre-calibration of the severe bypass** — §17.4 took a per-node 90th
+   percentile of `severity_margin` computed over that node's own alarms, i.e. from
+   the same data it then gated.
+7. **Integrating Reference Health's hold with Gate 2a's `HOLD`** — §16.4 and
+   spec §5 leave their joint presentation undecided; the next design must decide
+   it rather than carry two holds.
+
+### 19.6 Also added here: per-feature distribution stability
+
+`Assessment` for `distribution_stability` now accepts a 2-D
+(sub-spans × features) array and reports the **worst coefficient of variation
+with the responsible feature named**, because a scalar per sub-span cannot say
+which feature drifted and spec §3 requires the channel report what is
+responsible. A feature whose sub-span means average to zero has an undefined CV
+and is excluded **and named**, never silently counted as stable; if that leaves
+no feature the quantity is `NOT_ASSESSED`, not a pass. The 1-D path is unchanged.
+6 further tests.
+
+### 19.7 Still not claimed
+
+No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
+online normality acquisition, no production readiness. Nothing in §19 has been
+run: it is a design, and the arms in §19.3 are unmeasured.
