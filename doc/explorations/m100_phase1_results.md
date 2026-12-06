@@ -181,7 +181,28 @@ Unknown rates are on normal candidates. "Mean" is the unweighted mean over the 1
 
 ¹ For M1-I the regime labels come from 16 separate models, so this NMI is not comparable with the shared conditions and plays no part in H3.
 
-**K.** Every shared condition selected K=5, the cap, except M1-C1/matched (K=4). In M1-C1/compact the BIC is still decreasing at K=5. The individual models selected K=5 on ten nodes, K=4 on five (4, 5, 6, 14, 19) and K=2 on node 2. The cap was therefore hit; the secondary K_max 10/20 experiment that §8 allows in that case was **not run** in Phase 1.
+**K.** Every shared condition selected K=5, the cap, except M1-C1/matched (K=4). In M1-C1/compact the BIC is still decreasing at K=5. The individual models selected K=5 on ten nodes, K=4 on five (4, 5, 6, 14, 19) and K=2 on node 2. The cap was therefore hit.
+
+*Stale-marker correction.* This sentence read "the secondary K_max 10/20 experiment that §8 allows
+in that case was **not run** in Phase 1" until this revision. It **was** run — `kmax_secondary.py`,
+D5 of the plan, `kmax_secondary.csv`, the four shared conditions at K_max ∈ {5, 10, 20}:
+
+| condition | K at 5 | K at 10 | K at 20 | NMI(regime, node) 5 → 10 → 20 |
+|---|---|---|---|---|
+| M1-A | 5 ⌐ | 10 ⌐ | 20 ⌐ | 0.53 → 0.70 → 0.80 |
+| M1-B | 5 ⌐ | 10 ⌐ | **11** | 0.20 → 0.33 → 0.40 |
+| M1-C1 | 5 ⌐ | **9** | 20 ⌐ | 0.11 → 0.15 → 0.25 |
+| M1-C2 | 5 ⌐ | 10 ⌐ | **11** | 0.25 → 0.41 → 0.47 |
+
+(⌐ = the cap was hit, so BIC was still improving at it.) Two conditions settle below 20 at K = 11;
+M1-C1 settles at 9 under a cap of 10 but then runs to the cap again at 20, which is BIC on a flat
+surface rather than a stable selection. The conclusion §8 cares about does not move: **the unknown
+rate is insensitive to K** — mean 0.0038–0.0058 and worst-node 0.013–0.029 across all twelve runs,
+against 0.0045–0.0056 at the published K_max = 5. What does move monotonically is the mutual
+information between the regime label and node identity (0.11–0.53 at K = 5 up to 0.25–0.80 at
+K = 20): more regimes buy a partition that increasingly just names the node. That is a reason to
+keep the cap low, and it is not a result about any H1–H6 hypothesis. The published §8/§9 figures
+stand at K_max = 5.
 
 **Shared conditions.** At T1 the mean unknown rate on evaluation normal candidates is 0.45–0.58 % and the worst node is 2.0–3.4 % (always node 4), for both budgets.
 
@@ -417,7 +438,17 @@ Episodes of one node whose onsets are linked by gaps of at most 24 h form one no
 
 **Temporal precedence here is not causation.** A 15-minute grid cannot resolve the order of onsets inside a window, the "first" subsystem depends on each subsystem's own threshold, and Memory Thermal is also simply the subsystem with the most episodes.
 
-**Not produced:** the per-node individual-history subsystem GMMs that §11 lists as a comparison were fitted only for node 7's cooling subsystem (§12), not for every node and subsystem.
+*Stale-marker correction.* This read "**Not produced:** the per-node individual-history subsystem
+GMMs that §11 lists as a comparison were fitted only for node 7's cooling subsystem (§12), not for
+every node and subsystem" until this revision. They **were** fitted for every node and every
+subsystem: `subsys_individual.py` writes `subsystem_individual_vs_shared.csv`, **160 rows = 16 nodes
+× 10 subsystems**, each node's reference being its own full reference blocks instead of the shared
+compact budget, with the same subsystems, threshold percentile and persistence rule as
+`subsystems.py`. The shared-reference comparison columns are populated on 132 of the 160 rows; the
+remaining 28 are node × subsystem pairs with no shared-reference episode to compare against. The
+file is published as it stands and **is not interpreted here**: this section's conclusions were
+written on the shared-reference analysis and are left exactly as they are, and reading the
+individual-against-shared contrast is work that has not been done.
 
 ## 12. Case studies
 
@@ -477,7 +508,16 @@ Shared = M1-B compact; individual = that node's own full reference; scorable eva
 - **The individual-reference column is high on most nodes**, for the T0 reason of §8: median 31.9 % on OK frames (this is a **T0** rate over **all OK-labelled** frames, not the primary normal-candidate T1 rate of §14.1 — see §14.0) (range 0.9–98.3 %; above 30 % on 8 of 15 nodes, above 75 % on nodes 3, 4 and 5) and 57.8 % on CRITICAL frames. It is low on nodes 17 (0.9 %), 8 (1.4 %), 7 (2.4 %) and 2 (6.7 %). For node 7 this is consistent with its own history containing its departure.
 - These shared rates use T0 and all scorable frames, so they are higher than the T1 normal-candidate rates of §14.1 (node 4: 44.8 % of OK frames).
 
-**Not produced:** the event-level timeline for node 2 that §12 describes (power, cooling, thermal and missingness through the power-down, and structural recovery against Nagios recovery). Only the state contingency above exists.
+**Partly produced; the marker was too strong.** This read "**Not produced:** the event-level
+timeline for node 2 ... Only the state contingency above exists." What exists is
+`power_off_recovery.csv`: **275 power-off episodes over all 16 nodes, 20 of them node 2's**, each
+row carrying exactly the quantities §12 names — total and PSU input power, fan RPM and fan/disk
+power, ambient, CPU, GPU and DIMM temperatures, each as pre / during / post, plus
+`missing_frac_during`, `missing_frac_post12h`, the Nagios label before and during, `label_ok_after_h`
+and `structural_recovery_h`. So the comparison of structural recovery against Nagios recovery is
+available per episode for node 2. What is still **not** produced is the thing §12 asked for in that
+form: a single plotted event timeline for one node 2 power-down. The episode table is not read in
+this section and nothing here is concluded from it.
 
 ### Power-off
 
@@ -1083,11 +1123,54 @@ of them at this section's 15-min lag and none of them a triangle edge.
 
 ## 14.3 Shared vs individual cost
 
-**Not produced yet.** `computational_profile.csv` does not exist, so `fig14_computational_cost.png` was not drawn; it depends on the §13 runs. What the logs show for the GMM-only stage: all 9 GMM diagnostic runs took 340 s in total; the 16-fold LONO took 171 s; the 10 subsystem models took 37 s.
+*Stale-marker correction.* This section read "**Not produced yet.** `computational_profile.csv`
+does not exist, so `fig14_computational_cost.png` was not drawn" until this revision. All three
+artifacts — `computational_profile.csv`, `run_manifest.json` and `fig14_computational_cost.png` —
+**do** exist and were produced with the §13 runs; the marker was simply never cleared. The marker
+is recorded here rather than deleted, because a report that says its own outputs are missing when
+they are not is the kind of error that an open-items list is supposed to catch and did not.
+
+From `computational_profile.csv`, wall-clock seconds on the run machine. These are the costs of
+*this* study's scripts and not a benchmark: no run was timed in isolation, nothing was repeated, and
+the pass 2 `--scorers` runs are a second full inference pass added after the freeze (D8).
+
+| condition | models | fit s | inference s | peak RSS MB |
+|---|---|---|---|---|
+| M1-A | 1 | 329 | 667 | 2,132 |
+| M1-B | 1 | 298 | 684 | 2,130 |
+| M1-C1 | 1 | 149 | 442 | 1,568 |
+| M1-C2 | 1 | 304 | 727 | 2,296 |
+| M1-I | 16 | 3,379 | 518 | 2,227 |
+
+Each condition scores the same 199,043 evaluation frames. **Shared against individual** is the one
+comparison §14.3 asks for, and it is visible in one row: M1-I fits 16 individual models and costs
+**3,379 s of fitting** against 149–329 s for a single shared model, a factor of 10 to 23, while its
+*inference* cost is no higher than the shared conditions' (518 s, the lowest but M1-C1) because the
+frame count is the same and each frame is scored once. Individual modelling is a fitting cost, not
+an inference cost, at this rack size. Pass 1 totals 4,458 s of fitting and 3,038 s of inference;
+pass 2 adds 4,180 s and 3,021 s. Supporting stages: all 9 GMM diagnostic fits 336 s, the 16-fold
+LONO 171 s for 32 models, and a per-node calibration record is 640 bytes, so the whole rack's
+calibration state is about 10 kB.
+
+`fig14_computational_cost.png` draws the per-condition stacked fit/inference cost. Its right-hand
+panel is **empty**: the code guards on a `model_bytes` column that the profile does not have (it
+records `bytes_per_node`), so the model-size panel never draws. The figure is left exactly as it
+was produced; the blank panel is a plotting-code mismatch and is listed below rather than patched
+here.
 
 ## 15. Integrity tests
 
-`tests/m100/phase1/test_m100_phase1.py` holds 8 tests, reported as all passing (the test run was not repeated for this report). They are skipped when the gitignored feature cache is absent.
+`tests/m100/phase1/test_m100_phase1.py` holds **14** tests, all passing (last run for this
+revision, together with the 6 scorer-identity tests of `test_scorer_identities.py`: 20 passed).
+They are skipped when the gitignored feature cache is absent. This section read "holds 8 tests,
+reported as all passing (the test run was not repeated for this report)" until this revision; the
+8 in the table below are the ones listed against the §15 plan items, and the six appended after the
+freeze are recorded in **D9** of the plan — `test_guard_exceeds_the_longest_scorer_lookback`,
+`test_no_evaluation_frame_is_ever_used_to_estimate_anything`,
+`test_t0_is_in_sample_and_t1_is_out_of_sample`,
+`test_thresholds_do_not_depend_on_evaluation_period_labels`,
+`test_lono_fold_excludes_the_target_node_entirely` and
+`test_lono_few_shot_window_is_reference_period_only_and_in_time_order`.
 
 | test | what it asserts | plan item (§15) |
 |---|---|---|
@@ -1117,11 +1200,22 @@ Recorded here for transfer to the plan's append-only §18.
 1. **§10, offset-only variant.** A secondary few-shot variant (offset from the window, scale from the training population) was added after the first LONO run had been seen. It is post hoc and does not change the H4 verdict.
 2. **§14.4, bootstrap.** The plan specifies a block bootstrap over reference/evaluation blocks. `evaluate.paired_bootstrap` resamples the 15 node-level differences only (seed 20261206, 2,000 resamples); time blocks are not resampled. The intervals therefore reflect between-node variation only.
 3. **§14.2, stratification.** The label metrics were not stratified (isolated / rack-wide / power-off-associated / missingness-associated / long CRITICAL / other).
-4. **§8, K_max.** The cap K=5 was hit in every shared condition but one; the optional K_max 10/20 secondary run was not carried out.
-5. **§11, individual-history subsystem GMMs.** Fitted for node 7's cooling subsystem only.
-6. **§12, node 2 timeline.** Not produced; contingency only.
-7. **§14.3 / §16.** `computational_profile.csv`, `run_manifest.json` and fig14 are outstanding.
-8. **§15.** 8 tests implemented against 10 listed items (see §15 above).
+4. **§8, K_max.** *Was stale:* the optional K_max 10/20 secondary run **was** carried out
+   (`kmax_secondary.csv`, D5); results in §8 above. The cap K=5 was hit in every shared condition
+   but one, and the unknown rate is insensitive to K.
+5. **§11, individual-history subsystem GMMs.** *Was stale:* fitted for **all 16 nodes × 10
+   subsystems** (`subsystem_individual_vs_shared.csv`, 160 rows). What is genuinely outstanding is
+   the *reading* of it — no individual-against-shared conclusion has been drawn.
+6. **§12, node 2 timeline.** *Was too strong:* `power_off_recovery.csv` holds all 275 power-off
+   episodes, 20 of them node 2's, with power, cooling, thermal, missingness and structural against
+   Nagios recovery per episode. Still outstanding: the plotted single-event timeline, and any
+   reading of the table in §12.
+7. **§14.3 / §16.** *Resolved, and the marker was stale:* `computational_profile.csv`,
+   `run_manifest.json` and `fig14_computational_cost.png` all exist and are reported in §14.3
+   above. What remains is cosmetic: `plots_p1.fig14_cost` guards on a `model_bytes` column the
+   profile does not have, so the figure's right-hand panel is blank.
+8. **§15.** *Count was stale:* 14 tests implemented against 10 listed items (see §15 above),
+   plus 6 scorer-identity tests in `test_scorer_identities.py` (D11). 20 pass.
 9. **Provenance of `lono_vs_insample.json`.** No script in `tests/m100/phase1/` writes this file; the comparison against in-sample M1-B should be added to the code so that it can be regenerated.
 10. **Case-study thresholds.** `cases.py` uses T0 for both references; the plan does not fix the threshold for the case studies.
 11. **Pre-freeze counts.** The plan's §0 quotes 6,581 CRITICAL evaluation frames for node 2 and 10,760 for node 19; the scorable-frame counts in `operational_label_disagreement.csv` are 6,583 (node 2; 6,581 is node 3's count) and 10,762 (node 19).
