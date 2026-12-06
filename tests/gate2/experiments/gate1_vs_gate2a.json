@@ -1,0 +1,414 @@
+{
+  "pre_registration": "gate2_stage1_audit.md section 17 (commit 2fad575)",
+  "params": {
+    "W": 32,
+    "B_CAL": "2021-12-25 00:00:00+00:00",
+    "max_ref_windows": 200,
+    "z_threshold": 4.0,
+    "min_reference_windows": 30,
+    "min_axes_for_decision": 4,
+    "severe_quantile": 0.9,
+    "episode_gap_frames": 4,
+    "n_features": 14
+  },
+  "nodes_run": 18,
+  "nodes_skipped": [],
+  "totals": {
+    "n_alarms": 10105,
+    "n_episodes": 129,
+    "capture_gate1_full": 5,
+    "n_strict": 7380,
+    "capture_strict": 1,
+    "capture_gate1_top_strict": 5,
+    "n_bypass": 7552,
+    "capture_bypass": 1,
+    "capture_gate1_top_bypass": 5
+  },
+  "outcome_totals": {
+    "CONSISTENT": 2725,
+    "DEVIATION": 7380,
+    "HOLD": 0,
+    "UNCOMPUTABLE": 0
+  },
+  "per_node": [
+    {
+      "node": 601,
+      "n_alarms": 486,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53094,
+      "severity_cut": -1.1754672865415587,
+      "outcome_counts": {
+        "CONSISTENT": 70,
+        "DEVIATION": 416,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 416,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 430,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 602,
+      "n_alarms": 507,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53534,
+      "severity_cut": -0.9848506128926571,
+      "outcome_counts": {
+        "CONSISTENT": 110,
+        "DEVIATION": 397,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 397,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 400,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 603,
+      "n_alarms": 685,
+      "n_episodes": 8,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45616,
+      "severity_cut": -0.7433700476925105,
+      "outcome_counts": {
+        "CONSISTENT": 164,
+        "DEVIATION": 521,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 1,
+      "n_strict": 521,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 1,
+      "n_bypass": 529,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 1
+    },
+    {
+      "node": 604,
+      "n_alarms": 881,
+      "n_episodes": 8,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53133,
+      "severity_cut": -1.0585113303703928,
+      "outcome_counts": {
+        "CONSISTENT": 165,
+        "DEVIATION": 716,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 716,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 722,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 606,
+      "n_alarms": 865,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45631,
+      "severity_cut": -0.668734015068607,
+      "outcome_counts": {
+        "CONSISTENT": 125,
+        "DEVIATION": 740,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 740,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 746,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 607,
+      "n_alarms": 832,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53133,
+      "severity_cut": -0.981602657614774,
+      "outcome_counts": {
+        "CONSISTENT": 162,
+        "DEVIATION": 670,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 670,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 683,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 608,
+      "n_alarms": 948,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53046,
+      "severity_cut": -1.023654122389935,
+      "outcome_counts": {
+        "CONSISTENT": 190,
+        "DEVIATION": 758,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 758,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 763,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 609,
+      "n_alarms": 504,
+      "n_episodes": 8,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53031,
+      "severity_cut": -1.0268330561643848,
+      "outcome_counts": {
+        "CONSISTENT": 110,
+        "DEVIATION": 394,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 394,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 401,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 610,
+      "n_alarms": 547,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45550,
+      "severity_cut": -0.9550285259726268,
+      "outcome_counts": {
+        "CONSISTENT": 159,
+        "DEVIATION": 388,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 388,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 398,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 611,
+      "n_alarms": 568,
+      "n_episodes": 5,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53128,
+      "severity_cut": -0.7673136681122934,
+      "outcome_counts": {
+        "CONSISTENT": 176,
+        "DEVIATION": 392,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 392,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 396,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 612,
+      "n_alarms": 411,
+      "n_episodes": 9,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45564,
+      "severity_cut": -1.2034702813267197,
+      "outcome_counts": {
+        "CONSISTENT": 140,
+        "DEVIATION": 271,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 1,
+      "n_strict": 271,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 1,
+      "n_bypass": 284,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 1
+    },
+    {
+      "node": 613,
+      "n_alarms": 508,
+      "n_episodes": 8,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45576,
+      "severity_cut": -0.9132372947476708,
+      "outcome_counts": {
+        "CONSISTENT": 172,
+        "DEVIATION": 336,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 336,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 341,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 614,
+      "n_alarms": 326,
+      "n_episodes": 6,
+      "n_reference_windows": 200,
+      "n_reference_frames": 52952,
+      "severity_cut": -1.1094720369475048,
+      "outcome_counts": {
+        "CONSISTENT": 158,
+        "DEVIATION": 168,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 168,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 184,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 615,
+      "n_alarms": 523,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 21458,
+      "severity_cut": -1.107639196815445,
+      "outcome_counts": {
+        "CONSISTENT": 170,
+        "DEVIATION": 353,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 353,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 368,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 616,
+      "n_alarms": 412,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45568,
+      "severity_cut": -1.3799581833633714,
+      "outcome_counts": {
+        "CONSISTENT": 155,
+        "DEVIATION": 257,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 257,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 265,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 617,
+      "n_alarms": 316,
+      "n_episodes": 7,
+      "n_reference_windows": 200,
+      "n_reference_frames": 53578,
+      "severity_cut": -1.4293793324694763,
+      "outcome_counts": {
+        "CONSISTENT": 178,
+        "DEVIATION": 138,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 1,
+      "n_strict": 138,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 1,
+      "n_bypass": 153,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 1
+    },
+    {
+      "node": 618,
+      "n_alarms": 435,
+      "n_episodes": 6,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45702,
+      "severity_cut": -0.9719783246479226,
+      "outcome_counts": {
+        "CONSISTENT": 173,
+        "DEVIATION": 262,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 0,
+      "n_strict": 262,
+      "capture_strict": 0,
+      "capture_gate1_top_strict": 0,
+      "n_bypass": 276,
+      "capture_bypass": 0,
+      "capture_gate1_top_bypass": 0
+    },
+    {
+      "node": 619,
+      "n_alarms": 351,
+      "n_episodes": 8,
+      "n_reference_windows": 200,
+      "n_reference_frames": 45556,
+      "severity_cut": -1.146018895973385,
+      "outcome_counts": {
+        "CONSISTENT": 148,
+        "DEVIATION": 203,
+        "HOLD": 0,
+        "UNCOMPUTABLE": 0
+      },
+      "capture_gate1_full": 2,
+      "n_strict": 203,
+      "capture_strict": 1,
+      "capture_gate1_top_strict": 2,
+      "n_bypass": 213,
+      "capture_bypass": 1,
+      "capture_gate1_top_bypass": 2
+    }
+  ],
+  "elapsed_s": 44.0
+}

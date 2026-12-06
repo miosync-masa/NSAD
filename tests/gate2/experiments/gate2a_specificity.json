@@ -1,0 +1,194 @@
+{
+  "params": {
+    "sample_per_cell": 250,
+    "seed": 0,
+    "W": 32,
+    "z_threshold": 4.0,
+    "note": "settings as pre-registered; not tuned"
+  },
+  "medians": {
+    "dev_heldout_reference": 0.01,
+    "dev_eval_nonalarm": 0.186,
+    "dev_eval_alarm": 0.69
+  },
+  "ranges": {
+    "dev_heldout_reference": [
+      0.0,
+      0.03
+    ],
+    "dev_eval_nonalarm": [
+      0.068,
+      0.284
+    ],
+    "dev_eval_alarm": [
+      0.456,
+      0.86
+    ]
+  },
+  "alarm_exceeds_nonalarm_on_n_nodes": 18,
+  "n_nodes": 18,
+  "per_node": [
+    {
+      "node": 601,
+      "dev_heldout_reference": 0.02,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.244,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.86,
+      "n_alarm": 250
+    },
+    {
+      "node": 602,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.136,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.788,
+      "n_alarm": 250
+    },
+    {
+      "node": 603,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.132,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.756,
+      "n_alarm": 250
+    },
+    {
+      "node": 604,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.22,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.812,
+      "n_alarm": 250
+    },
+    {
+      "node": 606,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.284,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.86,
+      "n_alarm": 250
+    },
+    {
+      "node": 607,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.208,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.804,
+      "n_alarm": 250
+    },
+    {
+      "node": 608,
+      "dev_heldout_reference": 0.03,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.18,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.788,
+      "n_alarm": 250
+    },
+    {
+      "node": 609,
+      "dev_heldout_reference": 0.02,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.28,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.808,
+      "n_alarm": 250
+    },
+    {
+      "node": 610,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.208,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.68,
+      "n_alarm": 250
+    },
+    {
+      "node": 611,
+      "dev_heldout_reference": 0.02,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.192,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.676,
+      "n_alarm": 250
+    },
+    {
+      "node": 612,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.172,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.668,
+      "n_alarm": 250
+    },
+    {
+      "node": 613,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.068,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.692,
+      "n_alarm": 250
+    },
+    {
+      "node": 614,
+      "dev_heldout_reference": 0.01,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.092,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.496,
+      "n_alarm": 250
+    },
+    {
+      "node": 615,
+      "dev_heldout_reference": 0.02,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.164,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.688,
+      "n_alarm": 250
+    },
+    {
+      "node": 616,
+      "dev_heldout_reference": 0.0,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.28,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.62,
+      "n_alarm": 250
+    },
+    {
+      "node": 617,
+      "dev_heldout_reference": 0.0,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.16,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.456,
+      "n_alarm": 250
+    },
+    {
+      "node": 618,
+      "dev_heldout_reference": 0.0,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.12,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.576,
+      "n_alarm": 250
+    },
+    {
+      "node": 619,
+      "dev_heldout_reference": 0.0,
+      "n_heldout": 100,
+      "dev_eval_nonalarm": 0.26,
+      "n_nonalarm": 250,
+      "dev_eval_alarm": 0.596,
+      "n_alarm": 250
+    }
+  ]
+}

@@ -1516,3 +1516,98 @@ on one rack over one eval span is not any of those. Node 615 in particular gets
 no equipment verdict: §16's Reference Health report holds Channel A for it, and
 this comparison does not overturn that — if node 615 appears in the results, its
 row carries the reference caveat.
+
+---
+
+## 18. The Gate 1 / Gate 2a comparison, run — a negative result, kept
+
+Run exactly as §17 pre-registered it (commit `2fad575`, pushed before the run).
+Harness `tests/gate2/experiments/gate1_vs_gate2a.py`, output
+`gate1_vs_gate2a.json`. 18 nodes, no node skipped, 44 s.
+
+### 18.1 The pre-registered verdict
+
+| | count | episodes captured (of 129) |
+|---|---|---|
+| Gate 1, full budget | 10,105 alarms | **5** |
+| two-stage, strict | 7,380 notified | **1** |
+| Gate 1 truncated to 7,380 by its own score | 7,380 | **5** |
+| two-stage, severe-bypass | 7,552 | **1** |
+| Gate 1 truncated to 7,552 | 7,552 | **5** |
+
+`C₂ = 1 < C₁ = 5`. §17.5's third branch applies verbatim: **Gate 2 is discarding
+true episodes. That is the result, reported as plainly as the opposite would
+be.** Four of the five episodes Gate 1 captured had their alarm frames marked
+`CONSISTENT` by Gate 2a and were dropped.
+
+No re-run with different settings was made, and none will be: §17.5 permits one
+only for an outright error, never to move a verdict. There was no error to fix —
+`HOLD` and `UNCOMPUTABLE` were both **0**, every node had a sufficient reference
+(200 windows each) and every window was computable.
+
+### 18.2 The limitation that matters more than the verdict
+
+**Gate 1 itself captures 5 of 129 episodes — 3.9 %.** The entire comparison
+therefore rests on five episodes across four nodes (603, 612, 617, 619). A
+difference of 5 against 1 on a base of five is close to anecdotal, and no
+reliable statement about Gate 2's diagnostic value can be built on it in either
+direction.
+
+That is a defect in **my own pre-registration**, not a finding about Gate 2.
+§17.3 fixed the budget and §17.5 fixed the decision rule, but neither asked
+whether `C₁` would be large enough for the comparison to resolve anything. It is
+recorded here rather than repaired after the fact, because repairing a
+pre-registration once its numbers are known is the thing pre-registration exists
+to prevent. A comparison with enough episodes to resolve this needs a different
+episode definition, a different eval span, or a primary gate with a far higher
+capture rate — all of which are new designs, to be pre-registered separately.
+
+### 18.3 Why it came out this way: Gate 2a is not mis-calibrated
+
+A separate measurement, not part of the comparison and not revising it:
+`tests/gate2/experiments/gate2a_specificity.py`, three `DEVIATION` rates per node
+at the same pre-registered settings, 250-frame samples.
+
+| cell | median | range over 18 nodes |
+|---|---|---|
+| held-out reference windows (fit on half, judge the other half) | **0.010** | 0.000 – 0.030 |
+| eval period, non-alarm (`state == 0`) | **0.186** | 0.068 – 0.284 |
+| eval period, Gate-1 alarm (`state == 1`) | **0.690** | 0.456 – 0.860 |
+
+Three things follow, and they are not the same thing:
+
+1. **The instrument is honestly calibrated.** The reference judges itself as
+   consistent at 1 %, close to what `z_threshold = 4.0` on seven axes should
+   give. Gate 2a is not a broken detector that fires on everything.
+2. **There is real eval-period drift.** 18.6 % of ordinary non-alarm frames read
+   `DEVIATION` against a reference from before `B_CAL = 2021-12-25`, five months
+   earlier. Part of what Gate 2a sees is the passage of time, not the equipment.
+3. **It nevertheless tracks Gate 1 well above that base rate**, 0.690 against
+   0.186, and `alarm > non-alarm` **on 18 of 18 nodes**. Whatever Gate 1's six
+   scorers respond to, the Gram-geometry axes see it too.
+
+So the negative result in §18.1 is not "Gate 2a measures nothing". It is: Gate 2a
+measures something that agrees with Gate 1, passes 69 % of its alarms — removing
+only 27 % of the inspection budget — and among the few frames that actually land
+inside a labelled episode it happened to call four of five `CONSISTENT`. A gate
+that filters this weakly cannot improve capture at equal budget, and on five
+episodes it cannot be shown to harm it either.
+
+### 18.4 Node 615 gets no verdict from this
+
+Node 615 contributed 523 alarms and **0 of its 7 episodes** to Gate 1's capture,
+so it contributes nothing to the comparison in either arm. Its `DEVIATION` rate
+on alarms (0.675) sits inside the rack range. §16's Reference Health report holds
+Channel A for it on two of seven quantities, and nothing here overturns or
+supports that. **No conclusion about node 615's equipment state is recorded.**
+
+### 18.5 What is not claimed
+
+No physical fault diagnosis, no causality, no confirmed diagnosis, no SOTA, no
+online normality acquisition, no production readiness. Not "Gate 2 does not
+work": the comparison was underpowered by its own design, and §18.3 shows the
+instrument responds to something real. Not "Gate 2 works either": it did not
+improve capture, and the one number it moved, it moved the wrong way.
+
+The honest summary is that **the first pre-registered Gate 1 / Gate 2a comparison
+did not resolve the question, and the result is kept as it came out.**
