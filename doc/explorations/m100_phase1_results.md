@@ -830,7 +830,9 @@ what would establish it as a specification is the response-matrix experiment, no
 | M1-C1 | 980 | 1 | 0.25 | 5.00 | 82.8% |
 | M1-C2 | 1,050 | 1 | 0.50 | 5.00 | 81.9% |
 
-Every excursion in the record returns to `none`; 82–84% pass through a single state and never
+97.8–98.6 % of excursions return to `none` and the remainder are censored by a gap or by the end
+of the record (§13.7 corrects a first draft of this line, which counted only excursions that
+returned and so reported 100 % by construction); 82–84 % pass through a single state and never
 compose. The dominant 3-step path is `none > jump > none` (379–455 occurrences) followed by
 `jump > none > jump` (181–276), which is the signature of a scorer that fires on a single frame and
 clears. Dwell time separates the six axes cleanly and reproducibly:
@@ -919,6 +921,123 @@ the measured response and recovery times of the response-matrix experiment, whic
 `state_excursions_from_none.csv`, `state_net_flux.csv`, `state_net_flux_null.csv`,
 `state_net_flux_per_node.csv`, and the `*_controls.csv` counterparts;
 figures `fig15`–`fig20`. M1-I is **pending** its pass 1 and pass 2 runs.
+
+### 13.7 Onset and recovery are not symmetric, and the redundant pair is not redundant
+
+Three further measurements, same frozen caches, same exploratory status (D10). Each of them exists
+because reading §13.6 raised a question §13.6 could not answer.
+
+#### Correction first: "always returns" was circular
+
+§13.6's first draft reported that every excursion from the no-firing state returns to it. That was
+an artefact of the code, which only recorded an excursion once it reached state 0, so excursions
+cut short by a gap or by the end of the node's record were silently dropped and the return rate was
+1.0 by construction. Counting them as **censored** instead:
+
+| condition | excursions | returned | censored | return rate | median h | max h |
+|---|---|---|---|---|---|---|
+| M1-A | 1,047 | 1,029 | 18 | 0.9828 | 0.50 | 121.25 |
+| M1-B | 1,169 | 1,152 | 17 | 0.9855 | 0.25 | 80.00 |
+| M1-C1 | 1,000 | 980 | 20 | 0.9800 | 0.25 | 46.50 |
+| M1-C2 | 1,074 | 1,050 | 24 | 0.9777 | 0.50 | 115.50 |
+
+The conclusion survives — 97.8–98.6 % of excursions return — but the statement is now about a
+measured rate with a censored remainder, not about a property of the instrument.
+
+#### The clear order is asymmetric; the set order is not
+
+§13.6's dominant flux triangle says the composite enters as `recon+struct` and leaves through
+`struct`. Read at the level of individual runs: in every maximal run where both bits are up, which
+bit was already up in the time-adjacent run **before** it (set first), and which is still up in the
+time-adjacent run **after** it (cleared last)? A run bounded by a gap or by the record's end
+contributes nothing to that end.
+
+There is an obvious alternative explanation — `struct` simply fires more often (1.66–1.93 % against
+`recon`'s 1.03–1.48 %), so it is likelier to be the one still up. The control that separates the
+two is the per-scorer circular shift, which preserves each scorer's base rate **and its own
+autocorrelation** exactly and destroys only the alignment between them, 20 draws.
+
+**Cleared last** — which bit outlasts the other:
+
+| condition | runs | together | struct last | recon last | ratio | control ratio, 20 draws | draws ≥ observed |
+|---|---|---|---|---|---|---|---|
+| M1-A | 204 | 89 | 97 | 18 | **5.39** | 1.21 ± 0.72 (max 2.50) | 0/20 |
+| M1-B | 359 | 211 | 120 | 28 | **4.29** | 0.74 ± 0.55 (max 1.60) | 0/20 |
+| M1-C1 | 303 | 155 | 107 | 40 | **2.67** | 1.55 ± 2.12 (max 10.00) | 2/20 |
+| M1-C2 | 344 | 147 | 160 | 37 | **4.32** | 1.74 ± 1.74 (max 7.00) | 2/20 |
+
+**Set first** — which bit precedes the other:
+
+| condition | together | recon first | struct first | ratio | control ratio | draws ≥ observed |
+|---|---|---|---|---|---|---|
+| M1-A | 182 | 6 | 16 | 0.38 | 1.41 ± 1.39 | 17/20 |
+| M1-B | 310 | 35 | 14 | 2.50 | 2.24 ± 1.26 | 10/20 |
+| M1-C1 | 234 | 30 | 39 | 0.77 | 1.69 ± 1.16 | 16/20 |
+| M1-C2 | 188 | 24 | 132 | 0.18 | 1.47 ± 1.40 | 20/20 |
+
+A double dissociation. **Recovery order is consistent and survives the control**: `recon` falls
+silent before `struct` in all four representations, at 2.67–5.39:1, reached by 0–2 of 20 surrogate
+draws. **Onset order does not**: its direction reverses with the representation (2.50:1 toward
+`recon` in M1-B, 0.18:1 toward `struct` in M1-C2) and the surrogate reaches or exceeds it in 10–20
+of 20 draws every time. Onset is mostly simultaneous (`together` in 55–89 % of runs) and what
+departs from simultaneity carries no stable information. Recovery is where the asymmetry lives.
+
+**Limit of the control.** The shifted surrogate cannot manufacture composite runs — it produces
+6.8–16.1 of them per draw against 204–359 observed, because destroying the alignment is precisely
+what destroys the composite state. The null ratio is therefore estimated on one to two orders of
+magnitude fewer runs than the observed one, and its spread (sd up to 2.12) reflects that. What the
+comparison supports is the direction and the rough magnitude, not a calibrated p-value.
+
+**What it cannot distinguish.** `recon` measures the residual from a fitted normal subspace;
+`struct` measures the step norm of the embedded trajectory. That these recover in a fixed order is
+consistent with two mechanisms that this measurement cannot tell apart:
+
+* **the object** — returning to the normal *subspace* and returning to normal *trajectory motion*
+  are different things, and the former completes first;
+* **the instrument** — both scorers hold a delay window of 20 frames, but a residual norm and a
+  step norm need not relax at the same rate after the same input change.
+
+Both produce the same ordering. The experiment that separates them is a pulse: apply a known
+mathematical deformation, hold it, release it completely, and measure each scorer's response and
+recovery time directly. If a single artificial deformation reproduces the ordering, it is an
+instrument characteristic; if it does not, what remains in the real record is a candidate property
+of the machine. That experiment is the response matrix
+(`nsad_scorer_response_matrix_proposal.md`), and this is now a concrete prediction it can test
+rather than an open-ended calibration exercise.
+
+#### Static redundancy is not dynamic redundancy
+
+`recon~struct` is the one strongly redundant pair (§13.6), and a cost argument would drop one of
+them. What does the sequence lose? Removing one bit from the alphabet — exactly what dropping the
+scorer would do — and recomputing:
+
+| condition | dropped | firing states | distinct transitions | Σ\|J\| | states kept | transitions kept | **flux kept** |
+|---|---|---|---|---|---|---|---|
+| M1-A | recon | 32 → 22 | 114 → 75 | 2.50e−03 → 1.22e−03 | 0.70 | 0.66 | **0.49** |
+| M1-A | struct | 32 → 20 | 114 → 67 | 2.50e−03 → 1.12e−03 | 0.64 | 0.59 | **0.45** |
+| M1-B | recon | 29 → 18 | 113 → 72 | 2.71e−03 → 1.13e−03 | 0.63 | 0.64 | **0.42** |
+| M1-B | struct | 29 → 20 | 113 → 72 | 2.71e−03 → 1.18e−03 | 0.70 | 0.64 | **0.44** |
+| M1-C1 | recon | 46 → 27 | 182 → 113 | 2.57e−03 → 1.33e−03 | 0.60 | 0.62 | **0.52** |
+| M1-C1 | struct | 46 → 27 | 182 → 117 | 2.57e−03 → 1.20e−03 | 0.60 | 0.64 | **0.47** |
+| M1-C2 | recon | 35 → 20 | 166 → 100 | 2.72e−03 → 1.75e−03 | 0.58 | 0.60 | **0.64** |
+| M1-C2 | struct | 35 → 21 | 166 → 89 | 2.72e−03 → 1.60e−03 | 0.61 | 0.54 | **0.59** |
+
+Dropping either member of the redundant pair costs 34–46 % of the distinct observed transitions
+and **36–58 % of the net directional flux**, in every condition and in both directions. The two
+scorers agree on *when* far more than they agree on *how it ends*, and it is the ending that the
+flux is made of: with one bit gone, the `none → recon+struct → struct → none` path collapses to
+`none → X → none` and the recovery asymmetry above becomes unobservable by construction.
+
+So the redundancy measured per frame does not transfer to the description of the sequence. A
+co-firing matrix is the wrong instrument for deciding what to prune from an observation system
+whose output is a trajectory through states; it answers "do these two fire together", not "does
+removing one cost me a distinction I was using". This is stated as a property of **this** record
+under **these** frozen thresholds, not as a general law, and it says nothing about whether either
+scorer is worth its cost for any particular purpose — only that the co-firing matrix alone cannot
+decide that.
+
+**Outputs.** `state_excursions_from_none.csv` (with the `returned` flag now meaningful),
+`state_recon_struct_order.csv`, `state_alphabet_collapse.csv`.
 
 ## 14.3 Shared vs individual cost
 
