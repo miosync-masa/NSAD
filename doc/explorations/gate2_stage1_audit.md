@@ -42,7 +42,9 @@ quietly.
 | score standardisation (`_standardize_scores`, `_adaptive_standardize`) | yes | 12 | **the magnitude of the anomaly is removed before any threshold sees it** |
 | `explain_anomaly` | yes | 12 | **no normal reference; thresholds are window units; zero entropy reported as missing** |
 | reported reconstruction error | yes | 12 | **not the functional that was minimised** |
-| `Lambda3DualDetector` | not yet | — | queued (§6) |
+| `Lambda3DualDetector` | yes | 4 | **late `max(z, z)` inherits §5.1's blindness; both tracks re-seed the global RNG** (§9.6) |
+| analysis cache key (`Lambda3ZeroShotDetector.analyze`) | yes | 7 | **Diagnostic Health failure: a second segment of equal shape silently returns the first's result** (§9.7) |
+| anchor-type sparse Gram (proposed alternative) | yes | 5 | identity `G = gᵀK⁻¹g` **exact at exact rank**; removes the §3.3 freedom at O(n·r) pairs (§9.3) |
 | CPU vs GPU solver agreement, float32 | **not attempted** | — | no GPU in this container; see §6 |
 
 ---
@@ -63,6 +65,12 @@ added. The wrapped sum over a *closed* cycle is 2π times an integer; over an op
 
 200 random paths of length 97. On a linear ramp the shipped value is **−0.749196** where the closed
 cycle gives exactly **−1**. The quantity is a phase accumulation, not a winding number.
+
+The right-hand row above is **not** evidence that the corrected form is well sampled. The raw
+differences over a closed cycle sum to zero by telescoping, and wrapping only adds integer multiples
+of 2π, so the corrected `Q` is an integer for *every* input whatever the phase resolution. The
+`0.0000` is an arithmetic identity, not a measurement of quality. §9.2 records this correction and
+what replaces it.
 
 ### 2.2 What was done, and what was deliberately not done
 
@@ -231,9 +239,14 @@ Two further properties:
 - The mean at lag L averages `n − |L|` terms, so its sampling variance grows with |L| while its
   expectation does not, and the argmax drifts outward. Under independence with sparse binary series,
   `|optimal_lag| ≥ 55` of a 60-lag window occurs in **19.3 %** of trials against a uniform 9.9 % —
-  **1.95×**. An equal-n re-estimate of the same statistic still gives **1.60×**, so the shrinking
-  window accounts for only about a 1.2× factor and most of the enrichment is the generic effect of
-  an argmax over 121 lags. Both numbers are kept so neither is overstated.
+  **1.95×**; an equal-n re-estimate of the same statistic gave **1.60×**.
+  **This attribution was wrong and is corrected in §9.5.** `P(|lag| ≥ 55)` mixes the candidate count
+  into the quantity being measured, so the residual 1.60× was read as "the generic effect of an
+  argmax over 121 lags" when the statistic could not separate the two. The corrected design compares
+  the *per-lag density* at the ends against the middle, in which the candidate count cancels by
+  construction: **1.69×** raw, falling below **1.25×** once each lag is divided by its own standard
+  error. The concentration is the overlap heteroscedasticity. Lag interdependence is still not
+  separated — neighbouring lags share samples — and that is a Stage 3 item, not a settled result.
 - **A hypothesis that was tested and refuted**, kept as a test so it is not raised again: the scan
   `if sync_values[i] > max_sync` over ascending `i` resolves ties to the most negative lag, which
   looked like it would give the reported lag a sign preference. It does not — ties occur in **0.8 %**
@@ -400,3 +413,316 @@ and row-normalised (§3.6), which removes scale a second time.
    by float64 quantisation alone. Gate 2's three channels of §3 of the instruction (equipment,
    reference, diagnostic health) cannot be built on a quantity that discards the magnitude of what
    it measures.
+
+---
+
+## 9. Amendments after review
+
+Five corrections and two new observers. Each amendment is classified by **kind**, because the
+audit's first pass used "defect" for things that are not the same sort of finding.
+
+### 9.1 The taxonomy the rest of this section uses
+
+| kind | what it means | consequence for Gate 2 |
+|---|---|---|
+| **arithmetic identity** | the quantity must equal something regardless of input | carries no information; must not be reported as a quality channel |
+| **mathematical mismatch** | the implementation computes something other than its definition | correct it, or rename it to what it computes |
+| **numerical defect** | definition and intent agree, the floating-point realisation does not | correct it; keep the old form for comparison |
+| **observational blind spot** | the instrument is insensitive to a deformation **by specification** | preserve as specification; never rely on this observer alone for that deformation |
+| **identifiability limit** | the data cannot determine the quantity | not repairable by better code; needs a different observation or a declared gauge |
+| **applicability gap** | correct and determined, but its preconditions are unstated | state the preconditions and refuse outside them |
+
+Reclassifying what §2–§5 recorded:
+
+- **Pulsation's insensitivity to a constant-slope ramp is an observational blind spot, not a
+  defect.** `threshold = mean(|Δ|) + 2·std(|Δ|)` and a constant slope has `std = 0`, so nothing
+  exceeds it and all three outputs are exactly 0. Pulsation is an instrument for abrupt change; being
+  blind to a ramp is its stated scope. The test is renamed
+  `test_pulsation_is_blind_to_a_constant_slope_by_specification` and kept so that a later change
+  which makes a ramp register is caught as a change of meaning. What a two-stage gate must not do is
+  rely on pulsation alone to see slow drift.
+- **Not length-normalised** (0.76 → 21.47 for n 100 → 3200) stays a numerical defect: nothing in the
+  specification asks the power to grow with the window.
+- **The asymmetry guard ε** stays a numerical defect. **The per-column rotational freedom (§3.3)**
+  and **every per-path functional under the gauge (§A3.1)** stay identifiability limits. **FFT and
+  intra-period phase** are an applicability gap: they need an exogenous cycle origin.
+
+### 9.2 Topological charge: the integrality residual is arithmetic (correction)
+
+The earlier claim — that `|Q − round(Q)|` far from zero would flag an unresolved phase sequence —
+is **wrong**, and the corrected function's docstring said so. Over a closed cycle the raw phase
+differences telescope to zero and `wrap` adds only integer multiples of 2π, so `Q ∈ ℤ` for every
+input. Measured residual over deliberately adversarial inputs:
+
+| input | Q | residual |
+|---|---|---|
+| pure noise, n = 50 | −4 | 0.0e+00 |
+| pure noise, n = 3 | −1 | 0.0e+00 |
+| coarse circle, n = 5 | −1 | 0.0e+00 |
+| path scaled to 1e−12 | −3 | 0.0e+00 |
+| span 1e−14 … 1e3 | −2 | 0.0e+00 |
+| aliased, f = 33 of 64 | **−31** | 8.9e−16 |
+
+The aliased row is the point: the residual is ~0 while `Q` is wrong by 64. `|Q|` can never exceed
+`n/2`, so every frequency above the fold aliases silently — at n = 64, f = 33 → −31, f = 40 → −24,
+f = 63 → −1, all with residual ~0. The docstring is corrected to state this, and the residual is
+now described as a consistency check on the summation.
+
+What replaces it is `compute_winding_quality_jit`, returning three scale-free quantities (each
+divided by the mean embedded radius, so invariant to positive rescaling), reported as a **separate
+channel and never folded into Q**:
+
+| channel | f=1 | f=30 | f=31 | f=40 | f=63 | offset 0.98 | offset 1.02 |
+|---|---|---|---|---|---|---|---|
+| rel. point distance | 0.1026 | 0.1526 | 0.1026 | 0.5738 | 0.1026 | 0.0109 | 0.0221 |
+| rel. **segment** distance | 0.0767 | 0.0150 | 0.0038 | 0.2234 | 0.0767 | **0.0091** | 0.0219 |
+| max \|Δφ\|/π | 0.4980 | 0.9938 | 0.9985 | 0.8824 | 0.4980 | — | — |
+
+Read honestly:
+
+- **`max|Δφ|/π` flags proximity to the fold, not aliasing.** It reaches ~1 at f = 30–31, but a path
+  already folded far past it reads *low* again (0.8824 at f = 40; 0.4980 at f = 63, which is
+  indistinguishable from f = 1). A high value is a refusal to certify; a low value is **no
+  information**.
+- **The segment distance is the near-origin channel.** Displacing a unit circle across offset 1.0
+  collapses the winding from −1 to 0; the segment distance falls to 0.0091 while the point distance
+  is still 0.0109, so it is the quantity that moves first. Far from the origin it is large again
+  (0.80 at offset 5.0) and `Q = 0` is then correct.
+- The geometric channels do **not** separate aliasing, and the phase channel does **not** separate
+  origin proximity. They are two different failure modes and are reported as two channels.
+- **None of the three is sufficient.** Certifying the winding number of the underlying continuous
+  trajectory needs a sampling condition this function cannot supply. Stated in the docstring as a
+  limit, not as a to-do.
+
+Tests: `test_stage1_corrections.py`, 7 of 22.
+
+### 9.3 Anchor-type sparse Gram (new observer, a candidate not an adoption)
+
+For a Gram of exact rank `r`, pick an anchor set `A` of `r` columns, let `K = G[A, A]` and
+`g_i = G[A, i]`. Then
+
+> **G_ij = g_iᵀ K⁻¹ g_j**
+
+whenever `K` is regular, because `Λ_A(Λ_Aᵀ Λ_A)⁻¹Λ_Aᵀ` is the identity on an r-dimensional space.
+Fixed as a test and measured:
+
+| n | r | max rel. error | cond(K) | pairs `n·r + r²` | vs `n²` |
+|---|---|---|---|---|---|
+| 200 | 4 | 5.0e−16 | 5.6e+01 | 816 | 40,000 |
+| 600 | 6 | 2.9e−13 | 1.7e+04 | 3,636 | 360,000 |
+
+This is the direct answer to §3.3: the per-column rotational freedom exists because a diagonal-only
+column has **exactly 0.0** data-fit sensitivity to rotation. Giving every column its inner products
+against `r` fixed anchors determines that column outright, at O(n·r) pairs rather than O(n²).
+
+Departure from exact rank degrades it, and the degradation is reported rather than assumed away:
+
+| perturbation ε | rel. reconstruction error | cond(K) |
+|---|---|---|
+| 0 | 3.4e−14 | 3.3e+03 |
+| 1e−6 | 2.4e−05 | 6.3e+03 |
+| 1e−3 | 6.7e−04 | 7.2e+00 |
+| 1e−1 | **6.6e−01** | 6.6e+01 |
+
+At ε = 0.1 it is not usable. Real data is approximately low rank, not exactly, so **the identity is a
+claim about the exact-rank case and the error at the realised rank is an experimental quantity, not
+a derived one.** Stage 3 therefore compares three arms on equal footing — the shipped jump-vicinity
+pair selection, this anchor selection, and **direct SVD / Gram diagnosis with no inverse problem at
+all** — on reconstruction error, cond(K), pair count and runtime. Which to adopt is a Stage 3
+result. Nothing is adopted here.
+
+Tests: `test_stage1_corrections.py`, 5 of 22.
+
+### 9.4 Objective and gradient: the knee, and what is actually unbounded
+
+**Candidate forms for the jump penalty.** The shipped term is an indicator, `Σ_{δ>θ} w·δ`:
+
+| form | value jump at the knee | one-sided slopes at θ |
+|---|---|---|
+| indicator (shipped) | **+0.500000** | 0 → +500.5 |
+| hinge `w·max(0, δ−θ)` | 0 | 0 → +0.5 (C⁰) |
+| squared hinge `w·max(0, δ−θ)²` | 0 | 0 → ~0 (C¹) |
+
+The indicator is the only discontinuous one; the squared hinge is the only one with a continuous
+derivative, which is what L-BFGS-B actually assumes.
+
+**Fixed versus adaptive threshold are different problems.** `θ = mean(|Δ|) + 2.5·std(|Δ|)` is itself
+a function of Λ: perturbing one delta by +1.0 moves θ by **+0.062**. So a hinge on an adaptive
+threshold still has a Λ-dependent knee, and any smoothed gradient must carry `∂θ/∂Λ` or it is not
+the gradient of the smoothed objective. A fixed θ and an adaptive θ are to be compared as two
+variants, not treated as the same penalty with a parameter.
+
+**Unboundedness, separated.** The earlier text fused two facts. They are distinct:
+
+| scale c on Λ | jump consistency | diagonal Gram fit alone | sum |
+|---|---|---|---|
+| 1 | −6.18 | 2.0e−30 | −6.18 |
+| 10 | −61.8 | 5.9e+06 | 5.9e+06 |
+| 1000 | −6,179 | 6.0e+14 | 6.0e+14 |
+
+The consistency term is **exactly degree one** (ratio 1000.000 across a factor of 1000) and has no
+lower bound on its own; the diagonal fit is **degree four**. The *whole* objective, with the
+diagonal pairs that `compute_significant_pairs` forces for every frame, is therefore bounded below.
+The term's sign remains a mathematical mismatch — a quantity named a consistency *penalty* that
+lowers the objective — but "the objective is unbounded" was an overstatement and is withdrawn.
+
+**What the regularisers do to the unidentified directions — the priority item.** Over 60 random
+rotations `Λ → UΛ` of a fixed Λ:
+
+| term | spread over the orbit |
+|---|---|
+| data fit | **< 1e−18 · scale** (invariant to machine precision) |
+| TV | 27.5 |
+| L1 | 7.5 |
+| jump | 7.3 |
+| jump consistency | 5.3 |
+| topo | 72.0 |
+
+The data is indifferent to the gauge; **every penalty is not.** So the point the solver lands on
+inside the unidentified directions is selected by the penalty, not by the series. This is sharper
+than "per-path functionals are gauge-dependent": it means the per-path numbers *are* determined in
+practice, and determined by a modelling choice nobody calibrated. Any Gate 2 quantity read off a
+path inherits that choice. Stage 3 must therefore measure how far a diagnosis moves when `α`, `β`,
+`topo_weight` and the penalty *form* change, with the data held fixed — a sensitivity that no
+previous experiment has reported.
+
+**CPU/GPU objective–gradient consistency** remains unverified: no CUDA device here (§7).
+
+Tests: `test_stage1_corrections.py`, 5 of 22.
+
+### 9.5 Synchronisation: five quantities, and the corrected attribution
+
+`calculate_sync_profile_jit` returns one `(value, lag)` pair where there are **five** separate
+observables. On an all-negative profile (n = 500, lag window 20):
+
+| quantity | value |
+|---|---|
+| returned `max_sync` | **0.000000** — occurs nowhere in the profile |
+| signed maximum | −0.933451, at lag **+17** |
+| maximum absolute value | 0.988072, at lag **+6** |
+| sign at the absolute maximum | −1 |
+| overlap count at that lag | 494 |
+
+The signed maximum and the largest absolute value **sit at different lags**, so no single
+`(value, lag)` pair can carry both. The five are to be returned separately.
+
+**Normalised and unnormalised are two observables, not two scalings.** The statistic is `mean(a·b)`,
+degree one in amplitude: scaling `a` by 10 scales the whole profile by exactly 10, while the Pearson
+correlation at the same lag is unchanged to 1e−12. Amplitude and coupling are not separable from the
+cross-moment. Both are to be computed and reported; neither replaces the other.
+
+**The argmax concentration is overlap heteroscedasticity.** Comparing *per-lag density* at the 16
+outermost lags against the 15 central ones — a design in which the candidate count cancels — for
+independent white noise, N = 200, lag window ±40:
+
+| | edge/middle density ratio |
+|---|---|
+| raw profile | **1.69×** |
+| each lag divided by its own standard error `1/√(N−|lag|)` | **< 1.25×** |
+
+The per-lag standard deviation runs 0.0707 at lag 0 to 0.0791 at lag ±40 (1.118×). Standardising per
+lag removes most of the concentration, so the mechanism is the variance growing as the overlap
+shrinks. Two things this does **not** show: tie-breaking is not the mechanism (tested and refuted
+earlier, ties in 0.8 % of profiles, sign split 0.498/0.499, kept as a test), and **lag
+interdependence is not separated** — neighbouring lags share samples, so the residual 1.25× is not
+attributed. Search range, variance and interdependence remain three distinct contributions and only
+the variance one is measured.
+
+Tests: `test_stage1_corrections.py` (3) and `test_stage1_sync_and_pulsation.py` (9).
+
+### 9.6 `Lambda3DualDetector`
+
+Fusion is `np.maximum(_z(acute), _z(chronic))` after each track is z-standardised on its own.
+
+- **The late max inherits §5.1's blindness, twice.** Adding a constant 100 to the entire acute track
+  changes `_z(acute)` by at most **1.1e−14** and leaves the fused score bit-identical. Which track is
+  worse *in absolute terms* is destroyed before the max sees it.
+- **The fusion is not itself a z-score.** For two independent standard tracks the fused score has
+  mean **0.5645** (theory `1/√π` = 0.5642) and sd **0.8240** (theory `√(1−1/π)` = 0.8257). The
+  fraction above a fixed threshold is **1.85×** a single z-score's at 1.0 and **1.97×** at 2.0, so any
+  threshold calibrated on a z-score is mis-calibrated on the fusion by about a factor of two.
+- **A flat track becomes a floor at zero.** `_z` returns `x − mean(x)` when `std < 1e-10`, which for a
+  constant input is all zeros — a change of meaning, not of scale. The max then clips the live
+  track's entire negative half: 504 of 1000 negative values became 0.
+- **Both scoring methods call `np.random.seed(0)`** — five occurrences in the module — so a scoring
+  call resets the caller's process-wide legacy RNG state.
+- `analyze` calls `_config.update_global_constants(...)`, mutating module-level window sizes as a
+  side effect of analysis.
+
+Per §2 of the re-integration instruction the acute and chronic channels stay **independent
+information**; the current `max` composition is preserved as a comparison arm only. The module
+docstring rests the acute/chronic split on "the difference between the sparse-path and full-path
+solutions" — a difference between two solver outputs, which §3.3 (per-column identifiability) and
+§9.4 (the penalties select the gauge) both bear on directly. **The physical reading of acute versus
+chronic is therefore not fixed here**, and nothing in Stage 1 licenses it.
+
+Tests: `test_stage1_dual_detector.py`, 4.
+
+### 9.7 Diagnostic Health: a diagnosis silently returned for the wrong segment
+
+`Lambda3ZeroShotDetector.analyze` keys its cache on `f"{events.shape}_{n_paths}"`. The key is a
+function of the frame count, the sensor count and `n_paths` — **never of the contents**. Two
+different segments of the same shape collide, and the second call returns the first segment's
+`Lambda3Result` **object**, not a recomputation.
+
+Reproduced on synthetic input in both orders, A→B and B→A: `r2 is r1` is `True`, the cache holds one
+entry for two distinct segments, the returned paths differ from the standalone analysis of that
+segment by up to **0.3355**, and **nothing is raised and nothing is warned**. That silence is what
+makes this a Diagnostic Health failure rather than an ordinary bug: the output is well formed and
+wrong, so no downstream check on the output can see it. It belongs to channel **C**, alongside
+Reference Health (**B**) and Equipment Health (**A**).
+
+Two further properties found while fixing the test:
+
+- **`update_global_constants` runs *before* the cache check**, so a cache *hit* still mutates the
+  module-level window sizes (measured 17/25 → 37/55). The stale result is then paired with constants
+  it was not computed under, and a cached call cannot be treated as a pure lookup by a scheduler.
+- The cache has **no eviction and no exposed way to clear it**, so a long-lived instance accumulates
+  one entry per distinct shape for the life of the process and never recomputes any of them.
+
+The requirement is fixed as a **strict xfail** in both orders,
+`test_both_orders_must_reanalyse_each_segment`: processing two equal-shaped segments through one
+instance must give each the analysis it would have received alone. When Stage 2 includes the
+contents in the key it will start passing, and `strict=True` then fails the suite until the marker
+is removed — so the fix cannot land without the test being promoted to a regression test.
+
+Scope: reported from reading the shipped code at `11aecd5`. **Stage 7 cannot reuse one detector
+instance across segments until the key is fixed and a bound exists.** The frozen six-scorer engine
+does not construct this class — `test_the_frozen_engine_does_not_import_the_lambda3_diagnostic_stack`
+holds that as a test — so no published number can move through this path. **Reproduction on real
+data has not been attempted, and this is a separate matter from the Rack 30 Phase 2 results.**
+
+Tests: `test_stage1_diagnostic_health.py`, 5 passing + 2 strict xfail.
+
+### 9.8 Tally after the amendments
+
+Sixteen observers audited; the mathematics is implemented in all sixteen. One remains not
+attempted (CPU/GPU solver agreement — no CUDA device here). Permanent tests: **70 passing, 2 strict
+xfail**, in seven files under `tests/gate2/`.
+
+Sorted by the §9.1 taxonomy, naming the findings rather than counting them:
+
+- **arithmetic identity misread as a quality channel** — the closed-cycle integrality residual
+  (corrected, §9.2).
+- **mathematical mismatch** — the shipped charge's missing closing difference; `stability`'s units
+  and its dropped inter-segment steps; the jump-consistency term's sign; `max_sync`'s initialiser;
+  abs-MAX as a composition that minimises neither parent.
+- **numerical defect** — finite-differencing a discontinuous objective; the jump regulariser's own
+  discontinuity; `_smooth_sign`'s ε; the GPU topo gradient's `+eps` denominator; the asymmetry
+  guard's ε; pulsation power's missing length normalisation; float64 quantisation manufacturing a
+  "Critical" verdict at offset 1e7; `_adaptive_standardize`'s 8× MAD/std branch.
+- **observational blind spot, preserved as specification** — pulsation on a constant-slope ramp;
+  `max|Δφ|/π` carrying no information below the fold.
+- **identifiability limit** — every per-path functional under the orthogonal gauge; any quantity
+  read off a column in no off-diagonal pair; three of `explain_anomaly`'s five accounts.
+- **applicability gap** — FFT amplitude with intra-period phase, which need an exogenous cycle
+  origin.
+- **exact redundancy** — `entropies[1]` with `entropies[5]` (5.0e−16); the corrected charge with the
+  FFT amplitude spectrum, for cyclic shift only.
+- **Diagnostic Health failure** — the analysis cache key (§9.7).
+
+Not every asset needs rescuing. What §9 changes about Stage 2's plan is which ones are worth the
+repair: the charge (corrected, with an honest quality channel), the sync profile (decomposed into
+five), the jump penalty (a smoothed form with the threshold's own derivative), and the cache key.
+The per-path functionals are not on that list until §9.4's sensitivity measurement is done, because
+the number they produce is currently selected by an uncalibrated modelling choice.
