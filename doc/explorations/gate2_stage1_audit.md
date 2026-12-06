@@ -1095,3 +1095,71 @@ drawn without consulting any evaluation label, and on the evidence of §12.1 the
 realistic window length is predictable in direction but not in size — at 300–500 frames the
 solver performs 1–3 iterations, so the per-path quantities there are closer to a function of the
 initialisation than of the data. Predictable is not measured, and it is not claimed.
+
+---
+
+## 13. Stage 3 — the A–E classification, after §12
+
+The classification the instruction asks for. §12 changed what belongs where, so it is written
+after the measurement rather than before it: the per-path column emptied out and class **E**
+grew.
+
+**A — computable directly from the original series.** No Gram, no inverse problem.
+Multiscale jump mask and importance; jump intensity and asymmetry on the raw channels; local
+std and ρT; FFT amplitude; window-relative scores (with §5.1's caveat that they are blind to a
+uniform deviation, which makes them Gate-1 material and not Gate-2 evidence).
+
+**B — computable from the observed Gram components.** Needs inner products of observed frames,
+nothing more. The Gram itself and its Frobenius norm; its eigenvalues and the top singular
+value; cosine distances between frames; the lagged cross-moment and correlation profiles of
+§10.1. **This is where §12.3 sends the surviving diagnostic weight.**
+
+**C — needs Gram completion or the inverse problem.** Any Λ-derived quantity: the reconstruction
+error of §5.3, the hybrid Tikhonov score, the per-path charge, segment-charge rate, pulsation
+and entropies. §12 moves this whole class from "candidate" to "not usable as shipped", because
+the Λ it is read off is 1–54 iterations from an arbitrary initialisation. It is not that the
+mathematics is wrong; it is that the input to the mathematics is not determined.
+
+**D — needs fixed, stable latent coordinates.** The latent-to-event projection (§5.4) and
+anything comparing path *k* of one window against path *k* of another. Blocked twice over: by
+the orthogonal gauge (§A3.1) and now by §12.2's initialisation dependence, which means even the
+same window twice with different seeds does not give the same coordinates.
+
+**E — identifiability unknown or insufficient.** A column appearing in no off-diagonal pair
+(§3.3, exactly 0.0 data-fit sensitivity to rotation). The smallest singular value and the mean
+trajectory step norm, which §12.3 found unstable across seeds (0.424, 0.426) despite being
+gauge invariants — so being gauge-invariant is **necessary and not sufficient** for stability,
+which is the sharpest single lesson of the sweep. The acute/chronic split of `Lambda3DualDetector`,
+which rests on a difference between two solver outputs that are each truncated.
+
+### 13.1 The three distinctions the instruction asks to keep apart
+
+- **Orthogonal-gauge invariance** is a property of a *functional*: is it unchanged under
+  `Λ → UΛ`. Decidable by inspection, and §A3.1 did.
+- **Identifiability** is a property of the *data and the pair set*: does the observed Gram
+  determine Λ at all, up to the gauge. §3.3 showed the shipped pair set leaves per-column freedom
+  larger than the global gauge; §9.3 showed an anchor set removes it at exact rank.
+- **Sparse Gram observation** is a property of the *estimator*: which entries were looked at.
+  Independent of both — a fully identifiable problem can still be solved badly, which is exactly
+  what §12.1 is.
+
+§12 adds a fourth that was not on the instruction's list and is now first in practice:
+**solver attainment** — whether the returned point is a minimiser at all. A functional can be
+gauge-invariant, identifiable, and observed through a sufficient pair set, and still report an
+arbitrary initialisation because the optimisation stopped at one iteration.
+
+### 13.2 The mandatory comparison arm, now not merely mandatory
+
+The instruction requires a direct structural diagnosis with no inverse problem as a comparison
+arm. §12 upgrades it from a control to the **leading candidate**: it has no initialisation to
+depend on, no truncation to suffer, and its quantities sit in classes A and B. Gate 2a is
+therefore to be built first and Gate 2b judged against it, which inverts the order the plan
+assumed.
+
+### 13.3 Not decided here
+
+Whether a raised `maxfun` or the §10.3 analytic `jac` makes class C usable is a Stage 5
+measurement, not an inference from §12.1. It is plausible and it is not established: a converged
+minimiser of an objective whose penalties break the gauge is still gauge-dependent, so
+convergence would remove the initialisation dependence and leave §9.4's in place. Both have to
+be measured, and in that order.
