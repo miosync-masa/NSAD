@@ -1163,3 +1163,162 @@ measurement, not an inference from §12.1. It is plausible and it is not establi
 minimiser of an objective whose penalties break the gauge is still gauge-dependent, so
 convergence would remove the initialisation dependence and leave §9.4's in place. Both have to
 be measured, and in that order.
+
+---
+
+## 14. Stage 2 (continued): the winding number's sampling condition
+
+### 14.1 The correction, and why §9.2 was not yet enough
+
+§9.2 corrected the claim that the closed-cycle integrality residual detects
+phase aliasing. It recorded that `|Q| ≤ n/2`, so frequencies above the fold
+alias silently. That was right but it still left the residual as the only
+reported quantity, and it left open the suggestion that a geometric quality
+measured on the path could fill the gap.
+
+It cannot, and the counterexample is sharper than the one in §9.2. At `n = 8`
+with the embedding delay fixed at one sample, `cos(2πt)` and `cos(18πt)` sample
+to the **same vector**, to within float64 argument reduction — measured
+`max|a − b| = 3.2e-15` — because `9 ≡ 1 (mod 8)`. Both return `Q = −1` with
+residual `1.1e-16` and `0.0`. The continuous trajectories wind −1 and −9 times.
+
+This is not a weak diagnostic. There is one sampled path and two continuous
+trajectories nine turns apart, so **no function of the path can separate them**.
+`compute_winding_quality_jit` necessarily returns the same three numbers for
+both (0.7321 / 0.5176 / 0.5000), as it must.
+
+> An earlier draft of this section and of the test asserted the two vectors were
+> *bit-identical*. They are not; they differ in the last few float64 bits. The
+> substantive point is unaffected, and the measured figure is now stated.
+
+### 14.2 What the path-side guard does and does not do
+
+`max|Δφ|/π` was proposed in §9.2 as a geometric quality candidate. Measured at
+`n = 64`, it is a **partial** guard:
+
+| f | true winding | Q returned | residual | max\|Δφ\|/π |
+|---|---|---|---|---|
+| 1 | −1 | −1 | 3.3e-16 | 0.500000 |
+| 5 | −5 | −5 | 8.9e-16 | 0.500000 |
+| 15 | −15 | −15 | 3.6e-15 | 0.500000 |
+| 31 | −31 | −31 | 0.0 | 0.998464 |
+| 32 | −32 | **0** | 0.0 | 1.000000 |
+| 33 | −33 | **−31** | 7.1e-15 | 0.998464 |
+| 40 | −40 | **−24** | 0.0 | 0.891827 |
+| 63 | −63 | **−1** | 0.0 | **0.500000** |
+| 65 | −65 | **−1** | 0.0 | **0.500000** |
+
+It fires near the fold (0.998 at f=31, 1.000 at f=32, 0.892 at f=40) and is
+**exactly silent at integer multiples of the fold**: f=63 and f=65 read
+0.500000, the same value as f=1. So it is worth reporting and must never be
+read as certification.
+
+The residual is worse than useless as an ordering: the aliased f=40 case has a
+residual of `0.0` against `8.9e-16` for the correct f=5 case, so the aliased one
+is the *smaller*. No threshold on the residual can separate them in either
+direction. This is pinned in
+`tests/gate2/test_stage2_winding_observability.py::test_the_residual_never_distinguishes_a_certified_case_from_an_aliased_one`.
+
+### 14.3 What was implemented
+
+`winding_sampling_condition(f_max, dt, n_samples=None, margin=0.8)` —
+deliberately **not** a JIT kernel and deliberately **without a path argument**,
+which a test enforces by inspecting its signature. It takes the band limit from
+outside the data because the data cannot carry it, and returns `certified`,
+`samples_per_period`, `phase_advance_over_pi = 2·f_max·dt` (exactly 1.0 at the
+fold) and a `reason` string naming which condition decided.
+
+`margin` defaults to 0.8, not 1.0, because the fold is not a safe operating
+point — the charge is already collapsing at f=31–32. A margin at or above 1.0
+is refused with `ValueError`.
+
+The three channels are now explicitly separate, and the docstring of
+`compute_topological_charge_closed_jit` says so:
+
+1. **integrality residual** — arithmetic consistency of the summation. Near zero
+   for every input. Not a quality channel.
+2. **geometric preconditions** (`compute_winding_quality_jit`) — distance from
+   the origin, approach of the principal value to π. Partial; silent at
+   multiples of the fold.
+3. **sampling condition** (`winding_sampling_condition`) — whether the rotation
+   was observable at all. Needs external metadata.
+
+**All three are necessary and none is sufficient.** A winding number may be
+reported as *observed* only when (2) and (3) both hold; (1) only says the sum
+did not lose precision. 11 permanent tests, `tests/gate2/test_stage2_winding_observability.py`.
+
+### 14.4 Consequence for Gate 2
+
+Topological charge is therefore **not** usable as a Gate 2 axis on Rack 30 data
+until the band limit and the embedding delay are recorded alongside each window.
+They are not currently carried in the feature path. This is a *missing input*,
+not a defective observer — a distinction the §9.1 taxonomy requires — and it is
+listed as such rather than being worked around.
+
+---
+
+## 15. Gate 2a: the direct structural diagnosis
+
+Implemented at `lambda3_detector/gate2/direct_structural.py`; 14 permanent tests
+at `tests/gate2/test_gate2a_direct_structural.py`.
+
+### 15.1 Why this arm is first
+
+§13.2 inverted the planned order. §12 measured that the inverse-problem path
+returns 54 / 17 / 3 / **1** L-BFGS-B iterations at 240 / 600 / 1500 / 2500
+variables, and that across five initialisations the per-path quantities move by
+1.130 relative against 0.030 for the gauge invariants and 0.004 for the choice of
+penalty form. A quantity re-drawn by the random seed is not a measurement of the
+equipment. Gate 2a therefore computes from classes A and B only, has no
+initialisation, no optimiser and no convergence state, and so cannot report one.
+
+A test enforces this structurally: the module's imports are scanned with `ast`
+and must name nothing but `numpy`, `dataclasses`, `typing`, `__future__` and
+`math`. Gate 2a stays buildable if class C is never recovered. A second test
+checks the frozen streaming engine imports nothing from `gate2`.
+
+### 15.2 The four outcomes, kept separate
+
+| outcome | meaning | channel |
+|---|---|---|
+| `CONSISTENT` | the window agrees with the normal reference | A Equipment Health |
+| `DEVIATION` | the window supports a structural departure | A Equipment Health |
+| `HOLD` | the reference cannot decide | B Reference Health |
+| `UNCOMPUTABLE` | the diagnostic itself did not run | C Diagnostic Health |
+
+They are not collapsed, and a test asserts `HOLD` and `UNCOMPUTABLE` are
+distinct states. `DirectStructuralVerdict.__post_init__` refuses an unknown
+outcome, so a fifth state cannot be introduced by a string typo.
+
+The asymmetry is deliberate and tested: a reference below
+`min_reference_windows` returns `HOLD`, **and a window that would otherwise read
+as a deviation also returns `HOLD`**, never `DEVIATION`. Reference Health is not
+Equipment Health. Per §3 of the directive, this does not suppress a severe
+primary alarm — Gate 1 is not routed through Gate 2a.
+
+### 15.3 Axes and scoring
+
+`_gram_axes` returns seven quantities or `None` — a number is never invented for
+a window that cannot support them. The reference is median and 1.4826·MAD per
+axis, so a few contaminated reference windows do not set the scale. Scoring is
+per-axis, because §12.3's lesson is that axes differ in stability and a single
+fused score hides which one spoke; `min_axes_for_decision = 4`.
+
+Only the axes §12.3 found stable across seeds are used for a decision. Measured
+there: `gram_fro` 0.001 and the top singular value 0.000 are stable; the
+smallest singular value 0.424 and mean step norm 0.426 are not — **being
+gauge-invariant is necessary and not sufficient for stability.**
+
+A test records which axes are permutation-invariant (`gram_fro`,
+`sv_top_share`, `eff_rank`) and which are not (`step_mean`, `step_max`), so that
+a later change making the step axes order-invariant is caught: an axis that
+cannot see a time-order shuffle cannot see a reordering fault.
+
+### 15.4 What is not claimed
+
+No comparison against Gate 1 under a common inspection budget has been run, so
+no statement is made about diagnostic value. §11's pre-registration governs
+that, including that a result showing Gate 2 ineffective is kept. The real-window
+arm (§11.2, Rack 30, window drawn without consulting any evaluation label) is
+not run. No physical fault diagnosis, no causality and no production readiness
+is claimed.
