@@ -409,6 +409,85 @@ Whatever B reproduces becomes part of the instrument specification. Whatever rem
 for the next study and **not** evidence for A: the residual is a measurement that A would explain,
 not a proof that A is the explanation. It could equally be a deformation shape not in the test set.
 
+### A3.1 Results of the first pulse run
+
+`tests/m100/phase1/pulse_test.py`, 204 runs on one real undeformed rack-0 reference series
+(node 2, M1-B, 1,600 reference-period frames; calibration on the first 800, deformation from frame
+900), the six frozen scorer classes at the frozen 99th percentile, each against its own threshold.
+This rig has no GMM, so its six-bit state is not the production state of §13.6 — the same six
+scorers and the same bit order driven by one known input, nothing more. The two probe directions
+are derived, not chosen: an offset along \(u\) held over the window perturbs the delay vector by
+\(\mathbf{1}_W \otimes u\), so the in-subspace energy fraction is \(u^{\!\top}Mu / (W u^{\!\top}u)\)
+with \(M = \sum_j (\sum_w V_j[w,:])(\sum_w V_j[w,:])^{\!\top}\), and the extremes are that matrix's
+top and bottom eigenvectors; measured, they are 0.99994 and \(-0.0000\).
+
+**The memory bound holds.** In all 204 runs the largest change against the control series after
+\(T+W-1\) (reconstruction) and \(T+W\) (structural) is exactly 0.0. The A2 prediction is confirmed
+on the shipped code, and no scorer holds state it is not supposed to hold.
+
+**The rectangle behaves as derived.** For \(L = 60\) frames, averaged over amplitudes:
+
+| direction | part | reconstruction ratio | structural ratio | structural **signed** z |
+|---|---|---|---|---|
+| out of subspace | flat interior | **6.16** | 0.15 | **−0.69** |
+| out of subspace | onset edge | 4.25 | 1.49 | +6.40 |
+| out of subspace | release edge | 3.95 | 1.49 | +6.41 |
+| in subspace | flat interior | 0.24 | 0.15 | −0.69 |
+| in subspace | onset edge | 1.95 | 1.49 | +6.39 |
+
+Inside the flat interior the system is displaced and not moving: reconstruction fires at 6.16 while
+structural is silent at 0.15, and its measurand sits *below* its calibration mean. The edges invert
+it. The third row of the A1 table is reproduced directly, and the projection direction alone moves
+the interior reconstruction ratio by a factor of 26. Structural never fired without reconstruction
+in any run (reconstruction alone in 20 runs, structural alone in 0).
+
+**Hypothesis B reproduces the §13.7 ordering, and overshoots it.** Of 94 runs where both fired and
+neither was censored: struct-last 49, recon-last 25, together 20. 99.9 % of the §13.7 field runs are
+shorter than \(W\) (median 1 h, p90 4.25 h, max exactly 5 h = \(W\)), and restricted to that regime
+the bench gives
+
+| | struct-last : recon-last |
+|---|---|
+| bench, deformation ≤ 17 frames | **9.50** |
+| field, §13.7, five conditions | 2.68 – 5.39 |
+
+A known deformation, released completely, with no object dynamics whatever, produces the asymmetry
+in the same direction and at **roughly twice the field magnitude**. Per the A3 table this makes B
+sufficient: the field observation carries no residual that requires A. It does not show that no
+object-side effect exists — only that this measurement cannot be evidence for one, because an
+instrument with nothing behind it does the same thing more strongly.
+
+**The mechanism is the memory bound, not the two-sidedness, and A1.1's proposed mechanism is
+falsified here.** In 47 of the 49 struct-last runs \(\Delta t_{\mathrm{rec}}\) is exactly **+1
+frame** — the difference between \(T+W\) and \(T+W-1\), 15 minutes, and nothing else. And of the 88
+runs with a structural tail after release, **all 88** have a tail lying entirely *above* the
+calibration mean (signed z, per-run mean, +4.81 to +43.14, median +15.47). The A1.1 mechanism — a
+transiently quiet system keeping the two-sided structural statistic alive on its low side — does
+**not** occur in this rig. Recording the signed z is what made that decidable, and it decided
+against the mechanism this plan proposed.
+
+**The ordering is not an instrument constant; it is a function of duration.**
+
+| deformation duration | recon-last | struct-last | together |
+|---|---|---|---|
+| 1 frame | 0 | **20** | 10 |
+| 5 frames | 4 | 18 | 2 |
+| 20 frames \(= W\) | 8 | 9 | 3 |
+| 60 frames \(> W\) | **13** | 2 | 5 |
+
+Shorter than the window, structural clears last by one frame; longer than the window, reconstruction
+clears last, by up to 79 frames. "Structural clears last" is therefore a statement about
+deformations shorter than the delay window, not about the pair.
+
+**What this leaves open.** The comparison above matches the *rate*, not the *size*: §13.7 recorded
+which scorer cleared last but not \(\Delta t_{\mathrm{rec}}\) itself. The bench says the
+instrument's own answer is +1 frame almost always. Measuring the field
+\(\Delta t_{\mathrm{rec}}\) distribution from the same caches is the sharpest remaining test and
+is cheap: concentrated at +1 frame, the instrument explanation is complete; a long tail is the part
+this rig does not explain. Also not settled: one reference series, one node, one condition; five
+shapes; additive deformations only; and the bench thresholds are each scorer's own calibration
+percentile rather than the per-regime thresholds and `combined_tau` of production.
+
 ## A4. Four kinds of redundancy
 
 §13.6 measured a strong per-frame overlap between reconstruction and structural (Jaccard
