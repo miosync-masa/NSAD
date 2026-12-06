@@ -248,6 +248,15 @@ With those eight, the six scorers stop being an ensemble to be averaged and beco
 instruments to be selected from, per machine and per observation goal — which is also where the
 compute saving is, since a condition that needs only two of the six need not run all six.
 
+Added by §A3.2, for the two delay-embedded scorers: the **ratio \(L/W\)** of input deformation
+duration to observation window length, and **beside it the observed co-firing run duration**, which
+is what the instrument shows and is measured to be nearly independent of \(L\) (at \(L=1\) the
+observed run is already \(\approx W\)). Both are required: \(L/W\) is the design knob, the
+observed duration is the only quantity that also exists in the field. Retained unchanged: the
+separation of static from dynamic redundancy (§A4), the **signed** structural z rather than its
+absolute value, and the memory-bound identity as a permanent test
+(`test_scorer_identities.py::test_memory_length_is_exactly_the_predicted_last_affected_frame`).
+
 ## Constraints
 
 - The frozen NSAD core, `FROZEN_CONFIG` and the production default are not changed. The
@@ -451,6 +460,15 @@ the bench gives
 | bench, deformation ≤ 17 frames | **9.50** |
 | field, §13.7, five conditions | 2.68 – 5.39 |
 
+> **This table is superseded by §A3.2 and its conclusion of "roughly twice the field magnitude" is
+> withdrawn.** It is kept here because it is what was concluded from the first run, and because the
+> two reasons it was wrong are themselves findings. It stratifies on the *input* duration \(L\),
+> which §A3.2 measures to be almost uninformative about what the instrument actually shows — at
+> \(L = 1\) the observed co-firing run is already 19–20 frames long — and it puts a bench ratio
+> computed under the pre-registered termination rule beside a field ratio computed under the
+> legacy one-step rule of §13.7. On the one observable both sides have, and under one rule, the
+> bench **under**-produces the asymmetry rather than overshooting it.
+
 A known deformation, released completely, with no object dynamics whatever, produces the asymmetry
 in the same direction and at **roughly twice the field magnitude**. Per the A3 table this makes B
 sufficient: the field observation carries no residual that requires A. It does not show that no
@@ -479,7 +497,8 @@ Shorter than the window, structural clears last by one frame; longer than the wi
 clears last, by up to 79 frames. "Structural clears last" is therefore a statement about
 deformations shorter than the delay window, not about the pair.
 
-**What this leaves open.** The comparison above matches the *rate*, not the *size*: §13.7 recorded
+**What this leaves open** *(written before §A3.2; the first two sentences are now answered there)*.
+The comparison above matches the *rate*, not the *size*: §13.7 recorded
 which scorer cleared last but not \(\Delta t_{\mathrm{rec}}\) itself. The bench says the
 instrument's own answer is +1 frame almost always. Measuring the field
 \(\Delta t_{\mathrm{rec}}\) distribution from the same caches is the sharpest remaining test and
@@ -487,6 +506,154 @@ is cheap: concentrated at +1 frame, the instrument explanation is complete; a lo
 this rig does not explain. Also not settled: one reference series, one node, one condition; five
 shapes; additive deformations only; and the bench thresholds are each scorer's own calibration
 percentile rather than the per-regime thresholds and `combined_tau` of production.
+
+### A3.2 The field distribution, and the comparison on one observable
+
+`tests/m100/phase1/dt_rec_field.py` on the frozen pass 2 caches, and the sensitivity pass added to
+`pulse_test.py`. Nothing in §13 is recomputed or altered; no scorer is recalibrated; the frozen core
+is untouched. 1,271 composite runs over 15 of the 16 rack-0 nodes (node 19 contributes none in any
+condition) and all five input conditions, found as maximal intervals in which both ratios are at or
+above 1 on each node's own 15-minute grid.
+
+**Termination is now one rule on both sides.** \(\Delta t_{\mathrm{rec}} = t_{\mathrm{struct,off}} -
+t_{\mathrm{recon,off}}\) with the pre-registered A3 rule — off at the first frame below 1 followed by
+\(W\) frames all below 1, unresolved by \(T+4W\) is censored. Censoring is negligible: 3 runs by the
+rule, 7 by missing data, 0 by the end of a record, out of 1,271. Re-firing after an off is *not*
+negligible — 42 to 292 reconstruction re-fires and 64 to 300 structural re-fires per condition — so
+these are runs whose scorers cross back, and the first off time is what is being measured.
+
+| condition | runs | resolved | \(\Delta t = +1\) | \(\Delta t = 0\) | \(>0\) | \(<0\) | \(\lvert\Delta t\rvert \ge 2\) | \(\ge W\) | median | min | max |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| M1-A | 170 | 170 | 0.329 | 0.082 | 0.753 | 0.165 | 0.541 | 0.035 | +1 | −13 | +24 |
+| M1-B | 284 | 280 | 0.343 | 0.196 | 0.707 | 0.096 | 0.411 | 0.029 | +1 | −48 | +32 |
+| M1-C1 | 206 | 205 | 0.312 | 0.122 | 0.688 | 0.190 | 0.527 | 0.024 | +1 | −22 | +28 |
+| M1-C2 | 261 | 260 | 0.408 | 0.165 | 0.689 | 0.146 | 0.377 | 0.012 | +1 | −7 | +24 |
+| M1-I | 350 | 346 | 0.327 | 0.202 | 0.653 | 0.145 | 0.436 | 0.006 | +1 | −38 | +10 |
+| **pooled** | **1,271** | **1,261** | **0.345** | **0.164** | **0.692** | **0.144** | **0.447** | **0.019** | **+1** | −48 | +32 |
+
+The modal value is +1 frame and the median is +1 in every condition, which is the instrument's own
+answer and is reproducible across conditions to within 0.31–0.41. But **+1 accounts for only a third
+of the runs**, 44.7 % sit at \(\lvert\Delta t\rvert \ge 2\), and there is a clear +2 shoulder (435
+runs at +1, 219 at +2) and tails to −48 and +32 frames. Per node the picture is not uniform: over
+the 48 (condition, node) cells with at least 10 runs, 40 have structural clearing last in a majority,
+8 do not, and the per-cell \(\Delta t = +1\) rate runs the whole way from 0.00 to 1.00 (median 0.33).
+A few cells invert outright — M1-A node 4, 13 runs, median \(-2\), structural last in none of them.
+
+**The legacy rule beside it.** §13.7's one-step rule — which bit is still up in the single state-run
+immediately after the composite run — measures no gap, so it can only say which scorer, not by how
+much. On the runs enumerated here it reproduces §13.7's published counts: struct-last / recon-last of
+97/18, 120/28, 107/40, 159/37, 124/32 against the published 97/18, 120/28, 107/40, 160/37, 125/32 —
+exact in three conditions and one run out in two — hence published ratios 5.39, 4.29, 2.67, 4.32,
+3.91 against 5.39, 4.29, 2.68, 4.30, 3.88. The `together` count and therefore the run total differ
+substantially (M1-A: 55 here against 89 published) because the two definitions of "together" are not
+the same: the legacy rule calls a run together when the *next state-run* has both bits down, this
+module when both ratios fall below 1 at the same frame. The published ratio is unaffected. Where the
+legacy rule does name a scorer, the two rules agree in 86.9 % of runs; it is silent (calls
+"together") in 493 of 1,261, where the pre-registered rule resolves a signed gap in 326 of those 493.
+
+Under the pre-registered rule the field ratios are 4.57, 7.33, 3.62, 4.71, 4.52 — same direction as
+§13.7, somewhat larger, because the finer rule converts "together" into a signed gap.
+
+**The comparison condition, unified.** The input duration \(L\) and the observed co-firing run
+duration are not the same quantity, and on the bench they are nearly unrelated: at \(L = 1\) the
+observed co-firing run is already 19–20 frames long, at \(L = 60\) it is 17–38 (median 19.5). The
+bench's observed duration is set by \(W\), not by \(L\) — which is why stratifying on \(L\) was the
+wrong comparison. Recording the co-firing duration on the bench, on exactly the field's definition,
+gives:
+
+| co-firing run, frames | field runs | share | bench runs | share |
+|---|---|---|---|---|
+| 1 | 276 | 0.219 | 0 | 0.00 |
+| 2–5 | 318 | 0.252 | 0 | 0.00 |
+| 6–20 | 628 | 0.498 | 62 | 0.66 |
+| > 20 | 39 | 0.031 | 32 | 0.34 |
+| median | 6 frames | | 20 frames | |
+
+**The bench never produces a short co-firing run at all.** Its 5th percentile is 17 frames; 47 % of
+the field's runs are shorter than that, so for half of the field distribution there is no bench
+counterpart to compare against. Within the overlap:
+
+| co-firing run | side | n | \(\Delta t = +1\) | \(\Delta t = 0\) | \(\Delta t \ge 2\) | \(\Delta t \le -2\) | struct-last : recon-last |
+|---|---|---|---|---|---|---|---|
+| 6–20 | field | 628 | 0.379 | 0.070 | 0.392 | 0.110 | **4.84** |
+| 6–20 | bench | 62 | 0.484 | 0.242 | **0.032** | 0.210 | **2.13** |
+| > 20 | field | 39 | 0.667 | 0.000 | 0.256 | 0.051 | **12.0** |
+| > 20 | bench | 32 | 0.531 | 0.156 | **0.000** | 0.188 | **1.70** |
+
+So, on one observable and one rule: the bench reproduces the **sign** and the **modal +1** — it is in
+fact *more* concentrated at +1 than the field in the 6–20 bucket (0.484 against 0.379) — and it
+reproduces **none of the positive gap of two frames or more**, which is 0.392 of field runs in that
+bucket and 0.032 of bench runs, a factor of 12. Pooled over everything the figures are 0.347 against
+0.021, a factor of 16. The bench's own \(\lvert\Delta t\rvert \ge 2\) mass is almost all *negative*
+and comes from long rectangles where reconstruction clears last by up to 79 frames.
+
+**Threshold sensitivity.** This rig has one global threshold per scorer; production has one per
+regime. Since \(\mathrm{ratio} = \mathrm{score}/\mathrm{threshold}\) and nothing else in the
+termination rule touches the threshold, a production threshold is applied *exactly* by rescaling the
+bench ratio by \(\mathrm{thr}_{\mathrm{bench}}/\mathrm{thr}_{\mathrm{prod}}\). The 20 per-regime
+pairs recovered from the pass 2 caches as `raw/ratio` span reconstruction 8.34–309.7 and structural
+1.30–47.70, a factor of 37 each, and what matters is their *ratio*, which spans 2.18–15.13 against
+the bench's 6.85. Re-reading all 204 runs against each:
+
+* structural clears last in a majority in **20 of the 21 threshold sets** (rates 0.418–0.750). The
+  one exception is M1-C1 regime 3, the smallest threshold ratio at 3.91, where recon-last 0.434
+  edges out struct-last 0.418. The direction of the §13.7 ordering is therefore not an artefact of
+  this rig's thresholds.
+* the \(\Delta t = +1\) concentration is **not** robust: 0.083 to 0.735 across sets, with the median
+  gap moving to +2 for M1-I regime 4. The modal value is threshold-dependent in a way the ordering
+  is not.
+
+**The signed structural z is not recoverable from these caches**, and this is a cache-design
+limitation, not a result. The pass 2 cache stores `raw` \(= \lvert z\rvert = \lvert D_S - m\rvert/s\)
+and the per-regime calibration constants \(m, s\) are not cached; no Phase 1 model was saved, so they
+cannot be recovered after the fact. One exact statement does survive without them: a below-mean frame
+has \(D_S \ge 0\), hence \(\lvert z\rvert = (m - D_S)/s \le m/s\), so **if \(m/s\) is below the
+threshold then no below-mean frame can fire at all** and every structural firing is necessarily an
+over-displacement. On the bench series this is decisive — \(m/s = 2.15\) against a threshold of
+4.47 — and it agrees with the measured result of §A3.1, where all 88 structural tails lay entirely
+above the mean. Settling it in the field needs one float per (condition, regime): caching \(m/s\),
+or one extra pass recording the signed z. Until then the field's over- / under-displacement split is
+**unmeasured**, and nothing here assigns it. Note also the converse: the sign alone would not
+separate an object-side cause from an instrument-side one even if it were measured — the flat
+interior of a bench rectangle is below-mean with no object behind it at all.
+
+#### Interpretation
+
+Settled: a known deformation, applied to a real undeformed series and released exactly, with no
+object dynamics whatever, reproduces the §13.7 recovery asymmetry **in the same direction**, and the
+mechanism is the \(T+W\) against \(T+W-1\) memory bound. That stands unchanged, and it stands in all
+but one of the 21 production threshold sets.
+
+Not settled, and now quantified: the artificial deformation does **not** reproduce the field
+distribution. It never produces a short co-firing run, so half the field distribution has no bench
+counterpart; and where the two do overlap it produces essentially no positive gap of two frames or
+more, which is a third of the field's runs. The field's +2 shoulder, its 0.447 mass beyond
+\(\lvert\Delta t\rvert = 1\), and its per-node heterogeneity are unexplained by this rig.
+
+That unexplained part is **not** attributed to object-side recovery dynamics, and this measurement
+cannot support such an attribution. The bench covers five shapes, two directions, four input
+durations, one node, one condition, one reference series, additive deformations only, and a single
+clean release — and the field's own re-firing counts (up to 300 per condition) say the field is
+mostly *not* in the single-clean-release regime the bench tests. Candidate explanations that are
+entirely instrument- or environment-side and are not yet excluded: deformations that are never fully
+released, or released in stages; a regime change inside a run, which moves both thresholds and has
+no bench analogue at all (the sensitivity pass shows the modal gap is threshold-sensitive); input
+shapes outside the five tested; and node-to-node differences in the retained subspace. Separating
+those from an object-side cause needs a different measurement, not a reading of this one.
+
+#### What goes into the specification
+
+\(L/W\) — input deformation duration over observation window length — is now part of the response
+characteristic, recorded per run in `pulse_runs.csv`, together with the observed co-firing run
+duration, because the two are measured here to be nearly independent and only the second exists on
+both the bench and the field. A specification that quotes only \(L/W\) would not predict what the
+instrument shows; one that quotes only the observed duration would not say what was injected.
+
+**Outputs.** `dt_rec_field_runs.csv` (1,271 runs, both rules per run),
+`dt_rec_field_summary.csv`, `dt_rec_field_per_node.csv`, `dt_rec_field_histogram.csv`,
+`dt_rec_field_by_cofire_duration.csv`, `dt_rec_production_thresholds.csv`,
+`dt_rec_unified_comparison.csv`, `pulse_threshold_sensitivity.csv` (4,488 rows),
+`pulse_threshold_sensitivity_summary.csv`, `pulse_by_cofire_duration.csv`.
 
 ## A4. Four kinds of redundancy
 
