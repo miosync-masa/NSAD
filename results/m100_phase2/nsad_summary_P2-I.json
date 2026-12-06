@@ -1,0 +1,14 @@
+{
+ "condition": "P2-I",
+ "total_seconds": 6627.276225090027,
+ "fit_seconds": 5764.143253803253,
+ "inference_seconds": 856.7852251529694,
+ "frames_scored": 239320,
+ "nodes": 18,
+ "scorer_record": true,
+ "peak_rss_mb": 2428.8828125,
+ "K": [
+  4,
+  5
+ ]
+}

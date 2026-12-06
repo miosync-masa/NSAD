@@ -30,9 +30,10 @@ verification.
 | conditions, calibration, relational adapter, budgets | `tests/m100/phase2/conditions_p2.py` | — |
 | frozen NSAD inference + the per-frame scorer record, one pass | `tests/m100/phase2/nsad_rack30.py` | `cache/nsad_eval_<cond>.parquet`, `cache/nsad_scorers_<cond>.parquet`, `nsad_profile_<cond>.csv`, `nsad_summary_<cond>.json` |
 | the D12 gate on real scorer firing states | `tests/m100/phase2/retention_firing.py` | `firing_state_retention_<cond>.csv`, `firing_state_flux_bias_pairs_<cond>.csv`, `eval_grid_census_<cond>.csv` |
-| integrity tests | `tests/m100/phase2/test_phase2.py` | 13 tests |
+| integrity tests | `tests/m100/phase2/test_phase2.py` | 14 tests |
 
-Run order: `PYTHONPATH=. python -m tests.m100.phase2.{nsad_rack30 P2-A, retention_firing P2-A}`.
+Run order, per condition: `PYTHONPATH=. python -m tests.m100.phase2.nsad_rack30 <cond>` then
+`... retention_firing <cond>`, for `<cond>` in `P2-A`, `P2-I`.
 
 ## 2. Dataset and split
 
@@ -206,25 +207,117 @@ been. The two answers differ in both directions:
 **The gate is therefore passed**, and the reason it had to be run rather than inherited is on the
 record.
 
-## 5. What this does not license
+## 5. Condition P2-I: per-node models
+
+18 individual models, budget `all` — every normal candidate of the node's own **reference period**
+(`conditions_p2.ref_normal` draws `period == 'ref'`), 669,102 frames in total. 6,627 s total (fit 5,764 s, inference 857 s), peak RSS 2,429 MB, `K` 5 on every
+node but 612 (`K=4`). **239,320 of 246,962 evaluation frames scored — the same frames as P2-A**, and
+the same hole census: 0 absent, 7,624 feature-incomplete, 18 in a run shorter than 8 frames.
+
+Per-node modelling fires **less**, as expected of a model fitted to the node it scores: binary
+0.03244 against P2-A's 0.04496, unknown 0.012059 against 0.019672. 16 distinct firing patterns
+against 17. `drift` still never fires, on either condition.
+
+### 5.1 The co-firing count rises, and then does not
+
+Open item 2 asked whether the co-firing count rises under per-node modelling. It does: **406 frames
+against P2-A's 194**, and composite `recon ∧ struct` goes from 62 frames in 16 runs to 355 frames in
+23 runs, with run lengths up to 85 frames — two of them inside the 15–25 frame band that was Rack 0's
+mode. Taken at face value this would be the count the recovery-order question needs.
+
+It is not, because of where the frames are:
+
+| condition | co-firing frames | on the busiest node | nodes carrying `recon ∧ struct` |
+|---|---|---|---|
+| P2-A | 194 | 38 (node 614) | 8 of 18 |
+| P2-I | 406 | **343 (node 615)** | **3 of 18** |
+
+**343 of P2-I's 406 co-firing frames, and 327 of its 355 composite frames, are on node 615 alone.**
+Excluding that node leaves 63 co-firing frames across the other 17 — *fewer* than P2-A's 194. The
+rise is not a property of the rack under per-node modelling; it is one node.
+
+### 5.2 Why node 615, and why that is a question about the diagnostic
+
+Node 615 is the node whose own reference is a third the size of its peers:
+
+| | node 615 | the other 17 |
+|---|---|---|
+| reference frames used by the fit | **14,062** | 34,767 – 42,276 |
+| grid rows present | **49,291 of 89,610 (55.0 %)** | 77,581 – 86,651 (86.6 – 96.7 %) |
+| frames with no label | **44,506** | 12,333 – 20,459 |
+| normal candidates, full grid | **40,723** | 61,364 – 69,299 |
+| normal candidates in the calibration window | 11,403 | 11,188 – 11,519 |
+
+The deficit is **not** in the calibration window, where node 615 is ordinary. It is in the reference
+period before `B_CAL`, where half the node's grid is simply absent. This is a data-availability fact
+from Phase 0's census, true before any model was fitted, and it is why the fit took 60 s against a
+320 s mean and the inference 30 s against 48 s.
+
+Its composite runs sit in **2022-08-11 … 2022-09-20**, three to four months past `B_EVAL`
+(2022-05-02), not at the boundary of the reference period.
+
+**Two explanations are not separable from these two runs.** Either node 615's reference is too small
+for its model to generalise across four months of drift, or node 615 deviates more than its peers in
+August and September and the shared model of P2-A was masking it. P2-A, where node 615 has 5
+co-firing frames, 0 composite frames and an unremarkable 0.0395 firing rate, is consistent with
+both: a shared model dilutes a real single-node deviation exactly as it dilutes a reference-size
+artefact.
+
+The experiment that would separate them is a control arm that subsamples the other 17 nodes'
+references down to 14,062 frames and refits. It is not in the frozen plan, it is **not run here**,
+and it is registered as open item 2 below.
+
+Until it is run, **no statement about node 615's equipment is licensed by either condition**, and
+the disagreement between P2-A and P2-I on that node is recorded as a property of the reference
+budget, not of the rack. This is the same separation the two-stage gate exploration's §A4 requires of
+Gate 2: the state of the thing being diagnosed and the state of the diagnostic are different
+channels, and a reference too small to support a model must not be reported as a deviation of the
+plant.
+
+### 5.3 The D12 gate on P2-I
+
+The gate was re-run on P2-I's own firing states. It passes, on the same reading as §4:
+
+| view | frames | worst `r`, 15 min | worst `r`, 12 h |
+|---|---|---|---|
+| `firing_pattern` (≥ 50 frames) | 7 states | 0.9735 – 1.0272 | 0.9888 – 1.0282 |
+| `published_state` (ternary) | 3 states | 0.9811 – 1.0003 | 0.9939 – 1.0081 |
+| `firing_pattern_unknown` | 10 states | 0.8841 – 1.1311 | 0.9565 – 1.0455 |
+
+Retention on the mass-carrying states is ≥ 0.9761 at every lag, and `struct` (state 32) is again the
+best-retained axis — 0.9998 at 15 min, 0.9972 at 12 h. The widest interval, 0.8841 – 1.1311 in the
+unknown-bit view, comes from state 80 (`struct` + unknown, 69 frames) against state 120 (52 frames):
+count-limited, as on P2-A, not bias-limited. **No censoring model is required on either condition**,
+and the exit-eligible estimator form is safe for both.
+
+## 6. What this does not license
 
 The gate clears the *estimator*. It does not supply the counts a transition analysis would need:
 
-- **The recovery-order question cannot be asked of Rack 30 under P2-A.** Rack 0's field gave
-  **1,271** composite `recon ∧ struct` runs; Rack 30 gives **16**. The limit is count, not bias, and
-  no Δt_rec distribution, re-firing rate, cycle count or net flux is reported here for Rack 30.
-  Reporting one from 16 runs would be the same category of error D12 was raised about.
-- `drift` never firing, and `struct` being up in 73.6 % of firing frames, are single-condition
-  observations of P2-A. Whether they survive per-node modelling is what **P2-I** is for.
+- **The recovery-order question cannot be asked of Rack 30 under either condition.** Rack 0's field
+  gave **1,271** composite `recon ∧ struct` runs. Rack 30 gives **16** under P2-A and **23** under
+  P2-I, and 17 of the 23 are on the one node whose reference is a third the size of its peers (§5.2).
+  Pooling them would be averaging over a reference-budget difference. No Δt_rec distribution,
+  re-firing rate, cycle count or net flux is reported here for Rack 30 on either condition.
+  Reporting one from these counts would be the same category of error D12 was raised about.
+- `drift` never fires on **either** condition, so that is no longer a single-condition observation.
+  `struct` being up in 73.6 % of P2-A's firing frames, and best-retained on both, is reported as an
+  observation of this rack and calibration, not a property of the engine.
+- **Nothing is claimed about node 615.** §5.2 states the two explanations and the control that would
+  separate them; neither condition licenses a choice between them.
 - Nothing here is compared against Nagios labels as a detection metric, and no such metric is
   claimed.
 
-## 6. Open items
+## 7. Open items
 
-1. **P2-I** (18 individual models, 669,102 reference frames) — the second pre-registered condition.
-2. Whether the co-firing count on Rack 30 rises under P2-I; if it does not, the recovery-order
-   question stays unanswerable on this rack at 15-min resolution, which is itself the answer to
-   report.
+1. ~~**P2-I**~~ — run; §5.
+2. ~~Whether the co-firing count rises under P2-I~~ — answered in §5.1, and the answer replaces the
+   question. It rises, 194 → 406, but 343 of the 406 are one node, and excluding it the count
+   *falls* to 63. **The recovery-order question stays unanswerable on this rack at 15-min
+   resolution.** What is now open is narrower and is a question about the diagnostic, not the rack:
+   the reference-subsample control arm of §5.2 — refit the other 17 nodes on 14,062 reference frames
+   each and see whether their composite counts move toward node 615's. It is not in the frozen plan
+   and was not run.
 3. The 7,624 feature-incomplete evaluation frames are not characterised by cause here; the
    preparation write-up's `row_state` has the breakdown on the full grid.
 4. **Q4-C** remains an unexecuted open research question. It is not to be merged with §3.2.
