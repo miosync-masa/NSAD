@@ -1054,6 +1054,17 @@ decide that.
 **Outputs.** `state_excursions_from_none.csv` (with the `returned` flag now meaningful),
 `state_recon_struct_order.csv`, `state_alphabet_collapse.csv`.
 
+**Estimator check (D12).** The net flux of §13.6 and of the ablation above is formed as
+`J_ab = π_a T_ab − π_b T_ba` with π taken over every present frame while `T` is conditioned on
+having a valid successor at the lag. Those two populations differ wherever frames are missing, and
+the direction can reverse; the published numbers in §13.6 and §13.7 are left exactly as they are and
+the re-aggregation under the exit-eligible occupancy is reported separately in
+`flux_estimator_*.csv`, with D12 of the plan carrying the derivation, the two reversal branches, the
+tie case that affected the per-node tallies, the one 3 h figure whose sign the estimator decides,
+and the per-state retention diagnostic that Rack 30 is to be checked against. Nothing in the
+directionality above changes: of 22,987 state pairs over the 120 published views, 14 reverse, none
+of them at this section's 15-min lag and none of them a triangle edge.
+
 ## 14.3 Shared vs individual cost
 
 **Not produced yet.** `computational_profile.csv` does not exist, so `fig14_computational_cost.png` was not drawn; it depends on the §13 runs. What the logs show for the GMM-only stage: all 9 GMM diagnostic runs took 340 s in total; the 16-fold LONO took 171 s; the 10 subsystem models took 37 s.

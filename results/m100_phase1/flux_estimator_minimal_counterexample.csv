@@ -1,0 +1,2 @@
+sequence,lag_frames,n_ab,n_ba,occ_a,occ_b,tot_a,tot_b,survival_ratio_r,J_published,J_exit_eligible,branch
+A _ B A B A,1,1,2,3,2,1,2,3.0,0.19999999999999996,-0.3333333333333333,reversed_n_ab_lt_n_ba
