@@ -1,32 +1,37 @@
-"""Episode-Level Diagnostic Triage & Candidate Suppression Recorder (Section 4).
+"""Episode-Level Diagnostic Triage & Candidate Suppression Recorder (Cycle 2 Redesign).
 
 Connects frozen Gate 1 (`binary` and `unknown` kept semantically distinct),
 `SpatialMomentDiagnosis` (Hypothesis 2, Dual-Path A & B), and
 `OrthogonalComplementCUSUM` (Hypothesis 3, `1^perp` dynamic recovery) at the
 episode level.
 
- Core contracts:
-  1. `binary` (in-regime scorer deviation) and `unknown` (out-of-support density
-     departure) are BOTH preserved as primary candidates and NEVER conflated.
-  2. Mathematical mechanism classification separates:
-       - `TRANSITION_ECHO`            (clean regime switch `k_pre != k_post`, no structural anomaly)
-       - `TRANSITION_PLUS_DEVIATION`  (regime switch co-occurring with coupling/variance/support anomaly)
-       - `ISOLATED_SPIKE`             (1-2 frame transient with no spatial/coupling/CUSUM persistence)
-       - `COMMON_MODE_LOCATION_SHIFT` (uniform mean offset with intact variance and coupling)
-       - `SENSOR_VARIANCE_OR_SHIFT`   (localized sensor mean/variance change, intact correlation)
-       - `COUPLING_CHANGE`            (broken cross-sensor correlation/covariance structure)
-       - `DIFFERENTIAL_DRIFT`         (`1^perp` zero-sum / differential drift captured by OrthoCUSUM)
-  3. **No automatic alarm rejection.** Explaining a firing by a mathematical
-     mechanism (e.g. a 20-frame delay-window echo after a regime step) is NOT a
-     proof that the physical equipment is unharmed. Every candidate episode is
-     retained; `suppression_candidate` and `suppression_candidate_reason` record
-     candidates for human/joint policy design without dropping any alarm.
+Cycle 2 (`v2`) refinements from `v1` experimental findings:
+  1. **Coordinate-Mixing Respect in Coupling Attribution**:
+     Path A's full ZCA whitening mixes correlated sensor coordinates, so a pure
+     single-sensor variance inflation (`D3a`) produces large whitened off-diagonal
+     entries in Path A while Path B's Fisher-z correlation (`coupling`) remains
+     consistent and Path B's `variance` pinpoints the single sensor. `v2` never
+     attributes `COUPLING_CHANGE` from Path A alone when Path B explains the
+     departure as marginal `variance` with intact correlation.
+  2. **Regime-Hijack Disambiguation**:
+     When a location shift pushes `x_t` across a GMM boundary into another
+     cluster `k'` (`unknown=True`), `sp_verdict.regime_hijack_detected` recognizes
+     that centered covariance still matches `k_pre`, preventing a pure location
+     shift (`D4`) from being misread as a physical regime transition.
+  3. **Post-Switch Settled-Window Evaluation**:
+     For genuine regime transitions (`k_pre != k_post`), `v2` checks a settled
+     post-switch window (skipping 2 transition-saddle frames) to distinguish a
+     clean `TRANSITION_ECHO` (`D5`, where `unknown` clears after the saddle and
+     destination covariance is consistent) from `TRANSITION_PLUS_DEVIATION` (`D6`).
+  4. **No Automatic Alarm Suppression**:
+     `auto_suppressed` is structurally fixed to `False`; suppression candidates
+     are recorded for joint policy design without dropping any alarm.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -66,6 +71,7 @@ class EpisodeDiagnosisRecord:
     regime_pre: int
     regime_post: int
     has_regime_transition: bool
+    regime_hijack_detected: bool
 
     # Spatial second-moment & OrthoCUSUM evidence
     spatial_verdict: Optional[SpatialMomentVerdict]
@@ -126,19 +132,12 @@ def diagnose_episodes(
     *,
     window_size: int = 32,
     delay_echo_horizon: int = 20,
+    saddle_frames: int = 3,
     spike_max_len: int = 2,
     common_mode_ratio_cut: float = 0.65,
     gap_tolerance: int = 2,
 ) -> List[EpisodeDiagnosisRecord]:
-    """Build non-suppressing diagnostic records for all candidate episodes.
-
-    Args:
-        X_std: `(n, d)` test series in Gate 1's clean-standardized coordinates
-               (may be preceded by lookback if desired; indices match `gate1_out`).
-        gate1_out: output dict from `FrozenNSAD.predict(...)` or `RegimeAwareDetector`.
-        spatial_diag: fitted `SpatialMomentDiagnosis` instance.
-        ortho_res: optional `OrthoCUSUMResult` over the same `n` frames.
-    """
+    """Build non-suppressing diagnostic records for all candidate episodes."""
     X = np.asarray(X_std, dtype=np.float64)
     n, _ = X.shape
 
@@ -181,7 +180,6 @@ def diagnose_episodes(
         else:
             origin = 'ortho_cusum_recovered'
 
-        # Identify which Gate 1 scorers exceeded their own regime threshold inside [a, b]
         fired_scorers: List[str] = []
         for s_name, raw_arr in per_scorer.items():
             if thr_per_reg:
@@ -194,22 +192,41 @@ def diagnose_episodes(
             if hit:
                 fired_scorers.append(s_name)
 
-        # Regime transition check around episode onset
         pre_idx = max(0, a - 3)
-        post_idx = min(n - 1, b + 1)
+        onset_settle_idx = min(n - 1, a + saddle_frames)
+        settle_idx = min(n - 1, max(b + 1, a + saddle_frames))
         reg_pre = int(regimes[pre_idx])
-        reg_post = int(regimes[min(n - 1, a + min(dur - 1, 3))])
-        win_regs = regimes[max(0, a - 2) : min(n, b + 3)]
-        has_transition = len(np.unique(win_regs)) > 1 or (reg_pre != int(regimes[post_idx]))
+        reg_onset_post = int(regimes[onset_settle_idx])
+        reg_post = int(regimes[settle_idx])
+        onset_transition = (reg_pre != reg_onset_post) or (
+            len(np.unique(regimes[max(0, a - 2) : min(n, a + saddle_frames + 1)])) > 1
+        )
+        raw_transition = onset_transition or (reg_pre != reg_post)
 
-        # Select diagnostic window covering the episode (prefer ending at episode peak or end)
-        peak_offset = int(np.argmax(score[a : b + 1] + np.maximum(margin[a : b + 1], 0.0)))
-        anchor = max(min(b, a + max(peak_offset, min(dur - 1, window_size - 1))), window_size - 1)
-        anchor = min(anchor, n - 1)
-        w_start = max(0, anchor - window_size + 1)
+        # Window placement: when a regime transition occurred AT episode onset `a`,
+        # place a settled post-onset window `[a + saddle : a + saddle + W]` so pre/post
+        # step boundary frames do not contaminate covariance estimation. Avoid pushing
+        # the window past `b` when the regime only changed AFTER `b` (step-off).
+        if onset_transition and (a + saddle_frames + window_size <= n):
+            w_start = a + saddle_frames
+            anchor = w_start + window_size - 1
+        else:
+            peak_offset = int(np.argmax(score[a : b + 1] + np.maximum(margin[a : b + 1], 0.0)))
+            anchor = max(min(b, a + max(peak_offset, min(dur - 1, window_size - 1))), window_size - 1)
+            anchor = min(anchor, n - 1)
+            w_start = max(0, anchor - window_size + 1)
+
         X_win = X[w_start : anchor + 1]
         reg_win = regimes[w_start : anchor + 1]
         sp_verdict = spatial_diag.diagnose(X_win, regimes=reg_win)
+
+        # If centered covariance still matches `reg_pre` despite MAP jumping to `reg_post`
+        # under `unknown`, it is regime hijacking by a mean shift, NOT a real regime switch!
+        hijack = bool(
+            sp_verdict.regime_hijack_detected
+            or (raw_transition and n_unk > saddle_frames and sp_verdict.covariance_matched_regime == reg_pre)
+        )
+        has_transition = bool(raw_transition and not hijack)
 
         peak_ort = float(ortho_ratio[a : b + 1].max()) if ortho_res is not None else 0.0
         if ortho_res is not None and len(ortho_ratio[a : b + 1]) > 0:
@@ -220,36 +237,43 @@ def diagnose_episodes(
             ort_sensor = None
             ort_sign = 0
 
-        # --- Mechanism attribution logic (keeping components separate) ---
         dev_a = set(sp_verdict.deviated_components_a) if sp_verdict.decided else set()
         dev_b = set(sp_verdict.deviated_components_b) if sp_verdict.decided else set()
-        has_coupling = ('coupling' in dev_a) or ('coupling' in dev_b)
-        has_variance = ('variance' in dev_a) or ('variance' in dev_b)
+
+        has_variance_b = 'variance' in dev_b
+        has_variance_a = 'variance' in dev_a
+        has_variance = has_variance_b or has_variance_a
+        # Respect Path B coordinate decoupling: do NOT call Path A's ZCA-mixed off-diagonal
+        # a physical `COUPLING_CHANGE` when Path B shows pure marginal variance inflation!
+        has_coupling = ('coupling' in dev_b) or (
+            ('coupling' in dev_a) and not has_variance_b
+        )
         has_location = ('location' in dev_a) or ('location' in dev_b)
         cm_ratio = sp_verdict.common_mode_energy_ratio
+
+        # Persistent unknown beyond a brief transition saddle
+        sustained_unknown = (n_unk > saddle_frames) or (not has_transition and n_unk > 0)
 
         tags: List[str] = []
         if has_coupling:
             tags.append(COUPLING_CHANGE)
-        if n_ort > 0:
-            tags.append(DIFFERENTIAL_DRIFT)
-        if has_variance or (has_location and cm_ratio < common_mode_ratio_cut):
+        if has_variance:
             tags.append(SENSOR_VARIANCE_OR_SHIFT)
-        if (has_location and cm_ratio >= common_mode_ratio_cut) or (
-            n_unk > 0 and not has_coupling and not has_variance and cm_ratio >= common_mode_ratio_cut
-        ):
-            tags.append(COMMON_MODE_LOCATION_SHIFT)
+        if (has_location or sustained_unknown) and not has_coupling and not has_variance:
+            if cm_ratio >= common_mode_ratio_cut:
+                tags.append(COMMON_MODE_LOCATION_SHIFT)
+            else:
+                if SENSOR_VARIANCE_OR_SHIFT not in tags:
+                    tags.append(SENSOR_VARIANCE_OR_SHIFT)
+        if n_ort > 0 and COMMON_MODE_LOCATION_SHIFT not in tags:
+            tags.append(DIFFERENTIAL_DRIFT)
 
-        has_structural_evidence = bool(
-            has_coupling or has_variance or has_location or n_unk > 0 or n_ort > 0
-        )
-
-        # Separate clean transition echo vs transition + simultaneous structural anomaly!
         if has_transition:
-            if has_structural_evidence and (has_coupling or has_variance or n_unk > 0):
+            if has_coupling or has_variance or sustained_unknown:
                 tags.insert(0, TRANSITION_PLUS_DEVIATION)
-            elif dur <= delay_echo_horizon + 4 and n_unk == 0 and not has_coupling and not has_variance:
-                tags.insert(0, TRANSITION_ECHO)
+            elif dur <= delay_echo_horizon + 6:
+                # Clean transition echo: destination settled window is structurally consistent!
+                tags = [TRANSITION_ECHO]
 
         if not tags:
             if dur <= spike_max_len and n_unk == 0 and len(fired_scorers) <= 1:
@@ -259,15 +283,14 @@ def diagnose_episodes(
 
         primary = tags[0]
 
-        # Candidate suppression flag (NEVER suppresses automatically!)
         supp_cand = False
         supp_reason = ''
         if primary == TRANSITION_ECHO and len(tags) == 1:
             supp_cand = True
             supp_reason = (
-                f'Candidate only (not suppressed): firing duration {dur} <= delay echo bound '
-                f'across normal regime transition ({reg_pre} -> {int(regimes[post_idx])}) '
-                f'with unknown=0 and intact spatial variance/coupling.'
+                f'Candidate only (not suppressed): firing duration {dur} across normal '
+                f'regime transition ({reg_pre} -> {reg_post}) with settled destination '
+                f'window structurally consistent on location, variance, and coupling.'
             )
         elif primary == ISOLATED_SPIKE and len(tags) == 1:
             supp_cand = True
@@ -284,6 +307,13 @@ def diagnose_episodes(
                 'ortho_cusum_frames': n_ort,
             },
             'gate1_active_scorers': fired_scorers,
+            'regime_context': {
+                'regime_pre': reg_pre,
+                'regime_post': reg_post,
+                'has_regime_transition': has_transition,
+                'regime_hijack_detected': hijack,
+                'covariance_matched_regime': sp_verdict.covariance_matched_regime,
+            },
             'path_a_deviated': sp_verdict.deviated_components_a,
             'path_b_deviated': sp_verdict.deviated_components_b,
             'path_a_z': sp_verdict.path_a_z,
@@ -314,8 +344,9 @@ def diagnose_episodes(
                 peak_unknown_margin=float(margin[a : b + 1].max()),
                 active_gate1_scorers=fired_scorers,
                 regime_pre=reg_pre,
-                regime_post=int(regimes[post_idx]),
-                has_regime_transition=bool(has_transition),
+                regime_post=reg_post,
+                has_regime_transition=has_transition,
+                regime_hijack_detected=hijack,
                 spatial_verdict=sp_verdict,
                 peak_ortho_cusum_ratio=peak_ort,
                 ortho_dominant_sensor=ort_sensor,

@@ -48,7 +48,7 @@ REGIME_DWELL = 400
 AR_PHI = 0.75
 N_TRIALS = 12       # >= 6 discordant-pair resolution floor
 
-OUT = pathlib.Path(__file__).resolve().parent / 'nextgen_prototype_bench_v1.json'
+OUT = pathlib.Path(__file__).resolve().parent / 'nextgen_prototype_bench_v2.json'
 
 
 def _block_corr_cov(d: int, rho_a: float, rho_b: float, rho_c: float, scales: np.ndarray) -> np.ndarray:
@@ -182,6 +182,7 @@ def main() -> dict:
         g1_scorer_hits = {s.name: 0 for s in g1.det.scorers}
         g2a_hits = 0
         sp_any_hits = 0
+        sp_hijack_hits = 0
         sp_a_comp = {'location': 0, 'variance': 0, 'coupling': 0}
         sp_b_comp = {'location': 0, 'variance': 0, 'coupling': 0}
         cusum_hits = {'sensor_aligned': 0, 'project_then_whiten': 0, 'whiten_then_project': 0}
@@ -194,7 +195,8 @@ def main() -> dict:
             raw_seq = builder_fn(trial, rng)
             std_seq = (raw_seq - clean_mu) / clean_sd
 
-            pred = g1.predict(raw_seq)
+            # Max Gate 1 scorer memory is 500 + 125 + 1 = 626 frames; lookback=640 is exact
+            pred = g1.predict(raw_seq, lookback=640)
             b_ep = pred['binary'][EP_START : EP_START + EP_LEN]
             u_ep = pred['unknown_mask'][EP_START : EP_START + EP_LEN]
             g1_bin_hits += int(np.any(b_ep > 0))
@@ -202,6 +204,7 @@ def main() -> dict:
             g1_any_hits += int(np.any((b_ep > 0) | u_ep))
 
             regs = pred['regimes']
+            unk = pred['unknown_mask']
             for s_name, s_arr in pred['per_scorer'].items():
                 fired = any(
                     s_arr[t] >= g1.det.thresholds_per_regime[int(regs[t])].get(s_name, float('inf'))
@@ -209,12 +212,9 @@ def main() -> dict:
                 )
                 g1_scorer_hits[s_name] += int(fired)
 
-            # Evaluate windowed diagnostics on the target window [EP_START + EP_LEN - W : EP_START + EP_LEN]
-            # (and mid-window [EP_START : EP_START + W] so short transition echoes are also observed)
             win_end = std_seq[EP_START + EP_LEN - W : EP_START + EP_LEN]
             reg_end = regs[EP_START + EP_LEN - W : EP_START + EP_LEN]
             win_beg = std_seq[EP_START : EP_START + W]
-            reg_beg = regs[EP_START : EP_START + W]
 
             v2a_beg = g2a.diagnose(win_beg)
             v2a_end = g2a.diagnose(win_end)
@@ -222,6 +222,7 @@ def main() -> dict:
 
             vsp = sp_diag.diagnose(win_end, regimes=reg_end)
             sp_any_hits += int(vsp.outcome == DEVIATION)
+            sp_hijack_hits += int(vsp.regime_hijack_detected)
             for c in vsp.deviated_components_a:
                 sp_a_comp[c] += 1
             for c in vsp.deviated_components_b:
@@ -234,6 +235,8 @@ def main() -> dict:
                     'top_coupling_pairs': vsp.top_coupling_pairs,
                     'common_mode_ratio': round(vsp.common_mode_energy_ratio, 4),
                     'regime_counts_in_window': vsp.regime_counts,
+                    'covariance_matched_regime': vsp.covariance_matched_regime,
+                    'regime_hijack_detected': vsp.regime_hijack_detected,
                     'path_a_z': {k: round(v, 2) for k, v in vsp.path_a_z.items()},
                     'path_b_z': {k: round(v, 2) for k, v in vsp.path_b_z.items()},
                 }
@@ -243,17 +246,15 @@ def main() -> dict:
                 ('project_then_whiten', cusum_proj_whiten),
                 ('whiten_then_project', cusum_whiten_proj),
             ):
-                cres = c_obj.score_series(std_seq, regimes=regs)
+                cres = c_obj.score_series(std_seq, regimes=regs, unknown_mask=unk)
                 cusum_hits[m_name] += int(np.any(cres.flagged[EP_START : EP_START + EP_LEN]))
                 if m_name == 'sensor_aligned':
                     cres_primary = cres
 
-            # Episode triage over full sequence
-            ep_Input = dict(pred)
-            ep_Input['thresholds_per_regime'] = g1.det.thresholds_per_regime
-            ep_records = diagnose_episodes(std_seq, ep_Input, sp_diag, cres_primary)
+            ep_input = dict(pred)
+            ep_input['thresholds_per_regime'] = g1.det.thresholds_per_regime
+            ep_records = diagnose_episodes(std_seq, ep_input, sp_diag, cres_primary)
             for rec in ep_records:
-                # overlaps [EP_START, EP_START + EP_LEN - 1]?
                 if rec.end_frame >= EP_START and rec.start_frame < EP_START + EP_LEN:
                     triage_total_overlapping += 1
                     triage_mechanisms[rec.primary_mechanism] = (
@@ -273,6 +274,7 @@ def main() -> dict:
             'gate2a_capture': g2a_hits,
             'spatial_moment_capture': {
                 'any_deviation': sp_any_hits,
+                'regime_hijack_detected': sp_hijack_hits,
                 'path_a_components': sp_a_comp,
                 'path_b_components': sp_b_comp,
             },
@@ -285,67 +287,66 @@ def main() -> dict:
             'trial0_localization': sample_localization,
         }
 
-    # --- Define the 7 scenarios ---
+    # --- Define the scenarios ---
 
-    # D0: Clean stationary baseline in Regime 0 (false-alarm control!)
     def build_d0_clean(trial, rg):
         return _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
 
-    # D1: Sensor correlation rotation (swap fluctuations of sensor 0 and sensor 3 in r0,
-    # preserving each sensor's exact marginal mean & variance!)
     def build_d1_rotation(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         sub = seq[EP_START : EP_START + EP_LEN].copy()
         fluct0 = (sub[:, 0] - mu0[0]) / np.sqrt(cov0[0, 0])
         fluct3 = (sub[:, 3] - mu0[3]) / np.sqrt(cov0[3, 3])
-        # Swap standardized fluctuations: marginals N(mu0, diag(cov0)) unchanged,
-        # cross-subsystem coupling rotated!
         sub[:, 0] = mu0[0] + fluct3 * np.sqrt(cov0[0, 0])
         sub[:, 3] = mu0[3] + fluct0 * np.sqrt(cov0[3, 3])
         seq[EP_START : EP_START + EP_LEN] = sub
         return seq
 
-    # D2: Zero-sum channel-mean-canceling slow drift in Gate 1's standardized coordinates!
-    # Sensor 0 drifts up, sensor 3 drifts down by equal standardized amount -> sum_j delta_j == 0.
-    def build_d2_canceling_drift(trial, rg):
+    # D2a: Subtle zero-sum drift (within normal density envelope so instantaneous
+    # Gate 1 binary & unknown largely miss it, testing true recall recovery!)
+    def build_d2a_subtle_canceling_drift(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
-        ramp = np.linspace(0.0, 0.85, EP_LEN)  # subtle in standardized space (~0.85 global sd)
+        ramp = np.linspace(0.0, 0.32, EP_LEN)
         delta_std = np.zeros((EP_LEN, D), dtype=np.float64)
         delta_std[:, 0] = +ramp
         delta_std[:, 3] = -ramp
         seq[EP_START : EP_START + EP_LEN] += delta_std * clean_sd
         return seq
 
-    # D3a: Single-sensor variance inflation (sensor 2 fluctuation x 3.2, mean unchanged)
+    # D2b: Moderate zero-sum drift (identical to v1 D2_canceling_drift for direct comparison)
+    def build_d2_canceling_drift(trial, rg):
+        seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
+        ramp = np.linspace(0.0, 0.85, EP_LEN)
+        delta_std = np.zeros((EP_LEN, D), dtype=np.float64)
+        delta_std[:, 0] = +ramp
+        delta_std[:, 3] = -ramp
+        seq[EP_START : EP_START + EP_LEN] += delta_std * clean_sd
+        return seq
+
     def build_d3a_single_var(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         fluct2 = seq[EP_START : EP_START + EP_LEN, 2] - mu0[2]
         seq[EP_START : EP_START + EP_LEN, 2] = mu0[2] + 3.2 * fluct2
         return seq
 
-    # D3b: Single-sensor mean shift (sensor 2 shifts by +1.4 global sd)
     def build_d3b_single_shift(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         seq[EP_START : EP_START + EP_LEN, 2] += 1.4 * clean_sd[2]
         return seq
 
-    # D4: Common-mode location shift (+1.5 * 1_d in Gate 1 standardized coordinates!)
     def build_d4_common_mode(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         seq[EP_START : EP_START + EP_LEN] += 1.5 * clean_sd[None, :]
         return seq
 
-    # D5: Clean normal regime transition (Regime 0 -> Regime 1 at EP_START, stay in Regime 1)
     def build_d5_clean_transition(trial, rg):
         pre = _sim_ar_segment(EP_START, mu0, cov0, rg)
         post = _sim_ar_segment(SEG_LEN - EP_START, mu1, cov1, rg)
         return np.vstack([pre, post])
 
-    # D6: Normal regime transition + simultaneous correlation breakdown in Regime 1
     def build_d6_transition_plus_coupling(trial, rg):
         pre = _sim_ar_segment(EP_START, mu0, cov0, rg)
         post = _sim_ar_segment(SEG_LEN - EP_START, mu1, cov1, rg)
-        # Swap standardized fluctuations of sensor 0 and sensor 6 during [0, EP_LEN) of post
         sub = post[:EP_LEN].copy()
         f0 = (sub[:, 0] - mu1[0]) / np.sqrt(cov1[0, 0])
         f6 = (sub[:, 6] - mu1[6]) / np.sqrt(cov1[6, 6])
@@ -354,8 +355,6 @@ def main() -> dict:
         post[:EP_LEN] = sub
         return np.vstack([pre, post])
 
-    # D7: Reverse blind-spot probe — shuffle frame order inside the target window!
-    # Preserves spatial mean, spatial variance, spatial covariance, and zero-mean marginals!
     def build_d7_time_shuffle(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         perm = rg.permutation(EP_LEN)
@@ -365,7 +364,8 @@ def main() -> dict:
     scenarios = {
         'D0_clean_control': build_d0_clean,
         'D1_correlation_rotation': build_d1_rotation,
-        'D2_canceling_drift': build_d2_canceling_drift,
+        'D2a_subtle_canceling_drift': build_d2a_subtle_canceling_drift,
+        'D2b_moderate_canceling_drift': build_d2_canceling_drift,
         'D3a_single_sensor_variance': build_d3a_single_var,
         'D3b_single_sensor_shift': build_d3b_single_shift,
         'D4_common_mode_shift': build_d4_common_mode,
@@ -379,7 +379,7 @@ def main() -> dict:
         results[s_name] = evaluate_scenario(s_name, fn)
 
     summary = {
-        'version': 'v1_initial_prototype',
+        'version': 'v2_cycle2_mathematical_redesign',
         'params': {
             'D': D, 'W': W, 'N_TRAIN': N_TRAIN, 'N_TRIALS': N_TRIALS, 'AR_PHI': AR_PHI,
         },

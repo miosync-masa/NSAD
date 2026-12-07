@@ -168,6 +168,24 @@ class OrthogonalComplementCUSUM:
             d = self.moments.n_features
             self._g_pos = np.zeros(d, dtype=np.float64)
             self._g_neg = np.zeros(d, dtype=np.float64)
+        self._last_known_regime: Optional[int] = None
+
+    @staticmethod
+    def _stabilize_regimes(regimes: np.ndarray, unknown_mask: Optional[np.ndarray]) -> np.ndarray:
+        """Hold the last in-support regime while `unknown_mask` is True."""
+        if unknown_mask is None:
+            return regimes
+        unk = np.asarray(unknown_mask, dtype=bool)
+        if not np.any(unk):
+            return regimes
+        out = regimes.copy()
+        held = int(out[0])
+        for t in range(len(out)):
+            if unk[t]:
+                out[t] = held
+            else:
+                held = int(out[t])
+        return out
 
     def _transform_block(self, X: np.ndarray, regimes: np.ndarray) -> np.ndarray:
         """Map `(n, d)` standardized frames to `1^perp` innovations `Z`."""
@@ -258,7 +276,10 @@ class OrthogonalComplementCUSUM:
         return self
 
     def update_frame(
-        self, x_t: np.ndarray, regime_k: Optional[int] = None
+        self,
+        x_t: np.ndarray,
+        regime_k: Optional[int] = None,
+        is_unknown: bool = False,
     ) -> Tuple[float, int, int]:
         """Strict O(d) single-frame online update (in `sensor_aligned` mode).
 
@@ -268,11 +289,16 @@ class OrthogonalComplementCUSUM:
             raise RuntimeError('call fit() before update_frame()')
 
         x = np.asarray(x_t, dtype=np.float64)
-        k = (
+        k_raw = (
             int(self.moments.assign_regimes(x[None, :])[0])
             if regime_k is None
             else int(regime_k)
         )
+        if is_unknown and getattr(self, '_last_known_regime', None) is not None:
+            k = int(self._last_known_regime)
+        else:
+            k = k_raw
+            self._last_known_regime = k
 
         if self.mode == 'sensor_aligned':
             # O(d): 1 mean, 2d subtractions, d multiplications, 2d maxes
@@ -303,17 +329,19 @@ class OrthogonalComplementCUSUM:
         regimes: Optional[np.ndarray] = None,
         lookback_prefix: Optional[np.ndarray] = None,
         lookback_regimes: Optional[np.ndarray] = None,
+        unknown_mask: Optional[np.ndarray] = None,
     ) -> OrthoCUSUMResult:
         """Causal scoring of a test series (with optional clean lookback prefix)."""
         if self.moments is None:
             raise RuntimeError('call fit() before score_series()')
 
         Xt = np.asarray(X, dtype=np.float64)
-        rt = (
+        rt_raw = (
             self.moments.assign_regimes(Xt)
             if regimes is None
             else np.asarray(regimes, dtype=np.int32)
         )
+        rt = self._stabilize_regimes(rt_raw, unknown_mask)
 
         if lookback_prefix is not None and len(lookback_prefix) > 0:
             Xp = np.asarray(lookback_prefix, dtype=np.float64)

@@ -27,6 +27,7 @@ from lambda3_detector.gate2 import (
     OrthogonalComplementCUSUM,
     RegimeMoments,
     SpatialMomentDiagnosis,
+    diagnose_episodes,
 )
 from lambda3_detector.gate2.direct_structural import (
     CONSISTENT,
@@ -182,8 +183,141 @@ def test_episode_record_forbids_auto_suppression():
             peak_gate1_score=1.2, peak_unknown_margin=-1.0,
             active_gate1_scorers=['StreamingJumpScorer'],
             regime_pre=0, regime_post=0, has_regime_transition=False,
+            regime_hijack_detected=False,
             spatial_verdict=None, peak_ortho_cusum_ratio=0.1,
             ortho_dominant_sensor=0, ortho_dominant_sign=1,
             primary_mechanism='isolated_spike',
             auto_suppressed=True,
         )
+
+
+def _two_regime_moments(d: int = 6):
+    """Two regimes differing in mean, diagonal scale, and block correlation sign."""
+    mu0 = np.full(d, -2.0, dtype=np.float64)
+    mu1 = np.full(d, +2.0, dtype=np.float64)
+    cov0 = np.eye(d, dtype=np.float64) * 0.25
+    cov1 = np.eye(d, dtype=np.float64) * 0.45
+    # Subsystem A (0, 1, 2): strong positive correlation in both regimes
+    for i in range(3):
+        for j in range(3):
+            if i != j:
+                cov0[i, j] = 0.25 * (0.85 ** abs(i - j))
+                cov1[i, j] = 0.45 * (0.82 ** abs(i - j))
+    # Subsystem B (3, 4, 5): positive in regime 0, inverted in regime 1
+    for i in range(3, d):
+        for j in range(3, d):
+            if i != j:
+                cov0[i, j] = 0.25 * (0.80 ** abs(i - j))
+                cov1[i, j] = 0.45 * ((-0.70) ** abs(i - j))
+    moments = RegimeMoments.from_means_covs(
+        np.vstack([mu0, mu1]),
+        np.stack([cov0, cov1], axis=0),
+    )
+    return moments, (mu0, cov0), (mu1, cov1)
+
+
+def test_regime_hijack_safeguard_prevents_phantom_coupling_under_common_mode_shift():
+    rng = np.random.default_rng(23)
+    d, W = 6, 40
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+    refs = (
+        [mu0 + rng.standard_normal((W, d)) @ L0.T for _ in range(35)]
+        + [mu1 + rng.standard_normal((W, d)) @ L1.T for _ in range(35)]
+    )
+    sp = SpatialMomentDiagnosis(moments=moments, min_reference_windows=30, z_threshold=4.0).fit(refs)
+
+    # Shift a Regime-0 window deep into Regime-1's Voronoi cell (+3.6 * 1_d -> mean ~ +1.6)
+    X_shift = mu0 + (rng.standard_normal((W, d)) @ L0.T) + 3.6
+    assert np.all(moments.assign_regimes(X_shift) == 1)
+
+    v = sp.diagnose(X_shift)
+    assert v.outcome == DEVIATION
+    assert v.regime_hijack_detected is True
+    assert v.covariance_matched_regime == 0
+    assert 'location' in v.deviated_components_a
+    assert 'location' in v.deviated_components_b
+    assert 'coupling' not in v.deviated_components_a
+    assert 'coupling' not in v.deviated_components_b
+    assert v.common_mode_energy_ratio > 0.85
+
+
+def test_scale_correlation_decoupling_in_path_b_vs_path_a_coordinate_mixing():
+    rng = np.random.default_rng(29)
+    d, W = 6, 48
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+    refs = (
+        [mu0 + rng.standard_normal((W, d)) @ L0.T for _ in range(40)]
+        + [mu1 + rng.standard_normal((W, d)) @ L1.T for _ in range(40)]
+    )
+    sp = SpatialMomentDiagnosis(moments=moments, min_reference_windows=30, z_threshold=4.0).fit(refs)
+
+    # Pure single-sensor variance inflation on sensor 0 (exact pairwise correlation preserved)
+    fluct = rng.standard_normal((W, d)) @ L0.T
+    fluct[:, 0] *= 3.5
+    X_var = mu0 + fluct
+
+    v = sp.diagnose(X_var)
+    assert v.outcome == DEVIATION
+    assert v.regime_hijack_detected is False
+    # Path A's ZCA whitening mixes sensor 0's variance into whitened off-diagonal coupling
+    assert 'variance' in v.deviated_components_a
+    assert 'coupling' in v.deviated_components_a
+    # Path B decouples scale from Fisher-z correlation and isolates physical sensor 0
+    assert 'variance' in v.deviated_components_b
+    assert 'coupling' not in v.deviated_components_b
+    assert v.top_variance_sensors[0][0] == 0
+
+
+def test_episode_triage_distinguishes_clean_transition_echo_from_transition_plus_deviation():
+    rng = np.random.default_rng(31)
+    d, W = 6, 32
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+    refs = (
+        [mu0 + rng.standard_normal((W, d)) @ L0.T for _ in range(35)]
+        + [mu1 + rng.standard_normal((W, d)) @ L1.T for _ in range(35)]
+    )
+    sp = SpatialMomentDiagnosis(moments=moments, min_reference_windows=30, z_threshold=4.0).fit(refs)
+
+    pre = mu0 + rng.standard_normal((80, d)) @ L0.T
+    post_clean = mu1 + rng.standard_normal((80, d)) @ L1.T
+    seq_clean = np.vstack([pre, post_clean])
+
+    # Simulated Gate 1 transition alarm at frames 80..85
+    binary = np.zeros(160, dtype=int)
+    binary[80:86] = 1
+    unknown = np.zeros(160, dtype=bool)
+    unknown[80:82] = True  # brief 2-frame transition saddle flicker
+    regimes = np.array([0] * 80 + [1] * 80, dtype=np.int32)
+    gate1_out = {
+        'binary': binary,
+        'unknown_mask': unknown,
+        'score': binary.astype(float) * 2.5,
+        'regimes': regimes,
+    }
+
+    recs_clean = diagnose_episodes(seq_clean, gate1_out, sp, window_size=W)
+    assert len(recs_clean) == 1
+    assert recs_clean[0].primary_mechanism == 'transition_echo'
+    assert recs_clean[0].suppression_candidate is True
+    assert recs_clean[0].auto_suppressed is False
+
+    # Now inject an orthogonal sensor swap (0 <-> 3) right after the transition
+    post_fault = post_clean.copy()
+    f0 = (post_fault[:48, 0] - mu1[0])
+    f3 = (post_fault[:48, 3] - mu1[3])
+    post_fault[:48, 0] = mu1[0] + f3
+    post_fault[:48, 3] = mu1[3] + f0
+    seq_fault = np.vstack([pre, post_fault])
+
+    recs_fault = diagnose_episodes(seq_fault, gate1_out, sp, window_size=W)
+    assert len(recs_fault) == 1
+    assert recs_fault[0].primary_mechanism == 'transition_plus_deviation'
+    assert recs_fault[0].suppression_candidate is False
+    assert recs_fault[0].auto_suppressed is False
+
