@@ -1,40 +1,30 @@
-"""Orthogonal-Complement CUSUM (Hypothesis 3) — Recovering Gate 1's 1^perp Nullspace.
+"""Orthogonal-Complement CUSUM (Cycle 4 / v4 — Adaptive Wakeup & Silent-Region Budgeted Audit).
 
 Mathematical foundation:
 Gate 1's three temporal trend/jump observers (`StreamingJumpScorer`,
-`StreamingGradualScorer`, `StreamingStructuralDriftScorer`) all begin with
-`_to_1d(events) = events.mean(axis=1)` in Gate 1's clean-standardized coordinate
-space `x_t = (x_raw - clean_mu) / clean_sd`.
-
-Their exact nullspace for additive perturbations `delta_t` in that coordinate
-system is the `(d - 1)`-dimensional hyperplane:
+`StreamingGradualScorer`, `StreamingStructuralDriftScorer`) project onto the 1D
+channel mean `_to_1d(events) = events.mean(axis=1)` in Gate 1's standardized
+coordinate space. Their exact additive nullspace is:
 
     1^perp = { v in R^d : sum_{j=1}^d v_j = 0 }
 
-Order of projection and whitening is load-bearing:
-  * **Correct (`sensor_aligned`, O(d)/frame)**:
-      1. Project FIRST in Gate 1's standardized space:
-           `y_t = P_{1^perp} (x_t - mu_{k_t})`
-      2. Scale coordinate `j` by its regime-`k_t` marginal spread in `1^perp`:
-           `tau_{k,j} = sqrt((P_{1^perp} Sigma_k P_{1^perp})_{jj} + reg)`
-           `z_{t,j} = y_{t,j} / tau_{k_t,j}`
-      3. Accumulate two-sided Page's CUSUM per physical sensor `j` in O(d) time.
-    Because `P_{1^perp}` precedes scaling, any common-mode shift `c_t * 1_d`
-    (with held regime) yields `P_{1^perp}(c_t * 1_d) = 0` identically, while
-    retaining 1-to-1 physical sensor attribution and polarity (`+` vs `-`).
-
-  * **Comparison (`project_then_whiten`, O(d^2)/frame)**:
-      Projects onto an orthonormal Helmert basis `Q_perp` of `1^perp` FIRST in
-      Gate 1's standardized coordinates, then whitens inside `1^perp` via
-      `M_k = Q_perp (Q_perp^T Sigma_k Q_perp + reg * I)^{-1/2} Q_perp^T`.
-      Preserves `M_k 1_d == 0` identically while amplifying low-variance
-      correlated directions inside `1^perp`.
-
-  * **Counterexample (`whiten_then_project`, O(d^2)/frame)**:
-      Applies `P_{1^perp} Sigma_k^{-1/2} (x_t - mu_k)`. Whenever `1_d` is not an
-      eigenvector of `Sigma_k`, `Sigma_k^{-1/2} 1_d` tilts out of `span(1_d)`,
-      leaking common-mode shifts into `1^perp` and failing to align with Gate 1's
-      true nullspace. Included strictly for mathematical comparison.
+Cycle 4 (`v4`) Adaptive Two-Stage Architecture (`TwoStageOrthoCUSUM`):
+  * **Strict Separation of Wakeup Control vs Frozen Reference**:
+      - Slow EWMA is permitted ONLY inside the Stage-2 wakeup controller.
+      - Neither Stage 1 nor Stage 2 ever updates its normal reference (`RegimeMoments`)
+        or alarm thresholds.
+      - Long-term cumulative departure from the frozen reference is recorded
+        monotonically in `frozen_cumulative_ledger` and never erased.
+      - Severe deviations (onset/surge of `stage1_ratio >= 1.0` or `max |z_t| >= 4.5`)
+        have an unconditional forced-wakeup path.
+  * **Four Wakeup Arms (`WAKEUP_MODES`)**:
+      - `'A_fixed'`: Fixed train-quantile wakeup on frozen Stage 1.
+      - `'B_ewma'`: O(d) clipped-EWMA innovation wakeup + severe-onset forced wakeup.
+      - `'C_ewma_plus_frozen_accum'`: `'B_ewma'` + unfrozen cumulative deviation ledger
+        + periodic strided forced verification during sustained frozen departures.
+      - `'D_budgeted_audit'`: `'C_ewma_plus_frozen_accum'` + budgeted Stage-2 patrol
+        over silent (non-firing) regions to recover subtle correlated `1^perp`
+        anomalies missed by lightweight O(d) monitors.
 """
 
 from __future__ import annotations
@@ -47,6 +37,12 @@ import numpy as np
 from .spatial_moment import RegimeMoments
 
 MODES = ('sensor_aligned', 'project_then_whiten', 'whiten_then_project')
+WAKEUP_MODES = (
+    'A_fixed',
+    'B_ewma',
+    'C_ewma_plus_frozen_accum',
+    'D_budgeted_audit',
+)
 
 
 def helmert_basis(d: int) -> np.ndarray:
@@ -90,11 +86,7 @@ class OrthoCUSUMResult:
 
 @dataclass
 class OrthogonalComplementCUSUM:
-    """Dynamic observer on Gate 1's `(d-1)`-dimensional nullspace `1^perp`.
-
-    Designed for O(d) streaming updates in `sensor_aligned` mode, calibrated on
-    clean normal reference blocks per regime without using anomaly labels.
-    """
+    """Dynamic observer on Gate 1's `(d-1)`-dimensional nullspace `1^perp`."""
 
     mode: str = 'sensor_aligned'
     slack_k: float = 0.5
@@ -102,18 +94,17 @@ class OrthogonalComplementCUSUM:
     percentile: float = 99.0
     trim_fraction: float = 0.01
     reg_lambda: float = 1e-3
+    min_channel_var: float = 0.02
     min_frames_per_regime: int = 30
 
     moments: Optional[RegimeMoments] = None
     thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
     global_threshold: float = float('inf')
 
-    # Precomputed per-regime O(d) or O(d^2) parameters
     _mu_perp: Optional[np.ndarray] = field(default=None, repr=False)       # (K, d)
     _inv_tau: Optional[np.ndarray] = field(default=None, repr=False)       # (K, d)
     _sub_op: Optional[np.ndarray] = field(default=None, repr=False)        # (K, d, d)
 
-    # Stateful O(d) online accumulators
     _g_pos: Optional[np.ndarray] = field(default=None, repr=False)         # (d,)
     _g_neg: Optional[np.ndarray] = field(default=None, repr=False)         # (d,)
 
@@ -128,14 +119,16 @@ class OrthogonalComplementCUSUM:
     def _prepare_operators(self, moments: RegimeMoments) -> None:
         self.moments = moments
         K, d = moments.n_regimes, moments.n_features
-        # P_{1^perp} mu_k in O(K * d)
         self._mu_perp = moments.means - moments.means.mean(axis=1, keepdims=True)
 
         P = np.eye(d, dtype=np.float64) - np.full((d, d), 1.0 / d, dtype=np.float64)
         inv_tau = np.empty((K, d), dtype=np.float64)
+        var_floor = max(self.reg_lambda, self.min_channel_var)
         for k in range(K):
             cov_perp = P @ (0.5 * (moments.covariances[k] + moments.covariances[k].T)) @ P
-            var_diag = np.maximum(np.diag(cov_perp), 0.0) + self.reg_lambda
+            # Floor prevents dead/regime-constant channels (var=0 in train) from
+            # magnifying test quantization steps by 1/sqrt(1e-3) = 31.6x!
+            var_diag = np.maximum(np.diag(cov_perp), var_floor)
             inv_tau[k] = 1.0 / np.sqrt(var_diag)
         self._inv_tau = inv_tau
 
@@ -146,9 +139,8 @@ class OrthogonalComplementCUSUM:
                 sym = 0.5 * (moments.covariances[k] + moments.covariances[k].T)
                 cov_sub = Q.T @ sym @ Q
                 evals, evecs = np.linalg.eigh(cov_sub)
-                inv_sq = 1.0 / np.sqrt(np.maximum(evals, 0.0) + self.reg_lambda)
+                inv_sq = 1.0 / np.sqrt(np.maximum(evals, var_floor))
                 W_sub = (evecs * inv_sq) @ evecs.T
-                # Maps R^d -> 1^perp -> whitened 1^perp -> R^d; strictly annihilates 1_d!
                 sub_op[k] = Q @ W_sub @ Q.T
             self._sub_op = sub_op
         elif self.mode == 'whiten_then_project':
@@ -160,7 +152,6 @@ class OrthogonalComplementCUSUM:
             self._sub_op = None
 
     def reset_state(self) -> None:
-        """Reset online O(d) accumulators (e.g. across block boundaries)."""
         if self.moments is None:
             self._g_pos = None
             self._g_neg = None
@@ -191,7 +182,6 @@ class OrthogonalComplementCUSUM:
         """Map `(n, d)` standardized frames to `1^perp` innovations `Z`."""
         n, d = X.shape
         if self.mode == 'sensor_aligned':
-            # Strict O(n * d): project onto 1^perp FIRST in Gate 1's coordinates!
             x_perp = X - X.mean(axis=1, keepdims=True)
             y = x_perp - self._mu_perp[regimes]
             return y * self._inv_tau[regimes]
@@ -203,11 +193,10 @@ class OrthogonalComplementCUSUM:
             Z[mask] = diff @ self._sub_op[k].T
         return Z
 
-    def _run_block_raw(
-        self, X: np.ndarray, regimes: np.ndarray
+    def _run_innovations_cusum(
+        self, Z: np.ndarray
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Run causal CUSUM inside one contiguous block from zero initial state."""
-        Z = self._transform_block(X, regimes)
+        """Run causal two-sided Page's CUSUM on precomputed innovations `Z`."""
         n, d = Z.shape
         pos = np.zeros((n, d), dtype=np.float64)
         neg = np.zeros((n, d), dtype=np.float64)
@@ -225,6 +214,12 @@ class OrthogonalComplementCUSUM:
 
         raw_max = np.maximum(pos.max(axis=1), neg.max(axis=1))
         return raw_max, pos, neg
+
+    def _run_block_raw(
+        self, X: np.ndarray, regimes: np.ndarray
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        Z = self._transform_block(X, regimes)
+        return self._run_innovations_cusum(Z)
 
     def fit(
         self,
@@ -281,10 +276,7 @@ class OrthogonalComplementCUSUM:
         regime_k: Optional[int] = None,
         is_unknown: bool = False,
     ) -> Tuple[float, int, int]:
-        """Strict O(d) single-frame online update (in `sensor_aligned` mode).
-
-        Returns `(threshold_ratio, dominant_sensor, dominant_sign)`.
-        """
+        """Strict O(d) single-frame online update (in `sensor_aligned` mode)."""
         if self.moments is None or self._g_pos is None:
             raise RuntimeError('call fit() before update_frame()')
 
@@ -301,7 +293,6 @@ class OrthogonalComplementCUSUM:
             self._last_known_regime = k
 
         if self.mode == 'sensor_aligned':
-            # O(d): 1 mean, 2d subtractions, d multiplications, 2d maxes
             x_perp = x - float(np.mean(x))
             z = (x_perp - self._mu_perp[k]) * self._inv_tau[k]
         else:
@@ -393,54 +384,121 @@ class OrthogonalComplementCUSUM:
         )
 
 
+def _ewma_center_innovations(
+    Z: np.ndarray,
+    regimes: Optional[np.ndarray] = None,
+    n_regimes: int = 1,
+    alpha: float = 0.025,
+    clip_sigma: float = 3.0,
+    release_run: int = 5,
+) -> np.ndarray:
+    """Causal O(n*d) per-regime spike-guarded EWMA standardization for Stage-2 wakeup ONLY.
+
+    1. Tracks `mean_ewma[k]` per regime `k` in O(d) per frame so normal switches between
+       regimes with different test offsets do not create artificial wakeup jumps.
+    2. Tracks `scale_ewma[k] >= 1.0` (clamped below at 1.0 so sensitivity is never
+       artificially inflated on quiet channels, while a channel whose fluctuation scale
+       permanently expanded in test triggers immediate onset wakeup and then settles
+       instead of holding Stage 2 awake for weeks).
+    3. Never modifies Stage 1 or Stage 2 frozen normal references or alarm scores.
+    """
+    n, d = Z.shape
+    K = max(1, int(n_regimes))
+    regs = np.zeros(n, dtype=np.int32) if regimes is None else np.asarray(regimes, dtype=np.int32)
+    Z_tilde = np.empty_like(Z)
+    mean_ewma = np.zeros((K, d), dtype=np.float64)
+    mad_ewma = np.full((K, d), 0.8, dtype=np.float64)
+    exc_run = np.zeros((K, d), dtype=np.int32)
+    one_m = 1.0 - alpha
+
+    for t in range(n):
+        k = int(regs[t]) if 0 <= int(regs[t]) < K else 0
+        zt = Z[t]
+        mu_k = mean_ewma[k]
+        sc_k = np.maximum(1.0, 1.2533 * mad_ewma[k])
+        diff = zt - mu_k
+        norm_diff = diff / sc_k
+        Z_tilde[t] = norm_diff
+
+        outside = np.abs(norm_diff) > clip_sigma
+        exc_run[k] = np.where(outside, exc_run[k] + 1, 0)
+        clipped = np.clip(zt, mu_k - clip_sigma * sc_k, mu_k + clip_sigma * sc_k)
+        target = np.where(exc_run[k] >= release_run, zt, clipped)
+        mean_ewma[k] = one_m * mu_k + alpha * target
+        dev_target = np.where(
+            exc_run[k] >= release_run, np.abs(zt - mean_ewma[k]), np.minimum(np.abs(diff), clip_sigma * sc_k)
+        )
+        mad_ewma[k] = one_m * mad_ewma[k] + alpha * dev_target
+    return Z_tilde
+
+
 @dataclass
 class TwoStageOrthoCUSUMResult:
-    """Output of TwoStageOrthoCUSUM (O(d) always-on + triggered local project_then_whiten)."""
+    """Output of TwoStageOrthoCUSUM (Cycle 4 / v4 with wakeup telemetry & silent audit)."""
 
     mode: str
+    wakeup_mode: str
     ratio: np.ndarray                     # (n,) max(stage1_ratio, stage2_ratio on woken spans)
     flagged: np.ndarray                   # (n,) bool (`ratio >= 1.0`)
-    stage1_ratio: np.ndarray              # (n,) always-on O(d) sensor_aligned ratio
-    stage2_ratio: np.ndarray              # (n,) local O(d^2) project_then_whiten ratio (0 outside spans)
+    stage1_ratio: np.ndarray              # (n,) always-on O(d) frozen sensor_aligned ratio
+    stage2_ratio: np.ndarray              # (n,) local O(d^2) frozen project_then_whiten ratio
+    stage2_flagged: np.ndarray            # (n,) bool (`stage2_ratio >= 1.0`)
     stage2_evaluated_mask: np.ndarray     # (n,) bool frames where O(d^2) Stage 2 ran
     stage2_active_fraction: float         # fraction of frames evaluated by O(d^2) Stage 2
-    n_candidate_spans: int                # number of merged candidate spans evaluated by Stage 2
-    dominant_sensor: np.ndarray           # (n,) physical sensor index (from unmixed Stage 1 when >0)
+    n_candidate_spans: int                # number of merged spans evaluated by Stage 2
+    frozen_cumulative_ledger: np.ndarray  # (n,) monotone unfrozen cumulative excess ledger
+    audit_only_evaluated_mask: np.ndarray # (n,) bool frames evaluated specifically by Arm D audit
+    audit_only_flagged: np.ndarray        # (n,) bool frames flagged specifically by Arm D audit
+    dominant_sensor: np.ndarray           # (n,) physical sensor index
     dominant_sign: np.ndarray             # (n,) +1 / -1 / 0
     regimes: np.ndarray                   # (n,) stabilized regime per frame
 
 
 @dataclass
 class TwoStageOrthoCUSUM:
-    """Two-stage `1^perp` CUSUM: O(d) `sensor_aligned` monitor -> local `project_then_whiten`.
+    """Adaptive Two-Stage `1^perp` CUSUM (`v4`, Wakeup Modes A / B / C / D)."""
 
-    Stage 1 runs `sensor_aligned` on every frame in O(d) time.
-    Stage 2 (`project_then_whiten`, O(d^2)) runs ONLY on merged candidate spans
-    `[t - warmup_frames, t + cooldown_frames]` where Stage 1 exceeds its per-regime
-    empirical `wakeup_percentile` on normal reference blocks (or an optional external
-    wakeup mask is active), bounding O(d^2) cost across arbitrary dimension `d` and
-    autocorrelation while recovering correlated weak differential drifts in `1^perp`.
-    """
-
-    wakeup_percentile: float = 95.0
+    wakeup_mode: str = 'C_ewma_plus_frozen_accum'
+    wakeup_percentile: float = 98.0
     wakeup_ratio: Optional[float] = None
     min_wakeup_run: int = 3
-    warmup_frames: int = 32
-    cooldown_frames: int = 6
+    warmup_frames: int = 20
+    cooldown_frames: int = 4
+
+    # EWMA wakeup-only parameters (never touches frozen normal reference!)
+    ewma_alpha: float = 0.025
+    ewma_clip_sigma: float = 3.0
+    wakeup_decay: float = 0.96
+    severe_z_force: float = 4.5
+    onset_burst_frames: int = 20
+    sustained_floor_ratio: float = 0.75
+    sustained_recheck_stride: int = 360
+
+    # Arm D silent-region budgeted audit parameters
+    extra_silent_audit_budget: float = 0.05
+    target_total_budget: Optional[float] = None
+    audit_window_frames: int = 36
+
     slack_k: float = 0.5
     decay: float = 0.995
     percentile: float = 99.0
     trim_fraction: float = 0.01
     reg_lambda: float = 1e-3
+    min_channel_var: float = 0.02
     min_frames_per_regime: int = 30
 
     wakeup_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
     global_wakeup_threshold: float = float('inf')
+    ewma_wakeup_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
+    global_ewma_wakeup_threshold: float = float('inf')
 
     stage1_aligned: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
     stage2_whitened: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
+    _wakeup_cusum_helper: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        if self.wakeup_mode not in WAKEUP_MODES:
+            raise ValueError(f'unknown wakeup_mode {self.wakeup_mode!r}; expected {WAKEUP_MODES}')
         if not (50.0 <= self.wakeup_percentile < 100.0):
             raise ValueError('wakeup_percentile must lie in [50.0, 100.0)')
         if self.wakeup_ratio is not None and not (0.0 < self.wakeup_ratio <= 1.0):
@@ -456,7 +514,7 @@ class TwoStageOrthoCUSUM:
         moments: Optional[RegimeMoments] = None,
         reference_regimes: Optional[Sequence[np.ndarray]] = None,
     ) -> 'TwoStageOrthoCUSUM':
-        """Fit O(d) Stage 1, Stage 2, and empirical per-regime Stage 1 wakeup thresholds."""
+        """Fit frozen O(d) Stage 1, frozen Stage 2, and wakeup thresholds on reference blocks."""
         blocks = [np.asarray(b, dtype=np.float64) for b in reference_blocks if len(b) > 0]
         if not blocks:
             raise ValueError('at least one non-empty reference block is required')
@@ -469,6 +527,7 @@ class TwoStageOrthoCUSUM:
             percentile=self.percentile,
             trim_fraction=self.trim_fraction,
             reg_lambda=self.reg_lambda,
+            min_channel_var=self.min_channel_var,
             min_frames_per_regime=self.min_frames_per_regime,
         )
         self.stage1_aligned = OrthogonalComplementCUSUM(mode='sensor_aligned', **common_kw).fit(
@@ -478,8 +537,17 @@ class TwoStageOrthoCUSUM:
             mode='project_then_whiten', **common_kw
         ).fit(blocks, moments=moments, reference_regimes=reference_regimes)
 
-        # Empirical per-regime wakeup threshold from full Stage 1 reference trajectories
+        # Short-memory wakeup helper (wakeup_decay=0.96 avoids 500-frame double-exponential tail)
+        self._wakeup_cusum_helper = OrthogonalComplementCUSUM(
+            mode='sensor_aligned',
+            slack_k=self.slack_k,
+            decay=self.wakeup_decay,
+            reg_lambda=self.reg_lambda,
+            min_channel_var=self.min_channel_var,
+        )
+
         s1_scores: List[np.ndarray] = []
+        s1_ewma_scores: List[np.ndarray] = []
         s1_regs: List[np.ndarray] = []
         for idx, blk in enumerate(blocks):
             regs = (
@@ -487,32 +555,51 @@ class TwoStageOrthoCUSUM:
                 if reference_regimes is None
                 else np.asarray(reference_regimes[idx], dtype=np.int32)
             )
-            raw_max, _, _ = self.stage1_aligned._run_block_raw(blk, regs)
+            Z_blk = self.stage1_aligned._transform_block(blk, regs)
+            raw_max, _, _ = self.stage1_aligned._run_innovations_cusum(Z_blk)
+            Z_ewma = _ewma_center_innovations(
+                Z_blk,
+                regimes=regs,
+                n_regimes=moments.n_regimes,
+                alpha=self.ewma_alpha,
+                clip_sigma=self.ewma_clip_sigma,
+            )
+            ewma_max, _, _ = self._wakeup_cusum_helper._run_innovations_cusum(Z_ewma)
             s1_scores.append(raw_max)
+            s1_ewma_scores.append(ewma_max)
             s1_regs.append(regs)
 
         scores_cat = np.concatenate(s1_scores)
+        ewma_cat = np.concatenate(s1_ewma_scores)
         regs_cat = np.concatenate(s1_regs)
+
         self.global_wakeup_threshold = max(
             float(np.percentile(scores_cat, self.wakeup_percentile)), 1e-9
         )
+        self.global_ewma_wakeup_threshold = max(
+            float(np.percentile(ewma_cat, self.wakeup_percentile)), 1e-9
+        )
         self.wakeup_thresholds_per_regime = {}
+        self.ewma_wakeup_thresholds_per_regime = {}
+
         for k in range(moments.n_regimes):
             mk = regs_cat == k
-            if int(mk.sum()) < self.min_frames_per_regime:
-                w_thr = self.global_wakeup_threshold
-            else:
-                w_thr = max(float(np.percentile(scores_cat[mk], self.wakeup_percentile)), 1e-9)
             alarm_thr = self.stage1_aligned.thresholds_per_regime.get(
                 k, self.stage1_aligned.global_threshold
             )
+            if int(mk.sum()) < self.min_frames_per_regime:
+                w_thr = self.global_wakeup_threshold
+                ew_thr = self.global_ewma_wakeup_threshold
+            else:
+                w_thr = max(float(np.percentile(scores_cat[mk], self.wakeup_percentile)), 1e-9)
+                ew_thr = max(float(np.percentile(ewma_cat[mk], self.wakeup_percentile)), 1e-9)
             self.wakeup_thresholds_per_regime[k] = min(w_thr, 0.85 * alarm_thr)
+            self.ewma_wakeup_thresholds_per_regime[k] = ew_thr
 
         return self
 
     @staticmethod
     def _sustained_mask(raw_wake: np.ndarray, min_run: int) -> np.ndarray:
-        """O(n) causal persistence filter: True once `raw_wake` holds for `min_run` frames."""
         if min_run <= 1:
             return raw_wake
         out = np.zeros_like(raw_wake, dtype=bool)
@@ -530,7 +617,6 @@ class TwoStageOrthoCUSUM:
     def _merge_woken_spans(
         trigger_mask: np.ndarray, warmup: int, cooldown: int
     ) -> List[Tuple[int, int]]:
-        """Convert boolean wakeup triggers into merged inclusive `[start, end]` spans."""
         n = len(trigger_mask)
         idx = np.flatnonzero(trigger_mask)
         if idx.size == 0:
@@ -549,6 +635,133 @@ class TwoStageOrthoCUSUM:
         spans.append((cur_s, cur_e))
         return spans
 
+    def _build_severe_and_sustained_triggers(
+        self,
+        r1: np.ndarray,
+        Z_test: np.ndarray,
+        Z_ewma_test: np.ndarray,
+        include_sustained_strided: bool,
+    ) -> np.ndarray:
+        """Forced wakeup triggers for severe onset/shock and (in C/D) strided sustained checks."""
+        n = len(r1)
+        trig = np.zeros(n, dtype=bool)
+        # 1. Severe shock relative to per-regime adaptive scale:
+        #    either extreme 1-frame shock (>= severe_z_force + 2.0) or >= 2-frame severe excursion
+        abs_max = np.max(np.abs(Z_ewma_test), axis=1)
+        severe_now = abs_max >= self.severe_z_force
+        severe_2f = severe_now & np.concatenate(([False], severe_now[:-1]))
+        trig |= (abs_max >= (self.severe_z_force + 2.0)) | severe_2f
+
+        # 2. Rising-edge forced wakeup when frozen Stage 1 first crosses alarm (>= 1.0)
+        in_severe = False
+        onset_rem = 0
+        sustained_count = 0
+        for t in range(n):
+            val = float(r1[t])
+            if val >= 1.0:
+                if not in_severe:
+                    in_severe = True
+                    onset_rem = self.onset_burst_frames
+                if onset_rem > 0:
+                    trig[t] = True
+                    onset_rem -= 1
+            else:
+                in_severe = False
+                onset_rem = 0
+
+            # 3. Strided mandatory verification during sustained frozen departure (Modes C & D)
+            if include_sustained_strided:
+                if val >= self.sustained_floor_ratio:
+                    sustained_count += 1
+                    if (
+                        sustained_count >= self.warmup_frames
+                        and (sustained_count % max(self.sustained_recheck_stride, 64)) == 0
+                    ):
+                        trig[t] = True
+                else:
+                    sustained_count = 0
+        return trig
+
+    def _select_silent_audit_spans(
+        self,
+        Z_ewma_test: np.ndarray,
+        r1: np.ndarray,
+        already_eval: np.ndarray,
+        nonfire_exclude_mask: Optional[np.ndarray],
+        budget_frames: int,
+    ) -> List[Tuple[int, int]]:
+        """Select non-overlapping un-evaluated windows up to `budget_frames` via nested queue."""
+        n = len(r1)
+        win = max(12, self.audit_window_frames)
+        if budget_frames < 8 or n < win:
+            return []
+
+        blocked = already_eval.copy()
+        if nonfire_exclude_mask is not None:
+            blocked = blocked | np.asarray(nonfire_exclude_mask, dtype=bool)
+
+        candidates: List[Tuple[float, int, int]] = []
+        for s in range(0, n - win + 1, win):
+            e = s + win - 1
+            if float(blocked[s : e + 1].mean()) > 0.25:
+                continue
+            z_win = Z_ewma_test[s : e + 1]
+            mean_disp = float(np.linalg.norm(z_win.mean(axis=0)) / np.sqrt(Z_ewma_test.shape[1]))
+            max_coord = float(np.max(np.abs(z_win.mean(axis=0))))
+            susp = mean_disp + 0.5 * max_coord
+            candidates.append((susp, s, e))
+
+        if not candidates:
+            return []
+
+        # Build a strictly budget-invariant interleaved queue (3 suspicion : 1 dyadic van der Corput)
+        # so Selected(B1) <= Selected(B2) for all B1 <= B2 (monotone Compute-vs-Recall curve).
+        by_susp = sorted(candidates, key=lambda x: (-x[0], x[1]))
+
+        def _vdc(idx: int) -> float:
+            val, denom, m = 0.0, 2.0, idx + 1
+            while m > 0:
+                val += (m & 1) / denom
+                m >>= 1
+                denom *= 2.0
+            return val
+
+        by_dyadic = [
+            candidates[i] for i in sorted(range(len(candidates)), key=_vdc)
+        ]
+
+        ordered_queue: List[Tuple[float, int, int]] = []
+        queued_starts = set()
+        i_s, i_d = 0, 0
+        while i_s < len(by_susp) or i_d < len(by_dyadic):
+            for _ in range(3):
+                while i_s < len(by_susp) and by_susp[i_s][1] in queued_starts:
+                    i_s += 1
+                if i_s < len(by_susp):
+                    ordered_queue.append(by_susp[i_s])
+                    queued_starts.add(by_susp[i_s][1])
+                    i_s += 1
+            while i_d < len(by_dyadic) and by_dyadic[i_d][1] in queued_starts:
+                i_d += 1
+            if i_d < len(by_dyadic):
+                ordered_queue.append(by_dyadic[i_d])
+                queued_starts.add(by_dyadic[i_d][1])
+                i_d += 1
+
+        selected: List[Tuple[int, int]] = []
+        rem = budget_frames
+        for _, s, e in ordered_queue:
+            cost = int((~already_eval[s : e + 1]).sum())
+            if cost <= 0:
+                continue
+            if cost <= rem or (not selected and budget_frames >= win // 2):
+                selected.append((s, e))
+                rem -= cost
+            if rem < win // 3:
+                break
+
+        return sorted(selected)
+
     def score_series(
         self,
         X: np.ndarray,
@@ -557,10 +770,18 @@ class TwoStageOrthoCUSUM:
         lookback_regimes: Optional[np.ndarray] = None,
         unknown_mask: Optional[np.ndarray] = None,
         external_wakeup_mask: Optional[np.ndarray] = None,
+        nonfire_exclude_mask: Optional[np.ndarray] = None,
+        wakeup_mode: Optional[str] = None,
+        target_total_budget: Optional[float] = None,
+        extra_silent_audit_budget: Optional[float] = None,
     ) -> TwoStageOrthoCUSUMResult:
-        """Run O(d) Stage 1 everywhere and local Stage 2 ONLY on woken candidate spans."""
+        """Run O(d) Stage 1 everywhere and local Stage 2 on woken (+ optional audited) spans."""
         if self.stage1_aligned is None or self.stage2_whitened is None:
             raise RuntimeError('call fit() before score_series()')
+
+        w_mode = self.wakeup_mode if wakeup_mode is None else wakeup_mode
+        if w_mode not in WAKEUP_MODES:
+            raise ValueError(f'unknown wakeup_mode {w_mode!r}')
 
         Xt = np.asarray(X, dtype=np.float64)
         n = len(Xt)
@@ -574,22 +795,6 @@ class TwoStageOrthoCUSUM:
         rt = res1.regimes
         r1 = res1.ratio
 
-        if self.wakeup_ratio is not None:
-            raw_wake = r1 >= self.wakeup_ratio
-        else:
-            w_arr = np.array(
-                [
-                    self.wakeup_thresholds_per_regime.get(int(k), self.global_wakeup_threshold)
-                    for k in rt
-                ],
-                dtype=np.float64,
-            )
-            raw_wake = res1.raw_max >= w_arr
-        wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | res1.flagged
-        if external_wakeup_mask is not None:
-            wake = wake | np.asarray(external_wakeup_mask, dtype=bool)
-
-        # Build combined buffer if lookback_prefix is provided so warmup near t=0 can use prefix
         if lookback_prefix is not None and len(lookback_prefix) > 0:
             Xp = np.asarray(lookback_prefix, dtype=np.float64)
             rp = (
@@ -605,29 +810,105 @@ class TwoStageOrthoCUSUM:
             r_buf = rt
             offset = 0
 
+        # Frozen 1^perp innovations & unfrozen monotone cumulative deviation ledger (never erased!)
+        Z_buf = self.stage1_aligned._transform_block(X_buf, r_buf)
+        Z_test = Z_buf[offset:]
+        excess_step = np.maximum(0.0, np.max(np.abs(Z_test), axis=1) - (1.0 + self.slack_k))
+        frozen_cum_ledger = np.cumsum(excess_step)
+        Z_ewma_buf = _ewma_center_innovations(
+            Z_buf,
+            regimes=r_buf,
+            n_regimes=self.stage1_aligned.moments.n_regimes,
+            alpha=self.ewma_alpha,
+            clip_sigma=self.ewma_clip_sigma,
+        )
+        Z_ewma_test = Z_ewma_buf[offset:]
+
+        if w_mode == 'A_fixed':
+            if self.wakeup_ratio is not None:
+                raw_wake = r1 >= self.wakeup_ratio
+            else:
+                w_arr = np.array(
+                    [
+                        self.wakeup_thresholds_per_regime.get(int(k), self.global_wakeup_threshold)
+                        for k in rt
+                    ],
+                    dtype=np.float64,
+                )
+                raw_wake = res1.raw_max >= w_arr
+            wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | res1.flagged
+        else:
+            # Modes B, C, D: slow clipped-EWMA + short-memory wakeup helper STRICTLY for wakeup!
+            ewma_raw_buf, _, _ = self._wakeup_cusum_helper._run_innovations_cusum(Z_ewma_buf)
+            ewma_raw = ewma_raw_buf[offset:]
+            ew_arr = np.array(
+                [
+                    self.ewma_wakeup_thresholds_per_regime.get(
+                        int(k), self.global_ewma_wakeup_threshold
+                    )
+                    for k in rt
+                ],
+                dtype=np.float64,
+            )
+            raw_wake = ewma_raw >= ew_arr
+            include_sustained = w_mode in ('C_ewma_plus_frozen_accum', 'D_budgeted_audit')
+            forced = self._build_severe_and_sustained_triggers(
+                r1, Z_test, Z_ewma_test, include_sustained_strided=include_sustained
+            )
+            wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | forced
+
+        if external_wakeup_mask is not None:
+            wake = wake | np.asarray(external_wakeup_mask, dtype=bool)
+
         spans = self._merge_woken_spans(wake, warmup=0, cooldown=self.cooldown_frames)
-        # Expand each test-index span `[a, b]` backward by `warmup_frames` into `X_buf`
-        buf_spans: List[Tuple[int, int, int, int]] = []
+        buf_spans: List[Tuple[int, int, bool]] = []
         for a, b in spans:
             bs = max(0, offset + a - self.warmup_frames)
             be = offset + b
             if buf_spans and bs <= buf_spans[-1][1] + 1:
-                prev_bs, prev_be, prev_a, _ = buf_spans[-1]
-                buf_spans[-1] = (prev_bs, max(prev_be, be), prev_a, b)
+                prev_bs, prev_be, _ = buf_spans[-1]
+                buf_spans[-1] = (prev_bs, max(prev_be, be), False)
             else:
-                buf_spans.append((bs, be, a, b))
+                buf_spans.append((bs, be, False))
+
+        primary_eval_mask = np.zeros(n, dtype=bool)
+        for bs, be, _ in buf_spans:
+            ts0 = max(0, bs - offset)
+            te0 = be - offset
+            primary_eval_mask[ts0 : te0 + 1] = True
+
+        # Mode D (`D_budgeted_audit`): allocate silent-region Stage-2 patrol windows
+        audit_spans: List[Tuple[int, int]] = []
+        if w_mode == 'D_budgeted_audit' and n > 0:
+            t_bud = self.target_total_budget if target_total_budget is None else target_total_budget
+            ex_bud = (
+                self.extra_silent_audit_budget
+                if extra_silent_audit_budget is None
+                else extra_silent_audit_budget
+            )
+            if t_bud is not None:
+                rem_frames = max(0, int(round(t_bud * n)) - int(primary_eval_mask.sum()))
+            else:
+                rem_frames = max(0, int(round(ex_bud * n)))
+            audit_spans = self._select_silent_audit_spans(
+                Z_ewma_test, r1, primary_eval_mask, nonfire_exclude_mask, rem_frames
+            )
+            for s, e in audit_spans:
+                bs = max(0, offset + s - min(self.warmup_frames, 12))
+                be = offset + e
+                buf_spans.append((bs, be, True))
 
         r2 = np.zeros(n, dtype=np.float64)
         eval_mask = np.zeros(n, dtype=bool)
+        audit_only_eval = np.zeros(n, dtype=bool)
         dom_j = res1.dominant_sensor.copy()
         dom_s = res1.dominant_sign.copy()
 
         s2 = self.stage2_whitened
-        for bs, be, _, _ in buf_spans:
+        for bs, be, is_audit in buf_spans:
             raw_sub, pos_sub, neg_sub = s2._run_block_raw(
                 X_buf[bs : be + 1], r_buf[bs : be + 1]
             )
-            # Map buffer slice back to test indices `[t_start, t_end]`
             t_start = max(0, bs - offset)
             t_end = be - offset
             sub_from = t_start - (bs - offset)
@@ -646,9 +927,11 @@ class TwoStageOrthoCUSUM:
             ratio_slice = np.where(valid, raw_t / (thr_slice + 1e-12), 0.0)
 
             r2[t_start : t_end + 1] = np.maximum(r2[t_start : t_end + 1], ratio_slice)
+            if is_audit:
+                newly_audited = ~primary_eval_mask[t_start : t_end + 1]
+                audit_only_eval[t_start : t_end + 1] |= newly_audited
             eval_mask[t_start : t_end + 1] = True
 
-            # Only fill dominant_sensor from Stage 2 where Stage 1 accumulator was completely silent
             silent = res1.raw_max[t_start : t_end + 1] <= 1e-12
             if np.any(silent):
                 m_len = len(raw_t)
@@ -663,20 +946,78 @@ class TwoStageOrthoCUSUM:
                 dom_j[idx_slice] = s2_j[silent]
                 dom_s[idx_slice] = s2_s[silent]
 
+        s2_flagged = r2 >= 1.0
+        audit_flagged = s2_flagged & audit_only_eval
         combined_ratio = np.maximum(r1, r2)
         active_frac = float(eval_mask.mean()) if n > 0 else 0.0
 
         return TwoStageOrthoCUSUMResult(
             mode='two_stage_align_then_whiten',
+            wakeup_mode=w_mode,
             ratio=combined_ratio,
             flagged=combined_ratio >= 1.0,
             stage1_ratio=r1,
             stage2_ratio=r2,
+            stage2_flagged=s2_flagged,
             stage2_evaluated_mask=eval_mask,
             stage2_active_fraction=active_frac,
             n_candidate_spans=len(buf_spans),
+            frozen_cumulative_ledger=frozen_cum_ledger,
+            audit_only_evaluated_mask=audit_only_eval,
+            audit_only_flagged=audit_flagged,
             dominant_sensor=dom_j,
             dominant_sign=dom_s,
             regimes=rt,
         )
 
+
+def compute_budget_capture_curve(
+    ts_model: TwoStageOrthoCUSUM,
+    X: np.ndarray,
+    episodes: Sequence[Tuple[int, int]],
+    *,
+    budgets: Sequence[float] = (0.0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 1.00),
+    regimes: Optional[np.ndarray] = None,
+    lookback_prefix: Optional[np.ndarray] = None,
+    unknown_mask: Optional[np.ndarray] = None,
+    nonfire_exclude_mask: Optional[np.ndarray] = None,
+) -> List[Dict[str, float]]:
+    """Sweep extra silent-region audit budget in Arm D to trace Compute vs Recall curve."""
+    curve: List[Dict[str, float]] = []
+    for b in budgets:
+        if b <= 0.0:
+            res = ts_model.score_series(
+                X,
+                regimes=regimes,
+                lookback_prefix=lookback_prefix,
+                unknown_mask=unknown_mask,
+                wakeup_mode='C_ewma_plus_frozen_accum',
+            )
+        else:
+            res = ts_model.score_series(
+                X,
+                regimes=regimes,
+                lookback_prefix=lookback_prefix,
+                unknown_mask=unknown_mask,
+                nonfire_exclude_mask=nonfire_exclude_mask,
+                wakeup_mode='D_budgeted_audit',
+                extra_silent_audit_budget=b,
+            )
+        s1_cap = sum(1 for a, e in episodes if bool(np.any(res.stage1_ratio[a : e + 1] >= 1.0)))
+        s2_cap = sum(1 for a, e in episodes if bool(np.any(res.stage2_flagged[a : e + 1])))
+        tot_cap = sum(1 for a, e in episodes if bool(np.any(res.flagged[a : e + 1])))
+        aud_cap = sum(1 for a, e in episodes if bool(np.any(res.audit_only_flagged[a : e + 1])))
+        curve.append(
+            {
+                'extra_silent_budget_requested': float(b),
+                'realized_stage2_active_fraction': round(res.stage2_active_fraction, 4),
+                'realized_silent_audit_fraction': round(
+                    float(res.audit_only_evaluated_mask.mean()) if len(X) else 0.0, 4
+                ),
+                'stage1_only_capture': int(s1_cap),
+                'stage2_precision_capture': int(s2_cap),
+                'audit_only_additional_capture': int(aud_cap),
+                'total_two_stage_capture': int(tot_cap),
+            }
+        )
+    return curve

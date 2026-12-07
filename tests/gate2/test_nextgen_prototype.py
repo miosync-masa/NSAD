@@ -29,6 +29,7 @@ from lambda3_detector.gate2 import (
     SpatialMomentDiagnosis,
     TwoStageOrthoCUSUM,
     diagnose_episodes,
+    simulate_episode_management,
 )
 from lambda3_detector.gate2.direct_structural import (
     CONSISTENT,
@@ -404,5 +405,170 @@ def test_two_stage_ortho_cusum_preserves_common_mode_invariance_and_reduces_stag
     assert np.any(res_drift.flagged[100:])
     peak_t = 80 + int(np.argmax(res_drift.ratio[80:]))
     assert int(res_drift.dominant_sensor[peak_t]) in (0, 1)
+
+
+def test_high_dim_multiresolution_and_shrinkage_avoid_acute_dilution():
+    rng = np.random.default_rng(61)
+    d, w_s, w_l = 30, 24, 64  # W_short < d (rank-deficient without shrinkage/multiresolution!)
+    cov = np.eye(d, dtype=np.float64)
+    for i in range(5):
+        for j in range(5):
+            if i != j:
+                cov[i, j] = 0.86 ** abs(i - j)
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+
+    ref_long = [rng.standard_normal((w_l, d)) @ L.T for _ in range(45)]
+    ref_short = [w[-w_s:] for w in ref_long]
+
+    sp_multi = SpatialMomentDiagnosis(
+        moments=moments,
+        estimator_mode='D_multiresolution',
+        base_window_size=w_s,
+        long_window_size=w_l,
+    ).fit(ref_short, long_reference_windows=ref_long)
+
+    # 1. Sustained coupling swap (sensor 0 <-> sensor 10) caught via W_long=64
+    X_swap = rng.standard_normal((w_l, d)) @ L.T
+    X_swap[:, [0, 10]] = X_swap[:, [10, 0]]
+    v_swap = sp_multi.diagnose(X_swap[-w_s:], long_window=X_swap)
+    assert v_swap.outcome == DEVIATION
+    assert 'coupling' in v_swap.deviated_components_b
+    assert v_swap.coupling_window_n == w_l
+    assert v_swap.shrinkage_alpha_b > 0.0
+
+    # 2. Acute 8-frame variance burst on sensor 7 caught via W_short=24 without W_long=64 dilution
+    sp_long_only = SpatialMomentDiagnosis(
+        moments=moments, estimator_mode='C_adaptive_window', base_window_size=w_s
+    ).fit(ref_long)
+    X_burst = rng.standard_normal((w_l, d)) @ L.T
+    X_burst[-8:, 7] *= 5.0
+    v_burst = sp_multi.diagnose(X_burst[-w_s:], long_window=X_burst)
+    v_long = sp_long_only.diagnose(X_burst)
+    assert v_burst.outcome == DEVIATION
+    assert 'variance' in v_burst.deviated_components_b
+    assert v_burst.top_variance_sensors[0][0] == 7
+    assert v_burst.path_b_z['variance_element_peak'] > v_long.path_b_z['variance_element_peak']
+
+
+def test_adaptive_wakeup_preserves_frozen_reference_and_audits_silent_drift():
+    rng = np.random.default_rng(73)
+    d = 10
+    cov = np.eye(d, dtype=np.float64)
+    cov[0, 1] = cov[1, 0] = 0.96
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+
+    refs = [rng.standard_normal((600, d)) @ L.T for _ in range(5)]
+    ts = TwoStageOrthoCUSUM().fit(refs, moments=moments)
+    orig_means = ts.stage2_whitened.moments.means.copy()
+
+    X = rng.standard_normal((900, d)) @ L.T
+    # Persistent step offset on sensor 5 from t=60..900 (saturates fixed wakeup A)
+    X[60:, 5] += 0.85
+    # Subtle opposing drift on correlated pair (0, 1) at t=500..545
+    ramp = np.linspace(0.10, 0.34, 46)
+    X[500:546, 0] += ramp
+    X[500:546, 1] -= ramp
+
+    res_a = ts.score_series(X, wakeup_mode='A_fixed')
+    res_c = ts.score_series(X, wakeup_mode='C_ewma_plus_frozen_accum')
+    res_d = ts.score_series(X, wakeup_mode='D_budgeted_audit', extra_silent_audit_budget=0.25)
+
+    # Frozen reference and unfrozen cumulative ledger are bit-identical across all modes!
+    assert np.array_equal(ts.stage2_whitened.moments.means, orig_means)
+    assert np.allclose(res_a.stage1_ratio, res_c.stage1_ratio)
+    assert np.allclose(res_a.frozen_cumulative_ledger, res_c.frozen_cumulative_ledger)
+    assert res_c.frozen_cumulative_ledger[-1] > 100.0
+
+    # Adaptive EWMA wakeup dramatically cuts plateau Stage-2 duty cycle vs A_fixed
+    assert res_c.stage2_active_fraction < 0.5 * res_a.stage2_active_fraction
+    # Arm D budgeted audit evaluates silent spans and detects the correlated drift
+    assert bool(np.any(res_d.stage2_flagged[500:546]))
+
+
+def test_multi_reference_disagreement_prevents_reverse_absorption_without_overwriting():
+    rng = np.random.default_rng(79)
+    d, W = 6, 40
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+    refs = (
+        [mu0 + rng.standard_normal((W, d)) @ L0.T for _ in range(35)]
+        + [mu1 + rng.standard_normal((W, d)) @ L1.T for _ in range(35)]
+    )
+    sp = SpatialMomentDiagnosis(moments=moments, estimator_mode='B_shrinkage').fit(refs)
+
+    # 1. Forward location hijack (mu0 + 3.6 -> Voronoi cell 1, cov0): raw GMM coupling NOT overwritten!
+    X_fwd = mu0 + (rng.standard_normal((W, d)) @ L0.T) + 3.6
+    v_fwd = sp.diagnose(X_fwd, prev_stable_regime=0)
+    assert v_fwd.outcome == DEVIATION
+    assert v_fwd.regime_disagreement.disagreement_type == 'location_hijack'
+    assert 'location' in v_fwd.deviated_components_b
+    assert 'coupling' not in v_fwd.deviated_components_b
+    assert 'coupling' in v_fwd.regime_disagreement.gmm_uncorrected_deviated_b
+
+    # 2. Reverse problem: mean stays at mu0 (prev_stable=0), covariance mutates to cov1!
+    #    Must NEVER be absorbed into k_cov=1; must report DEVIATION with coupling!
+    X_rev = mu0 + (rng.standard_normal((W, d)) @ L1.T)
+    v_rev = sp.diagnose(X_rev, prev_stable_regime=0)
+    assert v_rev.outcome == DEVIATION
+    assert 'coupling' in v_rev.deviated_components_b
+    assert not v_rev.regime_disagreement.any_single_regime_consistent
+    assert v_rev.regime_disagreement.disagreement_type in (
+        'cross_regime_covariance_mutation',
+        'chimera_mismatch',
+    )
+
+
+def test_episode_lifecycle_distinguishes_online_causal_hold_latency_from_ex_post():
+    rng = np.random.default_rng(83)
+    d, W = 6, 32
+    moments, (mu0, cov0), _ = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    refs = [mu0 + rng.standard_normal((W, d)) @ L0.T for _ in range(40)]
+    sp = SpatialMomentDiagnosis(moments=moments, min_reference_windows=30).fit(refs)
+
+    X = mu0 + rng.standard_normal((220, d)) @ L0.T
+    # Episode 0 (t=40..41): 2-frame single-scorer isolated spike (unknown=0)
+    # Episode 1 (t=100..115): real sustained shift that starts as 1-scorer unknown=0 at t=100..101
+    #                         and triggers unknown at t=102..115 (tests 2-frame online hold delay!)
+    # Episode 2 (t=130..145): second flicker of the same common-mode location shift (tests aggregation!)
+    X[100:116] += 3.0
+    X[130:146] += 3.0
+
+    binary = np.zeros(220, dtype=int)
+    binary[40:42] = 1
+    binary[100:116] = 1
+    binary[130:146] = 1
+
+    unknown = np.zeros(220, dtype=bool)
+    unknown[102:116] = True
+    unknown[130:146] = True
+
+    regimes = np.zeros(220, dtype=np.int32)
+    s_jump = binary.astype(float) * 2.0
+    gate1_out = {
+        'binary': binary,
+        'unknown_mask': unknown,
+        'score': s_jump,
+        'regimes': regimes,
+        'per_scorer': {'StreamingJumpScorer': s_jump},
+        'thresholds_per_regime': {0: {'StreamingJumpScorer': 1.0}},
+    }
+
+    recs = diagnose_episodes(X, gate1_out, sp, window_size=W)
+    assert len(recs) == 3
+
+    sim_ex = simulate_episode_management(recs, gate1_out, X_std=X, spatial_diag=sp, policy_mode='ex_post')
+    sim_on = simulate_episode_management(recs, gate1_out, X_std=X, spatial_diag=sp, policy_mode='online_causal')
+
+    # Both resolve the 2-frame isolated spike and aggregate the 2nd shift flicker -> only 1 notification!
+    assert sim_ex['n_emitted_notifications'] == 1
+    assert sim_on['n_emitted_notifications'] == 1
+    # Ex-post claims 0 delay, whereas online causal honestly records the 2-frame spike-hold delay!
+    assert sim_ex['promotion_delay_frames']['max'] == 0
+    assert sim_on['promotion_delay_frames']['max'] == 2
+
 
 
