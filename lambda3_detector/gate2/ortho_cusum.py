@@ -1,4 +1,4 @@
-"""Orthogonal-Complement CUSUM (Cycle 4 / v4 — Adaptive Wakeup & Silent-Region Budgeted Audit).
+"""Orthogonal-Complement CUSUM (Cycle 5 / v5 — Coarse-to-Fine Whitened Scout & Token-Bucket Allocator).
 
 Mathematical foundation:
 Gate 1's three temporal trend/jump observers (`StreamingJumpScorer`,
@@ -8,23 +8,24 @@ coordinate space. Their exact additive nullspace is:
 
     1^perp = { v in R^d : sum_{j=1}^d v_j = 0 }
 
-Cycle 4 (`v4`) Adaptive Two-Stage Architecture (`TwoStageOrthoCUSUM`):
+Cycle 4–5 (`v4` & `v5`) Adaptive Two-Stage Architecture (`TwoStageOrthoCUSUM`):
   * **Strict Separation of Wakeup Control vs Frozen Reference**:
       - Slow EWMA is permitted ONLY inside the Stage-2 wakeup controller.
       - Neither Stage 1 nor Stage 2 ever updates its normal reference (`RegimeMoments`)
         or alarm thresholds.
       - Long-term cumulative departure from the frozen reference is recorded
         monotonically in `frozen_cumulative_ledger` and never erased.
-      - Severe deviations (onset/surge of `stage1_ratio >= 1.0` or `max |z_t| >= 4.5`)
-        have an unconditional forced-wakeup path.
-  * **Four Wakeup Arms (`WAKEUP_MODES`)**:
+  * **Five Wakeup & Compute-Allocation Arms (`WAKEUP_MODES`)**:
       - `'A_fixed'`: Fixed train-quantile wakeup on frozen Stage 1.
       - `'B_ewma'`: O(d) clipped-EWMA innovation wakeup + severe-onset forced wakeup.
       - `'C_ewma_plus_frozen_accum'`: `'B_ewma'` + unfrozen cumulative deviation ledger
         + periodic strided forced verification during sustained frozen departures.
-      - `'D_budgeted_audit'`: `'C_ewma_plus_frozen_accum'` + budgeted Stage-2 patrol
-        over silent (non-firing) regions to recover subtle correlated `1^perp`
-        anomalies missed by lightweight O(d) monitors.
+      - `'D_budgeted_audit'`: `'C_ewma_plus_frozen_accum'` + marginal-innovation patrol
+        over silent regions.
+      - `'E_adaptive_allocator'` (Cycle 5 / v5): Coarse Block-Mean Exact Whitened Scout
+        (`1/L` O(d^2) amortized cost, `L = 16`) + Frozen Sub-Slack Multi-Block Integrator
+        (shattering the single-frame `slack_k = 0.5` deadzone) + Causal Token-Bucket
+        Dynamic Compute Allocator with honest `equivalent_od2_compute_fraction` accounting.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from .spatial_moment import RegimeMoments
+from .spatial_moment import RegimeMoments, _robust_loc_scale_array
 
 MODES = ('sensor_aligned', 'project_then_whiten', 'whiten_then_project')
 WAKEUP_MODES = (
@@ -42,6 +43,7 @@ WAKEUP_MODES = (
     'B_ewma',
     'C_ewma_plus_frozen_accum',
     'D_budgeted_audit',
+    'E_adaptive_allocator',
 )
 
 
@@ -434,7 +436,7 @@ def _ewma_center_innovations(
 
 @dataclass
 class TwoStageOrthoCUSUMResult:
-    """Output of TwoStageOrthoCUSUM (Cycle 4 / v4 with wakeup telemetry & silent audit)."""
+    """Output of TwoStageOrthoCUSUM (`v4` & `v5` with honest O(d^2) compute telemetry)."""
 
     mode: str
     wakeup_mode: str
@@ -447,16 +449,19 @@ class TwoStageOrthoCUSUMResult:
     stage2_active_fraction: float         # fraction of frames evaluated by O(d^2) Stage 2
     n_candidate_spans: int                # number of merged spans evaluated by Stage 2
     frozen_cumulative_ledger: np.ndarray  # (n,) monotone unfrozen cumulative excess ledger
-    audit_only_evaluated_mask: np.ndarray # (n,) bool frames evaluated specifically by Arm D audit
-    audit_only_flagged: np.ndarray        # (n,) bool frames flagged specifically by Arm D audit
+    audit_only_evaluated_mask: np.ndarray # (n,) bool frames evaluated specifically by audit/scout
+    audit_only_flagged: np.ndarray        # (n,) bool frames flagged specifically by audit/scout
     dominant_sensor: np.ndarray           # (n,) physical sensor index
     dominant_sign: np.ndarray             # (n,) +1 / -1 / 0
     regimes: np.ndarray                   # (n,) stabilized regime per frame
+    coarse_scout_od2_fraction: float = 0.0
+    equivalent_od2_compute_fraction: float = 0.0
+    subslack_block_flagged: Optional[np.ndarray] = None
 
 
 @dataclass
 class TwoStageOrthoCUSUM:
-    """Adaptive Two-Stage `1^perp` CUSUM (`v4`, Wakeup Modes A / B / C / D)."""
+    """Adaptive Two-Stage `1^perp` CUSUM (`v4` Modes A–D + `v5` Mode E Adaptive Allocator)."""
 
     wakeup_mode: str = 'C_ewma_plus_frozen_accum'
     wakeup_percentile: float = 98.0
@@ -479,6 +484,12 @@ class TwoStageOrthoCUSUM:
     target_total_budget: Optional[float] = None
     audit_window_frames: int = 36
 
+    # Cycle 5 (`v5`) Arm E coarse block-mean exact whitened scout + token-bucket allocator
+    scout_block_frames: int = 16
+    subslack_k: float = 0.25
+    subslack_decay: float = 0.90
+    allocator_base_stage2_budget: float = 0.11
+
     slack_k: float = 0.5
     decay: float = 0.995
     percentile: float = 99.0
@@ -491,6 +502,13 @@ class TwoStageOrthoCUSUM:
     global_wakeup_threshold: float = float('inf')
     ewma_wakeup_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
     global_ewma_wakeup_threshold: float = float('inf')
+
+    scout_block_scale_per_regime: Dict[int, np.ndarray] = field(default_factory=dict, repr=False)
+    global_scout_block_scale: Optional[np.ndarray] = field(default=None, repr=False)
+    subslack_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
+    global_subslack_threshold: float = float('inf')
+    scout_evidence_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
+    global_scout_evidence_threshold: float = 1.0
 
     stage1_aligned: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
     stage2_whitened: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
@@ -507,6 +525,61 @@ class TwoStageOrthoCUSUM:
             raise ValueError('min_wakeup_run must be >= 1')
         if self.warmup_frames < 0 or self.cooldown_frames < 0:
             raise ValueError('warmup_frames and cooldown_frames must be >= 0')
+        if self.scout_block_frames < 4:
+            raise ValueError('scout_block_frames must be >= 4')
+
+    def _compute_raw_whitened_blocks(
+        self, X: np.ndarray, regs: np.ndarray
+    ) -> Tuple[np.ndarray, np.ndarray, List[Tuple[int, int]]]:
+        """Compute exact block-mean whitened `1^perp` vectors (`1` O(d^2) matvec per `L` frames)."""
+        s2 = self.stage2_whitened
+        moments = s2.moments
+        n, d = X.shape
+        L = self.scout_block_frames
+        spans: List[Tuple[int, int]] = []
+        w_list: List[np.ndarray] = []
+        k_list: List[int] = []
+        for s in range(0, n, L):
+            e = min(n - 1, s + L - 1)
+            m_len = e - s + 1
+            if m_len < 4 and spans:
+                break
+            r_sl = regs[s : e + 1]
+            uniq_r, cnt_r = np.unique(r_sl, return_counts=True)
+            k_dom = int(uniq_r[int(np.argmax(cnt_r))])
+            # O(d) regime-centered mean departure; exact common-mode shift invariant via `_sub_op`
+            delta_bar = (X[s : e + 1] - moments.means[r_sl]).mean(axis=0)
+            w_m = np.sqrt(float(m_len)) * (s2._sub_op[k_dom] @ delta_bar)
+            spans.append((s, e))
+            w_list.append(w_m)
+            k_list.append(k_dom)
+        if not w_list:
+            return (
+                np.empty((0, d), dtype=np.float64),
+                np.empty(0, dtype=np.int32),
+                [],
+            )
+        return np.stack(w_list, axis=0), np.asarray(k_list, dtype=np.int32), spans
+
+    def _run_subslack_block_cusum(
+        self, W_norm: np.ndarray
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Causal multi-block frozen CUSUM with low `subslack_k` to break `slack_k=0.5` deadzone."""
+        m_n, d = W_norm.shape
+        pos = np.zeros((m_n, d), dtype=np.float64)
+        neg = np.zeros((m_n, d), dtype=np.float64)
+        gp = np.zeros(d, dtype=np.float64)
+        gn = np.zeros(d, dtype=np.float64)
+        dec = self.subslack_decay
+        k_sl = self.subslack_k
+        for m in range(m_n):
+            wm = W_norm[m]
+            gp = np.maximum(0.0, dec * gp + wm - k_sl)
+            gn = np.maximum(0.0, dec * gn - wm - k_sl)
+            pos[m] = gp
+            neg[m] = gn
+        raw_max = np.maximum(pos.max(axis=1), neg.max(axis=1))
+        return raw_max, pos, neg
 
     def fit(
         self,
@@ -514,7 +587,7 @@ class TwoStageOrthoCUSUM:
         moments: Optional[RegimeMoments] = None,
         reference_regimes: Optional[Sequence[np.ndarray]] = None,
     ) -> 'TwoStageOrthoCUSUM':
-        """Fit frozen O(d) Stage 1, frozen Stage 2, and wakeup thresholds on reference blocks."""
+        """Fit frozen O(d) Stage 1, frozen Stage 2, and wakeup/scout models on reference blocks."""
         blocks = [np.asarray(b, dtype=np.float64) for b in reference_blocks if len(b) > 0]
         if not blocks:
             raise ValueError('at least one non-empty reference block is required')
@@ -549,6 +622,9 @@ class TwoStageOrthoCUSUM:
         s1_scores: List[np.ndarray] = []
         s1_ewma_scores: List[np.ndarray] = []
         s1_regs: List[np.ndarray] = []
+        raw_w_blocks: List[np.ndarray] = []
+        raw_k_blocks: List[np.ndarray] = []
+
         for idx, blk in enumerate(blocks):
             regs = (
                 moments.assign_regimes(blk)
@@ -568,6 +644,11 @@ class TwoStageOrthoCUSUM:
             s1_scores.append(raw_max)
             s1_ewma_scores.append(ewma_max)
             s1_regs.append(regs)
+
+            w_b, k_b, _ = self._compute_raw_whitened_blocks(blk, regs)
+            if len(w_b) > 0:
+                raw_w_blocks.append(w_b)
+                raw_k_blocks.append(k_b)
 
         scores_cat = np.concatenate(s1_scores)
         ewma_cat = np.concatenate(s1_ewma_scores)
@@ -595,6 +676,71 @@ class TwoStageOrthoCUSUM:
                 ew_thr = max(float(np.percentile(ewma_cat[mk], self.wakeup_percentile)), 1e-9)
             self.wakeup_thresholds_per_regime[k] = min(w_thr, 0.85 * alarm_thr)
             self.ewma_wakeup_thresholds_per_regime[k] = ew_thr
+
+        # Calibrate Cycle 5 (`v5`) Coarse Block-Mean Whitened Scout & Frozen Sub-Slack Thresholds
+        d = moments.n_features
+        if raw_w_blocks:
+            w_all = np.vstack(raw_w_blocks)
+            k_all = np.concatenate(raw_k_blocks)
+            _, glob_sc = _robust_loc_scale_array(w_all, min_scale=0.35)
+            self.global_scout_block_scale = glob_sc
+            self.scout_block_scale_per_regime = {}
+            for k in range(moments.n_regimes):
+                mk_b = k_all == k
+                if int(mk_b.sum()) >= 12:
+                    _, sc_k = _robust_loc_scale_array(w_all[mk_b], min_scale=0.35)
+                    self.scout_block_scale_per_regime[k] = sc_k
+                else:
+                    self.scout_block_scale_per_regime[k] = glob_sc
+
+            sub_scores: List[np.ndarray] = []
+            evid_scores: List[np.ndarray] = []
+            alpha_blk = min(0.25, self.ewma_alpha * float(self.scout_block_frames))
+            for w_b, k_b in zip(raw_w_blocks, raw_k_blocks):
+                sc_mat = np.stack([self.scout_block_scale_per_regime[int(kv)] for kv in k_b], axis=0)
+                w_norm = w_b / sc_mat
+                g_max, _, _ = self._run_subslack_block_cusum(w_norm)
+                sub_scores.append(g_max)
+                w_ew = _ewma_center_innovations(
+                    w_norm,
+                    regimes=k_b,
+                    n_regimes=moments.n_regimes,
+                    alpha=alpha_blk,
+                    clip_sigma=self.ewma_clip_sigma,
+                )
+                ev = np.max(np.abs(w_ew), axis=1) + 0.5 * (
+                    np.linalg.norm(w_ew, axis=1) / np.sqrt(float(d))
+                )
+                evid_scores.append(ev)
+
+            sub_cat = np.concatenate(sub_scores)
+            evid_cat = np.concatenate(evid_scores)
+            self.global_subslack_threshold = _trimmed_percentile(
+                sub_cat, percentile=self.percentile, trim=self.trim_fraction
+            )
+            self.global_scout_evidence_threshold = max(float(np.percentile(evid_cat, 97.5)), 0.5)
+            self.subslack_thresholds_per_regime = {}
+            self.scout_evidence_thresholds_per_regime = {}
+            for k in range(moments.n_regimes):
+                mk_b = k_all == k
+                if int(mk_b.sum()) >= 12:
+                    t_sub = _trimmed_percentile(
+                        sub_cat[mk_b], percentile=self.percentile, trim=self.trim_fraction
+                    )
+                    self.subslack_thresholds_per_regime[k] = (
+                        t_sub if np.isfinite(t_sub) else self.global_subslack_threshold
+                    )
+                    self.scout_evidence_thresholds_per_regime[k] = max(
+                        float(np.percentile(evid_cat[mk_b], 97.5)), 0.5
+                    )
+                else:
+                    self.subslack_thresholds_per_regime[k] = self.global_subslack_threshold
+                    self.scout_evidence_thresholds_per_regime[k] = self.global_scout_evidence_threshold
+        else:
+            self.global_scout_block_scale = np.ones(d, dtype=np.float64)
+            self.scout_block_scale_per_regime = {
+                k: np.ones(d, dtype=np.float64) for k in range(moments.n_regimes)
+            }
 
         return self
 
@@ -824,6 +970,15 @@ class TwoStageOrthoCUSUM:
         )
         Z_ewma_test = Z_ewma_buf[offset:]
 
+        coarse_od2_frac = 0.0
+        w_blocks_test: Optional[np.ndarray] = None
+        k_blocks_test: Optional[np.ndarray] = None
+        block_spans_test: List[Tuple[int, int]] = []
+        pi_blocks: Optional[np.ndarray] = None
+        pos_blocks: Optional[np.ndarray] = None
+        neg_blocks: Optional[np.ndarray] = None
+        priority_blocks: Optional[np.ndarray] = None
+
         if w_mode == 'A_fixed':
             if self.wakeup_ratio is not None:
                 raw_wake = r1 >= self.wakeup_ratio
@@ -838,7 +993,7 @@ class TwoStageOrthoCUSUM:
                 raw_wake = res1.raw_max >= w_arr
             wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | res1.flagged
         else:
-            # Modes B, C, D: slow clipped-EWMA + short-memory wakeup helper STRICTLY for wakeup!
+            # Modes B, C, D, E: slow clipped-EWMA + short-memory wakeup helper STRICTLY for wakeup!
             ewma_raw_buf, _, _ = self._wakeup_cusum_helper._run_innovations_cusum(Z_ewma_buf)
             ewma_raw = ewma_raw_buf[offset:]
             ew_arr = np.array(
@@ -850,12 +1005,21 @@ class TwoStageOrthoCUSUM:
                 ],
                 dtype=np.float64,
             )
-            raw_wake = ewma_raw >= ew_arr
-            include_sustained = w_mode in ('C_ewma_plus_frozen_accum', 'D_budgeted_audit')
-            forced = self._build_severe_and_sustained_triggers(
-                r1, Z_test, Z_ewma_test, include_sustained_strided=include_sustained
-            )
-            wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | forced
+            if w_mode == 'E_adaptive_allocator':
+                # Tier-0 acute safety wakeup: severe shock/onset + selective 1.35x marginal surge
+                # (all sustained & correlated drifts are scouted directly in whitened block space!)
+                raw_wake = ewma_raw >= (1.35 * ew_arr)
+                forced = self._build_severe_and_sustained_triggers(
+                    r1, Z_test, Z_ewma_test, include_sustained_strided=False
+                )
+                wake = self._sustained_mask(raw_wake, self.min_wakeup_run + 1) | forced
+            else:
+                raw_wake = ewma_raw >= ew_arr
+                include_sustained = w_mode in ('C_ewma_plus_frozen_accum', 'D_budgeted_audit')
+                forced = self._build_severe_and_sustained_triggers(
+                    r1, Z_test, Z_ewma_test, include_sustained_strided=include_sustained
+                )
+                wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | forced
 
         if external_wakeup_mask is not None:
             wake = wake | np.asarray(external_wakeup_mask, dtype=bool)
@@ -877,8 +1041,7 @@ class TwoStageOrthoCUSUM:
             te0 = be - offset
             primary_eval_mask[ts0 : te0 + 1] = True
 
-        # Mode D (`D_budgeted_audit`): allocate silent-region Stage-2 patrol windows
-        audit_spans: List[Tuple[int, int]] = []
+        # Mode D (`D_budgeted_audit`): allocate silent-region Stage-2 patrol windows (marginal O(d))
         if w_mode == 'D_budgeted_audit' and n > 0:
             t_bud = self.target_total_budget if target_total_budget is None else target_total_budget
             ex_bud = (
@@ -898,9 +1061,192 @@ class TwoStageOrthoCUSUM:
                 be = offset + e
                 buf_spans.append((bs, be, True))
 
+        # Mode E (`E_adaptive_allocator`, Cycle 5 / v5):
+        # Coarse Block-Mean Exact Whitened Scout (1/L O(d^2) cost) + Causal Token-Bucket Allocator
+        elif w_mode == 'E_adaptive_allocator' and n > 0:
+            w_blocks_test, k_blocks_test, block_spans_test = self._compute_raw_whitened_blocks(
+                Xt, rt
+            )
+            n_blks = len(block_spans_test)
+            coarse_od2_frac = float(n_blks) / float(n)
+            if n_blks > 0:
+                d_feat = Xt.shape[1]
+                sc_mat = np.stack(
+                    [
+                        self.scout_block_scale_per_regime.get(int(kv), self.global_scout_block_scale)
+                        for kv in k_blocks_test
+                    ],
+                    axis=0,
+                )
+                w_norm = w_blocks_test / sc_mat
+                g_max, pos_blocks, neg_blocks = self._run_subslack_block_cusum(w_norm)
+                thr_sub = np.array(
+                    [
+                        self.subslack_thresholds_per_regime.get(
+                            int(kv), self.global_subslack_threshold
+                        )
+                        for kv in k_blocks_test
+                    ],
+                    dtype=np.float64,
+                )
+                pi_blocks = np.where(
+                    np.isfinite(thr_sub) & (thr_sub > 0), g_max / (thr_sub + 1e-12), 0.0
+                )
+
+                alpha_blk = min(0.25, self.ewma_alpha * float(self.scout_block_frames))
+                w_ew = _ewma_center_innovations(
+                    w_norm,
+                    regimes=k_blocks_test,
+                    n_regimes=self.stage1_aligned.moments.n_regimes,
+                    alpha=alpha_blk,
+                    clip_sigma=self.ewma_clip_sigma,
+                )
+                ev_raw = np.max(np.abs(w_ew), axis=1) + 0.5 * (
+                    np.linalg.norm(w_ew, axis=1) / np.sqrt(float(d_feat))
+                )
+                tau_ev = np.array(
+                    [
+                        self.scout_evidence_thresholds_per_regime.get(
+                            int(kv), self.global_scout_evidence_threshold
+                        )
+                        for kv in k_blocks_test
+                    ],
+                    dtype=np.float64,
+                )
+                rho_blocks = ev_raw / np.maximum(tau_ev, 1e-6)
+
+                # Coordinate-wise FROZEN whitening gain over marginal Stage-1 block mean:
+                #   - Identically 0 on uncorrelated static plateaus (|w_norm_j| == |z1_blk_j|)
+                #   - Immune to unrelated plateaus on other channels (coordinate-by-coordinate!)
+                #   - Never decays under EWMA during sustained correlated `1^perp` weak drifts!
+                ew_sub_max, _, _ = self._run_subslack_block_cusum(w_ew)
+                pi_ew_blocks = np.where(
+                    np.isfinite(thr_sub) & (thr_sub > 0), ew_sub_max / (thr_sub + 1e-12), 0.0
+                )
+                whiten_gain = np.zeros(n_blks, dtype=np.float64)
+                for m_idx, (s_m, e_m) in enumerate(block_spans_test):
+                    z1_frz_vec = (
+                        np.abs(Z_test[s_m : e_m + 1].mean(axis=0))
+                        * np.sqrt(float(e_m - s_m + 1))
+                        / sc_mat[m_idx]
+                    )
+                    coord_excess = np.abs(w_norm[m_idx]) - 1.10 * z1_frz_vec
+                    whiten_gain[m_idx] = max(0.0, float(np.max(coord_excess)) / 1.6)
+
+                priority_blocks = np.maximum(rho_blocks, 1.35 * pi_ew_blocks) + whiten_gain
+
+                L = self.scout_block_frames
+                warm_e = min(self.warmup_frames, L)
+                t_bud = self.target_total_budget if target_total_budget is None else target_total_budget
+                deduct_primary = t_bud is not None
+                scout_rate = (
+                    max(0.0, float(t_bud) - coarse_od2_frac)
+                    if t_bud is not None
+                    else max(0.09, self.allocator_base_stage2_budget * 0.85)
+                )
+                b_max = max(6.0 * L, 20.0 * scout_rate * L)
+                bucket = 0.5 * b_max
+                excl = (
+                    np.zeros(n, dtype=bool)
+                    if nonfire_exclude_mask is None
+                    else np.asarray(nonfire_exclude_mask, dtype=bool)
+                )
+
+                planned_eval = primary_eval_mask.copy()
+                token_selected: List[Tuple[int, int]] = []
+                token_chosen_idx = set()
+                for m_idx, (s_m, e_m) in enumerate(block_spans_test):
+                    m_len = e_m - s_m + 1
+                    bucket = min(b_max, bucket + scout_rate * float(m_len))
+                    prim_used = int(primary_eval_mask[s_m : e_m + 1].sum())
+                    if deduct_primary and prim_used > 0:
+                        bucket = max(0.0, bucket - float(prim_used))
+                    ws_t = max(0, s_m - warm_e)
+                    actual_cost = int((~planned_eval[ws_t : e_m + 1]).sum())
+                    if actual_cost <= 0:
+                        continue
+                    if float(excl[s_m : e_m + 1].mean()) > 0.5 and float(whiten_gain[m_idx]) < 0.25:
+                        continue
+
+                    fill = bucket / max(b_max, 1.0)
+                    dyn_thr = 1.25 - 0.45 * fill
+                    sc_val = float(priority_blocks[m_idx])
+
+                    if sc_val >= dyn_thr and bucket >= 0.65 * float(actual_cost):
+                        token_selected.append((s_m, e_m))
+                        token_chosen_idx.add(m_idx)
+                        planned_eval[ws_t : e_m + 1] = True
+                        bucket = max(0.0, bucket - float(actual_cost))
+
+                # Optional extra silent-region budget via strictly nested whitened-posterior queue
+                ex_b = 0.0 if extra_silent_audit_budget is None else float(extra_silent_audit_budget)
+                extra_frames = max(0, int(round(ex_b * n)))
+                if extra_frames >= max(8, L // 2):
+                    rem_cands: List[Tuple[float, int, int, int]] = []
+                    for m_idx, (s_m, e_m) in enumerate(block_spans_test):
+                        if m_idx in token_chosen_idx:
+                            continue
+                        ws_t = max(0, s_m - warm_e)
+                        if int((~planned_eval[ws_t : e_m + 1]).sum()) <= 0:
+                            continue
+                        if float(excl[s_m : e_m + 1].mean()) > 0.25:
+                            continue
+                        rem_cands.append((float(priority_blocks[m_idx]), s_m, e_m, m_idx))
+
+                    if rem_cands:
+                        by_prio = sorted(rem_cands, key=lambda x: (-x[0], x[1]))
+
+                        def _vdc_e(idx: int) -> float:
+                            val, denom, m = 0.0, 2.0, idx + 1
+                            while m > 0:
+                                val += (m & 1) / denom
+                                m >>= 1
+                                denom *= 2.0
+                            return val
+
+                        by_dya = [
+                            rem_cands[i] for i in sorted(range(len(rem_cands)), key=_vdc_e)
+                        ]
+                        q_ord: List[Tuple[float, int, int, int]] = []
+                        q_seen = set()
+                        i_p, i_v = 0, 0
+                        while i_p < len(by_prio) or i_v < len(by_dya):
+                            for _ in range(7):
+                                while i_p < len(by_prio) and by_prio[i_p][3] in q_seen:
+                                    i_p += 1
+                                if i_p < len(by_prio):
+                                    q_ord.append(by_prio[i_p])
+                                    q_seen.add(by_prio[i_p][3])
+                                    i_p += 1
+                            while i_v < len(by_dya) and by_dya[i_v][3] in q_seen:
+                                i_v += 1
+                            if i_v < len(by_dya):
+                                q_ord.append(by_dya[i_v])
+                                q_seen.add(by_dya[i_v][3])
+                                i_v += 1
+
+                        rem_f = extra_frames
+                        for _, s_m, e_m, m_idx in q_ord:
+                            ws_t = max(0, s_m - warm_e)
+                            cost = int((~planned_eval[ws_t : e_m + 1]).sum())
+                            if cost <= 0:
+                                continue
+                            if cost <= rem_f or (not token_selected and extra_frames >= L // 2):
+                                token_selected.append((s_m, e_m))
+                                planned_eval[ws_t : e_m + 1] = True
+                                rem_f -= cost
+                            if rem_f < L // 3:
+                                break
+
+                for s_m, e_m in sorted(token_selected):
+                    bs = max(0, offset + s_m - warm_e)
+                    be = offset + e_m
+                    buf_spans.append((bs, be, True))
+
         r2 = np.zeros(n, dtype=np.float64)
         eval_mask = np.zeros(n, dtype=bool)
         audit_only_eval = np.zeros(n, dtype=bool)
+        subslack_flagged = np.zeros(n, dtype=bool)
         dom_j = res1.dominant_sensor.copy()
         dom_s = res1.dominant_sign.copy()
 
@@ -946,10 +1292,46 @@ class TwoStageOrthoCUSUM:
                 dom_j[idx_slice] = s2_j[silent]
                 dom_s[idx_slice] = s2_s[silent]
 
+        # Multi-scale sub-slack confirmation on Stage-2-verified blocks (`E_adaptive_allocator`)
+        if (
+            w_mode == 'E_adaptive_allocator'
+            and pi_blocks is not None
+            and pos_blocks is not None
+            and neg_blocks is not None
+        ):
+            for m_idx, (s_m, e_m) in enumerate(block_spans_test):
+                pi_val = float(pi_blocks[m_idx])
+                if pi_val < 1.0:
+                    continue
+                ev_sl = eval_mask[s_m : e_m + 1]
+                if not bool(np.any(ev_sl)):
+                    continue
+                r2_peak = float(np.max(r2[s_m : e_m + 1]))
+                two_blk_sustained = (
+                    m_idx > 0 and float(pi_blocks[m_idx - 1]) >= 1.0 and pi_val >= 1.15
+                )
+                if r2_peak >= 0.42 or (two_blk_sustained and r2_peak >= 0.22) or pi_val >= 1.45:
+                    verified_idx = np.arange(s_m, e_m + 1)[ev_sl]
+                    r2[verified_idx] = np.maximum(r2[verified_idx], pi_val)
+                    subslack_flagged[verified_idx] = True
+                    p_b = pos_blocks[m_idx]
+                    n_b = neg_blocks[m_idx]
+                    j_pos = int(np.argmax(p_b))
+                    j_neg = int(np.argmax(n_b))
+                    if float(p_b[j_pos]) >= float(n_b[j_neg]):
+                        bj, bsgn = j_pos, 1
+                    else:
+                        bj, bsgn = j_neg, -1
+                    sil_v = verified_idx[res1.raw_max[verified_idx] <= 1e-12]
+                    if sil_v.size > 0:
+                        dom_j[sil_v] = bj
+                        dom_s[sil_v] = bsgn
+
         s2_flagged = r2 >= 1.0
         audit_flagged = s2_flagged & audit_only_eval
         combined_ratio = np.maximum(r1, r2)
         active_frac = float(eval_mask.mean()) if n > 0 else 0.0
+        equiv_od2 = active_frac + coarse_od2_frac
 
         return TwoStageOrthoCUSUMResult(
             mode='two_stage_align_then_whiten',
@@ -968,6 +1350,9 @@ class TwoStageOrthoCUSUM:
             dominant_sensor=dom_j,
             dominant_sign=dom_s,
             regimes=rt,
+            coarse_scout_od2_fraction=round(coarse_od2_frac, 6),
+            equivalent_od2_compute_fraction=round(equiv_od2, 6),
+            subslack_block_flagged=subslack_flagged,
         )
 
 
@@ -977,15 +1362,18 @@ def compute_budget_capture_curve(
     episodes: Sequence[Tuple[int, int]],
     *,
     budgets: Sequence[float] = (0.0, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50, 1.00),
+    allocator_mode: str = 'D_budgeted_audit',
     regimes: Optional[np.ndarray] = None,
     lookback_prefix: Optional[np.ndarray] = None,
     unknown_mask: Optional[np.ndarray] = None,
     nonfire_exclude_mask: Optional[np.ndarray] = None,
 ) -> List[Dict[str, float]]:
-    """Sweep extra silent-region audit budget in Arm D to trace Compute vs Recall curve."""
+    """Sweep extra silent-region budget in `D_budgeted_audit` or `E_adaptive_allocator`."""
+    if allocator_mode not in ('D_budgeted_audit', 'E_adaptive_allocator'):
+        raise ValueError(f'unsupported allocator_mode {allocator_mode!r}')
     curve: List[Dict[str, float]] = []
     for b in budgets:
-        if b <= 0.0:
+        if allocator_mode == 'D_budgeted_audit' and b <= 0.0:
             res = ts_model.score_series(
                 X,
                 regimes=regimes,
@@ -1000,23 +1388,34 @@ def compute_budget_capture_curve(
                 lookback_prefix=lookback_prefix,
                 unknown_mask=unknown_mask,
                 nonfire_exclude_mask=nonfire_exclude_mask,
-                wakeup_mode='D_budgeted_audit',
-                extra_silent_audit_budget=b,
+                wakeup_mode=allocator_mode,
+                extra_silent_audit_budget=max(0.0, float(b)),
             )
         s1_cap = sum(1 for a, e in episodes if bool(np.any(res.stage1_ratio[a : e + 1] >= 1.0)))
         s2_cap = sum(1 for a, e in episodes if bool(np.any(res.stage2_flagged[a : e + 1])))
         tot_cap = sum(1 for a, e in episodes if bool(np.any(res.flagged[a : e + 1])))
         aud_cap = sum(1 for a, e in episodes if bool(np.any(res.audit_only_flagged[a : e + 1])))
+        sub_cap = (
+            sum(1 for a, e in episodes if bool(np.any(res.subslack_block_flagged[a : e + 1])))
+            if res.subslack_block_flagged is not None
+            else 0
+        )
         curve.append(
             {
+                'allocator_mode': allocator_mode,
                 'extra_silent_budget_requested': float(b),
                 'realized_stage2_active_fraction': round(res.stage2_active_fraction, 4),
+                'realized_coarse_scout_od2_fraction': round(res.coarse_scout_od2_fraction, 4),
+                'realized_equivalent_od2_compute_fraction': round(
+                    res.equivalent_od2_compute_fraction, 4
+                ),
                 'realized_silent_audit_fraction': round(
                     float(res.audit_only_evaluated_mask.mean()) if len(X) else 0.0, 4
                 ),
                 'stage1_only_capture': int(s1_cap),
                 'stage2_precision_capture': int(s2_cap),
                 'audit_only_additional_capture': int(aud_cap),
+                'subslack_confirmed_capture': int(sub_cap),
                 'total_two_stage_capture': int(tot_cap),
             }
         )
