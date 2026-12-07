@@ -99,6 +99,7 @@ from .ortho_cusum import (
     TwoStageOrthoCUSUMResult,
     compute_budget_capture_curve,
     helmert_basis,
+    measure_episode_notification_latency,
 )
 from .reference_health import (
     INSUFFICIENT,
@@ -143,7 +144,7 @@ __all__ = [
     'RegimeMoments', 'SpatialMomentDiagnosis', 'SpatialMomentVerdict',
     'OrthogonalComplementCUSUM', 'OrthoCUSUMResult',
     'TwoStageOrthoCUSUM', 'TwoStageOrthoCUSUMResult',
-    'WAKEUP_MODES', 'compute_budget_capture_curve',
+    'WAKEUP_MODES', 'compute_budget_capture_curve', 'measure_episode_notification_latency',
     'ORTHO_CUSUM_MODES', 'helmert_basis',
     'EpisodeDiagnosisRecord', 'EpisodeLifecycleDecision',
     'extract_candidate_episodes', 'diagnose_episodes', 'simulate_episode_management',
