@@ -31,11 +31,11 @@ Cycle 2 (`v2`) refinements from `v1` experimental findings:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union
 
 import numpy as np
 
-from .ortho_cusum import OrthoCUSUMResult
+from .ortho_cusum import OrthoCUSUMResult, TwoStageOrthoCUSUMResult
 from .spatial_moment import SpatialMomentDiagnosis, SpatialMomentVerdict
 
 TRANSITION_ECHO = 'transition_echo'
@@ -44,6 +44,7 @@ ISOLATED_SPIKE = 'isolated_spike'
 COMMON_MODE_LOCATION_SHIFT = 'common_mode_location_shift'
 SENSOR_VARIANCE_OR_SHIFT = 'sensor_variance_or_shift'
 COUPLING_CHANGE = 'coupling_change'
+TEMPORAL_DYNAMICS_CHANGE = 'temporal_dynamics_change'
 DIFFERENTIAL_DRIFT = 'differential_drift'
 UNCLASSIFIED_ALARM = 'unclassified_alarm'
 
@@ -128,7 +129,7 @@ def diagnose_episodes(
     X_std: np.ndarray,
     gate1_out: Dict[str, object],
     spatial_diag: SpatialMomentDiagnosis,
-    ortho_res: Optional[OrthoCUSUMResult] = None,
+    ortho_res: Optional[Union[OrthoCUSUMResult, TwoStageOrthoCUSUMResult]] = None,
     *,
     window_size: int = 32,
     delay_echo_horizon: int = 20,
@@ -249,6 +250,7 @@ def diagnose_episodes(
             ('coupling' in dev_a) and not has_variance_b
         )
         has_location = ('location' in dev_a) or ('location' in dev_b)
+        has_temporal = ('temporal' in dev_b) or ('temporal' in dev_a)
         cm_ratio = sp_verdict.common_mode_energy_ratio
 
         # Persistent unknown beyond a brief transition saddle
@@ -257,6 +259,8 @@ def diagnose_episodes(
         tags: List[str] = []
         if has_coupling:
             tags.append(COUPLING_CHANGE)
+        if has_temporal:
+            tags.append(TEMPORAL_DYNAMICS_CHANGE)
         if has_variance:
             tags.append(SENSOR_VARIANCE_OR_SHIFT)
         if (has_location or sustained_unknown) and not has_coupling and not has_variance:
@@ -269,7 +273,7 @@ def diagnose_episodes(
             tags.append(DIFFERENTIAL_DRIFT)
 
         if has_transition:
-            if has_coupling or has_variance or sustained_unknown:
+            if has_coupling or has_temporal or has_variance or sustained_unknown:
                 tags.insert(0, TRANSITION_PLUS_DEVIATION)
             elif dur <= delay_echo_horizon + 6:
                 # Clean transition echo: destination settled window is structurally consistent!
@@ -290,13 +294,13 @@ def diagnose_episodes(
             supp_reason = (
                 f'Candidate only (not suppressed): firing duration {dur} across normal '
                 f'regime transition ({reg_pre} -> {reg_post}) with settled destination '
-                f'window structurally consistent on location, variance, and coupling.'
+                f'window structurally consistent on location, variance, coupling, and 1-lag dynamics.'
             )
         elif primary == ISOLATED_SPIKE and len(tags) == 1:
             supp_cand = True
             supp_reason = (
                 f'Candidate only (not suppressed): transient {dur}-frame single-scorer spike '
-                f'with unknown=0, no spatial moment deviation, and no 1^perp CUSUM accumulation.'
+                f'with unknown=0, no spatial/temporal moment deviation, and no 1^perp CUSUM accumulation.'
             )
 
         grounds = {
@@ -321,6 +325,8 @@ def diagnose_episodes(
             'top_location_sensors': sp_verdict.top_location_sensors,
             'top_variance_sensors': sp_verdict.top_variance_sensors,
             'top_coupling_pairs': sp_verdict.top_coupling_pairs,
+            'top_temporal_sensors': sp_verdict.top_temporal_sensors,
+            'top_temporal_pairs': sp_verdict.top_temporal_pairs,
             'common_mode_energy_ratio': round(cm_ratio, 4),
             'ortho_cusum': {
                 'peak_ratio': round(peak_ort, 4),

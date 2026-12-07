@@ -27,6 +27,7 @@ from lambda3_detector.gate2 import (
     OrthogonalComplementCUSUM,
     RegimeMoments,
     SpatialMomentDiagnosis,
+    TwoStageOrthoCUSUM,
     diagnose_episodes,
 )
 from lambda3_detector.gate2.direct_structural import (
@@ -320,4 +321,88 @@ def test_episode_triage_distinguishes_clean_transition_echo_from_transition_plus
     assert recs_fault[0].primary_mechanism == 'transition_plus_deviation'
     assert recs_fault[0].suppression_candidate is False
     assert recs_fault[0].auto_suppressed is False
+
+
+def test_1lag_temporal_channel_catches_time_shuffle_chatter_and_lead_lag_reversal():
+    rng = np.random.default_rng(41)
+    d, W = 6, 48
+    phi = 0.80
+
+    def sim_ar_lead_lag(n_frames: int) -> np.ndarray:
+        out = np.zeros((n_frames, d), dtype=np.float64)
+        z = rng.standard_normal(d)
+        sc = np.sqrt(1.0 - phi * phi)
+        for t in range(n_frames):
+            eps = rng.standard_normal(d)
+            z_next = phi * z + sc * eps
+            # Directional lead-lag: sensor 0 strongly drives sensor 1 one step later
+            z_next[1] = 0.75 * z[0] + np.sqrt(1.0 - 0.75**2) * eps[1]
+            z = z_next
+            out[t] = z
+        return out
+
+    refs = [sim_ar_lead_lag(W) for _ in range(60)]
+    sp = SpatialMomentDiagnosis(min_reference_windows=30, z_threshold=4.0).fit(refs)
+
+    # 1. Pure temporal shuffle (D7): 0-lag L/V/C invariant, 1-lag 'temporal' fires
+    X_clean = sim_ar_lead_lag(W)
+    X_shuf = X_clean[rng.permutation(W)]
+    v_shuf = sp.diagnose(X_shuf)
+    assert v_shuf.outcome == DEVIATION
+    assert 'temporal' in v_shuf.deviated_components_a
+    assert 'temporal' in v_shuf.deviated_components_b
+    assert 'variance' not in v_shuf.deviated_components_b
+
+    # 2. Single-sensor sign-alternating HF chatter on sensor 3 (preserves exact mean & variance)
+    X_chat = sim_ar_lead_lag(W)
+    mu3 = X_chat[:, 3].mean()
+    X_chat[:, 3] = mu3 + ((-1.0) ** np.arange(W)) * (X_chat[:, 3] - mu3)
+    v_chat = sp.diagnose(X_chat)
+    assert v_chat.outcome == DEVIATION
+    assert 'temporal' in v_chat.deviated_components_b
+    assert 'variance' not in v_chat.deviated_components_b
+    assert v_chat.top_temporal_sensors[0][0] == 3
+
+    # 3. Directional lead-lag reversal (sensor 1 now drives sensor 0 instead of 0 -> 1)
+    X_rev = sim_ar_lead_lag(W)
+    X_rev[:, [0, 1]] = X_rev[:, [1, 0]]
+    v_rev = sp.diagnose(X_rev)
+    assert v_rev.outcome == DEVIATION
+    assert 'temporal' in v_rev.deviated_components_b
+    assert set(v_rev.top_temporal_pairs[0][:2]) == {0, 1}
+
+
+def test_two_stage_ortho_cusum_preserves_common_mode_invariance_and_reduces_stage2_compute():
+    rng = np.random.default_rng(53)
+    d = 8
+    # Strongly correlated pair (0, 1) with rho = 0.92 so whitened 1^perp has ~2.5x SNR gain
+    cov = np.eye(d, dtype=np.float64)
+    cov[0, 0] = cov[1, 1] = 1.8
+    cov[0, 1] = cov[1, 0] = 1.8 * 0.92
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+
+    ref_blocks = [rng.standard_normal((500, d)) @ L.T for _ in range(6)]
+    ts = TwoStageOrthoCUSUM().fit(ref_blocks, moments=moments)
+
+    # Clean stream: O(d^2) Stage 2 runs on only a small minority of frames
+    X_clean = rng.standard_normal((600, d)) @ L.T
+    res_clean = ts.score_series(X_clean)
+    assert res_clean.stage2_active_fraction < 0.35
+
+    # Exact common-mode shift invariance (+6.0 * 1_d)
+    res_cm = ts.score_series(X_clean + 6.0)
+    assert np.max(np.abs(res_cm.ratio - res_clean.ratio)) < 1e-11
+
+    # Subtle opposing drift on tightly correlated pair (0 up, 1 down):
+    # Stage 1 reaches wakeup (>= 0.45) while Stage 2 whitening confirms (>= 1.0)
+    X_drift = (rng.standard_normal((200, d)) @ L.T)
+    ramp = np.linspace(0.0, 0.70, 120)
+    X_drift[80:, 0] += ramp
+    X_drift[80:, 1] -= ramp
+    res_drift = ts.score_series(X_drift)
+    assert np.any(res_drift.flagged[100:])
+    peak_t = 80 + int(np.argmax(res_drift.ratio[80:]))
+    assert int(res_drift.dominant_sensor[peak_t]) in (0, 1)
+
 

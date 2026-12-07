@@ -1,0 +1,1768 @@
+{
+  "version": "v3_cycle3_1lag_temporal_and_twostage_cusum",
+  "params": {
+    "D": 10,
+    "W": 32,
+    "N_TRAIN": 4800,
+    "N_TRIALS": 12,
+    "AR_PHI": 0.75
+  },
+  "exact_orthogonal_rotation_probe": {
+    "gate2a_max_axis_diff_under_Q_in_Od": 6.938893903907228e-18,
+    "gate2a_outcome_on_rotated": "CONSISTENT",
+    "spatial_moment_outcome_on_rotated": "DEVIATION",
+    "spatial_moment_path_a_deviated": [
+      "variance",
+      "coupling"
+    ],
+    "spatial_moment_path_b_deviated": [
+      "coupling"
+    ],
+    "spatial_moment_top_pairs": [
+      [
+        0,
+        4,
+        5.109118105858729
+      ],
+      [
+        0,
+        2,
+        -4.420843031615127
+      ],
+      [
+        0,
+        1,
+        -4.386762288270834
+      ]
+    ]
+  },
+  "scenarios": {
+    "D0_clean_control": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 6,
+        "unknown": 4,
+        "either": 7,
+        "per_scorer": {
+          "StreamingJumpScorer": 6,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 2,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 9,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 0,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 2,
+        "two_stage": 2,
+        "project_then_whiten": 1,
+        "whiten_then_project": 2,
+        "two_stage_mean_active_fraction": 0.1512
+      },
+      "episode_triage": {
+        "overlapping_episodes": 13,
+        "mechanisms": {
+          "isolated_spike": 6,
+          "common_mode_location_shift": 1,
+          "sensor_variance_or_shift": 3,
+          "unclassified_alarm": 1,
+          "differential_drift": 2
+        },
+        "suppression_candidates": 6
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            5,
+            1.9093717776623589
+          ],
+          [
+            3,
+            1.682011290081421
+          ],
+          [
+            2,
+            1.4467710319510425
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            6,
+            1.872078655218014
+          ],
+          [
+            0,
+            -1.134309125582571
+          ],
+          [
+            4,
+            0.4951345571668125
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            3,
+            7,
+            2.14810010455765
+          ],
+          [
+            6,
+            8,
+            2.106316887005986
+          ],
+          [
+            3,
+            8,
+            2.1043858627661054
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            6,
+            -2.179346577216238
+          ],
+          [
+            1,
+            1.467143325461913
+          ],
+          [
+            7,
+            -1.0270362273172682
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            5,
+            9,
+            -2.0500556207230147
+          ],
+          [
+            5,
+            8,
+            -1.9465300626111925
+          ],
+          [
+            4,
+            7,
+            -1.5533591140840444
+          ]
+        ],
+        "common_mode_ratio": 0.3998,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 1.12,
+          "variance_frob": 0.71,
+          "variance_max": 1.15,
+          "coupling_frob": -1.27,
+          "coupling_max": -1.38,
+          "temporal_frob": -0.82,
+          "temporal_peak": -0.34
+        },
+        "path_b_z": {
+          "location_norm": 0.26,
+          "location_max": 0.31,
+          "variance_frob": -0.75,
+          "variance_max": -0.47,
+          "coupling_cov_frob": -0.85,
+          "coupling_fisher_frob": -0.06,
+          "coupling_fisher_max": 0.01,
+          "variance_element_peak": 0.07,
+          "coupling_pair_peak": -0.3,
+          "temporal_roughness_frob": 0.39,
+          "temporal_roughness_peak": 0.77,
+          "temporal_lag1_asym_peak": -0.26
+        }
+      }
+    },
+    "D1_correlation_rotation": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 5,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 7,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 3,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 8,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 2,
+          "variance": 1,
+          "coupling": 12,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 12,
+          "temporal": 1
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 1,
+        "two_stage": 2,
+        "project_then_whiten": 6,
+        "whiten_then_project": 8,
+        "two_stage_mean_active_fraction": 0.1285
+      },
+      "episode_triage": {
+        "overlapping_episodes": 61,
+        "mechanisms": {
+          "sensor_variance_or_shift": 6,
+          "coupling_change": 54,
+          "common_mode_location_shift": 1
+        },
+        "suppression_candidates": 0
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            1,
+            -1.7857914759325006
+          ],
+          [
+            0,
+            -1.6968298816302332
+          ],
+          [
+            2,
+            -1.4263812202464288
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            8,
+            1.3892128917230073
+          ],
+          [
+            3,
+            0.8203180879332715
+          ],
+          [
+            9,
+            0.7345285166163923
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            0,
+            4,
+            5.901425397090932
+          ],
+          [
+            1,
+            3,
+            5.072679242685473
+          ],
+          [
+            0,
+            5,
+            4.412329202868157
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            5,
+            1.6085039970278714
+          ],
+          [
+            3,
+            -1.597613843750213
+          ],
+          [
+            2,
+            -1.4723132362195177
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            3,
+            9,
+            -1.5711385038374912
+          ],
+          [
+            0,
+            1,
+            -1.4392740491388256
+          ],
+          [
+            6,
+            8,
+            -1.345814002764494
+          ]
+        ],
+        "common_mode_ratio": 0.6668,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 0.23,
+          "variance_frob": 1.29,
+          "variance_max": 1.08,
+          "coupling_frob": 12.36,
+          "coupling_max": 9.45,
+          "temporal_frob": -0.37,
+          "temporal_peak": -0.18
+        },
+        "path_b_z": {
+          "location_norm": 0.07,
+          "location_max": -0.11,
+          "variance_frob": -1.4,
+          "variance_max": -1.41,
+          "coupling_cov_frob": 3.92,
+          "coupling_fisher_frob": 5.85,
+          "coupling_fisher_max": 6.54,
+          "variance_element_peak": -0.82,
+          "coupling_pair_peak": 7.87,
+          "temporal_roughness_frob": 0.68,
+          "temporal_roughness_peak": -0.23,
+          "temporal_lag1_asym_peak": -1.27
+        }
+      }
+    },
+    "D2a_subtle_canceling_drift": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 1,
+        "unknown": 6,
+        "either": 7,
+        "per_scorer": {
+          "StreamingJumpScorer": 5,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 2,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 5,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 5,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 5,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 1
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 6,
+        "two_stage": 9,
+        "project_then_whiten": 9,
+        "whiten_then_project": 12,
+        "two_stage_mean_active_fraction": 0.2773
+      },
+      "episode_triage": {
+        "overlapping_episodes": 19,
+        "mechanisms": {
+          "differential_drift": 10,
+          "sensor_variance_or_shift": 5,
+          "coupling_change": 2,
+          "isolated_spike": 2
+        },
+        "suppression_candidates": 2
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            0,
+            1.8253361368863599
+          ],
+          [
+            6,
+            1.024183388996903
+          ],
+          [
+            1,
+            -0.7640112174476018
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            1,
+            -1.6604718077218865
+          ],
+          [
+            6,
+            0.9163853571160624
+          ],
+          [
+            9,
+            0.8193308953687684
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            0,
+            4,
+            3.6734843328874685
+          ],
+          [
+            0,
+            3,
+            2.5846861118766524
+          ],
+          [
+            1,
+            4,
+            2.5120493817380836
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            5,
+            1.7783125410076674
+          ],
+          [
+            0,
+            -0.8964925454512637
+          ],
+          [
+            6,
+            -0.8683028532341995
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            2,
+            4,
+            -2.246282041007753
+          ],
+          [
+            6,
+            9,
+            -2.184946042617179
+          ],
+          [
+            7,
+            9,
+            -2.151360887121896
+          ]
+        ],
+        "common_mode_ratio": 0.1912,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 2.5,
+          "variance_frob": 0.87,
+          "variance_max": 0.26,
+          "coupling_frob": 1.04,
+          "coupling_max": 3.32,
+          "temporal_frob": 0.35,
+          "temporal_peak": 0.45
+        },
+        "path_b_z": {
+          "location_norm": -0.54,
+          "location_max": 0.07,
+          "variance_frob": -0.31,
+          "variance_max": -0.05,
+          "coupling_cov_frob": -0.4,
+          "coupling_fisher_frob": 0.6,
+          "coupling_fisher_max": 2.06,
+          "variance_element_peak": -0.32,
+          "coupling_pair_peak": 3.02,
+          "temporal_roughness_frob": -0.45,
+          "temporal_roughness_peak": 0.07,
+          "temporal_lag1_asym_peak": 0.15
+        }
+      }
+    },
+    "D2b_moderate_canceling_drift": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 7,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 8,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 6,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 9,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 2
+        },
+        "path_b_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 12,
+        "two_stage": 12,
+        "project_then_whiten": 12,
+        "whiten_then_project": 12,
+        "two_stage_mean_active_fraction": 0.4256
+      },
+      "episode_triage": {
+        "overlapping_episodes": 19,
+        "mechanisms": {
+          "sensor_variance_or_shift": 12,
+          "unclassified_alarm": 2,
+          "coupling_change": 2,
+          "isolated_spike": 1,
+          "temporal_dynamics_change": 2
+        },
+        "suppression_candidates": 1
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            0,
+            7.265269391457043
+          ],
+          [
+            3,
+            -6.0397275937818105
+          ],
+          [
+            5,
+            -1.9286645695554203
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            5,
+            -3.0755877909989984
+          ],
+          [
+            2,
+            1.8148056485924304
+          ],
+          [
+            6,
+            -1.4554132048553237
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            6,
+            7,
+            -3.3075632799641785
+          ],
+          [
+            6,
+            8,
+            -2.2428180705640015
+          ],
+          [
+            1,
+            2,
+            1.991689147168434
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            3,
+            -2.726868672146089
+          ],
+          [
+            1,
+            -2.0621058959339984
+          ],
+          [
+            2,
+            -2.017451936429966
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            4,
+            9,
+            -1.3325003178873709
+          ],
+          [
+            2,
+            4,
+            -1.1882528132776495
+          ],
+          [
+            3,
+            8,
+            -1.1489969029043043
+          ]
+        ],
+        "common_mode_ratio": 0.008,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 15.05,
+          "variance_frob": -1.13,
+          "variance_max": -1.14,
+          "coupling_frob": 2.92,
+          "coupling_max": 2.15,
+          "temporal_frob": 1.93,
+          "temporal_peak": 2.61
+        },
+        "path_b_z": {
+          "location_norm": 6.2,
+          "location_max": 8.82,
+          "variance_frob": 0.88,
+          "variance_max": 2.23,
+          "coupling_cov_frob": -0.02,
+          "coupling_fisher_frob": 0.25,
+          "coupling_fisher_max": 1.88,
+          "variance_element_peak": 2.28,
+          "coupling_pair_peak": 2.23,
+          "temporal_roughness_frob": 2.16,
+          "temporal_roughness_peak": 1.74,
+          "temporal_lag1_asym_peak": -1.77
+        }
+      }
+    },
+    "D3a_single_sensor_variance": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 9,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 5,
+          "StreamingReconstructionScorer": 1,
+          "StreamingKernelScorer": 11,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 2,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 5,
+          "variance": 12,
+          "coupling": 12,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 5,
+          "variance": 12,
+          "coupling": 0,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 10,
+        "two_stage": 11,
+        "project_then_whiten": 11,
+        "whiten_then_project": 12,
+        "two_stage_mean_active_fraction": 0.3398
+      },
+      "episode_triage": {
+        "overlapping_episodes": 34,
+        "mechanisms": {
+          "coupling_change": 6,
+          "sensor_variance_or_shift": 26,
+          "common_mode_location_shift": 2
+        },
+        "suppression_candidates": 0
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            2,
+            2.835588580290073
+          ],
+          [
+            6,
+            0.959076169108806
+          ],
+          [
+            4,
+            -0.9154168277326868
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            2,
+            6.818327109547511
+          ],
+          [
+            5,
+            1.2636040611441186
+          ],
+          [
+            0,
+            1.194114783915489
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            7,
+            9,
+            -1.999916542972588
+          ],
+          [
+            5,
+            7,
+            -1.931274681823385
+          ],
+          [
+            0,
+            2,
+            1.8037593817803956
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            7,
+            -1.177917735033084
+          ],
+          [
+            0,
+            -1.0337248718893324
+          ],
+          [
+            8,
+            -0.9747311420087291
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            3,
+            9,
+            -2.374662050227946
+          ],
+          [
+            6,
+            8,
+            -2.259131527091802
+          ],
+          [
+            6,
+            9,
+            -2.025424534732875
+          ]
+        ],
+        "common_mode_ratio": 0.2266,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 1,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 1.71,
+          "variance_frob": 5.55,
+          "variance_max": 10.83,
+          "coupling_frob": 21.27,
+          "coupling_max": 44.51,
+          "temporal_frob": 0.13,
+          "temporal_peak": 0.41
+        },
+        "path_b_z": {
+          "location_norm": 0.12,
+          "location_max": 1.17,
+          "variance_frob": 2.47,
+          "variance_max": 5.65,
+          "coupling_cov_frob": 8.39,
+          "coupling_fisher_frob": 0.15,
+          "coupling_fisher_max": -0.51,
+          "variance_element_peak": 9.16,
+          "coupling_pair_peak": -0.62,
+          "temporal_roughness_frob": -0.7,
+          "temporal_roughness_peak": -0.99,
+          "temporal_lag1_asym_peak": 0.42
+        }
+      }
+    },
+    "D3b_single_sensor_shift": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 5,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 5,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 1,
+          "StreamingReconstructionScorer": 3,
+          "StreamingKernelScorer": 6,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 1,
+        "path_a_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 1
+        },
+        "path_b_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 12,
+        "two_stage": 12,
+        "project_then_whiten": 12,
+        "whiten_then_project": 12,
+        "two_stage_mean_active_fraction": 0.6565
+      },
+      "episode_triage": {
+        "overlapping_episodes": 12,
+        "mechanisms": {
+          "sensor_variance_or_shift": 12
+        },
+        "suppression_candidates": 0
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            2,
+            15.990933347777414
+          ],
+          [
+            4,
+            -1.512303784921425
+          ],
+          [
+            9,
+            1.189156196104583
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            7,
+            -1.8056307676369192
+          ],
+          [
+            2,
+            1.6380126883939905
+          ],
+          [
+            1,
+            1.3437295412775474
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            0,
+            6,
+            -2.352380987166159
+          ],
+          [
+            1,
+            6,
+            -2.317411326053536
+          ],
+          [
+            2,
+            6,
+            -1.7397564549974416
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            7,
+            1.1540232422608665
+          ],
+          [
+            5,
+            -1.013262230595617
+          ],
+          [
+            3,
+            0.9916431985073451
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            0,
+            2,
+            -2.0355816599872836
+          ],
+          [
+            0,
+            1,
+            -1.9641546462112494
+          ],
+          [
+            2,
+            5,
+            -1.7395668615041031
+          ]
+        ],
+        "common_mode_ratio": 0.1305,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 31.9,
+          "variance_frob": -0.21,
+          "variance_max": 0.28,
+          "coupling_frob": -0.12,
+          "coupling_max": -0.52,
+          "temporal_frob": 0.07,
+          "temporal_peak": -0.11
+        },
+        "path_b_z": {
+          "location_norm": 10.08,
+          "location_max": 19.35,
+          "variance_frob": 0.17,
+          "variance_max": 0.83,
+          "coupling_cov_frob": 0.13,
+          "coupling_fisher_frob": -0.11,
+          "coupling_fisher_max": 0.38,
+          "variance_element_peak": -0.05,
+          "coupling_pair_peak": 0.15,
+          "temporal_roughness_frob": -1.05,
+          "temporal_roughness_peak": -1.03,
+          "temporal_lag1_asym_peak": -0.29
+        }
+      }
+    },
+    "D4_common_mode_shift": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 12,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 2,
+          "StreamingStructuralDriftScorer": 0,
+          "StreamingReconstructionScorer": 4,
+          "StreamingKernelScorer": 0,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 7,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 11,
+        "path_a_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 12,
+          "variance": 0,
+          "coupling": 1,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 1,
+        "two_stage": 1,
+        "project_then_whiten": 1,
+        "whiten_then_project": 12,
+        "two_stage_mean_active_fraction": 0.114
+      },
+      "episode_triage": {
+        "overlapping_episodes": 57,
+        "mechanisms": {
+          "common_mode_location_shift": 28,
+          "coupling_change": 19,
+          "transition_plus_deviation": 7,
+          "transition_echo": 3
+        },
+        "suppression_candidates": 3
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            2,
+            17.490445732271816
+          ],
+          [
+            1,
+            17.09504753091641
+          ],
+          [
+            0,
+            14.351294157853582
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            7,
+            -2.7521798015584915
+          ],
+          [
+            1,
+            2.227859132324418
+          ],
+          [
+            2,
+            2.090639010192626
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            6,
+            8,
+            -2.911506042112117
+          ],
+          [
+            6,
+            7,
+            -2.555073788494501
+          ],
+          [
+            7,
+            9,
+            -1.7781919709384628
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            1,
+            -1.8842976145308523
+          ],
+          [
+            2,
+            -1.6244682901428815
+          ],
+          [
+            0,
+            -1.5604604639630018
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            4,
+            5,
+            -2.6285376141579344
+          ],
+          [
+            3,
+            7,
+            -2.5400543949184544
+          ],
+          [
+            3,
+            8,
+            -2.2563314153075997
+          ]
+        ],
+        "common_mode_ratio": 0.9639,
+        "regime_counts_in_window": {
+          "1": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": true,
+        "path_a_z": {
+          "location_norm": 28.69,
+          "variance_frob": 0.1,
+          "variance_max": -0.23,
+          "coupling_frob": -0.43,
+          "coupling_max": -0.99,
+          "temporal_frob": -0.37,
+          "temporal_peak": -0.67
+        },
+        "path_b_z": {
+          "location_norm": 30.22,
+          "location_max": 21.42,
+          "variance_frob": 1.95,
+          "variance_max": 2.38,
+          "coupling_cov_frob": 1.09,
+          "coupling_fisher_frob": -0.09,
+          "coupling_fisher_max": 1.65,
+          "variance_element_peak": 1.69,
+          "coupling_pair_peak": 1.37,
+          "temporal_roughness_frob": 0.7,
+          "temporal_roughness_peak": 0.25,
+          "temporal_lag1_asym_peak": 0.95
+        }
+      }
+    },
+    "D5_normal_regime_transition": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 12,
+        "unknown": 6,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 0,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 5,
+          "StreamingStructuralScorer": 10
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 0,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 3,
+        "two_stage": 3,
+        "project_then_whiten": 1,
+        "whiten_then_project": 0,
+        "two_stage_mean_active_fraction": 0.1881
+      },
+      "episode_triage": {
+        "overlapping_episodes": 39,
+        "mechanisms": {
+          "transition_echo": 11,
+          "sensor_variance_or_shift": 8,
+          "isolated_spike": 6,
+          "differential_drift": 3,
+          "unclassified_alarm": 8,
+          "transition_plus_deviation": 1,
+          "coupling_change": 2
+        },
+        "suppression_candidates": 17
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            4,
+            -1.931416399105059
+          ],
+          [
+            5,
+            0.9276416064613133
+          ],
+          [
+            9,
+            0.8164527097546906
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            3,
+            -2.4686067851707767
+          ],
+          [
+            4,
+            -1.6989244631201863
+          ],
+          [
+            5,
+            -1.4563115287560575
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            0,
+            2,
+            -1.631848587061585
+          ],
+          [
+            6,
+            7,
+            1.6104550917955662
+          ],
+          [
+            4,
+            5,
+            1.5705829318298488
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            3,
+            1.4761981880725528
+          ],
+          [
+            2,
+            -1.068074435519154
+          ],
+          [
+            5,
+            1.065454537442711
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            4,
+            7,
+            1.881670868580692
+          ],
+          [
+            1,
+            2,
+            1.8511066296193854
+          ],
+          [
+            3,
+            4,
+            1.759653445476437
+          ]
+        ],
+        "common_mode_ratio": 0.0434,
+        "regime_counts_in_window": {
+          "1": 32
+        },
+        "covariance_matched_regime": 1,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": -1.0,
+          "variance_frob": -0.33,
+          "variance_max": -0.28,
+          "coupling_frob": -0.15,
+          "coupling_max": -0.22,
+          "temporal_frob": 0.35,
+          "temporal_peak": 0.15
+        },
+        "path_b_z": {
+          "location_norm": -0.55,
+          "location_max": -0.06,
+          "variance_frob": 0.61,
+          "variance_max": 1.33,
+          "coupling_cov_frob": -1.15,
+          "coupling_fisher_frob": -0.79,
+          "coupling_fisher_max": -1.2,
+          "variance_element_peak": 1.17,
+          "coupling_pair_peak": -1.42,
+          "temporal_roughness_frob": -0.31,
+          "temporal_roughness_peak": -0.47,
+          "temporal_lag1_asym_peak": -0.62
+        }
+      }
+    },
+    "D6_transition_plus_coupling": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 12,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 0,
+          "StreamingReconstructionScorer": 12,
+          "StreamingKernelScorer": 4,
+          "StreamingStructuralScorer": 9
+        }
+      },
+      "gate2a_capture": 1,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 0,
+          "variance": 1,
+          "coupling": 12,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 1,
+          "coupling": 10,
+          "temporal": 0
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 1,
+        "two_stage": 1,
+        "project_then_whiten": 7,
+        "whiten_then_project": 7,
+        "two_stage_mean_active_fraction": 0.1263
+      },
+      "episode_triage": {
+        "overlapping_episodes": 63,
+        "mechanisms": {
+          "transition_plus_deviation": 11,
+          "sensor_variance_or_shift": 6,
+          "coupling_change": 45,
+          "common_mode_location_shift": 1
+        },
+        "suppression_candidates": 0
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            1,
+            2.133431448701503
+          ],
+          [
+            5,
+            1.5217218543628916
+          ],
+          [
+            9,
+            -1.3986560308259444
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            5,
+            2.3250306578339544
+          ],
+          [
+            7,
+            -2.130911372188511
+          ],
+          [
+            4,
+            1.7640133302116765
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            0,
+            1,
+            -4.983786177701228
+          ],
+          [
+            0,
+            2,
+            -4.71287115165689
+          ],
+          [
+            1,
+            6,
+            4.570071121316174
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            5,
+            -2.986735410675438
+          ],
+          [
+            7,
+            2.6511023800210887
+          ],
+          [
+            0,
+            2.3160447784892924
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            0,
+            1,
+            -2.8498045121582893
+          ],
+          [
+            2,
+            3,
+            2.488727916840473
+          ],
+          [
+            0,
+            2,
+            -2.2818931975171566
+          ]
+        ],
+        "common_mode_ratio": 0.0456,
+        "regime_counts_in_window": {
+          "1": 32
+        },
+        "covariance_matched_regime": 1,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 2.88,
+          "variance_frob": -0.43,
+          "variance_max": -0.87,
+          "coupling_frob": 6.92,
+          "coupling_max": 5.76,
+          "temporal_frob": 1.83,
+          "temporal_peak": 0.98
+        },
+        "path_b_z": {
+          "location_norm": 0.47,
+          "location_max": -0.16,
+          "variance_frob": 1.3,
+          "variance_max": 1.36,
+          "coupling_cov_frob": 2.22,
+          "coupling_fisher_frob": 3.59,
+          "coupling_fisher_max": 6.18,
+          "variance_element_peak": 0.9,
+          "coupling_pair_peak": 5.87,
+          "temporal_roughness_frob": 3.45,
+          "temporal_roughness_peak": 2.2,
+          "temporal_lag1_asym_peak": 1.41
+        }
+      }
+    },
+    "D7_time_shuffle_1lag_recovery": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 4,
+        "unknown": 0,
+        "either": 4,
+        "per_scorer": {
+          "StreamingJumpScorer": 7,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 4,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 6,
+          "StreamingStructuralScorer": 3
+        }
+      },
+      "gate2a_capture": 9,
+      "spatial_moment_capture": {
+        "any_deviation": 12,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 12
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 0,
+          "temporal": 12
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 2,
+        "two_stage": 2,
+        "project_then_whiten": 1,
+        "whiten_then_project": 2,
+        "two_stage_mean_active_fraction": 0.0758
+      },
+      "episode_triage": {
+        "overlapping_episodes": 6,
+        "mechanisms": {
+          "temporal_dynamics_change": 3,
+          "isolated_spike": 2,
+          "differential_drift": 1
+        },
+        "suppression_candidates": 2
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            4,
+            -1.1769766866665456
+          ],
+          [
+            5,
+            -0.9452351039765273
+          ],
+          [
+            3,
+            -0.856875332253687
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            2,
+            -2.1149904904516865
+          ],
+          [
+            1,
+            -1.3016227873796977
+          ],
+          [
+            3,
+            0.8896718693020346
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            4,
+            9,
+            -1.774322576167054
+          ],
+          [
+            0,
+            3,
+            1.690249964224899
+          ],
+          [
+            3,
+            9,
+            -1.322167295737006
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            8,
+            3.402877375462207
+          ],
+          [
+            5,
+            3.2436439537420902
+          ],
+          [
+            9,
+            3.14872995663756
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            2,
+            5,
+            -2.8713447108911336
+          ],
+          [
+            2,
+            7,
+            2.3285973363873236
+          ],
+          [
+            1,
+            5,
+            -2.1129630457626667
+          ]
+        ],
+        "common_mode_ratio": 0.2597,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": -1.67,
+          "variance_frob": 0.59,
+          "variance_max": 0.94,
+          "coupling_frob": -0.5,
+          "coupling_max": 0.45,
+          "temporal_frob": 8.49,
+          "temporal_peak": 2.89
+        },
+        "path_b_z": {
+          "location_norm": -1.07,
+          "location_max": -1.17,
+          "variance_frob": 0.48,
+          "variance_max": 1.0,
+          "coupling_cov_frob": -0.48,
+          "coupling_fisher_frob": -0.92,
+          "coupling_fisher_max": -1.17,
+          "variance_element_peak": 0.52,
+          "coupling_pair_peak": -1.11,
+          "temporal_roughness_frob": 7.17,
+          "temporal_roughness_peak": 2.93,
+          "temporal_lag1_asym_peak": 1.46
+        }
+      }
+    },
+    "D8_single_sensor_hf_chatter": {
+      "n_trials": 12,
+      "gate1_capture": {
+        "binary": 6,
+        "unknown": 12,
+        "either": 12,
+        "per_scorer": {
+          "StreamingJumpScorer": 11,
+          "StreamingGradualScorer": 0,
+          "StreamingStructuralDriftScorer": 5,
+          "StreamingReconstructionScorer": 0,
+          "StreamingKernelScorer": 8,
+          "StreamingStructuralScorer": 0
+        }
+      },
+      "gate2a_capture": 0,
+      "spatial_moment_capture": {
+        "any_deviation": 10,
+        "regime_hijack_detected": 0,
+        "path_a_components": {
+          "location": 0,
+          "variance": 2,
+          "coupling": 10,
+          "temporal": 0
+        },
+        "path_b_components": {
+          "location": 0,
+          "variance": 0,
+          "coupling": 8,
+          "temporal": 8
+        }
+      },
+      "ortho_cusum_capture": {
+        "sensor_aligned": 1,
+        "two_stage": 1,
+        "project_then_whiten": 1,
+        "whiten_then_project": 1,
+        "two_stage_mean_active_fraction": 0.1167
+      },
+      "episode_triage": {
+        "overlapping_episodes": 52,
+        "mechanisms": {
+          "sensor_variance_or_shift": 14,
+          "coupling_change": 35,
+          "unclassified_alarm": 2,
+          "isolated_spike": 1
+        },
+        "suppression_candidates": 1
+      },
+      "trial0_localization": {
+        "top_location_sensors": [
+          [
+            5,
+            -1.878744383963329
+          ],
+          [
+            4,
+            -1.454418895602641
+          ],
+          [
+            6,
+            1.1527862176044705
+          ]
+        ],
+        "top_variance_sensors": [
+          [
+            5,
+            -2.1935839468285607
+          ],
+          [
+            9,
+            1.5050437702680202
+          ],
+          [
+            6,
+            -1.4895423798964589
+          ]
+        ],
+        "top_coupling_pairs": [
+          [
+            1,
+            2,
+            -4.536195102812713
+          ],
+          [
+            0,
+            2,
+            -3.979862166022249
+          ],
+          [
+            3,
+            8,
+            2.732168092732836
+          ]
+        ],
+        "top_temporal_sensors": [
+          [
+            2,
+            4.035763736655796
+          ],
+          [
+            5,
+            2.0345351986570965
+          ],
+          [
+            9,
+            -0.8111793014218122
+          ]
+        ],
+        "top_temporal_pairs": [
+          [
+            6,
+            9,
+            2.743045017432914
+          ],
+          [
+            6,
+            7,
+            2.118045610493795
+          ],
+          [
+            4,
+            8,
+            1.8434365680724403
+          ]
+        ],
+        "common_mode_ratio": 0.0024,
+        "regime_counts_in_window": {
+          "0": 32
+        },
+        "covariance_matched_regime": 0,
+        "regime_hijack_detected": false,
+        "path_a_z": {
+          "location_norm": 0.64,
+          "variance_frob": 1.42,
+          "variance_max": 1.13,
+          "coupling_frob": 3.92,
+          "coupling_max": 8.76,
+          "temporal_frob": 1.41,
+          "temporal_peak": 2.67
+        },
+        "path_b_z": {
+          "location_norm": 0.16,
+          "location_max": -0.01,
+          "variance_frob": 0.52,
+          "variance_max": 0.97,
+          "coupling_cov_frob": 0.66,
+          "coupling_fisher_frob": 1.86,
+          "coupling_fisher_max": 4.75,
+          "variance_element_peak": 0.66,
+          "coupling_pair_peak": 4.9,
+          "temporal_roughness_frob": 2.02,
+          "temporal_roughness_peak": 4.05,
+          "temporal_lag1_asym_peak": 1.19
+        }
+      }
+    }
+  },
+  "elapsed_s": 301.04
+}

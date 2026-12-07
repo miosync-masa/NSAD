@@ -1,0 +1,276 @@
+{
+  "dataset": "SMD (ServerMachineDataset @ 7fb0e0a)",
+  "auto_suppressed_anywhere": false,
+  "params": {
+    "W": 32,
+    "z_threshold": 4.0,
+    "min_reference_windows": 30,
+    "max_ref_windows": 200,
+    "episode_gap": 0
+  },
+  "resolution": {
+    "decision": "GO",
+    "reason": "12 captured episode(s) in the largest single source; sources are not pooled meets the floor of 6 discordant pairs at alpha=0.05. Necessary, not sufficient: the discordant count is only known after the run and may fall below it."
+  },
+  "machines_audited": [
+    "machine-1-4",
+    "machine-2-3",
+    "machine-2-8",
+    "machine-3-4"
+  ],
+  "totals": {
+    "n_test_frames": 94786,
+    "n_candidate_episodes": 233,
+    "n_suppression_candidates": 28,
+    "suppression_candidate_fraction": 0.1202,
+    "suppression_candidates_overlapping_labeled": 0,
+    "regime_hijack_episodes": 18,
+    "mean_two_stage_active_fraction": 0.7384,
+    "mean_nextgen_diag_s_per_machine": 2.05,
+    "origin_counts": {
+      "unknown_only": 95,
+      "ortho_cusum_recovered": 47,
+      "binary_and_unknown": 34,
+      "binary_only": 57
+    },
+    "mechanism_counts": {
+      "sensor_variance_or_shift": 43,
+      "transition_plus_deviation": 104,
+      "coupling_change": 28,
+      "temporal_dynamics_change": 23,
+      "isolated_spike": 5,
+      "differential_drift": 6,
+      "unclassified_alarm": 1,
+      "transition_echo": 23
+    },
+    "mechanism_overlapping_labeled": {
+      "sensor_variance_or_shift": 4,
+      "transition_plus_deviation": 8,
+      "temporal_dynamics_change": 4,
+      "coupling_change": 3,
+      "differential_drift": 1
+    },
+    "counterfactual_labeled_episode_capture": {
+      "n_labeled_episodes": 31,
+      "gate1_binary_only": 19,
+      "gate1_binary_or_unknown": 31,
+      "legacy_gate2a_strict_on_binary": 19,
+      "ortho_cusum_two_stage_alone": 22,
+      "full_triage_all_candidates": 31,
+      "counterfactual_after_holding_suppression_candidates": 31
+    }
+  },
+  "per_machine": [
+    {
+      "machine": "machine-1-4",
+      "n_train": 23706,
+      "n_test": 23707,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 12,
+      "n_candidate_episodes": 22,
+      "origin_counts": {
+        "unknown_only": 16,
+        "ortho_cusum_recovered": 2,
+        "binary_and_unknown": 4
+      },
+      "mechanism_counts": {
+        "sensor_variance_or_shift": 11,
+        "transition_plus_deviation": 8,
+        "coupling_change": 2,
+        "temporal_dynamics_change": 1
+      },
+      "mechanism_overlapping_labeled": {
+        "sensor_variance_or_shift": 2,
+        "transition_plus_deviation": 1,
+        "temporal_dynamics_change": 1,
+        "coupling_change": 1
+      },
+      "regime_hijack_episodes": 4,
+      "suppression_candidates": {
+        "total_episodes": 0,
+        "fraction_of_candidate_episodes": 0.0,
+        "overlapping_labeled_episodes": 0
+      },
+      "two_stage_ortho_cusum": {
+        "stage2_active_fraction": 0.4303,
+        "n_candidate_spans": 10,
+        "n_flagged_frames": 9055
+      },
+      "counterfactual_labeled_episode_capture": {
+        "n_labeled_episodes": 12,
+        "gate1_binary_only": 2,
+        "gate1_binary_or_unknown": 12,
+        "legacy_gate2a_strict_on_binary": 2,
+        "ortho_cusum_two_stage_alone": 4,
+        "full_triage_all_candidates": 12,
+        "counterfactual_after_holding_suppression_candidates": 12
+      },
+      "timing_s": {
+        "gate1_fit_s": 236.67,
+        "gate1_predict_s": 104.0,
+        "nextgen_diag_and_triage_s": 1.93
+      }
+    },
+    {
+      "machine": "machine-2-3",
+      "n_train": 23688,
+      "n_test": 23689,
+      "n_features": 38,
+      "K_selected": 3,
+      "n_labeled_episodes": 10,
+      "n_candidate_episodes": 113,
+      "origin_counts": {
+        "binary_only": 25,
+        "binary_and_unknown": 11,
+        "unknown_only": 42,
+        "ortho_cusum_recovered": 35
+      },
+      "mechanism_counts": {
+        "isolated_spike": 2,
+        "differential_drift": 1,
+        "transition_plus_deviation": 59,
+        "temporal_dynamics_change": 19,
+        "unclassified_alarm": 1,
+        "transition_echo": 4,
+        "coupling_change": 12,
+        "sensor_variance_or_shift": 15
+      },
+      "mechanism_overlapping_labeled": {
+        "differential_drift": 1,
+        "coupling_change": 1,
+        "transition_plus_deviation": 6,
+        "temporal_dynamics_change": 3,
+        "sensor_variance_or_shift": 2
+      },
+      "regime_hijack_episodes": 10,
+      "suppression_candidates": {
+        "total_episodes": 6,
+        "fraction_of_candidate_episodes": 0.0531,
+        "overlapping_labeled_episodes": 0
+      },
+      "two_stage_ortho_cusum": {
+        "stage2_active_fraction": 0.6665,
+        "n_candidate_spans": 15,
+        "n_flagged_frames": 13821
+      },
+      "counterfactual_labeled_episode_capture": {
+        "n_labeled_episodes": 10,
+        "gate1_binary_only": 8,
+        "gate1_binary_or_unknown": 10,
+        "legacy_gate2a_strict_on_binary": 8,
+        "ortho_cusum_two_stage_alone": 9,
+        "full_triage_all_candidates": 10,
+        "counterfactual_after_holding_suppression_candidates": 10
+      },
+      "timing_s": {
+        "gate1_fit_s": 236.34,
+        "gate1_predict_s": 104.86,
+        "nextgen_diag_and_triage_s": 1.92
+      }
+    },
+    {
+      "machine": "machine-2-8",
+      "n_train": 23702,
+      "n_test": 23703,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 1,
+      "n_candidate_episodes": 68,
+      "origin_counts": {
+        "binary_only": 17,
+        "unknown_only": 27,
+        "binary_and_unknown": 14,
+        "ortho_cusum_recovered": 10
+      },
+      "mechanism_counts": {
+        "transition_plus_deviation": 29,
+        "transition_echo": 5,
+        "sensor_variance_or_shift": 16,
+        "coupling_change": 13,
+        "differential_drift": 3,
+        "temporal_dynamics_change": 2
+      },
+      "mechanism_overlapping_labeled": {
+        "coupling_change": 1
+      },
+      "regime_hijack_episodes": 3,
+      "suppression_candidates": {
+        "total_episodes": 5,
+        "fraction_of_candidate_episodes": 0.0735,
+        "overlapping_labeled_episodes": 0
+      },
+      "two_stage_ortho_cusum": {
+        "stage2_active_fraction": 0.9407,
+        "n_candidate_spans": 6,
+        "n_flagged_frames": 21440
+      },
+      "counterfactual_labeled_episode_capture": {
+        "n_labeled_episodes": 1,
+        "gate1_binary_only": 1,
+        "gate1_binary_or_unknown": 1,
+        "legacy_gate2a_strict_on_binary": 1,
+        "ortho_cusum_two_stage_alone": 1,
+        "full_triage_all_candidates": 1,
+        "counterfactual_after_holding_suppression_candidates": 1
+      },
+      "timing_s": {
+        "gate1_fit_s": 239.42,
+        "gate1_predict_s": 102.74,
+        "nextgen_diag_and_triage_s": 2.24
+      }
+    },
+    {
+      "machine": "machine-3-4",
+      "n_train": 23687,
+      "n_test": 23687,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 8,
+      "n_candidate_episodes": 30,
+      "origin_counts": {
+        "binary_only": 15,
+        "binary_and_unknown": 5,
+        "unknown_only": 10
+      },
+      "mechanism_counts": {
+        "isolated_spike": 3,
+        "transition_echo": 14,
+        "coupling_change": 1,
+        "transition_plus_deviation": 8,
+        "temporal_dynamics_change": 1,
+        "differential_drift": 2,
+        "sensor_variance_or_shift": 1
+      },
+      "mechanism_overlapping_labeled": {
+        "transition_plus_deviation": 1
+      },
+      "regime_hijack_episodes": 1,
+      "suppression_candidates": {
+        "total_episodes": 17,
+        "fraction_of_candidate_episodes": 0.5667,
+        "overlapping_labeled_episodes": 0
+      },
+      "two_stage_ortho_cusum": {
+        "stage2_active_fraction": 0.916,
+        "n_candidate_spans": 4,
+        "n_flagged_frames": 21165
+      },
+      "counterfactual_labeled_episode_capture": {
+        "n_labeled_episodes": 8,
+        "gate1_binary_only": 8,
+        "gate1_binary_or_unknown": 8,
+        "legacy_gate2a_strict_on_binary": 8,
+        "ortho_cusum_two_stage_alone": 8,
+        "full_triage_all_candidates": 8,
+        "counterfactual_after_holding_suppression_candidates": 8
+      },
+      "timing_s": {
+        "gate1_fit_s": 247.63,
+        "gate1_predict_s": 105.4,
+        "nextgen_diag_and_triage_s": 2.11
+      }
+    }
+  ],
+  "elapsed_s": 365.31
+}

@@ -35,6 +35,7 @@ from lambda3_detector.gate2 import (  # noqa: E402
     OrthogonalComplementCUSUM,
     RegimeMoments,
     SpatialMomentDiagnosis,
+    TwoStageOrthoCUSUM,
     diagnose_episodes,
 )
 from lambda3_detector.gate2.direct_structural import DEVIATION  # noqa: E402
@@ -48,7 +49,7 @@ REGIME_DWELL = 400
 AR_PHI = 0.75
 N_TRIALS = 12       # >= 6 discordant-pair resolution floor
 
-OUT = pathlib.Path(__file__).resolve().parent / 'nextgen_prototype_bench_v2.json'
+OUT = pathlib.Path(__file__).resolve().parent / 'nextgen_prototype_bench_v3.json'
 
 
 def _block_corr_cov(d: int, rho_a: float, rho_b: float, rho_c: float, scales: np.ndarray) -> np.ndarray:
@@ -159,6 +160,7 @@ def main() -> dict:
     cusum_whiten_proj = OrthogonalComplementCUSUM(mode='whiten_then_project').fit(
         train_blocks, moments=moments
     )
+    cusum_two_stage = TwoStageOrthoCUSUM().fit(train_blocks, moments=moments)
 
     # --- Direct algebraic proof probe: exact Q in O(d) invariance on standardized window ---
     X_probe = ref_windows[0].copy()
@@ -183,9 +185,15 @@ def main() -> dict:
         g2a_hits = 0
         sp_any_hits = 0
         sp_hijack_hits = 0
-        sp_a_comp = {'location': 0, 'variance': 0, 'coupling': 0}
-        sp_b_comp = {'location': 0, 'variance': 0, 'coupling': 0}
-        cusum_hits = {'sensor_aligned': 0, 'project_then_whiten': 0, 'whiten_then_project': 0}
+        sp_a_comp = {'location': 0, 'variance': 0, 'coupling': 0, 'temporal': 0}
+        sp_b_comp = {'location': 0, 'variance': 0, 'coupling': 0, 'temporal': 0}
+        cusum_hits = {
+            'sensor_aligned': 0,
+            'two_stage': 0,
+            'project_then_whiten': 0,
+            'whiten_then_project': 0,
+        }
+        two_stage_fracs: List[float] = []
         triage_mechanisms: Dict[str, int] = {}
         triage_supp_candidates = 0
         triage_total_overlapping = 0
@@ -195,7 +203,6 @@ def main() -> dict:
             raw_seq = builder_fn(trial, rng)
             std_seq = (raw_seq - clean_mu) / clean_sd
 
-            # Max Gate 1 scorer memory is 500 + 125 + 1 = 626 frames; lookback=640 is exact
             pred = g1.predict(raw_seq, lookback=640)
             b_ep = pred['binary'][EP_START : EP_START + EP_LEN]
             u_ep = pred['unknown_mask'][EP_START : EP_START + EP_LEN]
@@ -233,6 +240,8 @@ def main() -> dict:
                     'top_location_sensors': vsp.top_location_sensors,
                     'top_variance_sensors': vsp.top_variance_sensors,
                     'top_coupling_pairs': vsp.top_coupling_pairs,
+                    'top_temporal_sensors': vsp.top_temporal_sensors,
+                    'top_temporal_pairs': vsp.top_temporal_pairs,
                     'common_mode_ratio': round(vsp.common_mode_energy_ratio, 4),
                     'regime_counts_in_window': vsp.regime_counts,
                     'covariance_matched_regime': vsp.covariance_matched_regime,
@@ -248,12 +257,14 @@ def main() -> dict:
             ):
                 cres = c_obj.score_series(std_seq, regimes=regs, unknown_mask=unk)
                 cusum_hits[m_name] += int(np.any(cres.flagged[EP_START : EP_START + EP_LEN]))
-                if m_name == 'sensor_aligned':
-                    cres_primary = cres
+
+            ts_res = cusum_two_stage.score_series(std_seq, regimes=regs, unknown_mask=unk)
+            cusum_hits['two_stage'] += int(np.any(ts_res.flagged[EP_START : EP_START + EP_LEN]))
+            two_stage_fracs.append(ts_res.stage2_active_fraction)
 
             ep_input = dict(pred)
             ep_input['thresholds_per_regime'] = g1.det.thresholds_per_regime
-            ep_records = diagnose_episodes(std_seq, ep_input, sp_diag, cres_primary)
+            ep_records = diagnose_episodes(std_seq, ep_input, sp_diag, ts_res)
             for rec in ep_records:
                 if rec.end_frame >= EP_START and rec.start_frame < EP_START + EP_LEN:
                     triage_total_overlapping += 1
@@ -278,7 +289,10 @@ def main() -> dict:
                 'path_a_components': sp_a_comp,
                 'path_b_components': sp_b_comp,
             },
-            'ortho_cusum_capture': cusum_hits,
+            'ortho_cusum_capture': {
+                **cusum_hits,
+                'two_stage_mean_active_fraction': round(float(np.mean(two_stage_fracs)), 4),
+            },
             'episode_triage': {
                 'overlapping_episodes': triage_total_overlapping,
                 'mechanisms': triage_mechanisms,
@@ -302,8 +316,6 @@ def main() -> dict:
         seq[EP_START : EP_START + EP_LEN] = sub
         return seq
 
-    # D2a: Subtle zero-sum drift (within normal density envelope so instantaneous
-    # Gate 1 binary & unknown largely miss it, testing true recall recovery!)
     def build_d2a_subtle_canceling_drift(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         ramp = np.linspace(0.0, 0.32, EP_LEN)
@@ -313,7 +325,6 @@ def main() -> dict:
         seq[EP_START : EP_START + EP_LEN] += delta_std * clean_sd
         return seq
 
-    # D2b: Moderate zero-sum drift (identical to v1 D2_canceling_drift for direct comparison)
     def build_d2_canceling_drift(trial, rg):
         seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
         ramp = np.linspace(0.0, 0.85, EP_LEN)
@@ -361,6 +372,16 @@ def main() -> dict:
         seq[EP_START : EP_START + EP_LEN] = seq[EP_START : EP_START + EP_LEN][perm]
         return seq
 
+    # D8: Single-sensor high-frequency sign-alternating phase flip on sensor 2
+    # (preserves exact marginal mean mu0[2] and exact marginal variance cov0[2,2],
+    # testing whether v3 1-lag Path B catches AND localizes sensor 2!)
+    def build_d8_single_sensor_hf_chatter(trial, rg):
+        seq = _sim_ar_segment(SEG_LEN, mu0, cov0, rg)
+        alt = ((-1.0) ** np.arange(EP_LEN))
+        fluct2 = seq[EP_START : EP_START + EP_LEN, 2] - mu0[2]
+        seq[EP_START : EP_START + EP_LEN, 2] = mu0[2] + alt * fluct2
+        return seq
+
     scenarios = {
         'D0_clean_control': build_d0_clean,
         'D1_correlation_rotation': build_d1_rotation,
@@ -371,7 +392,8 @@ def main() -> dict:
         'D4_common_mode_shift': build_d4_common_mode,
         'D5_normal_regime_transition': build_d5_clean_transition,
         'D6_transition_plus_coupling': build_d6_transition_plus_coupling,
-        'D7_reverse_blindspot_time_shuffle': build_d7_time_shuffle,
+        'D7_time_shuffle_1lag_recovery': build_d7_time_shuffle,
+        'D8_single_sensor_hf_chatter': build_d8_single_sensor_hf_chatter,
     }
 
     results = {}
@@ -379,7 +401,7 @@ def main() -> dict:
         results[s_name] = evaluate_scenario(s_name, fn)
 
     summary = {
-        'version': 'v2_cycle2_mathematical_redesign',
+        'version': 'v3_cycle3_1lag_temporal_and_twostage_cusum',
         'params': {
             'D': D, 'W': W, 'N_TRAIN': N_TRAIN, 'N_TRIALS': N_TRIALS, 'AR_PHI': AR_PHI,
         },
@@ -408,11 +430,14 @@ if __name__ == '__main__':
         sp = v['spatial_moment_capture']
         oc = v['ortho_cusum_capture']
         tr = v['episode_triage']
+        pa = sp['path_a_components']
+        pb = sp['path_b_components']
         print(
             f"{k:34s} | G1(bin={g1c['binary']:2d}, unk={g1c['unknown']:2d}, any={g1c['either']:2d}) "
             f"| G2a={v['gate2a_capture']:2d} "
-            f"| SpMom={sp['any_deviation']:2d} A(L/V/C)={sp['path_a_components']['location']}/{sp['path_a_components']['variance']}/{sp['path_a_components']['coupling']} "
-            f"B(L/V/C)={sp['path_b_components']['location']}/{sp['path_b_components']['variance']}/{sp['path_b_components']['coupling']} "
-            f"| OrthoCUSUM(align={oc['sensor_aligned']:2d}, P->W={oc['project_then_whiten']:2d}, W->P={oc['whiten_then_project']:2d}) "
+            f"| SpMom={sp['any_deviation']:2d} A(L/V/C/T)={pa['location']}/{pa['variance']}/{pa['coupling']}/{pa['temporal']} "
+            f"B(L/V/C/T)={pb['location']}/{pb['variance']}/{pb['coupling']}/{pb['temporal']} "
+            f"| Ortho(align={oc['sensor_aligned']:2d}, 2stg={oc['two_stage']:2d}@{oc['two_stage_mean_active_fraction']:.2f}, "
+            f"P->W={oc['project_then_whiten']:2d}, W->P={oc['whiten_then_project']:2d}) "
             f"| Triage={tr['mechanisms']} supp_cand={tr['suppression_candidates']}"
         )
