@@ -32,6 +32,7 @@ from lambda3_detector.gate2 import (
     TwoStageOrthoCUSUM,
     compute_budget_capture_curve,
     diagnose_episodes,
+    measure_episode_notification_latency,
     simulate_episode_management,
 )
 from lambda3_detector.gate2.direct_structural import (
@@ -782,4 +783,146 @@ def test_budget_capture_curve_mode_e_is_monotone_and_dominates_mode_d_at_low_bud
     assert caps_e == sorted(caps_e)
     # At low extra budget (0.03), Mode E's whitened scout captures strictly more than Mode D
     assert curve_e[1]['total_two_stage_capture'] > curve_d[1]['total_two_stage_capture']
+
+
+def test_v51_extra_silent_audit_is_bounded_lookback_and_zero_horizon_prefix_consistent():
+    """V5.1 F1 fix: extra silent-audit budget is 100% online-causal (both lookback & zero-horizon RT)."""
+    rng = np.random.default_rng(20261207)
+    d, n = 20, 1000
+    cov = np.eye(d, dtype=np.float64)
+    cov[0, 1] = cov[1, 0] = 0.96
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+    refs = [rng.standard_normal((800, d)) @ L.T for _ in range(6)]
+    ts = TwoStageOrthoCUSUM().fit(refs, moments=moments)
+
+    X = rng.standard_normal((n, d)) @ L.T
+    X[50:, 6] += 0.80
+    X[520:600, 0] += 0.15
+    X[520:600, 1] -= 0.15
+    X[800:830, 2] += 3.0  # loud later shock (T=790 slices inside its 20-frame warmup radius!)
+
+    retro_fields = (
+        'stage1_ratio',
+        'stage2_ratio',
+        'ratio',
+        'flagged',
+        'stage2_flagged',
+        'stage2_evaluated_mask',
+        'frozen_cumulative_ledger',
+        'audit_only_evaluated_mask',
+    )
+    rt_fields = (
+        'stage1_ratio',
+        'realtime_stage2_ratio',
+        'realtime_ratio',
+        'realtime_flagged',
+        'realtime_stage2_flagged',
+        'realtime_audit_flagged',
+        'frozen_cumulative_ledger',
+    )
+    cuts = (103, 300, 500, 535, 650, 700, 790, 900)
+    configs = (
+        ('D_budgeted_audit', 0.05),
+        ('D_budgeted_audit', 0.15),
+        ('E_adaptive_allocator', 0.0),
+        ('E_adaptive_allocator', 0.02),
+        ('E_adaptive_allocator', 0.05),
+    )
+    horizon = ts.cooldown_frames + ts.warmup_frames + ts.scout_block_frames + 1
+
+    for wm, extra in configs:
+        full = ts.score_series(X, wakeup_mode=wm, extra_silent_audit_budget=extra)
+        for T in cuts:
+            pre = ts.score_series(X[:T], wakeup_mode=wm, extra_silent_audit_budget=extra)
+            cut = max(0, T - horizon)
+            for f in retro_fields:
+                a = np.asarray(getattr(pre, f))[:cut]
+                b = np.asarray(getattr(full, f))[:cut]
+                if a.dtype == bool:
+                    assert np.array_equal(a, b), f'retro mismatch on {wm}@{extra} T={T} {f}'
+                else:
+                    assert np.allclose(a, b, rtol=1e-9, atol=1e-9), f'retro mismatch {wm}@{extra} T={T} {f}'
+            # Zero-horizon (`horizon = 0`, all T frames 0..T-1!) exact invariance for real-time stream
+            for f in rt_fields:
+                a_rt = np.asarray(getattr(pre, f))
+                b_rt = np.asarray(getattr(full, f))[:T]
+                if a_rt.dtype == bool:
+                    assert np.array_equal(a_rt, b_rt), f'RT zero-horizon mismatch {wm}@{extra} T={T} {f}'
+                else:
+                    assert np.allclose(
+                        a_rt, b_rt, rtol=1e-9, atol=1e-9
+                    ), f'RT zero-horizon mismatch {wm}@{extra} T={T} {f}'
+
+
+def test_v51_sequential_token_bucket_obeys_budget_across_unknown_stream_lengths():
+    """V5.1 extra silent-audit budget never exceeds `rate * T` at any stream length `T`."""
+    rng = np.random.default_rng(131)
+    d = 16
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), np.eye(d)[None, :, :])
+    refs = [rng.standard_normal((700, d)) for _ in range(4)]
+    ts = TwoStageOrthoCUSUM().fit(refs, moments=moments)
+
+    X_full = rng.standard_normal((2400, d))
+    X_full[600:630, 2] += 5.0
+
+    for wm in ('D_budgeted_audit', 'E_adaptive_allocator'):
+        for n_len in (400, 1000, 1800, 2400):
+            X_sub = X_full[:n_len]
+            prev_audit_frac = -1.0
+            for ex_b in (0.0, 0.02, 0.05, 0.20):
+                r = ts.score_series(
+                    X_sub, wakeup_mode=wm, extra_silent_audit_budget=ex_b
+                )
+                extra_used = int(r.extra_audit_evaluated_mask.sum())
+                max_allowed = int(np.floor(ex_b * n_len + 1e-9))
+                assert extra_used <= max_allowed, (
+                    f'{wm}@{ex_b} n={n_len} overspent extra tokens: {extra_used} > {max_allowed}'
+                )
+                assert r.equivalent_od2_compute_fraction == pytest.approx(
+                    r.stage2_active_fraction + r.coarse_scout_od2_fraction, abs=1e-9
+                )
+                aud_frac = float(r.audit_only_evaluated_mask.mean())
+                assert aud_frac >= prev_audit_frac - 1e-12
+                prev_audit_frac = aud_frac
+
+
+def test_v51_separates_past_interval_reanalysis_from_realtime_notification_latency():
+    """V5.1 distinguishes historical lookback re-analysis from actual real-time causal delay."""
+    rng = np.random.default_rng(137)
+    d = 18
+    cov = np.eye(d, dtype=np.float64)
+    cov[0, 1] = cov[1, 0] = 0.96
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+    refs = [rng.standard_normal((800, d)) @ L.T for _ in range(5)]
+    ts = TwoStageOrthoCUSUM(percentile=99.8, trim_fraction=0.0).fit(refs, moments=moments)
+
+    X = rng.standard_normal((900, d)) @ L.T
+    # Episode 0 (t=300..379): Stage-1-blind sub-slack correlated drift (+0.14 / -0.14)
+    X[300:380, 0] += 0.14
+    X[300:380, 1] -= 0.14
+    # Episode 1 (t=650..679): acute shock (+3.6 sigma on sensor 3)
+    X[650:680, 3] += 3.6
+
+    res = ts.score_series(X, wakeup_mode='E_adaptive_allocator', extra_silent_audit_budget=0.02)
+    # Stage 1 misses the sub-slack correlated drift completely
+    assert not bool(np.any(res.stage1_ratio[300:380] >= 1.0))
+
+    lat = measure_episode_notification_latency(
+        res, [(300, 379), (650, 679)], use_stage2_only=True
+    )
+    assert lat['realtime_with_block_flush_capture'] == 2
+    assert lat['retrospective_localized_capture'] == 2
+
+    ep_drift, ep_shock = lat['per_episode']
+    # Real-time notification can ONLY fire after causal block/wakeup accumulation (> 0 delay)
+    assert ep_drift['realtime_delay_with_flush'] > 0
+    assert ep_shock['realtime_delay_with_flush'] > 0
+    # Real-time notification never precedes retrospective localization (gap >= 0 always,
+    # strictly > 0 on block-flushed silent drift where past block frames were re-analyzed!)
+    assert ep_drift['lookback_localization_gap_frames'] > 0
+    assert ep_shock['lookback_localization_gap_frames'] >= 0
+    assert bool(np.any(res.retrospective_reanalyzed_mask[300:380]))
+
 
