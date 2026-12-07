@@ -73,6 +73,25 @@ from .quadrants import (
     classify,
     tally,
 )
+from .episode_triage import (
+    COMMON_MODE_LOCATION_SHIFT,
+    COUPLING_CHANGE,
+    DIFFERENTIAL_DRIFT,
+    ISOLATED_SPIKE,
+    SENSOR_VARIANCE_OR_SHIFT,
+    TRANSITION_ECHO,
+    TRANSITION_PLUS_DEVIATION,
+    UNCLASSIFIED_ALARM,
+    EpisodeDiagnosisRecord,
+    diagnose_episodes,
+    extract_candidate_episodes,
+)
+from .ortho_cusum import (
+    MODES as ORTHO_CUSUM_MODES,
+    OrthoCUSUMResult,
+    OrthogonalComplementCUSUM,
+    helmert_basis,
+)
 from .reference_health import (
     INSUFFICIENT,
     NOT_ASSESSED,
@@ -83,6 +102,11 @@ from .reference_health import (
     ReferenceHealthReport,
     Thresholds,
     assess_reference_health,
+)
+from .spatial_moment import (
+    RegimeMoments,
+    SpatialMomentDiagnosis,
+    SpatialMomentVerdict,
 )
 
 __all__ = [
@@ -101,4 +125,10 @@ __all__ = [
     'CombinedFinding', 'combine', 'CHANNELS', 'CHANNEL_A', 'CHANNEL_B', 'CHANNEL_C',
     'HOLD_AXIS_REFERENCE_THIN', 'HOLD_NODE_REFERENCE_BUDGET',
     'HOLD_DIAGNOSTIC_FAILED', 'REMEDY',
+    'RegimeMoments', 'SpatialMomentDiagnosis', 'SpatialMomentVerdict',
+    'OrthogonalComplementCUSUM', 'OrthoCUSUMResult', 'ORTHO_CUSUM_MODES', 'helmert_basis',
+    'EpisodeDiagnosisRecord', 'extract_candidate_episodes', 'diagnose_episodes',
+    'TRANSITION_ECHO', 'TRANSITION_PLUS_DEVIATION', 'ISOLATED_SPIKE',
+    'COMMON_MODE_LOCATION_SHIFT', 'SENSOR_VARIANCE_OR_SHIFT',
+    'COUPLING_CHANGE', 'DIFFERENTIAL_DRIFT', 'UNCLASSIFIED_ALARM',
 ]
