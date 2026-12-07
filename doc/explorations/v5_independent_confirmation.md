@@ -209,3 +209,95 @@ evaluation per block. The adaptive arm's Stage-2 duty cycle is strictly below
 the always-on arm's, and a larger requested extra budget never reduces the
 realised audit fraction. This is an identity check on the accounting, not
 evidence about wall time; measured CPU seconds are reported separately.
+
+## 8. The 24-machine confirmation run — results
+
+Run on the 24 confirmation machines (Carbon's exploratory four excluded by a
+hard guard that raises before any data is read). 296 labelled episodes,
+613 634 test frames. `check_resolution` returned GO (30 captured episodes in
+the largest single source; sources are not pooled). Gate 1 was fitted once per
+machine and cached (7 322.5 s CPU in total, 1 218.3 MB peak RSS); the cache is
+kept at `results/v5_confirmation/gate1_cache/` (gitignored) with a SHA256
+identity manifest at `tests/gate2/experiments/confirm_gate1_cache_manifest.json`
+so that any later generation reusing it must prove the inputs are the same.
+Full per-machine output: `tests/gate2/experiments/confirm_v5_smd.json`.
+
+### 8.1 Labelled episode capture (independent axis 1)
+
+| arm | observer capture | +capture where M1 had nothing | managed capture (online-causal lifecycle) |
+|---|---|---|---|
+| M0 Gate 1 binary | 250 | — | — |
+| M1 Gate 1 binary ∪ unknown | 281 | — | — |
+| M2 V4 (`38f442c`) | 223 | 6 | 281 |
+| M3 V5 spec (extra = 0.02) | 235 | 5 | 280 |
+| M4 V5 always-precise | 212 | 5 | — |
+| M5 V5 causal-safe (extra = 0.00) | 235 | 5 | — |
+
+Gate 1's existing `unknown` route is by far the largest single contributor:
+it lifts capture from 250 to 281 on its own. The new observers add 5–6
+episodes that `binary ∪ unknown` had nothing for — real, and an order of
+magnitude smaller than the unknown route. V5 captures 12 more episodes than
+V4 as an observer (235 vs 223); the always-precise control captures the
+*fewest* (212), so more Stage-2 compute is not monotonically more capture.
+
+### 8.2 Non-inferiority (V5 vs V4)
+
+Pre-registered margin δ = 0.05 absolute, one-sided 95 % exact
+Clopper–Pearson upper bound on V4's advantage, computed from paired
+per-machine discordance (1 V4-only vs 13 V5-only). Point difference
+−0.0405 in V5's favour; upper bound on V4's advantage **0.0159 < 0.05**, with
+GO from `check_resolution`. **Non-inferiority of V5 to V4 in capture is
+claimed**, on the pre-registered rule, not on absence of significance.
+
+### 8.3 Notification management (independent axis 2)
+
+4 652 raw candidate episodes under V4, 4 398 under V5. Under the
+`online_causal` policy V4 emits 2 806 notifications (reduction 0.397, 1 009
+held and resolved quietly) and V5 emits 2 552 (reduction 0.420, 857 held),
+with managed labelled capture 281 and 280 respectively — i.e. one labelled
+episode is lost by V5's lifecycle relative to V4's. Delay: mean 1.283 /
+max 8 frames (V4), mean 1.151 / max 8 frames (V5). The `ex_post` policy
+reaches reductions of 0.526 / 0.563 at zero delay but drops managed capture
+to 263 in both arms; it is reported only as the non-causal reference.
+
+### 8.4 Compute — F8 (new finding, evaluation-relevant)
+
+**Carbon's target `equivalent_od2_compute_fraction < 0.40` is not met on the
+confirmation data.** Measured means over 24 machines:
+
+| arm | Stage-2 duty | coarse scout | silent audit | equivalent O(d²) fraction | CPU s |
+|---|---|---|---|---|---|
+| M2 V4 | 0.3639 | 0.0000 | 0.0000 | **0.3639** | 27.94 |
+| M3 V5 spec (0.02) | 0.4472 | 0.0625 | 0.1344 | **0.5097** | 32.60 |
+| M4 V5 always-precise | 0.6265 | 0.0000 | 0.0000 | 0.6265 | 25.61 |
+| M5 V5 causal-safe (0.00) | 0.4272 | 0.0625 | 0.1145 | **0.4898** | 34.12 |
+
+Carbon's 0.3424 was measured on the four exploratory machines. On the 24
+confirmation machines V5 costs 0.49–0.51, above the 0.40 target and above V4's
+0.3639. Classification: **evaluation / generalisation defect, not an
+implementation defect** — the accounting identity itself was verified exact in
+F7; what fails is the claim that the figure generalises.
+
+The equivalent-O(d²) metric and measured CPU time **disagree in direction**:
+M4 has the highest equivalent fraction (0.6265) and the *lowest* CPU time
+(25.61 s), because the adaptive arms pay scout, ledger and allocator overhead
+that the換算 metric does not count. This is exactly the conflation the
+assignment forbade; both axes are reported, neither is converted into the
+other.
+
+### 8.5 Reference health and non-computable verdicts
+
+Zero non-computable verdicts in every arm. V4 evaluated 4 141 mixed-regime
+windows (it has no regime ring, so it tolerates mixed windows); V5 reduced
+that to 2 by drawing 4 396 windows from the causal regime ring buffer — the
+ring is load-bearing, not decoration.
+
+### 8.6 What this run does not establish
+
+Carbon's four exploratory machines are excluded, but the SMD corpus as a whole
+has been referenced in earlier NSAD work, so this is confirmation data for V5's
+design, not data unknown to the research programme. No causal, physical or
+production-readiness claim is made. F1 stands: M3 is the specification arm and
+is not online-causal; M5 is the causal-safe arm. They differ by 0.02 in audit
+fraction and by zero episodes of capture, so **F1's cost in capture on this
+data is nil — the defect is a correctness defect, not a performance one.**

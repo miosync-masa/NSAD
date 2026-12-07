@@ -1,0 +1,103 @@
+{
+  "module_sha256": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+  "pinned_v51_digest_prefix": "73502639a52be83b",
+  "extra_silent_audit_budget": 0.02,
+  "prefix_runs": [
+    {
+      "n_closed_episodes_compared": 1,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "T": 320,
+      "cut": 296,
+      "n_episodes_prefix": 2
+    },
+    {
+      "n_closed_episodes_compared": 5,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "T": 560,
+      "cut": 536,
+      "n_episodes_prefix": 7
+    },
+    {
+      "n_closed_episodes_compared": 5,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "T": 640,
+      "cut": 616,
+      "n_episodes_prefix": 8
+    },
+    {
+      "n_closed_episodes_compared": 6,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "T": 800,
+      "cut": 776,
+      "n_episodes_prefix": 9
+    },
+    {
+      "n_closed_episodes_compared": 9,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "T": 960,
+      "cut": 936,
+      "n_episodes_prefix": 11
+    }
+  ],
+  "counterfactual_runs": [
+    {
+      "n_closed_episodes_compared": 5,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "suffix": "violent",
+      "reference_suffix": "benign",
+      "T": 640,
+      "cut": 616
+    },
+    {
+      "n_closed_episodes_compared": 5,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "suffix": "hold",
+      "reference_suffix": "benign",
+      "T": 640,
+      "cut": 616
+    },
+    {
+      "n_closed_episodes_compared": 5,
+      "decision_mismatches": [],
+      "realtime_frame_mismatches": 0,
+      "suffix": "reversed_prefix",
+      "reference_suffix": "benign",
+      "T": 640,
+      "cut": 616
+    }
+  ],
+  "full_series": {
+    "n_episodes": 13,
+    "n_notified": 9,
+    "reduction": 0.1,
+    "equivalent_od2": 0.4853515625,
+    "labelled_episodes": [
+      [
+        180,
+        230
+      ],
+      [
+        420,
+        520
+      ],
+      [
+        700,
+        716
+      ]
+    ]
+  },
+  "verdict": {
+    "prefix_decision_mismatches": 0,
+    "prefix_realtime_frame_mismatches": 0,
+    "counterfactual_decision_mismatches": 0,
+    "counterfactual_realtime_frame_mismatches": 0
+  },
+  "elapsed_s": 24.8
+}

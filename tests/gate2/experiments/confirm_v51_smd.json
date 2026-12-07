@@ -1,0 +1,5096 @@
+{
+  "version": "v51_final_independent_confirmation",
+  "pinned": {
+    "v4": "38f442c",
+    "v5": "e2c773a",
+    "v51": "2356556"
+  },
+  "ortho_cusum_digest_prefix": "73502639a52be83b",
+  "gate1_reused_from": "results/v5_confirmation/gate1_cache (SHA256-verified)",
+  "data_already_read": "the 24 confirmation machines were read during the v5 confirmation; this is not a held-out evaluation",
+  "poc": {
+    "latency_ms_per_frame_mean_over_machines": 2.1953,
+    "latency_ms_per_frame_p95_max_over_machines": 5.24,
+    "latency_ms_per_frame_p99_max_over_machines": 5.6675,
+    "latency_ms_per_frame_worst_single_chunk": 5.9301,
+    "compute_budget_target": 0.4,
+    "compute_budget_met_M6": false,
+    "compute_budget_met_M7": false
+  },
+  "pre_registration": "doc/explorations/v51_final_confirmation.md",
+  "exploratory_four_excluded": [
+    "machine-1-4",
+    "machine-2-3",
+    "machine-2-8",
+    "machine-3-4"
+  ],
+  "machines_run": [
+    "machine-1-1",
+    "machine-1-2",
+    "machine-1-3",
+    "machine-1-5",
+    "machine-1-6",
+    "machine-1-7",
+    "machine-1-8",
+    "machine-2-1",
+    "machine-2-2",
+    "machine-2-4",
+    "machine-2-5",
+    "machine-2-6",
+    "machine-2-7",
+    "machine-2-9",
+    "machine-3-1",
+    "machine-3-2",
+    "machine-3-3",
+    "machine-3-5",
+    "machine-3-6",
+    "machine-3-7",
+    "machine-3-8",
+    "machine-3-9",
+    "machine-3-10",
+    "machine-3-11"
+  ],
+  "resolution": {
+    "decision": "GO",
+    "reason": "30 captured episode(s) in the largest single source; sources are not pooled meets the floor of 6 discordant pairs at alpha=0.05. Necessary, not sufficient: the discordant count is only known after the run and may fall below it."
+  },
+  "n_labeled_episodes": 296,
+  "n_test_frames": 613634,
+  "totals": {
+    "M0_gate1_binary": {
+      "capture": 250
+    },
+    "M1_gate1_binary_or_unknown": {
+      "capture": 281
+    },
+    "M6_v51_spec": {
+      "capture": 235,
+      "capture_combined": 235,
+      "capture_stage1_only": 209,
+      "capture_stage2": 198,
+      "capture_audit_only": 60,
+      "additional_capture_over_m1": 5,
+      "mean_stage2_active_fraction": 0.4298,
+      "mean_coarse_scout_od2_fraction": 0.0625,
+      "mean_equivalent_od2_compute_fraction": 0.4923,
+      "mean_silent_audit_fraction": 0.1311,
+      "mean_extra_audit_fraction": 0.0167,
+      "capture_realtime": 228,
+      "n_retrospective_reanalyzed_frames": 202049,
+      "total_cpu_s": 42.09,
+      "n_candidate_episodes": 4466,
+      "n_mixed_regime_windows": 2,
+      "n_ring_buffer_used": 4464,
+      "n_uncomputable_verdicts": 0,
+      "n_suppression_candidates": 1458,
+      "suppression_candidates_overlapping_labeled": 72,
+      "kept_labeled_episode_capture": 263,
+      "lifecycle": {
+        "online_causal": {
+          "n_raw_episodes": 4466,
+          "n_emitted_notifications": 2590,
+          "notification_reduction_ratio": 0.4201,
+          "n_held_resolved_quietly": 866,
+          "managed_labeled_episode_capture": 280,
+          "delay_frames_mean": 1.173,
+          "delay_frames_max": 8
+        },
+        "ex_post": {
+          "n_raw_episodes": 4466,
+          "n_emitted_notifications": 1936,
+          "notification_reduction_ratio": 0.5665,
+          "n_held_resolved_quietly": 1458,
+          "managed_labeled_episode_capture": 263,
+          "delay_frames_mean": 0.0,
+          "delay_frames_max": 0
+        }
+      }
+    },
+    "M7_v51_zero": {
+      "capture": 235,
+      "capture_combined": 235,
+      "capture_stage1_only": 209,
+      "capture_stage2": 198,
+      "capture_audit_only": 59,
+      "additional_capture_over_m1": 5,
+      "mean_stage2_active_fraction": 0.4154,
+      "mean_coarse_scout_od2_fraction": 0.0625,
+      "mean_equivalent_od2_compute_fraction": 0.4779,
+      "mean_silent_audit_fraction": 0.1149,
+      "mean_extra_audit_fraction": 0.0,
+      "capture_realtime": 228,
+      "n_retrospective_reanalyzed_frames": 193571,
+      "total_cpu_s": 42.68,
+      "n_candidate_episodes": 4477,
+      "n_mixed_regime_windows": 2,
+      "n_ring_buffer_used": 4475,
+      "n_uncomputable_verdicts": 0,
+      "n_suppression_candidates": 1462,
+      "suppression_candidates_overlapping_labeled": 72,
+      "kept_labeled_episode_capture": 263,
+      "lifecycle": {
+        "online_causal": {
+          "n_raw_episodes": 4477,
+          "n_emitted_notifications": 2598,
+          "notification_reduction_ratio": 0.4197,
+          "n_held_resolved_quietly": 866,
+          "managed_labeled_episode_capture": 280,
+          "delay_frames_mean": 1.17,
+          "delay_frames_max": 8
+        },
+        "ex_post": {
+          "n_raw_episodes": 4477,
+          "n_emitted_notifications": 1940,
+          "notification_reduction_ratio": 0.5667,
+          "n_held_resolved_quietly": 1462,
+          "managed_labeled_episode_capture": 263,
+          "delay_frames_mean": 0.0,
+          "delay_frames_max": 0
+        }
+      }
+    }
+  },
+  "non_inferiority": {
+    "v51_zero_vs_v5_causal_safe": {
+      "comparator": "M5_v5_adaptive_causal",
+      "v51_arm": "M7_v51_zero",
+      "margin": 0.05,
+      "n_paired_episodes": 296,
+      "comparator_only_captured_lower_bound_count": 0,
+      "v51_only_captured_lower_bound_count": 0,
+      "point_difference_comparator_minus_v51": 0.0,
+      "one_sided_95_upper_bound_on_comparator_advantage": 0.0101,
+      "non_inferiority_claimed": true,
+      "note": "per-machine capture counts bound the per-episode discordance; the bound is conservative. A claim needs the upper bound below the margin AND a GO from check_resolution -- absence of a significant difference is not accepted as evidence either way."
+    },
+    "v51_spec_vs_v5_spec": {
+      "comparator": "M3_v5_spec",
+      "v51_arm": "M6_v51_spec",
+      "margin": 0.05,
+      "n_paired_episodes": 296,
+      "comparator_only_captured_lower_bound_count": 0,
+      "v51_only_captured_lower_bound_count": 0,
+      "point_difference_comparator_minus_v51": 0.0,
+      "one_sided_95_upper_bound_on_comparator_advantage": 0.0101,
+      "non_inferiority_claimed": true,
+      "note": "per-machine capture counts bound the per-episode discordance; the bound is conservative. A claim needs the upper bound below the margin AND a GO from check_resolution -- absence of a significant difference is not accepted as evidence either way."
+    },
+    "v51_spec_vs_v4": {
+      "comparator": "M2_v4",
+      "v51_arm": "M6_v51_spec",
+      "margin": 0.05,
+      "n_paired_episodes": 296,
+      "comparator_only_captured_lower_bound_count": 1,
+      "v51_only_captured_lower_bound_count": 13,
+      "point_difference_comparator_minus_v51": -0.0405,
+      "one_sided_95_upper_bound_on_comparator_advantage": 0.0159,
+      "non_inferiority_claimed": true,
+      "note": "per-machine capture counts bound the per-episode discordance; the bound is conservative. A claim needs the upper bound below the margin AND a GO from check_resolution -- absence of a significant difference is not accepted as evidence either way."
+    }
+  },
+  "timing_s": {
+    "total_gate1_cpu_s": 7322.5,
+    "max_peak_rss_mb": 414.4,
+    "wall_s": 0.0
+  },
+  "per_machine": [
+    {
+      "machine": "machine-1-1",
+      "n_train": 28479,
+      "n_test": 28479,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 8,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 14129,
+          "capture": 8
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 19784,
+          "n_unknown_frames": 18867,
+          "capture": 8,
+          "capture_unknown_only": 8
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.3804,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4429,
+          "silent_audit_fraction": 0.1337,
+          "n_candidate_spans": 484,
+          "capture_stage1_only": 8,
+          "capture_stage2": 8,
+          "capture_combined": 8,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.0152,
+          "capture_realtime": 8,
+          "n_retrospective_reanalyzed_frames": 9627,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.622,
+          "n_candidate_episodes": 137,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 137,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 3,
+            "unclassified_alarm": 6,
+            "transition_plus_deviation": 82,
+            "temporal_dynamics_change": 5,
+            "sensor_variance_or_shift": 7,
+            "coupling_change": 6,
+            "transition_echo": 26,
+            "regime_disagreement_chimera": 2
+          },
+          "disagreement_types": {
+            "none": 124,
+            "chimera_mismatch": 13
+          },
+          "n_suppression_candidates": 29,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 8,
+          "diagnose_episodes_cpu_s": 1.363,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 137,
+              "n_emitted_notifications": 72,
+              "n_held_resolved_quietly": 20,
+              "n_aggregated_followup_updates": 45,
+              "notification_reduction_ratio": 0.4745,
+              "action_counts": {
+                "hold_resolved_spike": 7,
+                "promote_standard": 26,
+                "escalate_multi_mechanism": 41,
+                "promote_temporal_dynamics": 3,
+                "aggregate_attached_update": 45,
+                "hold_resolved_echo": 13,
+                "promote_spatial_coupling": 2
+              },
+              "delay_frames_mean": 0.694,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 5.25,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 13,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 0.948
+            },
+            "ex_post": {
+              "n_raw_episodes": 137,
+              "n_emitted_notifications": 60,
+              "n_held_resolved_quietly": 29,
+              "n_aggregated_followup_updates": 48,
+              "notification_reduction_ratio": 0.562,
+              "action_counts": {
+                "hold_resolved_spike": 3,
+                "promote_standard": 13,
+                "escalate_multi_mechanism": 41,
+                "promote_temporal_dynamics": 4,
+                "hold_resolved_echo": 26,
+                "aggregate_attached_update": 48,
+                "promote_spatial_coupling": 2
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 0.01
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.3654,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4279,
+          "silent_audit_fraction": 0.1185,
+          "n_candidate_spans": 463,
+          "capture_stage1_only": 8,
+          "capture_stage2": 8,
+          "capture_combined": 8,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 8,
+          "n_retrospective_reanalyzed_frames": 9219,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.928,
+          "n_candidate_episodes": 137,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 137,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 3,
+            "unclassified_alarm": 6,
+            "transition_plus_deviation": 82,
+            "temporal_dynamics_change": 5,
+            "sensor_variance_or_shift": 7,
+            "coupling_change": 6,
+            "transition_echo": 26,
+            "regime_disagreement_chimera": 2
+          },
+          "disagreement_types": {
+            "none": 124,
+            "chimera_mismatch": 13
+          },
+          "n_suppression_candidates": 29,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 8,
+          "diagnose_episodes_cpu_s": 1.309,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 137,
+              "n_emitted_notifications": 72,
+              "n_held_resolved_quietly": 20,
+              "n_aggregated_followup_updates": 45,
+              "notification_reduction_ratio": 0.4745,
+              "action_counts": {
+                "hold_resolved_spike": 7,
+                "promote_standard": 26,
+                "escalate_multi_mechanism": 41,
+                "promote_temporal_dynamics": 3,
+                "aggregate_attached_update": 45,
+                "hold_resolved_echo": 13,
+                "promote_spatial_coupling": 2
+              },
+              "delay_frames_mean": 0.694,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 5.25,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 13,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 1.17
+            },
+            "ex_post": {
+              "n_raw_episodes": 137,
+              "n_emitted_notifications": 60,
+              "n_held_resolved_quietly": 29,
+              "n_aggregated_followup_updates": 48,
+              "notification_reduction_ratio": 0.562,
+              "action_counts": {
+                "hold_resolved_spike": 3,
+                "promote_standard": 13,
+                "escalate_multi_mechanism": 41,
+                "promote_temporal_dynamics": 4,
+                "hold_resolved_echo": 26,
+                "aggregate_attached_update": 48,
+                "promote_spatial_coupling": 2
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 0.018
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 362.867,
+        "cusum_fit_cpu_s": 1.891,
+        "spatial_fit_v51_cpu_s": 0.358,
+        "peak_rss_mb": 399.2
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.6864,
+        "p50": 2.7179,
+        "p95": 4.8735,
+        "p99": 5.1262,
+        "max": 5.1728,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-2",
+      "n_train": 23694,
+      "n_test": 23694,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 10,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 549,
+          "capture": 8
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 667,
+          "n_unknown_frames": 170,
+          "capture": 9,
+          "capture_unknown_only": 9
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.3427,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4052,
+          "silent_audit_fraction": 0.1319,
+          "n_candidate_spans": 402,
+          "capture_stage1_only": 4,
+          "capture_stage2": 6,
+          "capture_combined": 7,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0187,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 6083,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.639,
+          "n_candidate_episodes": 266,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 266,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 118,
+            "unclassified_alarm": 3,
+            "isolated_spike": 14,
+            "sensor_variance_or_shift": 29,
+            "differential_drift": 9,
+            "transition_plus_deviation": 87,
+            "coupling_change": 2,
+            "temporal_dynamics_change": 3,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "none": 265,
+            "chimera_mismatch": 1
+          },
+          "n_suppression_candidates": 132,
+          "suppression_candidates_overlapping_labeled": 2,
+          "kept_labeled_episode_capture": 9,
+          "diagnose_episodes_cpu_s": 3.098,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 266,
+              "n_emitted_notifications": 142,
+              "n_held_resolved_quietly": 114,
+              "n_aggregated_followup_updates": 10,
+              "notification_reduction_ratio": 0.4662,
+              "action_counts": {
+                "hold_resolved_echo": 95,
+                "promote_standard": 79,
+                "hold_resolved_spike": 19,
+                "escalate_multi_mechanism": 61,
+                "aggregate_attached_update": 10,
+                "promote_temporal_dynamics": 1,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 1.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 35,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 1.594
+            },
+            "ex_post": {
+              "n_raw_episodes": 266,
+              "n_emitted_notifications": 120,
+              "n_held_resolved_quietly": 132,
+              "n_aggregated_followup_updates": 14,
+              "notification_reduction_ratio": 0.5489,
+              "action_counts": {
+                "hold_resolved_echo": 118,
+                "promote_standard": 38,
+                "hold_resolved_spike": 14,
+                "escalate_multi_mechanism": 80,
+                "aggregate_attached_update": 14,
+                "promote_temporal_dynamics": 1,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 0.007
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.3267,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3892,
+          "silent_audit_fraction": 0.1146,
+          "n_candidate_spans": 384,
+          "capture_stage1_only": 4,
+          "capture_stage2": 6,
+          "capture_combined": 7,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 5723,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.692,
+          "n_candidate_episodes": 266,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 266,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 119,
+            "unclassified_alarm": 3,
+            "isolated_spike": 14,
+            "sensor_variance_or_shift": 29,
+            "differential_drift": 8,
+            "transition_plus_deviation": 87,
+            "coupling_change": 2,
+            "temporal_dynamics_change": 3,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "none": 265,
+            "chimera_mismatch": 1
+          },
+          "n_suppression_candidates": 133,
+          "suppression_candidates_overlapping_labeled": 2,
+          "kept_labeled_episode_capture": 9,
+          "diagnose_episodes_cpu_s": 2.312,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 266,
+              "n_emitted_notifications": 142,
+              "n_held_resolved_quietly": 114,
+              "n_aggregated_followup_updates": 10,
+              "notification_reduction_ratio": 0.4662,
+              "action_counts": {
+                "hold_resolved_echo": 95,
+                "promote_standard": 79,
+                "hold_resolved_spike": 19,
+                "escalate_multi_mechanism": 61,
+                "aggregate_attached_update": 10,
+                "promote_temporal_dynamics": 1,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 1.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 35,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 1.798
+            },
+            "ex_post": {
+              "n_raw_episodes": 266,
+              "n_emitted_notifications": 119,
+              "n_held_resolved_quietly": 133,
+              "n_aggregated_followup_updates": 14,
+              "notification_reduction_ratio": 0.5526,
+              "action_counts": {
+                "hold_resolved_echo": 119,
+                "promote_standard": 37,
+                "hold_resolved_spike": 14,
+                "escalate_multi_mechanism": 80,
+                "aggregate_attached_update": 14,
+                "promote_temporal_dynamics": 1,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 0.013
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 264.277,
+        "cusum_fit_cpu_s": 2.082,
+        "spatial_fit_v51_cpu_s": 0.573,
+        "peak_rss_mb": 355.9
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.2694,
+        "p50": 2.2499,
+        "p95": 4.3864,
+        "p99": 4.5835,
+        "max": 4.6402,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-3",
+      "n_train": 23702,
+      "n_test": 23703,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 12,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 973,
+          "capture": 10
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 4249,
+          "n_unknown_frames": 4086,
+          "capture": 12,
+          "capture_unknown_only": 11
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.2428,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3054,
+          "silent_audit_fraction": 0.1496,
+          "n_candidate_spans": 222,
+          "capture_stage1_only": 9,
+          "capture_stage2": 8,
+          "capture_combined": 10,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.0182,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 4999,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.374,
+          "n_candidate_episodes": 40,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 40,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 17,
+            "coupling_change": 23
+          },
+          "disagreement_types": {
+            "none": 40
+          },
+          "n_suppression_candidates": 0,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 0.38,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 40,
+              "n_emitted_notifications": 35,
+              "n_held_resolved_quietly": 0,
+              "n_aggregated_followup_updates": 5,
+              "notification_reduction_ratio": 0.125,
+              "action_counts": {
+                "escalate_multi_mechanism": 18,
+                "promote_spatial_coupling": 17,
+                "aggregate_attached_update": 5
+              },
+              "delay_frames_mean": 0.143,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.6,
+              "delay_frames_max": 3,
+              "n_delayed_gt_0": 2,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.172
+            },
+            "ex_post": {
+              "n_raw_episodes": 40,
+              "n_emitted_notifications": 35,
+              "n_held_resolved_quietly": 0,
+              "n_aggregated_followup_updates": 5,
+              "notification_reduction_ratio": 0.125,
+              "action_counts": {
+                "escalate_multi_mechanism": 18,
+                "promote_spatial_coupling": 17,
+                "aggregate_attached_update": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.007
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.226,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.2886,
+          "silent_audit_fraction": 0.1315,
+          "n_candidate_spans": 204,
+          "capture_stage1_only": 9,
+          "capture_stage2": 8,
+          "capture_combined": 10,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 4619,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.219,
+          "n_candidate_episodes": 40,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 40,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 17,
+            "coupling_change": 23
+          },
+          "disagreement_types": {
+            "none": 40
+          },
+          "n_suppression_candidates": 0,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 0.351,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 40,
+              "n_emitted_notifications": 35,
+              "n_held_resolved_quietly": 0,
+              "n_aggregated_followup_updates": 5,
+              "notification_reduction_ratio": 0.125,
+              "action_counts": {
+                "escalate_multi_mechanism": 18,
+                "promote_spatial_coupling": 17,
+                "aggregate_attached_update": 5
+              },
+              "delay_frames_mean": 0.143,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.6,
+              "delay_frames_max": 3,
+              "n_delayed_gt_0": 2,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.137
+            },
+            "ex_post": {
+              "n_raw_episodes": 40,
+              "n_emitted_notifications": 35,
+              "n_held_resolved_quietly": 0,
+              "n_aggregated_followup_updates": 5,
+              "notification_reduction_ratio": 0.125,
+              "action_counts": {
+                "escalate_multi_mechanism": 18,
+                "promote_spatial_coupling": 17,
+                "aggregate_attached_update": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 267.085,
+        "cusum_fit_cpu_s": 1.518,
+        "spatial_fit_v51_cpu_s": 0.422,
+        "peak_rss_mb": 355.0
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.0895,
+        "p50": 1.9472,
+        "p95": 4.4814,
+        "p99": 4.6232,
+        "max": 4.6576,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-5",
+      "n_train": 23705,
+      "n_test": 23706,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 7,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 2485,
+          "capture": 7
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 5457,
+          "n_unknown_frames": 3947,
+          "capture": 7,
+          "capture_unknown_only": 7
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.6462,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.7087,
+          "silent_audit_fraction": 0.1285,
+          "n_candidate_spans": 936,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 7,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0177,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 12559,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.942,
+          "n_candidate_episodes": 128,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 128,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 90,
+            "transition_echo": 24,
+            "unclassified_alarm": 2,
+            "coupling_change": 12
+          },
+          "disagreement_types": {
+            "none": 128
+          },
+          "n_suppression_candidates": 24,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 7,
+          "diagnose_episodes_cpu_s": 1.003,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 128,
+              "n_emitted_notifications": 80,
+              "n_held_resolved_quietly": 20,
+              "n_aggregated_followup_updates": 28,
+              "notification_reduction_ratio": 0.375,
+              "action_counts": {
+                "escalate_multi_mechanism": 63,
+                "hold_resolved_echo": 17,
+                "promote_standard": 12,
+                "hold_resolved_spike": 3,
+                "aggregate_attached_update": 28,
+                "promote_spatial_coupling": 5
+              },
+              "delay_frames_mean": 0.7,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.2,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 7,
+              "cpu_s": 0.785
+            },
+            "ex_post": {
+              "n_raw_episodes": 128,
+              "n_emitted_notifications": 72,
+              "n_held_resolved_quietly": 24,
+              "n_aggregated_followup_updates": 32,
+              "notification_reduction_ratio": 0.4375,
+              "action_counts": {
+                "escalate_multi_mechanism": 65,
+                "hold_resolved_echo": 24,
+                "aggregate_attached_update": 32,
+                "promote_standard": 2,
+                "promote_spatial_coupling": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 7,
+              "cpu_s": 0.01
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.634,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6965,
+          "silent_audit_fraction": 0.1111,
+          "n_candidate_spans": 911,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 7,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 12282,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.81,
+          "n_candidate_episodes": 128,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 128,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 90,
+            "transition_echo": 24,
+            "unclassified_alarm": 2,
+            "coupling_change": 12
+          },
+          "disagreement_types": {
+            "none": 128
+          },
+          "n_suppression_candidates": 24,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 7,
+          "diagnose_episodes_cpu_s": 1.086,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 128,
+              "n_emitted_notifications": 80,
+              "n_held_resolved_quietly": 20,
+              "n_aggregated_followup_updates": 28,
+              "notification_reduction_ratio": 0.375,
+              "action_counts": {
+                "escalate_multi_mechanism": 63,
+                "hold_resolved_echo": 17,
+                "promote_standard": 12,
+                "hold_resolved_spike": 3,
+                "aggregate_attached_update": 28,
+                "promote_spatial_coupling": 5
+              },
+              "delay_frames_mean": 0.7,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.2,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 7,
+              "cpu_s": 0.689
+            },
+            "ex_post": {
+              "n_raw_episodes": 128,
+              "n_emitted_notifications": 72,
+              "n_held_resolved_quietly": 24,
+              "n_aggregated_followup_updates": 32,
+              "notification_reduction_ratio": 0.4375,
+              "action_counts": {
+                "escalate_multi_mechanism": 65,
+                "hold_resolved_echo": 24,
+                "aggregate_attached_update": 32,
+                "promote_standard": 2,
+                "promote_spatial_coupling": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 7,
+              "cpu_s": 0.01
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 269.256,
+        "cusum_fit_cpu_s": 1.729,
+        "spatial_fit_v51_cpu_s": 0.412,
+        "peak_rss_mb": 356.6
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.9743,
+        "p50": 2.1689,
+        "p95": 4.209,
+        "p99": 4.8624,
+        "max": 5.4806,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-6",
+      "n_train": 23688,
+      "n_test": 23689,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 30,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 19505,
+          "capture": 26
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 20524,
+          "n_unknown_frames": 20436,
+          "capture": 29,
+          "capture_unknown_only": 29
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.402,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4645,
+          "silent_audit_fraction": 0.1179,
+          "n_candidate_spans": 478,
+          "capture_stage1_only": 27,
+          "capture_stage2": 27,
+          "capture_combined": 27,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0046,
+          "capture_realtime": 27,
+          "n_retrospective_reanalyzed_frames": 8702,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.088,
+          "n_candidate_episodes": 29,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 29,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 15,
+            "transition_echo": 10,
+            "coupling_change": 2,
+            "sensor_variance_or_shift": 1,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 29
+          },
+          "n_suppression_candidates": 11,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 29,
+          "diagnose_episodes_cpu_s": 0.32,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 29,
+              "n_emitted_notifications": 15,
+              "n_held_resolved_quietly": 10,
+              "n_aggregated_followup_updates": 4,
+              "notification_reduction_ratio": 0.4828,
+              "action_counts": {
+                "escalate_multi_mechanism": 13,
+                "aggregate_attached_update": 4,
+                "hold_resolved_spike": 7,
+                "promote_spatial_coupling": 1,
+                "promote_standard": 1,
+                "hold_resolved_echo": 3
+              },
+              "delay_frames_mean": 1.333,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.5,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 5,
+              "managed_labeled_episode_capture": 29,
+              "cpu_s": 0.225
+            },
+            "ex_post": {
+              "n_raw_episodes": 29,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 11,
+              "n_aggregated_followup_updates": 4,
+              "notification_reduction_ratio": 0.5172,
+              "action_counts": {
+                "escalate_multi_mechanism": 13,
+                "aggregate_attached_update": 4,
+                "hold_resolved_echo": 10,
+                "promote_spatial_coupling": 1,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 29,
+              "cpu_s": 0.012
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.3981,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4606,
+          "silent_audit_fraction": 0.1135,
+          "n_candidate_spans": 472,
+          "capture_stage1_only": 27,
+          "capture_stage2": 27,
+          "capture_combined": 27,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 27,
+          "n_retrospective_reanalyzed_frames": 8615,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.631,
+          "n_candidate_episodes": 29,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 29,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 15,
+            "transition_echo": 10,
+            "coupling_change": 2,
+            "sensor_variance_or_shift": 1,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 29
+          },
+          "n_suppression_candidates": 11,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 29,
+          "diagnose_episodes_cpu_s": 0.317,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 29,
+              "n_emitted_notifications": 15,
+              "n_held_resolved_quietly": 10,
+              "n_aggregated_followup_updates": 4,
+              "notification_reduction_ratio": 0.4828,
+              "action_counts": {
+                "escalate_multi_mechanism": 13,
+                "aggregate_attached_update": 4,
+                "hold_resolved_spike": 7,
+                "promote_spatial_coupling": 1,
+                "promote_standard": 1,
+                "hold_resolved_echo": 3
+              },
+              "delay_frames_mean": 1.333,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.5,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 5,
+              "managed_labeled_episode_capture": 29,
+              "cpu_s": 0.233
+            },
+            "ex_post": {
+              "n_raw_episodes": 29,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 11,
+              "n_aggregated_followup_updates": 4,
+              "notification_reduction_ratio": 0.5172,
+              "action_counts": {
+                "escalate_multi_mechanism": 13,
+                "aggregate_attached_update": 4,
+                "hold_resolved_echo": 10,
+                "promote_spatial_coupling": 1,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 29,
+              "cpu_s": 0.012
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 293.778,
+        "cusum_fit_cpu_s": 1.885,
+        "spatial_fit_v51_cpu_s": 0.55,
+        "peak_rss_mb": 330.0
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.2163,
+        "p50": 2.433,
+        "p95": 4.2218,
+        "p99": 5.1792,
+        "max": 5.3117,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-7",
+      "n_train": 23697,
+      "n_test": 23697,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 13,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 433,
+          "capture": 9
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 590,
+          "n_unknown_frames": 201,
+          "capture": 11,
+          "capture_unknown_only": 10
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.2773,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3397,
+          "silent_audit_fraction": 0.1366,
+          "n_candidate_spans": 228,
+          "capture_stage1_only": 5,
+          "capture_stage2": 6,
+          "capture_combined": 6,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0187,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 4841,
+          "additional_capture_over_m1": 1,
+          "cpu_s": 1.18,
+          "n_candidate_episodes": 93,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 93,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 16,
+            "transition_plus_deviation": 52,
+            "differential_drift": 2,
+            "coupling_change": 19,
+            "regime_disagreement_chimera": 1,
+            "sensor_variance_or_shift": 2,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 81,
+            "chimera_mismatch": 12
+          },
+          "n_suppression_candidates": 17,
+          "suppression_candidates_overlapping_labeled": 1,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 0.652,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 93,
+              "n_emitted_notifications": 53,
+              "n_held_resolved_quietly": 9,
+              "n_aggregated_followup_updates": 31,
+              "notification_reduction_ratio": 0.4301,
+              "action_counts": {
+                "promote_standard": 11,
+                "escalate_multi_mechanism": 42,
+                "aggregate_attached_update": 31,
+                "hold_resolved_spike": 4,
+                "hold_resolved_echo": 5
+              },
+              "delay_frames_mean": 1.189,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.4,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 19,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.484
+            },
+            "ex_post": {
+              "n_raw_episodes": 93,
+              "n_emitted_notifications": 45,
+              "n_held_resolved_quietly": 17,
+              "n_aggregated_followup_updates": 31,
+              "notification_reduction_ratio": 0.5161,
+              "action_counts": {
+                "hold_resolved_echo": 16,
+                "escalate_multi_mechanism": 42,
+                "aggregate_attached_update": 31,
+                "promote_standard": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.011
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.2597,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3222,
+          "silent_audit_fraction": 0.1185,
+          "n_candidate_spans": 210,
+          "capture_stage1_only": 5,
+          "capture_stage2": 6,
+          "capture_combined": 6,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 4443,
+          "additional_capture_over_m1": 1,
+          "cpu_s": 1.553,
+          "n_candidate_episodes": 93,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 93,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 16,
+            "transition_plus_deviation": 52,
+            "differential_drift": 2,
+            "coupling_change": 19,
+            "regime_disagreement_chimera": 1,
+            "sensor_variance_or_shift": 2,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 81,
+            "chimera_mismatch": 12
+          },
+          "n_suppression_candidates": 17,
+          "suppression_candidates_overlapping_labeled": 1,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 0.779,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 93,
+              "n_emitted_notifications": 53,
+              "n_held_resolved_quietly": 9,
+              "n_aggregated_followup_updates": 31,
+              "notification_reduction_ratio": 0.4301,
+              "action_counts": {
+                "promote_standard": 11,
+                "escalate_multi_mechanism": 42,
+                "aggregate_attached_update": 31,
+                "hold_resolved_spike": 4,
+                "hold_resolved_echo": 5
+              },
+              "delay_frames_mean": 1.189,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.4,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 19,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.518
+            },
+            "ex_post": {
+              "n_raw_episodes": 93,
+              "n_emitted_notifications": 45,
+              "n_held_resolved_quietly": 17,
+              "n_aggregated_followup_updates": 31,
+              "notification_reduction_ratio": 0.5161,
+              "action_counts": {
+                "hold_resolved_echo": 16,
+                "escalate_multi_mechanism": 42,
+                "aggregate_attached_update": 31,
+                "promote_standard": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.012
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 271.731,
+        "cusum_fit_cpu_s": 1.381,
+        "spatial_fit_v51_cpu_s": 0.388,
+        "peak_rss_mb": 354.8
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.9969,
+        "p50": 1.6039,
+        "p95": 3.9228,
+        "p99": 4.4199,
+        "max": 4.9452,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-1-8",
+      "n_train": 23698,
+      "n_test": 23699,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 20,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 2222,
+          "capture": 14
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 12171,
+          "n_unknown_frames": 11831,
+          "capture": 19,
+          "capture_unknown_only": 19
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.433,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4955,
+          "silent_audit_fraction": 0.1315,
+          "n_candidate_spans": 479,
+          "capture_stage1_only": 16,
+          "capture_stage2": 13,
+          "capture_combined": 17,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0175,
+          "capture_realtime": 17,
+          "n_retrospective_reanalyzed_frames": 7888,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.939,
+          "n_candidate_episodes": 129,
+          "n_mixed_regime_windows": 1,
+          "n_ring_buffer_used": 128,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 3,
+            "transition_echo": 34,
+            "transition_plus_deviation": 61,
+            "differential_drift": 4,
+            "regime_disagreement_chimera": 5,
+            "sensor_variance_or_shift": 13,
+            "unclassified_alarm": 1,
+            "coupling_change": 6,
+            "temporal_dynamics_change": 2
+          },
+          "disagreement_types": {
+            "none": 101,
+            "chimera_mismatch": 27,
+            "transition_mixed": 1
+          },
+          "n_suppression_candidates": 37,
+          "suppression_candidates_overlapping_labeled": 4,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 1.686,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 129,
+              "n_emitted_notifications": 76,
+              "n_held_resolved_quietly": 16,
+              "n_aggregated_followup_updates": 37,
+              "notification_reduction_ratio": 0.4109,
+              "action_counts": {
+                "promote_standard": 40,
+                "hold_resolved_echo": 13,
+                "hold_resolved_spike": 3,
+                "escalate_multi_mechanism": 32,
+                "aggregate_attached_update": 37,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 2.724,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 35,
+              "managed_labeled_episode_capture": 19,
+              "cpu_s": 0.746
+            },
+            "ex_post": {
+              "n_raw_episodes": 129,
+              "n_emitted_notifications": 54,
+              "n_held_resolved_quietly": 37,
+              "n_aggregated_followup_updates": 38,
+              "notification_reduction_ratio": 0.5814,
+              "action_counts": {
+                "hold_resolved_spike": 3,
+                "hold_resolved_echo": 34,
+                "escalate_multi_mechanism": 33,
+                "aggregate_attached_update": 38,
+                "promote_standard": 17,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.013
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.4177,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4802,
+          "silent_audit_fraction": 0.114,
+          "n_candidate_spans": 461,
+          "capture_stage1_only": 16,
+          "capture_stage2": 13,
+          "capture_combined": 17,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 17,
+          "n_retrospective_reanalyzed_frames": 7542,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.09,
+          "n_candidate_episodes": 129,
+          "n_mixed_regime_windows": 1,
+          "n_ring_buffer_used": 128,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 3,
+            "transition_echo": 34,
+            "transition_plus_deviation": 61,
+            "differential_drift": 4,
+            "regime_disagreement_chimera": 5,
+            "sensor_variance_or_shift": 13,
+            "unclassified_alarm": 1,
+            "coupling_change": 6,
+            "temporal_dynamics_change": 2
+          },
+          "disagreement_types": {
+            "none": 101,
+            "chimera_mismatch": 27,
+            "transition_mixed": 1
+          },
+          "n_suppression_candidates": 37,
+          "suppression_candidates_overlapping_labeled": 4,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 1.591,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 129,
+              "n_emitted_notifications": 76,
+              "n_held_resolved_quietly": 16,
+              "n_aggregated_followup_updates": 37,
+              "notification_reduction_ratio": 0.4109,
+              "action_counts": {
+                "promote_standard": 40,
+                "hold_resolved_echo": 13,
+                "hold_resolved_spike": 3,
+                "escalate_multi_mechanism": 32,
+                "aggregate_attached_update": 37,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 2.724,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 35,
+              "managed_labeled_episode_capture": 19,
+              "cpu_s": 0.729
+            },
+            "ex_post": {
+              "n_raw_episodes": 129,
+              "n_emitted_notifications": 54,
+              "n_held_resolved_quietly": 37,
+              "n_aggregated_followup_updates": 38,
+              "notification_reduction_ratio": 0.5814,
+              "action_counts": {
+                "hold_resolved_spike": 3,
+                "hold_resolved_echo": 34,
+                "escalate_multi_mechanism": 33,
+                "aggregate_attached_update": 38,
+                "promote_standard": 17,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.014
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 267.88,
+        "cusum_fit_cpu_s": 1.982,
+        "spatial_fit_v51_cpu_s": 0.62,
+        "peak_rss_mb": 370.6
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.6375,
+        "p50": 2.791,
+        "p95": 4.2826,
+        "p99": 5.6675,
+        "max": 5.7291,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-1",
+      "n_train": 23693,
+      "n_test": 23694,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 13,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 595,
+          "capture": 11
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 1641,
+          "n_unknown_frames": 1269,
+          "capture": 13,
+          "capture_unknown_only": 13
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.501,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5635,
+          "silent_audit_fraction": 0.1292,
+          "n_candidate_spans": 661,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 10,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0172,
+          "capture_realtime": 9,
+          "n_retrospective_reanalyzed_frames": 8600,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.855,
+          "n_candidate_episodes": 516,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 516,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 294,
+            "transition_echo": 185,
+            "sensor_variance_or_shift": 10,
+            "coupling_change": 12,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 10,
+            "unclassified_alarm": 2,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 516
+          },
+          "n_suppression_candidates": 186,
+          "suppression_candidates_overlapping_labeled": 5,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 4.826,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 516,
+              "n_emitted_notifications": 275,
+              "n_held_resolved_quietly": 77,
+              "n_aggregated_followup_updates": 164,
+              "notification_reduction_ratio": 0.4671,
+              "action_counts": {
+                "escalate_multi_mechanism": 150,
+                "promote_standard": 122,
+                "hold_resolved_echo": 76,
+                "aggregate_attached_update": 164,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.898,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 84,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 3.417
+            },
+            "ex_post": {
+              "n_raw_episodes": 516,
+              "n_emitted_notifications": 165,
+              "n_held_resolved_quietly": 186,
+              "n_aggregated_followup_updates": 165,
+              "notification_reduction_ratio": 0.6802,
+              "action_counts": {
+                "escalate_multi_mechanism": 153,
+                "hold_resolved_echo": 185,
+                "aggregate_attached_update": 165,
+                "promote_standard": 9,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.013
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.4867,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5492,
+          "silent_audit_fraction": 0.1123,
+          "n_candidate_spans": 642,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 10,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 9,
+          "n_retrospective_reanalyzed_frames": 8280,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.247,
+          "n_candidate_episodes": 516,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 516,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 294,
+            "transition_echo": 185,
+            "sensor_variance_or_shift": 10,
+            "coupling_change": 12,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 10,
+            "unclassified_alarm": 2,
+            "isolated_spike": 1
+          },
+          "disagreement_types": {
+            "none": 516
+          },
+          "n_suppression_candidates": 186,
+          "suppression_candidates_overlapping_labeled": 5,
+          "kept_labeled_episode_capture": 12,
+          "diagnose_episodes_cpu_s": 4.562,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 516,
+              "n_emitted_notifications": 275,
+              "n_held_resolved_quietly": 77,
+              "n_aggregated_followup_updates": 164,
+              "notification_reduction_ratio": 0.4671,
+              "action_counts": {
+                "escalate_multi_mechanism": 150,
+                "promote_standard": 122,
+                "hold_resolved_echo": 76,
+                "aggregate_attached_update": 164,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.898,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 84,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 3.11
+            },
+            "ex_post": {
+              "n_raw_episodes": 516,
+              "n_emitted_notifications": 165,
+              "n_held_resolved_quietly": 186,
+              "n_aggregated_followup_updates": 165,
+              "notification_reduction_ratio": 0.6802,
+              "action_counts": {
+                "escalate_multi_mechanism": 153,
+                "hold_resolved_echo": 185,
+                "aggregate_attached_update": 165,
+                "promote_standard": 9,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 12,
+              "cpu_s": 0.012
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 266.734,
+        "cusum_fit_cpu_s": 1.466,
+        "spatial_fit_v51_cpu_s": 0.614,
+        "peak_rss_mb": 332.1
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.2664,
+        "p50": 1.9203,
+        "p95": 4.8801,
+        "p99": 5.2372,
+        "max": 5.5338,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-2",
+      "n_train": 23699,
+      "n_test": 23700,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 11,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 2791,
+          "capture": 11
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 3486,
+          "n_unknown_frames": 1174,
+          "capture": 11,
+          "capture_unknown_only": 11
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.6212,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6837,
+          "silent_audit_fraction": 0.1276,
+          "n_candidate_spans": 713,
+          "capture_stage1_only": 10,
+          "capture_stage2": 11,
+          "capture_combined": 11,
+          "capture_audit_only": 4,
+          "extra_audit_fraction": 0.0189,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 11014,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.0,
+          "n_candidate_episodes": 335,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 335,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 101,
+            "transition_echo": 175,
+            "sensor_variance_or_shift": 30,
+            "coupling_change": 8,
+            "isolated_spike": 6,
+            "differential_drift": 9,
+            "unclassified_alarm": 3,
+            "temporal_dynamics_change": 3
+          },
+          "disagreement_types": {
+            "none": 335
+          },
+          "n_suppression_candidates": 181,
+          "suppression_candidates_overlapping_labeled": 29,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 3.509,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 335,
+              "n_emitted_notifications": 191,
+              "n_held_resolved_quietly": 115,
+              "n_aggregated_followup_updates": 29,
+              "notification_reduction_ratio": 0.4299,
+              "action_counts": {
+                "hold_resolved_echo": 102,
+                "escalate_multi_mechanism": 75,
+                "promote_standard": 109,
+                "aggregate_attached_update": 29,
+                "promote_spatial_coupling": 7,
+                "hold_resolved_spike": 13
+              },
+              "delay_frames_mean": 1.754,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 73,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 2.467
+            },
+            "ex_post": {
+              "n_raw_episodes": 335,
+              "n_emitted_notifications": 113,
+              "n_held_resolved_quietly": 181,
+              "n_aggregated_followup_updates": 41,
+              "notification_reduction_ratio": 0.6627,
+              "action_counts": {
+                "escalate_multi_mechanism": 85,
+                "hold_resolved_echo": 175,
+                "aggregate_attached_update": 41,
+                "promote_spatial_coupling": 7,
+                "hold_resolved_spike": 6,
+                "promote_standard": 21
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.015
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.6068,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6693,
+          "silent_audit_fraction": 0.1091,
+          "n_candidate_spans": 691,
+          "capture_stage1_only": 10,
+          "capture_stage2": 11,
+          "capture_combined": 11,
+          "capture_audit_only": 4,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 10693,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.296,
+          "n_candidate_episodes": 335,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 335,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 101,
+            "transition_echo": 175,
+            "sensor_variance_or_shift": 30,
+            "coupling_change": 8,
+            "isolated_spike": 6,
+            "differential_drift": 9,
+            "unclassified_alarm": 3,
+            "temporal_dynamics_change": 3
+          },
+          "disagreement_types": {
+            "none": 335
+          },
+          "n_suppression_candidates": 181,
+          "suppression_candidates_overlapping_labeled": 29,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 3.848,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 335,
+              "n_emitted_notifications": 191,
+              "n_held_resolved_quietly": 115,
+              "n_aggregated_followup_updates": 29,
+              "notification_reduction_ratio": 0.4299,
+              "action_counts": {
+                "hold_resolved_echo": 102,
+                "escalate_multi_mechanism": 75,
+                "promote_standard": 109,
+                "aggregate_attached_update": 29,
+                "promote_spatial_coupling": 7,
+                "hold_resolved_spike": 13
+              },
+              "delay_frames_mean": 1.754,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 73,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 1.916
+            },
+            "ex_post": {
+              "n_raw_episodes": 335,
+              "n_emitted_notifications": 113,
+              "n_held_resolved_quietly": 181,
+              "n_aggregated_followup_updates": 41,
+              "notification_reduction_ratio": 0.6627,
+              "action_counts": {
+                "escalate_multi_mechanism": 85,
+                "hold_resolved_echo": 175,
+                "aggregate_attached_update": 41,
+                "promote_spatial_coupling": 7,
+                "hold_resolved_spike": 6,
+                "promote_standard": 21
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.013
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 270.123,
+        "cusum_fit_cpu_s": 1.767,
+        "spatial_fit_v51_cpu_s": 0.566,
+        "peak_rss_mb": 356.0
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.0891,
+        "p50": 2.2544,
+        "p95": 3.9912,
+        "p99": 4.5436,
+        "max": 4.5779,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-4",
+      "n_train": 23689,
+      "n_test": 23689,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 20,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 1310,
+          "capture": 19
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 11638,
+          "n_unknown_frames": 11322,
+          "capture": 20,
+          "capture_unknown_only": 20
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.3933,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4558,
+          "silent_audit_fraction": 0.1366,
+          "n_candidate_spans": 411,
+          "capture_stage1_only": 11,
+          "capture_stage2": 17,
+          "capture_combined": 17,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.018,
+          "capture_realtime": 13,
+          "n_retrospective_reanalyzed_frames": 8644,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.765,
+          "n_candidate_episodes": 330,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 330,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 124,
+            "unclassified_alarm": 3,
+            "sensor_variance_or_shift": 119,
+            "regime_disagreement_chimera": 7,
+            "transition_plus_deviation": 48,
+            "differential_drift": 5,
+            "coupling_change": 6,
+            "isolated_spike": 4,
+            "temporal_dynamics_change": 14
+          },
+          "disagreement_types": {
+            "none": 321,
+            "chimera_mismatch": 9
+          },
+          "n_suppression_candidates": 128,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 18,
+          "diagnose_episodes_cpu_s": 3.109,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 330,
+              "n_emitted_notifications": 249,
+              "n_held_resolved_quietly": 21,
+              "n_aggregated_followup_updates": 60,
+              "notification_reduction_ratio": 0.2455,
+              "action_counts": {
+                "hold_resolved_echo": 17,
+                "promote_standard": 199,
+                "escalate_multi_mechanism": 49,
+                "aggregate_attached_update": 60,
+                "hold_resolved_spike": 4,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.51,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 34,
+              "managed_labeled_episode_capture": 20,
+              "cpu_s": 0.619
+            },
+            "ex_post": {
+              "n_raw_episodes": 330,
+              "n_emitted_notifications": 142,
+              "n_held_resolved_quietly": 128,
+              "n_aggregated_followup_updates": 60,
+              "notification_reduction_ratio": 0.5697,
+              "action_counts": {
+                "hold_resolved_echo": 124,
+                "promote_standard": 91,
+                "escalate_multi_mechanism": 50,
+                "aggregate_attached_update": 60,
+                "hold_resolved_spike": 4,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 18,
+              "cpu_s": 0.008
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.3763,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4388,
+          "silent_audit_fraction": 0.119,
+          "n_candidate_spans": 390,
+          "capture_stage1_only": 11,
+          "capture_stage2": 17,
+          "capture_combined": 17,
+          "capture_audit_only": 5,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 13,
+          "n_retrospective_reanalyzed_frames": 8260,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.311,
+          "n_candidate_episodes": 337,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 337,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 126,
+            "unclassified_alarm": 3,
+            "sensor_variance_or_shift": 120,
+            "regime_disagreement_chimera": 7,
+            "transition_plus_deviation": 52,
+            "differential_drift": 5,
+            "coupling_change": 5,
+            "isolated_spike": 4,
+            "temporal_dynamics_change": 15
+          },
+          "disagreement_types": {
+            "none": 328,
+            "chimera_mismatch": 9
+          },
+          "n_suppression_candidates": 130,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 18,
+          "diagnose_episodes_cpu_s": 2.739,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 337,
+              "n_emitted_notifications": 253,
+              "n_held_resolved_quietly": 21,
+              "n_aggregated_followup_updates": 63,
+              "notification_reduction_ratio": 0.2493,
+              "action_counts": {
+                "hold_resolved_echo": 17,
+                "promote_standard": 202,
+                "escalate_multi_mechanism": 50,
+                "aggregate_attached_update": 63,
+                "hold_resolved_spike": 4,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.502,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 34,
+              "managed_labeled_episode_capture": 20,
+              "cpu_s": 0.48
+            },
+            "ex_post": {
+              "n_raw_episodes": 337,
+              "n_emitted_notifications": 144,
+              "n_held_resolved_quietly": 130,
+              "n_aggregated_followup_updates": 63,
+              "notification_reduction_ratio": 0.5727,
+              "action_counts": {
+                "hold_resolved_echo": 126,
+                "promote_standard": 92,
+                "escalate_multi_mechanism": 51,
+                "aggregate_attached_update": 63,
+                "hold_resolved_spike": 4,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 18,
+              "cpu_s": 0.008
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 276.223,
+        "cusum_fit_cpu_s": 2.278,
+        "spatial_fit_v51_cpu_s": 0.377,
+        "peak_rss_mb": 328.8
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.0215,
+        "p50": 1.5596,
+        "p95": 4.2501,
+        "p99": 4.4245,
+        "max": 4.5412,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-5",
+      "n_train": 23688,
+      "n_test": 23689,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 21,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 1866,
+          "capture": 19
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 2066,
+          "n_unknown_frames": 623,
+          "capture": 21,
+          "capture_unknown_only": 21
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.4486,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5112,
+          "silent_audit_fraction": 0.1276,
+          "n_candidate_spans": 473,
+          "capture_stage1_only": 12,
+          "capture_stage2": 10,
+          "capture_combined": 14,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0173,
+          "capture_realtime": 13,
+          "n_retrospective_reanalyzed_frames": 6543,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.657,
+          "n_candidate_episodes": 280,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 280,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "coupling_change": 16,
+            "isolated_spike": 7,
+            "transition_echo": 95,
+            "transition_plus_deviation": 132,
+            "regime_disagreement_chimera": 1,
+            "sensor_variance_or_shift": 18,
+            "temporal_dynamics_change": 1,
+            "differential_drift": 10
+          },
+          "disagreement_types": {
+            "none": 265,
+            "chimera_mismatch": 15
+          },
+          "n_suppression_candidates": 102,
+          "suppression_candidates_overlapping_labeled": 4,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 2.482,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 280,
+              "n_emitted_notifications": 113,
+              "n_held_resolved_quietly": 100,
+              "n_aggregated_followup_updates": 67,
+              "notification_reduction_ratio": 0.5964,
+              "action_counts": {
+                "promote_spatial_coupling": 6,
+                "hold_resolved_spike": 13,
+                "hold_resolved_echo": 87,
+                "escalate_multi_mechanism": 55,
+                "aggregate_attached_update": 67,
+                "promote_standard": 52
+              },
+              "delay_frames_mean": 2.549,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 55,
+              "managed_labeled_episode_capture": 21,
+              "cpu_s": 2.133
+            },
+            "ex_post": {
+              "n_raw_episodes": 280,
+              "n_emitted_notifications": 90,
+              "n_held_resolved_quietly": 102,
+              "n_aggregated_followup_updates": 88,
+              "notification_reduction_ratio": 0.6786,
+              "action_counts": {
+                "promote_spatial_coupling": 6,
+                "hold_resolved_spike": 7,
+                "hold_resolved_echo": 95,
+                "escalate_multi_mechanism": 62,
+                "aggregate_attached_update": 88,
+                "promote_standard": 22
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.013
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.4343,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4968,
+          "silent_audit_fraction": 0.111,
+          "n_candidate_spans": 450,
+          "capture_stage1_only": 12,
+          "capture_stage2": 10,
+          "capture_combined": 14,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 13,
+          "n_retrospective_reanalyzed_frames": 6213,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.452,
+          "n_candidate_episodes": 280,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 280,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "coupling_change": 16,
+            "isolated_spike": 7,
+            "transition_echo": 95,
+            "transition_plus_deviation": 132,
+            "regime_disagreement_chimera": 1,
+            "sensor_variance_or_shift": 18,
+            "temporal_dynamics_change": 1,
+            "differential_drift": 10
+          },
+          "disagreement_types": {
+            "none": 265,
+            "chimera_mismatch": 15
+          },
+          "n_suppression_candidates": 102,
+          "suppression_candidates_overlapping_labeled": 4,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 2.849,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 280,
+              "n_emitted_notifications": 113,
+              "n_held_resolved_quietly": 100,
+              "n_aggregated_followup_updates": 67,
+              "notification_reduction_ratio": 0.5964,
+              "action_counts": {
+                "promote_spatial_coupling": 6,
+                "hold_resolved_spike": 13,
+                "hold_resolved_echo": 87,
+                "escalate_multi_mechanism": 55,
+                "aggregate_attached_update": 67,
+                "promote_standard": 52
+              },
+              "delay_frames_mean": 2.549,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 55,
+              "managed_labeled_episode_capture": 21,
+              "cpu_s": 1.811
+            },
+            "ex_post": {
+              "n_raw_episodes": 280,
+              "n_emitted_notifications": 90,
+              "n_held_resolved_quietly": 102,
+              "n_aggregated_followup_updates": 88,
+              "notification_reduction_ratio": 0.6786,
+              "action_counts": {
+                "promote_spatial_coupling": 6,
+                "hold_resolved_spike": 7,
+                "hold_resolved_echo": 95,
+                "escalate_multi_mechanism": 62,
+                "aggregate_attached_update": 88,
+                "promote_standard": 22
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 266.139,
+        "cusum_fit_cpu_s": 2.079,
+        "spatial_fit_v51_cpu_s": 0.352,
+        "peak_rss_mb": 331.6
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.9362,
+        "p50": 1.8555,
+        "p95": 3.6097,
+        "p99": 4.1035,
+        "max": 4.4927,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-6",
+      "n_train": 28743,
+      "n_test": 28743,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 8,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 3707,
+          "capture": 8
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 12433,
+          "n_unknown_frames": 12120,
+          "capture": 8,
+          "capture_unknown_only": 8
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.7362,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.7987,
+          "silent_audit_fraction": 0.1241,
+          "n_candidate_spans": 1224,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 7,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0181,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 17696,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.763,
+          "n_candidate_episodes": 254,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 254,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 101,
+            "transition_echo": 99,
+            "temporal_dynamics_change": 5,
+            "sensor_variance_or_shift": 31,
+            "coupling_change": 15,
+            "differential_drift": 2,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "chimera_mismatch": 13,
+            "none": 241
+          },
+          "n_suppression_candidates": 99,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 8,
+          "diagnose_episodes_cpu_s": 3.157,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 254,
+              "n_emitted_notifications": 153,
+              "n_held_resolved_quietly": 65,
+              "n_aggregated_followup_updates": 36,
+              "notification_reduction_ratio": 0.3976,
+              "action_counts": {
+                "escalate_multi_mechanism": 77,
+                "aggregate_attached_update": 36,
+                "hold_resolved_echo": 64,
+                "promote_standard": 66,
+                "promote_spatial_coupling": 10,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 1.02,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.4,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 57,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 1.625
+            },
+            "ex_post": {
+              "n_raw_episodes": 254,
+              "n_emitted_notifications": 115,
+              "n_held_resolved_quietly": 99,
+              "n_aggregated_followup_updates": 40,
+              "notification_reduction_ratio": 0.5472,
+              "action_counts": {
+                "escalate_multi_mechanism": 81,
+                "aggregate_attached_update": 40,
+                "hold_resolved_echo": 99,
+                "promote_standard": 24,
+                "promote_spatial_coupling": 10
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 0.019
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.7237,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.7862,
+          "silent_audit_fraction": 0.1067,
+          "n_candidate_spans": 1195,
+          "capture_stage1_only": 7,
+          "capture_stage2": 7,
+          "capture_combined": 7,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 7,
+          "n_retrospective_reanalyzed_frames": 17361,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.887,
+          "n_candidate_episodes": 254,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 254,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 101,
+            "transition_echo": 99,
+            "temporal_dynamics_change": 5,
+            "sensor_variance_or_shift": 31,
+            "coupling_change": 15,
+            "differential_drift": 2,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "chimera_mismatch": 13,
+            "none": 241
+          },
+          "n_suppression_candidates": 99,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 8,
+          "diagnose_episodes_cpu_s": 3.128,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 254,
+              "n_emitted_notifications": 153,
+              "n_held_resolved_quietly": 65,
+              "n_aggregated_followup_updates": 36,
+              "notification_reduction_ratio": 0.3976,
+              "action_counts": {
+                "escalate_multi_mechanism": 77,
+                "aggregate_attached_update": 36,
+                "hold_resolved_echo": 64,
+                "promote_standard": 66,
+                "promote_spatial_coupling": 10,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 1.02,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.4,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 57,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 1.268
+            },
+            "ex_post": {
+              "n_raw_episodes": 254,
+              "n_emitted_notifications": 115,
+              "n_held_resolved_quietly": 99,
+              "n_aggregated_followup_updates": 40,
+              "notification_reduction_ratio": 0.5472,
+              "action_counts": {
+                "escalate_multi_mechanism": 81,
+                "aggregate_attached_update": 40,
+                "hold_resolved_echo": 99,
+                "promote_standard": 24,
+                "promote_spatial_coupling": 10
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 8,
+              "cpu_s": 0.01
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 346.46,
+        "cusum_fit_cpu_s": 1.965,
+        "spatial_fit_v51_cpu_s": 0.468,
+        "peak_rss_mb": 401.6
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.1813,
+        "p50": 1.9926,
+        "p95": 4.7249,
+        "p99": 4.9388,
+        "max": 4.9753,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-7",
+      "n_train": 23696,
+      "n_test": 23696,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 20,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 1461,
+          "capture": 14
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 1556,
+          "n_unknown_frames": 550,
+          "capture": 16,
+          "capture_unknown_only": 12
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.2562,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3187,
+          "silent_audit_fraction": 0.1411,
+          "n_candidate_spans": 271,
+          "capture_stage1_only": 16,
+          "capture_stage2": 5,
+          "capture_combined": 17,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0194,
+          "capture_realtime": 17,
+          "n_retrospective_reanalyzed_frames": 5052,
+          "additional_capture_over_m1": 4,
+          "cpu_s": 1.713,
+          "n_candidate_episodes": 88,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 88,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 39,
+            "isolated_spike": 1,
+            "differential_drift": 7,
+            "transition_plus_deviation": 25,
+            "coupling_change": 8,
+            "sensor_variance_or_shift": 6,
+            "unclassified_alarm": 1,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "none": 85,
+            "chimera_mismatch": 3
+          },
+          "n_suppression_candidates": 40,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 0.979,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 88,
+              "n_emitted_notifications": 40,
+              "n_held_resolved_quietly": 40,
+              "n_aggregated_followup_updates": 8,
+              "notification_reduction_ratio": 0.5455,
+              "action_counts": {
+                "hold_resolved_echo": 36,
+                "hold_resolved_spike": 4,
+                "promote_standard": 14,
+                "escalate_multi_mechanism": 23,
+                "aggregate_attached_update": 8,
+                "promote_spatial_coupling": 3
+              },
+              "delay_frames_mean": 1.675,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.63
+            },
+            "ex_post": {
+              "n_raw_episodes": 88,
+              "n_emitted_notifications": 36,
+              "n_held_resolved_quietly": 40,
+              "n_aggregated_followup_updates": 12,
+              "notification_reduction_ratio": 0.5909,
+              "action_counts": {
+                "hold_resolved_echo": 39,
+                "hold_resolved_spike": 1,
+                "promote_standard": 8,
+                "escalate_multi_mechanism": 25,
+                "aggregate_attached_update": 12,
+                "promote_spatial_coupling": 3
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.012
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.2383,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3008,
+          "silent_audit_fraction": 0.1219,
+          "n_candidate_spans": 254,
+          "capture_stage1_only": 16,
+          "capture_stage2": 5,
+          "capture_combined": 17,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 17,
+          "n_retrospective_reanalyzed_frames": 4638,
+          "additional_capture_over_m1": 4,
+          "cpu_s": 1.613,
+          "n_candidate_episodes": 89,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 89,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 39,
+            "isolated_spike": 1,
+            "differential_drift": 8,
+            "transition_plus_deviation": 25,
+            "coupling_change": 8,
+            "sensor_variance_or_shift": 6,
+            "unclassified_alarm": 1,
+            "regime_disagreement_chimera": 1
+          },
+          "disagreement_types": {
+            "none": 86,
+            "chimera_mismatch": 3
+          },
+          "n_suppression_candidates": 40,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 17,
+          "diagnose_episodes_cpu_s": 0.824,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 89,
+              "n_emitted_notifications": 41,
+              "n_held_resolved_quietly": 40,
+              "n_aggregated_followup_updates": 8,
+              "notification_reduction_ratio": 0.5393,
+              "action_counts": {
+                "hold_resolved_echo": 36,
+                "hold_resolved_spike": 4,
+                "promote_standard": 15,
+                "escalate_multi_mechanism": 23,
+                "aggregate_attached_update": 8,
+                "promote_spatial_coupling": 3
+              },
+              "delay_frames_mean": 1.634,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.506
+            },
+            "ex_post": {
+              "n_raw_episodes": 89,
+              "n_emitted_notifications": 37,
+              "n_held_resolved_quietly": 40,
+              "n_aggregated_followup_updates": 12,
+              "notification_reduction_ratio": 0.5843,
+              "action_counts": {
+                "hold_resolved_echo": 39,
+                "hold_resolved_spike": 1,
+                "promote_standard": 9,
+                "escalate_multi_mechanism": 25,
+                "aggregate_attached_update": 12,
+                "promote_spatial_coupling": 3
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 17,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 259.7,
+        "cusum_fit_cpu_s": 1.857,
+        "spatial_fit_v51_cpu_s": 0.362,
+        "peak_rss_mb": 347.1
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.5205,
+        "p50": 1.5999,
+        "p95": 2.7692,
+        "p99": 3.1321,
+        "max": 3.4707,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-2-9",
+      "n_train": 28722,
+      "n_test": 28722,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 10,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 10070,
+          "capture": 10
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 15001,
+          "n_unknown_frames": 8575,
+          "capture": 10,
+          "capture_unknown_only": 10
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.4465,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5089,
+          "silent_audit_fraction": 0.1273,
+          "n_candidate_spans": 474,
+          "capture_stage1_only": 10,
+          "capture_stage2": 9,
+          "capture_combined": 10,
+          "capture_audit_only": 6,
+          "extra_audit_fraction": 0.0173,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 8505,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.198,
+          "n_candidate_episodes": 201,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 201,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 107,
+            "regime_disagreement_chimera": 9,
+            "coupling_change": 33,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 14,
+            "isolated_spike": 10,
+            "unclassified_alarm": 7,
+            "sensor_variance_or_shift": 14,
+            "transition_echo": 5
+          },
+          "disagreement_types": {
+            "none": 116,
+            "chimera_mismatch": 85
+          },
+          "n_suppression_candidates": 15,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 10,
+          "diagnose_episodes_cpu_s": 1.874,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 201,
+              "n_emitted_notifications": 104,
+              "n_held_resolved_quietly": 12,
+              "n_aggregated_followup_updates": 85,
+              "notification_reduction_ratio": 0.4826,
+              "action_counts": {
+                "escalate_multi_mechanism": 58,
+                "aggregate_attached_update": 85,
+                "promote_spatial_coupling": 18,
+                "promote_standard": 26,
+                "hold_resolved_spike": 9,
+                "promote_temporal_dynamics": 2,
+                "hold_resolved_echo": 3
+              },
+              "delay_frames_mean": 0.654,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 19,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.418
+            },
+            "ex_post": {
+              "n_raw_episodes": 201,
+              "n_emitted_notifications": 101,
+              "n_held_resolved_quietly": 15,
+              "n_aggregated_followup_updates": 85,
+              "notification_reduction_ratio": 0.4975,
+              "action_counts": {
+                "escalate_multi_mechanism": 58,
+                "aggregate_attached_update": 85,
+                "promote_spatial_coupling": 18,
+                "promote_standard": 23,
+                "hold_resolved_spike": 10,
+                "promote_temporal_dynamics": 2,
+                "hold_resolved_echo": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.01
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.43,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4925,
+          "silent_audit_fraction": 0.1103,
+          "n_candidate_spans": 453,
+          "capture_stage1_only": 10,
+          "capture_stage2": 9,
+          "capture_combined": 10,
+          "capture_audit_only": 6,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 8053,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.615,
+          "n_candidate_episodes": 202,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 202,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 107,
+            "regime_disagreement_chimera": 9,
+            "coupling_change": 32,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 15,
+            "isolated_spike": 10,
+            "unclassified_alarm": 7,
+            "sensor_variance_or_shift": 15,
+            "transition_echo": 5
+          },
+          "disagreement_types": {
+            "none": 117,
+            "chimera_mismatch": 85
+          },
+          "n_suppression_candidates": 15,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 10,
+          "diagnose_episodes_cpu_s": 1.648,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 202,
+              "n_emitted_notifications": 104,
+              "n_held_resolved_quietly": 12,
+              "n_aggregated_followup_updates": 86,
+              "notification_reduction_ratio": 0.4851,
+              "action_counts": {
+                "escalate_multi_mechanism": 58,
+                "aggregate_attached_update": 86,
+                "promote_spatial_coupling": 17,
+                "promote_standard": 27,
+                "hold_resolved_spike": 9,
+                "promote_temporal_dynamics": 2,
+                "hold_resolved_echo": 3
+              },
+              "delay_frames_mean": 0.654,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 19,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.585
+            },
+            "ex_post": {
+              "n_raw_episodes": 202,
+              "n_emitted_notifications": 101,
+              "n_held_resolved_quietly": 15,
+              "n_aggregated_followup_updates": 86,
+              "notification_reduction_ratio": 0.5,
+              "action_counts": {
+                "escalate_multi_mechanism": 58,
+                "aggregate_attached_update": 86,
+                "promote_spatial_coupling": 17,
+                "promote_standard": 24,
+                "hold_resolved_spike": 10,
+                "promote_temporal_dynamics": 2,
+                "hold_resolved_echo": 5
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.015
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 350.398,
+        "cusum_fit_cpu_s": 2.679,
+        "spatial_fit_v51_cpu_s": 0.528,
+        "peak_rss_mb": 414.4
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.4912,
+        "p50": 2.1613,
+        "p95": 5.24,
+        "p99": 5.4419,
+        "max": 5.5124,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-1",
+      "n_train": 28700,
+      "n_test": 28700,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 4,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 10334,
+          "capture": 4
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 23473,
+          "n_unknown_frames": 23349,
+          "capture": 4,
+          "capture_unknown_only": 4
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.282,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3445,
+          "silent_audit_fraction": 0.1429,
+          "n_candidate_spans": 381,
+          "capture_stage1_only": 3,
+          "capture_stage2": 3,
+          "capture_combined": 3,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0184,
+          "capture_realtime": 3,
+          "n_retrospective_reanalyzed_frames": 7240,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.669,
+          "n_candidate_episodes": 47,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 47,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 17,
+            "sensor_variance_or_shift": 5,
+            "transition_plus_deviation": 13,
+            "regime_disagreement_chimera": 1,
+            "unclassified_alarm": 3,
+            "isolated_spike": 7,
+            "coupling_change": 1
+          },
+          "disagreement_types": {
+            "none": 45,
+            "chimera_mismatch": 2
+          },
+          "n_suppression_candidates": 24,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 4,
+          "diagnose_episodes_cpu_s": 0.6,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 47,
+              "n_emitted_notifications": 31,
+              "n_held_resolved_quietly": 14,
+              "n_aggregated_followup_updates": 2,
+              "notification_reduction_ratio": 0.3404,
+              "action_counts": {
+                "hold_resolved_spike": 8,
+                "promote_standard": 19,
+                "escalate_multi_mechanism": 11,
+                "hold_resolved_echo": 6,
+                "aggregate_attached_update": 2,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.677,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 5.5,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 4,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.344
+            },
+            "ex_post": {
+              "n_raw_episodes": 47,
+              "n_emitted_notifications": 21,
+              "n_held_resolved_quietly": 24,
+              "n_aggregated_followup_updates": 2,
+              "notification_reduction_ratio": 0.5532,
+              "action_counts": {
+                "hold_resolved_echo": 17,
+                "promote_standard": 8,
+                "escalate_multi_mechanism": 12,
+                "hold_resolved_spike": 7,
+                "aggregate_attached_update": 2,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.012
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.2647,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3272,
+          "silent_audit_fraction": 0.1252,
+          "n_candidate_spans": 362,
+          "capture_stage1_only": 3,
+          "capture_stage2": 3,
+          "capture_combined": 3,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 3,
+          "n_retrospective_reanalyzed_frames": 6763,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.033,
+          "n_candidate_episodes": 47,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 47,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 17,
+            "sensor_variance_or_shift": 5,
+            "transition_plus_deviation": 13,
+            "regime_disagreement_chimera": 1,
+            "unclassified_alarm": 3,
+            "isolated_spike": 7,
+            "coupling_change": 1
+          },
+          "disagreement_types": {
+            "none": 45,
+            "chimera_mismatch": 2
+          },
+          "n_suppression_candidates": 24,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 4,
+          "diagnose_episodes_cpu_s": 0.429,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 47,
+              "n_emitted_notifications": 31,
+              "n_held_resolved_quietly": 14,
+              "n_aggregated_followup_updates": 2,
+              "notification_reduction_ratio": 0.3404,
+              "action_counts": {
+                "hold_resolved_spike": 8,
+                "promote_standard": 19,
+                "escalate_multi_mechanism": 11,
+                "hold_resolved_echo": 6,
+                "aggregate_attached_update": 2,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.677,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 5.5,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 4,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.281
+            },
+            "ex_post": {
+              "n_raw_episodes": 47,
+              "n_emitted_notifications": 21,
+              "n_held_resolved_quietly": 24,
+              "n_aggregated_followup_updates": 2,
+              "notification_reduction_ratio": 0.5532,
+              "action_counts": {
+                "hold_resolved_echo": 17,
+                "promote_standard": 8,
+                "escalate_multi_mechanism": 12,
+                "hold_resolved_spike": 7,
+                "aggregate_attached_update": 2,
+                "promote_spatial_coupling": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.009
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 363.556,
+        "cusum_fit_cpu_s": 2.646,
+        "spatial_fit_v51_cpu_s": 0.383,
+        "peak_rss_mb": 414.4
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.9473,
+        "p50": 1.956,
+        "p95": 3.5359,
+        "p99": 3.7951,
+        "max": 3.9369,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-2",
+      "n_train": 23702,
+      "n_test": 23703,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 10,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 139,
+          "capture": 4
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 833,
+          "n_unknown_frames": 702,
+          "capture": 9,
+          "capture_unknown_only": 9
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.5885,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6511,
+          "silent_audit_fraction": 0.1257,
+          "n_candidate_spans": 782,
+          "capture_stage1_only": 9,
+          "capture_stage2": 4,
+          "capture_combined": 9,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0194,
+          "capture_realtime": 9,
+          "n_retrospective_reanalyzed_frames": 11105,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.308,
+          "n_candidate_episodes": 462,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 462,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 386,
+            "transition_echo": 35,
+            "coupling_change": 9,
+            "sensor_variance_or_shift": 1,
+            "regime_disagreement_chimera": 28,
+            "temporal_dynamics_change": 3
+          },
+          "disagreement_types": {
+            "chimera_mismatch": 276,
+            "none": 186
+          },
+          "n_suppression_candidates": 35,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 9,
+          "diagnose_episodes_cpu_s": 5.389,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 462,
+              "n_emitted_notifications": 365,
+              "n_held_resolved_quietly": 11,
+              "n_aggregated_followup_updates": 86,
+              "notification_reduction_ratio": 0.21,
+              "action_counts": {
+                "escalate_multi_mechanism": 333,
+                "aggregate_attached_update": 86,
+                "promote_standard": 28,
+                "hold_resolved_echo": 11,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 1.518,
+              "delay_frames_median": 2.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 264,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 4.195
+            },
+            "ex_post": {
+              "n_raw_episodes": 462,
+              "n_emitted_notifications": 341,
+              "n_held_resolved_quietly": 35,
+              "n_aggregated_followup_updates": 86,
+              "notification_reduction_ratio": 0.2619,
+              "action_counts": {
+                "escalate_multi_mechanism": 336,
+                "aggregate_attached_update": 86,
+                "hold_resolved_echo": 35,
+                "promote_standard": 1,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 0.013
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.573,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6355,
+          "silent_audit_fraction": 0.1067,
+          "n_candidate_spans": 756,
+          "capture_stage1_only": 9,
+          "capture_stage2": 4,
+          "capture_combined": 9,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 9,
+          "n_retrospective_reanalyzed_frames": 10760,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.877,
+          "n_candidate_episodes": 463,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 463,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 386,
+            "transition_echo": 36,
+            "coupling_change": 9,
+            "sensor_variance_or_shift": 1,
+            "regime_disagreement_chimera": 28,
+            "temporal_dynamics_change": 3
+          },
+          "disagreement_types": {
+            "chimera_mismatch": 276,
+            "none": 187
+          },
+          "n_suppression_candidates": 36,
+          "suppression_candidates_overlapping_labeled": 3,
+          "kept_labeled_episode_capture": 9,
+          "diagnose_episodes_cpu_s": 4.784,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 463,
+              "n_emitted_notifications": 367,
+              "n_held_resolved_quietly": 11,
+              "n_aggregated_followup_updates": 85,
+              "notification_reduction_ratio": 0.2073,
+              "action_counts": {
+                "escalate_multi_mechanism": 334,
+                "aggregate_attached_update": 85,
+                "promote_standard": 29,
+                "hold_resolved_echo": 11,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 1.531,
+              "delay_frames_median": 2.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 265,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 3.872
+            },
+            "ex_post": {
+              "n_raw_episodes": 463,
+              "n_emitted_notifications": 342,
+              "n_held_resolved_quietly": 36,
+              "n_aggregated_followup_updates": 85,
+              "notification_reduction_ratio": 0.2613,
+              "action_counts": {
+                "escalate_multi_mechanism": 337,
+                "aggregate_attached_update": 85,
+                "hold_resolved_echo": 36,
+                "promote_standard": 1,
+                "promote_spatial_coupling": 4
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 9,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 271.454,
+        "cusum_fit_cpu_s": 1.635,
+        "spatial_fit_v51_cpu_s": 0.513,
+        "peak_rss_mb": 360.8
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.6417,
+        "p50": 2.9579,
+        "p95": 4.7385,
+        "p99": 5.0764,
+        "max": 5.1896,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-3",
+      "n_train": 23703,
+      "n_test": 23703,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 26,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 672,
+          "capture": 23
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 929,
+          "n_unknown_frames": 343,
+          "capture": 24,
+          "capture_unknown_only": 20
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.3086,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.3711,
+          "silent_audit_fraction": 0.135,
+          "n_candidate_spans": 316,
+          "capture_stage1_only": 7,
+          "capture_stage2": 8,
+          "capture_combined": 10,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0181,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 5390,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.426,
+          "n_candidate_episodes": 153,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 153,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 69,
+            "transition_plus_deviation": 47,
+            "coupling_change": 13,
+            "differential_drift": 8,
+            "sensor_variance_or_shift": 14,
+            "isolated_spike": 1,
+            "temporal_dynamics_change": 1
+          },
+          "disagreement_types": {
+            "none": 153
+          },
+          "n_suppression_candidates": 70,
+          "suppression_candidates_overlapping_labeled": 18,
+          "kept_labeled_episode_capture": 13,
+          "diagnose_episodes_cpu_s": 1.986,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 153,
+              "n_emitted_notifications": 95,
+              "n_held_resolved_quietly": 45,
+              "n_aggregated_followup_updates": 13,
+              "notification_reduction_ratio": 0.3791,
+              "action_counts": {
+                "hold_resolved_echo": 34,
+                "hold_resolved_spike": 11,
+                "escalate_multi_mechanism": 34,
+                "aggregate_attached_update": 13,
+                "promote_spatial_coupling": 9,
+                "promote_standard": 52
+              },
+              "delay_frames_mean": 2.474,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 44,
+              "managed_labeled_episode_capture": 22,
+              "cpu_s": 0.865
+            },
+            "ex_post": {
+              "n_raw_episodes": 153,
+              "n_emitted_notifications": 67,
+              "n_held_resolved_quietly": 70,
+              "n_aggregated_followup_updates": 16,
+              "notification_reduction_ratio": 0.5621,
+              "action_counts": {
+                "hold_resolved_echo": 69,
+                "escalate_multi_mechanism": 39,
+                "aggregate_attached_update": 16,
+                "promote_spatial_coupling": 9,
+                "promote_standard": 19,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 13,
+              "cpu_s": 0.008
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.2925,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.355,
+          "silent_audit_fraction": 0.1171,
+          "n_candidate_spans": 298,
+          "capture_stage1_only": 7,
+          "capture_stage2": 8,
+          "capture_combined": 10,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 10,
+          "n_retrospective_reanalyzed_frames": 5016,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.816,
+          "n_candidate_episodes": 153,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 153,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 69,
+            "transition_plus_deviation": 47,
+            "coupling_change": 13,
+            "differential_drift": 8,
+            "sensor_variance_or_shift": 14,
+            "isolated_spike": 1,
+            "temporal_dynamics_change": 1
+          },
+          "disagreement_types": {
+            "none": 153
+          },
+          "n_suppression_candidates": 70,
+          "suppression_candidates_overlapping_labeled": 18,
+          "kept_labeled_episode_capture": 13,
+          "diagnose_episodes_cpu_s": 1.739,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 153,
+              "n_emitted_notifications": 96,
+              "n_held_resolved_quietly": 45,
+              "n_aggregated_followup_updates": 12,
+              "notification_reduction_ratio": 0.3725,
+              "action_counts": {
+                "hold_resolved_echo": 34,
+                "hold_resolved_spike": 11,
+                "escalate_multi_mechanism": 35,
+                "aggregate_attached_update": 12,
+                "promote_spatial_coupling": 9,
+                "promote_standard": 52
+              },
+              "delay_frames_mean": 2.448,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 44,
+              "managed_labeled_episode_capture": 22,
+              "cpu_s": 0.931
+            },
+            "ex_post": {
+              "n_raw_episodes": 153,
+              "n_emitted_notifications": 68,
+              "n_held_resolved_quietly": 70,
+              "n_aggregated_followup_updates": 15,
+              "notification_reduction_ratio": 0.5556,
+              "action_counts": {
+                "hold_resolved_echo": 69,
+                "escalate_multi_mechanism": 40,
+                "aggregate_attached_update": 15,
+                "promote_spatial_coupling": 9,
+                "promote_standard": 19,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 13,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 263.09,
+        "cusum_fit_cpu_s": 1.765,
+        "spatial_fit_v51_cpu_s": 0.552,
+        "peak_rss_mb": 370.6
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.4422,
+        "p50": 2.1085,
+        "p95": 4.6133,
+        "p99": 5.5612,
+        "max": 5.9301,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-5",
+      "n_train": 23690,
+      "n_test": 23691,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 11,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 17517,
+          "capture": 11
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 18077,
+          "n_unknown_frames": 14390,
+          "capture": 11,
+          "capture_unknown_only": 11
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.5778,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6403,
+          "silent_audit_fraction": 0.112,
+          "n_candidate_spans": 615,
+          "capture_stage1_only": 11,
+          "capture_stage2": 9,
+          "capture_combined": 11,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0062,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 8718,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.02,
+          "n_candidate_episodes": 57,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 57,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 21,
+            "transition_plus_deviation": 21,
+            "temporal_dynamics_change": 2,
+            "sensor_variance_or_shift": 5,
+            "isolated_spike": 1,
+            "coupling_change": 7
+          },
+          "disagreement_types": {
+            "none": 57
+          },
+          "n_suppression_candidates": 22,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 0.592,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 57,
+              "n_emitted_notifications": 29,
+              "n_held_resolved_quietly": 17,
+              "n_aggregated_followup_updates": 11,
+              "notification_reduction_ratio": 0.4912,
+              "action_counts": {
+                "hold_resolved_echo": 15,
+                "escalate_multi_mechanism": 15,
+                "promote_temporal_dynamics": 1,
+                "promote_standard": 13,
+                "hold_resolved_spike": 2,
+                "aggregate_attached_update": 11
+              },
+              "delay_frames_mean": 0.793,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 8,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.411
+            },
+            "ex_post": {
+              "n_raw_episodes": 57,
+              "n_emitted_notifications": 22,
+              "n_held_resolved_quietly": 22,
+              "n_aggregated_followup_updates": 13,
+              "notification_reduction_ratio": 0.614,
+              "action_counts": {
+                "hold_resolved_echo": 21,
+                "escalate_multi_mechanism": 17,
+                "aggregate_attached_update": 13,
+                "promote_temporal_dynamics": 2,
+                "promote_standard": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.011
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.5723,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6348,
+          "silent_audit_fraction": 0.1065,
+          "n_candidate_spans": 608,
+          "capture_stage1_only": 11,
+          "capture_stage2": 9,
+          "capture_combined": 11,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 8595,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.57,
+          "n_candidate_episodes": 57,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 57,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 21,
+            "transition_plus_deviation": 21,
+            "temporal_dynamics_change": 2,
+            "sensor_variance_or_shift": 5,
+            "isolated_spike": 1,
+            "coupling_change": 7
+          },
+          "disagreement_types": {
+            "none": 57
+          },
+          "n_suppression_candidates": 22,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 0.708,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 57,
+              "n_emitted_notifications": 29,
+              "n_held_resolved_quietly": 17,
+              "n_aggregated_followup_updates": 11,
+              "notification_reduction_ratio": 0.4912,
+              "action_counts": {
+                "hold_resolved_echo": 15,
+                "escalate_multi_mechanism": 15,
+                "promote_temporal_dynamics": 1,
+                "promote_standard": 13,
+                "hold_resolved_spike": 2,
+                "aggregate_attached_update": 11
+              },
+              "delay_frames_mean": 0.793,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 8,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.458
+            },
+            "ex_post": {
+              "n_raw_episodes": 57,
+              "n_emitted_notifications": 22,
+              "n_held_resolved_quietly": 22,
+              "n_aggregated_followup_updates": 13,
+              "notification_reduction_ratio": 0.614,
+              "action_counts": {
+                "hold_resolved_echo": 21,
+                "escalate_multi_mechanism": 17,
+                "aggregate_attached_update": 13,
+                "promote_temporal_dynamics": 2,
+                "promote_standard": 3,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.013
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 274.455,
+        "cusum_fit_cpu_s": 2.418,
+        "spatial_fit_v51_cpu_s": 0.345,
+        "peak_rss_mb": 331.8
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 1.8744,
+        "p50": 1.7777,
+        "p95": 3.7202,
+        "p99": 4.9287,
+        "max": 4.9465,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-6",
+      "n_train": 28726,
+      "n_test": 28726,
+      "n_features": 38,
+      "K_selected": 3,
+      "n_labeled_episodes": 11,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 3793,
+          "capture": 11
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 8936,
+          "n_unknown_frames": 7484,
+          "capture": 11,
+          "capture_unknown_only": 11
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.4365,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4991,
+          "silent_audit_fraction": 0.1313,
+          "n_candidate_spans": 567,
+          "capture_stage1_only": 11,
+          "capture_stage2": 11,
+          "capture_combined": 11,
+          "capture_audit_only": 6,
+          "extra_audit_fraction": 0.0198,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 9714,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.877,
+          "n_candidate_episodes": 407,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 407,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 119,
+            "coupling_change": 105,
+            "transition_echo": 116,
+            "isolated_spike": 11,
+            "sensor_variance_or_shift": 40,
+            "temporal_dynamics_change": 16
+          },
+          "disagreement_types": {
+            "none": 403,
+            "chimera_mismatch": 4
+          },
+          "n_suppression_candidates": 127,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 2.71,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 407,
+              "n_emitted_notifications": 221,
+              "n_held_resolved_quietly": 58,
+              "n_aggregated_followup_updates": 128,
+              "notification_reduction_ratio": 0.457,
+              "action_counts": {
+                "escalate_multi_mechanism": 80,
+                "hold_resolved_echo": 43,
+                "hold_resolved_spike": 15,
+                "aggregate_attached_update": 128,
+                "promote_spatial_coupling": 36,
+                "promote_standard": 105
+              },
+              "delay_frames_mean": 0.629,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 55,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 1.059
+            },
+            "ex_post": {
+              "n_raw_episodes": 407,
+              "n_emitted_notifications": 149,
+              "n_held_resolved_quietly": 127,
+              "n_aggregated_followup_updates": 131,
+              "notification_reduction_ratio": 0.6339,
+              "action_counts": {
+                "escalate_multi_mechanism": 80,
+                "hold_resolved_echo": 116,
+                "hold_resolved_spike": 11,
+                "aggregate_attached_update": 131,
+                "promote_spatial_coupling": 36,
+                "promote_standard": 33
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.014
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.4225,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.485,
+          "silent_audit_fraction": 0.1128,
+          "n_candidate_spans": 540,
+          "capture_stage1_only": 11,
+          "capture_stage2": 11,
+          "capture_combined": 11,
+          "capture_audit_only": 6,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 11,
+          "n_retrospective_reanalyzed_frames": 9335,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.54,
+          "n_candidate_episodes": 408,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 408,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_plus_deviation": 120,
+            "coupling_change": 105,
+            "transition_echo": 116,
+            "isolated_spike": 11,
+            "sensor_variance_or_shift": 40,
+            "temporal_dynamics_change": 16
+          },
+          "disagreement_types": {
+            "none": 404,
+            "chimera_mismatch": 4
+          },
+          "n_suppression_candidates": 127,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 11,
+          "diagnose_episodes_cpu_s": 2.423,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 408,
+              "n_emitted_notifications": 221,
+              "n_held_resolved_quietly": 58,
+              "n_aggregated_followup_updates": 129,
+              "notification_reduction_ratio": 0.4583,
+              "action_counts": {
+                "escalate_multi_mechanism": 80,
+                "hold_resolved_echo": 43,
+                "hold_resolved_spike": 15,
+                "aggregate_attached_update": 129,
+                "promote_spatial_coupling": 36,
+                "promote_standard": 105
+              },
+              "delay_frames_mean": 0.629,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 55,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.824
+            },
+            "ex_post": {
+              "n_raw_episodes": 408,
+              "n_emitted_notifications": 149,
+              "n_held_resolved_quietly": 127,
+              "n_aggregated_followup_updates": 132,
+              "notification_reduction_ratio": 0.6348,
+              "action_counts": {
+                "escalate_multi_mechanism": 80,
+                "hold_resolved_echo": 116,
+                "hold_resolved_spike": 11,
+                "aggregate_attached_update": 132,
+                "promote_spatial_coupling": 36,
+                "promote_standard": 33
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 11,
+              "cpu_s": 0.014
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 349.584,
+        "cusum_fit_cpu_s": 1.762,
+        "spatial_fit_v51_cpu_s": 0.507,
+        "peak_rss_mb": 401.5
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.5171,
+        "p50": 2.7376,
+        "p95": 4.3882,
+        "p99": 5.1583,
+        "max": 5.337,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-7",
+      "n_train": 28705,
+      "n_test": 28705,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 5,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 8198,
+          "capture": 5
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 8289,
+          "n_unknown_frames": 7556,
+          "capture": 5,
+          "capture_unknown_only": 5
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.4182,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4806,
+          "silent_audit_fraction": 0.1323,
+          "n_candidate_spans": 452,
+          "capture_stage1_only": 3,
+          "capture_stage2": 5,
+          "capture_combined": 5,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0139,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 10069,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.822,
+          "n_candidate_episodes": 131,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 131,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "sensor_variance_or_shift": 14,
+            "transition_echo": 59,
+            "transition_plus_deviation": 39,
+            "temporal_dynamics_change": 1,
+            "coupling_change": 4,
+            "isolated_spike": 8,
+            "unclassified_alarm": 3,
+            "differential_drift": 3
+          },
+          "disagreement_types": {
+            "none": 131
+          },
+          "n_suppression_candidates": 67,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 5,
+          "diagnose_episodes_cpu_s": 1.368,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 131,
+              "n_emitted_notifications": 70,
+              "n_held_resolved_quietly": 54,
+              "n_aggregated_followup_updates": 7,
+              "notification_reduction_ratio": 0.4656,
+              "action_counts": {
+                "escalate_multi_mechanism": 44,
+                "hold_resolved_echo": 45,
+                "aggregate_attached_update": 7,
+                "promote_standard": 23,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 9
+              },
+              "delay_frames_mean": 1.214,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 5,
+              "cpu_s": 0.66
+            },
+            "ex_post": {
+              "n_raw_episodes": 131,
+              "n_emitted_notifications": 57,
+              "n_held_resolved_quietly": 67,
+              "n_aggregated_followup_updates": 7,
+              "notification_reduction_ratio": 0.5649,
+              "action_counts": {
+                "escalate_multi_mechanism": 47,
+                "hold_resolved_echo": 59,
+                "aggregate_attached_update": 7,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 8,
+                "promote_standard": 7
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 5,
+              "cpu_s": 0.008
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.4048,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.4673,
+          "silent_audit_fraction": 0.1185,
+          "n_candidate_spans": 437,
+          "capture_stage1_only": 3,
+          "capture_stage2": 5,
+          "capture_combined": 5,
+          "capture_audit_only": 1,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 9700,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.973,
+          "n_candidate_episodes": 131,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 131,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "sensor_variance_or_shift": 14,
+            "transition_echo": 59,
+            "transition_plus_deviation": 39,
+            "temporal_dynamics_change": 1,
+            "coupling_change": 4,
+            "isolated_spike": 8,
+            "unclassified_alarm": 3,
+            "differential_drift": 3
+          },
+          "disagreement_types": {
+            "none": 131
+          },
+          "n_suppression_candidates": 67,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 5,
+          "diagnose_episodes_cpu_s": 1.489,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 131,
+              "n_emitted_notifications": 70,
+              "n_held_resolved_quietly": 54,
+              "n_aggregated_followup_updates": 7,
+              "notification_reduction_ratio": 0.4656,
+              "action_counts": {
+                "escalate_multi_mechanism": 44,
+                "hold_resolved_echo": 45,
+                "aggregate_attached_update": 7,
+                "promote_standard": 23,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 9
+              },
+              "delay_frames_mean": 1.214,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 5,
+              "cpu_s": 0.963
+            },
+            "ex_post": {
+              "n_raw_episodes": 131,
+              "n_emitted_notifications": 57,
+              "n_held_resolved_quietly": 67,
+              "n_aggregated_followup_updates": 7,
+              "notification_reduction_ratio": 0.5649,
+              "action_counts": {
+                "escalate_multi_mechanism": 47,
+                "hold_resolved_echo": 59,
+                "aggregate_attached_update": 7,
+                "promote_spatial_coupling": 3,
+                "hold_resolved_spike": 8,
+                "promote_standard": 7
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 5,
+              "cpu_s": 0.014
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 373.385,
+        "cusum_fit_cpu_s": 1.696,
+        "spatial_fit_v51_cpu_s": 0.527,
+        "peak_rss_mb": 401.1
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.0446,
+        "p50": 2.0162,
+        "p95": 3.8694,
+        "p99": 4.5865,
+        "max": 5.1399,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-8",
+      "n_train": 28703,
+      "n_test": 28704,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 6,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 8866,
+          "capture": 6
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 14721,
+          "n_unknown_frames": 10199,
+          "capture": 6,
+          "capture_unknown_only": 6
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.6133,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6758,
+          "silent_audit_fraction": 0.1261,
+          "n_candidate_spans": 823,
+          "capture_stage1_only": 6,
+          "capture_stage2": 5,
+          "capture_combined": 6,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0169,
+          "capture_realtime": 6,
+          "n_retrospective_reanalyzed_frames": 11203,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.22,
+          "n_candidate_episodes": 195,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 195,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "coupling_change": 22,
+            "transition_plus_deviation": 69,
+            "transition_echo": 88,
+            "differential_drift": 5,
+            "unclassified_alarm": 3,
+            "sensor_variance_or_shift": 6,
+            "isolated_spike": 1,
+            "temporal_dynamics_change": 1
+          },
+          "disagreement_types": {
+            "none": 171,
+            "chimera_mismatch": 24
+          },
+          "n_suppression_candidates": 89,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 6,
+          "diagnose_episodes_cpu_s": 2.362,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 195,
+              "n_emitted_notifications": 116,
+              "n_held_resolved_quietly": 26,
+              "n_aggregated_followup_updates": 53,
+              "notification_reduction_ratio": 0.4051,
+              "action_counts": {
+                "promote_spatial_coupling": 5,
+                "escalate_multi_mechanism": 38,
+                "aggregate_attached_update": 53,
+                "hold_resolved_echo": 25,
+                "promote_standard": 73,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 2.405,
+              "delay_frames_median": 1.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 64,
+              "managed_labeled_episode_capture": 6,
+              "cpu_s": 0.845
+            },
+            "ex_post": {
+              "n_raw_episodes": 195,
+              "n_emitted_notifications": 53,
+              "n_held_resolved_quietly": 89,
+              "n_aggregated_followup_updates": 53,
+              "notification_reduction_ratio": 0.7282,
+              "action_counts": {
+                "promote_spatial_coupling": 5,
+                "escalate_multi_mechanism": 38,
+                "aggregate_attached_update": 53,
+                "hold_resolved_echo": 88,
+                "promote_standard": 10,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 6,
+              "cpu_s": 0.017
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.599,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.6615,
+          "silent_audit_fraction": 0.1093,
+          "n_candidate_spans": 802,
+          "capture_stage1_only": 6,
+          "capture_stage2": 5,
+          "capture_combined": 6,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 6,
+          "n_retrospective_reanalyzed_frames": 10812,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 2.429,
+          "n_candidate_episodes": 195,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 195,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "coupling_change": 22,
+            "transition_plus_deviation": 69,
+            "transition_echo": 88,
+            "differential_drift": 5,
+            "unclassified_alarm": 3,
+            "sensor_variance_or_shift": 6,
+            "isolated_spike": 1,
+            "temporal_dynamics_change": 1
+          },
+          "disagreement_types": {
+            "none": 171,
+            "chimera_mismatch": 24
+          },
+          "n_suppression_candidates": 89,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 6,
+          "diagnose_episodes_cpu_s": 1.973,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 195,
+              "n_emitted_notifications": 116,
+              "n_held_resolved_quietly": 26,
+              "n_aggregated_followup_updates": 53,
+              "notification_reduction_ratio": 0.4051,
+              "action_counts": {
+                "promote_spatial_coupling": 5,
+                "escalate_multi_mechanism": 38,
+                "aggregate_attached_update": 53,
+                "hold_resolved_echo": 25,
+                "promote_standard": 73,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 2.405,
+              "delay_frames_median": 1.0,
+              "delay_frames_p95": 8.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 64,
+              "managed_labeled_episode_capture": 6,
+              "cpu_s": 1.012
+            },
+            "ex_post": {
+              "n_raw_episodes": 195,
+              "n_emitted_notifications": 53,
+              "n_held_resolved_quietly": 89,
+              "n_aggregated_followup_updates": 53,
+              "notification_reduction_ratio": 0.7282,
+              "action_counts": {
+                "promote_spatial_coupling": 5,
+                "escalate_multi_mechanism": 38,
+                "aggregate_attached_update": 53,
+                "hold_resolved_echo": 88,
+                "promote_standard": 10,
+                "hold_resolved_spike": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 6,
+              "cpu_s": 0.014
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 378.634,
+        "cusum_fit_cpu_s": 2.153,
+        "spatial_fit_v51_cpu_s": 0.483,
+        "peak_rss_mb": 401.5
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.2438,
+        "p50": 2.1138,
+        "p95": 4.8042,
+        "p99": 5.5426,
+        "max": 5.7825,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-9",
+      "n_train": 28713,
+      "n_test": 28713,
+      "n_features": 38,
+      "K_selected": 5,
+      "n_labeled_episodes": 4,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 11267,
+          "capture": 4
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 23478,
+          "n_unknown_frames": 23383,
+          "capture": 4,
+          "capture_unknown_only": 4
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.2162,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.2787,
+          "silent_audit_fraction": 0.1534,
+          "n_candidate_spans": 238,
+          "capture_stage1_only": 3,
+          "capture_stage2": 4,
+          "capture_combined": 4,
+          "capture_audit_only": 3,
+          "extra_audit_fraction": 0.0182,
+          "capture_realtime": 4,
+          "n_retrospective_reanalyzed_frames": 5935,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.609,
+          "n_candidate_episodes": 33,
+          "n_mixed_regime_windows": 1,
+          "n_ring_buffer_used": 32,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 18,
+            "unclassified_alarm": 2,
+            "transition_plus_deviation": 8,
+            "coupling_change": 2,
+            "sensor_variance_or_shift": 3
+          },
+          "disagreement_types": {
+            "transition_mixed": 1,
+            "none": 32
+          },
+          "n_suppression_candidates": 18,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 4,
+          "diagnose_episodes_cpu_s": 0.342,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 33,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 18,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.5758,
+              "action_counts": {
+                "hold_resolved_echo": 14,
+                "promote_standard": 7,
+                "hold_resolved_spike": 4,
+                "escalate_multi_mechanism": 7,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.786,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.75,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 2,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.244
+            },
+            "ex_post": {
+              "n_raw_episodes": 33,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 18,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.5758,
+              "action_counts": {
+                "hold_resolved_echo": 18,
+                "promote_standard": 5,
+                "escalate_multi_mechanism": 9,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.012
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.1994,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.2619,
+          "silent_audit_fraction": 0.1358,
+          "n_candidate_spans": 218,
+          "capture_stage1_only": 3,
+          "capture_stage2": 4,
+          "capture_combined": 4,
+          "capture_audit_only": 2,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 4,
+          "n_retrospective_reanalyzed_frames": 5470,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.786,
+          "n_candidate_episodes": 33,
+          "n_mixed_regime_windows": 1,
+          "n_ring_buffer_used": 32,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "transition_echo": 18,
+            "unclassified_alarm": 2,
+            "transition_plus_deviation": 8,
+            "coupling_change": 2,
+            "sensor_variance_or_shift": 3
+          },
+          "disagreement_types": {
+            "transition_mixed": 1,
+            "none": 32
+          },
+          "n_suppression_candidates": 18,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 4,
+          "diagnose_episodes_cpu_s": 0.373,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 33,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 18,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.5758,
+              "action_counts": {
+                "hold_resolved_echo": 14,
+                "promote_standard": 7,
+                "hold_resolved_spike": 4,
+                "escalate_multi_mechanism": 7,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.786,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 4.75,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 2,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.259
+            },
+            "ex_post": {
+              "n_raw_episodes": 33,
+              "n_emitted_notifications": 14,
+              "n_held_resolved_quietly": 18,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.5758,
+              "action_counts": {
+                "hold_resolved_echo": 18,
+                "promote_standard": 5,
+                "escalate_multi_mechanism": 9,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 4,
+              "cpu_s": 0.012
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 356.256,
+        "cusum_fit_cpu_s": 1.561,
+        "spatial_fit_v51_cpu_s": 0.488,
+        "peak_rss_mb": 406.4
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.239,
+        "p50": 2.1493,
+        "p95": 4.2933,
+        "p99": 4.41,
+        "max": 4.4485,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-10",
+      "n_train": 23692,
+      "n_test": 23693,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 13,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 2688,
+          "capture": 5
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 7199,
+          "n_unknown_frames": 7099,
+          "capture": 10,
+          "capture_unknown_only": 10
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.224,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.2865,
+          "silent_audit_fraction": 0.1419,
+          "n_candidate_spans": 224,
+          "capture_stage1_only": 4,
+          "capture_stage2": 5,
+          "capture_combined": 5,
+          "capture_audit_only": 4,
+          "extra_audit_fraction": 0.0181,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 4564,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.706,
+          "n_candidate_episodes": 150,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 150,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "sensor_variance_or_shift": 6,
+            "isolated_spike": 2,
+            "coupling_change": 52,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 4,
+            "transition_plus_deviation": 79,
+            "transition_echo": 2,
+            "regime_disagreement_chimera": 3
+          },
+          "disagreement_types": {
+            "none": 80,
+            "chimera_mismatch": 70
+          },
+          "n_suppression_candidates": 4,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 10,
+          "diagnose_episodes_cpu_s": 1.305,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 150,
+              "n_emitted_notifications": 48,
+              "n_held_resolved_quietly": 3,
+              "n_aggregated_followup_updates": 99,
+              "notification_reduction_ratio": 0.68,
+              "action_counts": {
+                "escalate_multi_mechanism": 19,
+                "hold_resolved_spike": 3,
+                "promote_spatial_coupling": 21,
+                "promote_standard": 8,
+                "aggregate_attached_update": 99
+              },
+              "delay_frames_mean": 0.812,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.135
+            },
+            "ex_post": {
+              "n_raw_episodes": 150,
+              "n_emitted_notifications": 47,
+              "n_held_resolved_quietly": 4,
+              "n_aggregated_followup_updates": 99,
+              "notification_reduction_ratio": 0.6867,
+              "action_counts": {
+                "escalate_multi_mechanism": 19,
+                "hold_resolved_spike": 2,
+                "promote_spatial_coupling": 21,
+                "promote_standard": 6,
+                "promote_temporal_dynamics": 1,
+                "aggregate_attached_update": 99,
+                "hold_resolved_echo": 2
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.011
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.2066,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.2691,
+          "silent_audit_fraction": 0.1245,
+          "n_candidate_spans": 206,
+          "capture_stage1_only": 4,
+          "capture_stage2": 5,
+          "capture_combined": 5,
+          "capture_audit_only": 4,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 5,
+          "n_retrospective_reanalyzed_frames": 4168,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.588,
+          "n_candidate_episodes": 150,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 150,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "sensor_variance_or_shift": 6,
+            "isolated_spike": 2,
+            "coupling_change": 52,
+            "differential_drift": 2,
+            "temporal_dynamics_change": 4,
+            "transition_plus_deviation": 79,
+            "transition_echo": 2,
+            "regime_disagreement_chimera": 3
+          },
+          "disagreement_types": {
+            "none": 80,
+            "chimera_mismatch": 70
+          },
+          "n_suppression_candidates": 4,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 10,
+          "diagnose_episodes_cpu_s": 1.044,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 150,
+              "n_emitted_notifications": 48,
+              "n_held_resolved_quietly": 3,
+              "n_aggregated_followup_updates": 99,
+              "notification_reduction_ratio": 0.68,
+              "action_counts": {
+                "escalate_multi_mechanism": 19,
+                "hold_resolved_spike": 3,
+                "promote_spatial_coupling": 21,
+                "promote_standard": 8,
+                "aggregate_attached_update": 99
+              },
+              "delay_frames_mean": 0.812,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 3.0,
+              "delay_frames_max": 8,
+              "n_delayed_gt_0": 14,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.094
+            },
+            "ex_post": {
+              "n_raw_episodes": 150,
+              "n_emitted_notifications": 47,
+              "n_held_resolved_quietly": 4,
+              "n_aggregated_followup_updates": 99,
+              "notification_reduction_ratio": 0.6867,
+              "action_counts": {
+                "escalate_multi_mechanism": 19,
+                "hold_resolved_spike": 2,
+                "promote_spatial_coupling": 21,
+                "promote_standard": 6,
+                "promote_temporal_dynamics": 1,
+                "aggregate_attached_update": 99,
+                "hold_resolved_echo": 2
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 10,
+              "cpu_s": 0.007
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 276.271,
+        "cusum_fit_cpu_s": 1.888,
+        "spatial_fit_v51_cpu_s": 0.525,
+        "peak_rss_mb": 345.1
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.0907,
+        "p50": 1.8336,
+        "p95": 4.3943,
+        "p99": 4.8748,
+        "max": 4.9371,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    },
+    {
+      "machine": "machine-3-11",
+      "n_train": 28695,
+      "n_test": 28696,
+      "n_features": 38,
+      "K_selected": 4,
+      "n_labeled_episodes": 3,
+      "arms": {
+        "M0_gate1_binary": {
+          "n_alarm_frames": 10774,
+          "capture": 3
+        },
+        "M1_gate1_binary_or_unknown": {
+          "n_alarm_frames": 11488,
+          "n_unknown_frames": 8981,
+          "capture": 3,
+          "capture_unknown_only": 3
+        },
+        "M6_v51_spec": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.02,
+          "stage2_active_fraction": 0.5236,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5861,
+          "silent_audit_fraction": 0.1027,
+          "n_candidate_spans": 598,
+          "capture_stage1_only": 3,
+          "capture_stage2": 3,
+          "capture_combined": 3,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0138,
+          "capture_realtime": 3,
+          "n_retrospective_reanalyzed_frames": 7358,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.698,
+          "n_candidate_episodes": 5,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 5,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 1,
+            "transition_plus_deviation": 2,
+            "sensor_variance_or_shift": 1,
+            "coupling_change": 1
+          },
+          "disagreement_types": {
+            "none": 4,
+            "chimera_mismatch": 1
+          },
+          "n_suppression_candidates": 1,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 3,
+          "diagnose_episodes_cpu_s": 0.07,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 5,
+              "n_emitted_notifications": 3,
+              "n_held_resolved_quietly": 1,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.4,
+              "action_counts": {
+                "hold_resolved_spike": 1,
+                "escalate_multi_mechanism": 2,
+                "promote_standard": 1,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 3,
+              "cpu_s": 0.042
+            },
+            "ex_post": {
+              "n_raw_episodes": 5,
+              "n_emitted_notifications": 3,
+              "n_held_resolved_quietly": 1,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.4,
+              "action_counts": {
+                "hold_resolved_spike": 1,
+                "escalate_multi_mechanism": 2,
+                "promote_standard": 1,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 3,
+              "cpu_s": 0.015
+            }
+          }
+        },
+        "M7_v51_zero": {
+          "wakeup_mode": "E_adaptive_allocator",
+          "extra_silent_audit_budget": 0.0,
+          "stage2_active_fraction": 0.5109,
+          "coarse_scout_od2_fraction": 0.0625,
+          "equivalent_od2_compute_fraction": 0.5734,
+          "silent_audit_fraction": 0.0889,
+          "n_candidate_spans": 581,
+          "capture_stage1_only": 3,
+          "capture_stage2": 3,
+          "capture_combined": 3,
+          "capture_audit_only": 0,
+          "extra_audit_fraction": 0.0,
+          "capture_realtime": 3,
+          "n_retrospective_reanalyzed_frames": 7011,
+          "additional_capture_over_m1": 0,
+          "cpu_s": 1.725,
+          "n_candidate_episodes": 5,
+          "n_mixed_regime_windows": 0,
+          "n_ring_buffer_used": 5,
+          "n_uncomputable_verdicts": 0,
+          "mechanism_counts": {
+            "isolated_spike": 1,
+            "transition_plus_deviation": 2,
+            "sensor_variance_or_shift": 1,
+            "coupling_change": 1
+          },
+          "disagreement_types": {
+            "none": 4,
+            "chimera_mismatch": 1
+          },
+          "n_suppression_candidates": 1,
+          "suppression_candidates_overlapping_labeled": 0,
+          "kept_labeled_episode_capture": 3,
+          "diagnose_episodes_cpu_s": 0.067,
+          "lifecycle": {
+            "online_causal": {
+              "n_raw_episodes": 5,
+              "n_emitted_notifications": 3,
+              "n_held_resolved_quietly": 1,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.4,
+              "action_counts": {
+                "hold_resolved_spike": 1,
+                "escalate_multi_mechanism": 2,
+                "promote_standard": 1,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 3,
+              "cpu_s": 0.043
+            },
+            "ex_post": {
+              "n_raw_episodes": 5,
+              "n_emitted_notifications": 3,
+              "n_held_resolved_quietly": 1,
+              "n_aggregated_followup_updates": 1,
+              "notification_reduction_ratio": 0.4,
+              "action_counts": {
+                "hold_resolved_spike": 1,
+                "escalate_multi_mechanism": 2,
+                "promote_standard": 1,
+                "aggregate_attached_update": 1
+              },
+              "delay_frames_mean": 0.0,
+              "delay_frames_median": 0.0,
+              "delay_frames_p95": 0.0,
+              "delay_frames_max": 0,
+              "n_delayed_gt_0": 0,
+              "managed_labeled_episode_capture": 3,
+              "cpu_s": 0.015
+            }
+          }
+        }
+      },
+      "timing_s": {
+        "frozen_gate1_cpu_s": 383.168,
+        "cusum_fit_cpu_s": 1.828,
+        "spatial_fit_v51_cpu_s": 0.502,
+        "peak_rss_mb": 406.4
+      },
+      "poc_latency_ms_per_frame": {
+        "n_chunks": 64,
+        "chunk_frames": 64,
+        "mean": 2.2687,
+        "p50": 2.0762,
+        "p95": 4.4206,
+        "p99": 5.0275,
+        "max": 5.066,
+        "note": "prefix-replay cost per frame of the whole Gate 2 pass, not an incremental-update cost; it is an upper bound on online latency."
+      }
+    }
+  ]
+}

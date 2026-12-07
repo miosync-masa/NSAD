@@ -1,0 +1,200 @@
+{
+  "purpose": "SHA256 identity manifest of the frozen Gate 1 (BlockNSAD) per-machine cache produced during the v5 independent confirmation. Any later generation that reuses this cache must verify these digests before reading it.",
+  "gate1_entry_point": "tests.smd.phase2a.block_nsad.BlockNSAD",
+  "cache_dir": "results/v5_confirmation/gate1_cache (gitignored raw arrays)",
+  "n_files": 48,
+  "files": {
+    "machine-1-1.json": {
+      "sha256": "928fb5ca8607a0c4c2da8010e05e6644b006d398e4bf5072b0cd0f05678dce17",
+      "bytes": 1731
+    },
+    "machine-1-1.npz": {
+      "sha256": "d9311324013de0eb7f5a21911411e80428057c9423e5aaa2196f28897ae6f8be",
+      "bytes": 1751679
+    },
+    "machine-1-2.json": {
+      "sha256": "de0bc07b5825ea28753570989c45d177e0ca35450028b209023ab6827a62f462",
+      "bytes": 1729
+    },
+    "machine-1-2.npz": {
+      "sha256": "651899e33e845ed1b3ed6a38ec088d7f3d04789075fdb653fcaf1cd7cd0d09a1",
+      "bytes": 1461108
+    },
+    "machine-1-3.json": {
+      "sha256": "03b9af25b9c8be4146a766818a34115579556325fa8b102da6d2c9a05ef8416c",
+      "bytes": 1434
+    },
+    "machine-1-3.npz": {
+      "sha256": "c8bff81d8bc21158ab30bd00390467016619b9692ad194c99868a598b4f090ed",
+      "bytes": 1445822
+    },
+    "machine-1-5.json": {
+      "sha256": "d161a51e87226ffc6bfe232f5bb6fbbd4072bce71da23267335457b2feba2e34",
+      "bytes": 1432
+    },
+    "machine-1-5.npz": {
+      "sha256": "1b60e69ca62daa5e75dad51dc2e10276a3b7b3ccb36f4c16c3497282d7e24748",
+      "bytes": 1470614
+    },
+    "machine-1-6.json": {
+      "sha256": "6b4d14aaac55999406c54cd6f89c2f2bd05aa9d77c98580e4d0748cedcc5c8a9",
+      "bytes": 1727
+    },
+    "machine-1-6.npz": {
+      "sha256": "66c3bcb0048cf300bc3efcb0282be60570f995b4c9f92c9706679dff66701144",
+      "bytes": 1463256
+    },
+    "machine-1-7.json": {
+      "sha256": "fdbf230bc9c865006286b6c5566fcb3f6aad3da7efd5da6159169814008feab3",
+      "bytes": 1429
+    },
+    "machine-1-7.npz": {
+      "sha256": "b10fdb524938e6553d9155d43b029be842cca75c7f7adfb965b6d1283dc96f3e",
+      "bytes": 1453406
+    },
+    "machine-1-8.json": {
+      "sha256": "f6c3ca263c34c35b296829b964290f337b989ba7a46e30e393119583bb7d8a30",
+      "bytes": 1726
+    },
+    "machine-1-8.npz": {
+      "sha256": "5eec2f81597cbf5d6caf9a70c10c3e1504103ab66d8ea1860df71b1d6efb3664",
+      "bytes": 1470429
+    },
+    "machine-2-1.json": {
+      "sha256": "b3698fa30b5355509470ec0392ed11ee0653cfec4515cf93eae1d6b4a2d0d542",
+      "bytes": 1432
+    },
+    "machine-2-1.npz": {
+      "sha256": "c70374ed2a64ff4c25dd7a5e1cee10f1019fc2a085acda5b8aa75d1938cc1254",
+      "bytes": 1463777
+    },
+    "machine-2-2.json": {
+      "sha256": "f1eed30d708d8bb95b3a685454d4e15fcef02ebf198a27a33c39ce06980f6a1f",
+      "bytes": 1731
+    },
+    "machine-2-2.npz": {
+      "sha256": "28761d046e6fc3f32c48b4f11a351ec0e1a187a32322112ed888be1898a2b940",
+      "bytes": 1478453
+    },
+    "machine-2-4.json": {
+      "sha256": "b2bc30ca4401f6b46959bbed06b8820ee2b6f682653c8e31b7410838e5d27007",
+      "bytes": 1434
+    },
+    "machine-2-4.npz": {
+      "sha256": "b88085426ca7d8b1b9bf2f170016fe8bc39cea04a9f9969ce35b9d853b627045",
+      "bytes": 1456558
+    },
+    "machine-2-5.json": {
+      "sha256": "8f36a46b7dd537efefe190405d69097123b0e53eb865ae37256ca9982353f918",
+      "bytes": 1732
+    },
+    "machine-2-5.npz": {
+      "sha256": "9b9bd941149d342c7f4115431f6f9faea023278d2c3215c6713d6a12b90b8a1b",
+      "bytes": 1452589
+    },
+    "machine-2-6.json": {
+      "sha256": "1154f77c6805d8840c535f16305ffbc1ba57c9ab0c058e4c971c2585f85ccfc5",
+      "bytes": 1730
+    },
+    "machine-2-6.npz": {
+      "sha256": "1659856a9726010cde9ed41ed90b8946a34f2d3bba9f92473a06db8159b4fb17",
+      "bytes": 1775969
+    },
+    "machine-2-7.json": {
+      "sha256": "2c3c70cd3e80358a907a144e9d1b6480f6c39fe758a342481b8d9f9c1077ad5a",
+      "bytes": 1726
+    },
+    "machine-2-7.npz": {
+      "sha256": "5a7699d852faa4229f615f32b47c9ea3b0e75a0e7bf7a383af1f4b34ab3fdfa6",
+      "bytes": 1459249
+    },
+    "machine-2-9.json": {
+      "sha256": "4c081de7ed8986c67b104877260946bfecedeb93f0d1e4a49d9bfb6e2bf65731",
+      "bytes": 1430
+    },
+    "machine-2-9.npz": {
+      "sha256": "4fd6866a57420e56cad4f6446f712ec626f8bf61edd8e5f3718d88937ab0f837",
+      "bytes": 1769210
+    },
+    "machine-3-1.json": {
+      "sha256": "55cadf715783d56c0b2497e0e10b3c380b10ab110df5eb6f7ea8c7bf48a44384",
+      "bytes": 1737
+    },
+    "machine-3-1.npz": {
+      "sha256": "87feb3dfb98bc8bedf4c9f42d98aaffaccac31325a3dc0d533fca928348ca9da",
+      "bytes": 1762259
+    },
+    "machine-3-10.json": {
+      "sha256": "22980943ca9dbbf5c200b5909bc6a193787731107145ed7a782543ae89b99b6b",
+      "bytes": 1434
+    },
+    "machine-3-10.npz": {
+      "sha256": "13807365d4c273c0afcff2666e3f7460d85e75274657f2ba05eef3ae346d5c64",
+      "bytes": 1436677
+    },
+    "machine-3-11.json": {
+      "sha256": "9c0ef83cfd14c87b2817015e607727cf9bf2fe28a4e5c6b2c4b95c4af3cceb43",
+      "bytes": 1435
+    },
+    "machine-3-11.npz": {
+      "sha256": "94c650396dd2a676fae2f1bd437246db3126585bcbaf52a06aa96a91eba1af7f",
+      "bytes": 1708893
+    },
+    "machine-3-2.json": {
+      "sha256": "ede86a44db4122497200e364522a053c30dec77fa52653275eaee5ac28aef38c",
+      "bytes": 1732
+    },
+    "machine-3-2.npz": {
+      "sha256": "91314c6b3a42cfc49c8ecf7288d3c641648bc8288ff3891349207470554c817d",
+      "bytes": 1462383
+    },
+    "machine-3-3.json": {
+      "sha256": "ebdb2332c89ad5a12110b7dc011520b0d4ab92c0b3d1a2486f68eadecc9f953b",
+      "bytes": 1728
+    },
+    "machine-3-3.npz": {
+      "sha256": "4da70f368c43dc03d956dc36bdf7298b02d9139f5c6b4b34d01f6da6931ce746",
+      "bytes": 1474991
+    },
+    "machine-3-5.json": {
+      "sha256": "6cce7a224477bf3738246f9f152a916c6dbe49f1c8460736f6b6a62d6aca305e",
+      "bytes": 1726
+    },
+    "machine-3-5.npz": {
+      "sha256": "36e8d3f2aaa92e3f891c301c1a92e8893d786c9fc868a1e92d4e2faba41d27e9",
+      "bytes": 1315295
+    },
+    "machine-3-6.json": {
+      "sha256": "c109fb904aa6546ac58d14a8db2e02c7fdb7123fa055d037af9cec17c63a0a65",
+      "bytes": 1137
+    },
+    "machine-3-6.npz": {
+      "sha256": "64357275c693284b2dfb7bfae30426fecded6e1a6a11680c1577ca7df8951bd0",
+      "bytes": 1764959
+    },
+    "machine-3-7.json": {
+      "sha256": "dc3ef2ab59b14e2bf902780252be990e88f5ecee8bec98a2016b162b23b0ac6b",
+      "bytes": 1730
+    },
+    "machine-3-7.npz": {
+      "sha256": "75c2b3e57a4aba5050c5bff00baf34401e096d44cef77c240efec7f145dc8ad0",
+      "bytes": 1746929
+    },
+    "machine-3-8.json": {
+      "sha256": "07ea8d2ad722d5acb53a90d58985f9e66ee7fc1e887369df8cc76ceebe864935",
+      "bytes": 1729
+    },
+    "machine-3-8.npz": {
+      "sha256": "5b24b2102cd0b46fb0599cf8f942f0d7405bab3870c134265a3f4c4541b2ef4a",
+      "bytes": 1778232
+    },
+    "machine-3-9.json": {
+      "sha256": "cea77cebdb9ab88100e55a1ffdfc91c7959d80a7434f75a9d3e5afc1e5007f41",
+      "bytes": 1731
+    },
+    "machine-3-9.npz": {
+      "sha256": "d3191d5e6f413bf8f6c2555c2dfd81a8e9afcd89e0e4adcebf1e913534a25cb6",
+      "bytes": 1763582
+    }
+  }
+}
