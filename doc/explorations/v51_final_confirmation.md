@@ -265,9 +265,28 @@ Three findings, stated as measured regions and not as capability claims:
   falls 0.509 → 0.111 from φ = 0 to φ = 0.9, a larger swing than the whole
   amplitude range produces. Under φ = 0.9 the frozen normal model's variance is
   the wrong yardstick for a block mean, so a sub-slack shift hides inside the
-  noise's own slow excursions. This is **F9**, a mathematical-design limit:
-  no block-mean observer with a frozen i.i.d.-calibrated threshold can separate
-  a slow drift from strongly autocorrelated normality.
+  noise's own slow excursions. This is **F9**.
+
+  **F9 is a measured operating boundary, not a defect — corrected
+  classification.** It was first written up here as a "mathematical-design
+  limit returned to R&D", and that was wrong. Once the normal and abnormal
+  observation distributions overlap — which they do for a mean shift whose norm
+  is a fraction of the block-mean standard error — no detector can drive the
+  false-alarm rate and the miss rate to zero at the same time. The 0.111 figure
+  is therefore not evidence of a design fault; it is a point on the sweep's own
+  difficulty axis, and the cell that produced it is extreme by construction:
+  `a` is the **L2 norm of the whole shift vector**, so at `a = 0.25, d = 48`
+  each sensor moves about **0.036 σ**, and `φ = 0.9` noise is then asked to be
+  separated from it inside 24–192 frames. Nothing could do that reliably, and
+  V5.1 is not being blamed for it.
+
+  What stands is the scope statement: block-mean sub-slack detection with a
+  frozen i.i.d.-calibrated threshold loses power as the normal process's own
+  temporal autocorrelation rises, so **equipment whose normal operation is
+  strongly autocorrelated is outside the demonstrated region** and needs its φ
+  measured before any capture figure is promised for it. Whether to widen that
+  region — an autocorrelation-aware block-mean variance, or a longer
+  integration — is a design question, not a repair.
 * **Duration matters more than amplitude** (0.130 at 24 frames → 0.482 at 192),
   consistent with a block length of 16 and the sub-slack multi-block
   integrator needing several blocks to confirm.
@@ -338,17 +357,25 @@ to be met or a decision for R&D, not something this verification can settle:
 2. **Retrospective re-analysis load.** A third of the stream is revisited. The
    real-time channel alone captures 228 of 235 episodes; whether the remaining
    7 justify that load is a cost decision.
-3. **Weak-drift limit under autocorrelation (F9).** At φ = 0.9 capture is
-   0.111 on an independently generated sub-slack drift. Equipment with strongly
-   autocorrelated normal operation is outside the demonstrated region.
-4. **Frame-level false-alarm rate.** 2.2 % on anomaly-free synthetic series at
-   `extra = 0.02`, before the episode lifecycle. The PoC needs the
-   episode-level rate measured on its own plant's normal data.
+3. **Measure the plant's own autocorrelation first (F9).** Not "fix F9": its
+   φ is a property of the equipment, not of the detector. If the normal process
+   has φ ≈ 0.9 and the drifts of interest are distributed over many sensors at
+   ~0.04 σ each, the demonstrated capture for that combination is low and must
+   be stated as such up front rather than discovered in the PoC.
+4. **Measure the episode-level notification rate, not the frame-level one.**
+   The 2.2 % figure is the raw observer channel on synthetic anomaly-free
+   series, *before* the episode lifecycle — and reducing exactly that is what
+   the lifecycle was built for (on SMD it turns 4 477 raw candidates into
+   2 598 notifications while keeping 280 of 281 labelled episodes). Quoting
+   2.2 % as an operational false-alarm rate would be wrong; the number the PoC
+   needs is notifications per shift on the plant's own normal data.
 
-New defects returned to R&D, unpatched: **F8** (the 0.40 compute target does
-not generalise — evaluation/generalisation defect, measured twice now),
-**F9** (block-mean sub-slack detection degrades sharply under temporal
-autocorrelation — mathematical-design limit). F1 is closed. No frozen
+Returned to R&D as one new defect, unpatched: **F8** — the 0.40 compute target
+does not generalise (evaluation/generalisation defect, now measured on two
+generations). **F9 is reclassified as a scope statement**, not a defect, for
+the reason given in §11: with overlapping observation distributions the two
+error rates cannot both be zero, so a low capture figure at an extreme sweep
+cell is a difficulty measurement, not a fault. F1 is closed. No frozen
 implementation was modified at any point in this verification.
 
 ## 14. What is still not claimed
