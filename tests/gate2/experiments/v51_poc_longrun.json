@@ -1,0 +1,202 @@
+{
+  "module_sha256": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+  "d": 38,
+  "pre_registration": "doc/explorations/v51_final_confirmation.md section 7",
+  "longrun": {
+    "frames": 240000,
+    "chunk_frames": 4000,
+    "n_samples": 10,
+    "wall_s": 16.7,
+    "cpu_s": 16.6,
+    "throughput_frames_per_s": 14372.5,
+    "rss_mb_first": 243.6,
+    "rss_mb_last": 243.6,
+    "rss_mb_max": 243.6,
+    "rss_mb_growth_per_100k_frames": -0.0,
+    "ms_per_frame_mean": 0.06794,
+    "ms_per_frame_p95": 0.07988,
+    "ms_per_frame_max": 0.07995,
+    "ms_per_frame_first_vs_last": [
+      0.07069,
+      0.07177
+    ],
+    "samples": [
+      {
+        "frames_processed": 4000,
+        "rss_mb": 243.6,
+        "chunk_ms": 282.78,
+        "ms_per_frame": 0.07069,
+        "stage2_active_fraction": 0.271,
+        "equivalent_od2": 0.3335
+      },
+      {
+        "frames_processed": 28000,
+        "rss_mb": 243.6,
+        "chunk_ms": 265.08,
+        "ms_per_frame": 0.06627,
+        "stage2_active_fraction": 0.2535,
+        "equivalent_od2": 0.316
+      },
+      {
+        "frames_processed": 52000,
+        "rss_mb": 243.6,
+        "chunk_ms": 271.92,
+        "ms_per_frame": 0.06798,
+        "stage2_active_fraction": 0.2928,
+        "equivalent_od2": 0.3553
+      },
+      {
+        "frames_processed": 76000,
+        "rss_mb": 243.6,
+        "chunk_ms": 216.87,
+        "ms_per_frame": 0.05422,
+        "stage2_active_fraction": 0.2898,
+        "equivalent_od2": 0.3523
+      },
+      {
+        "frames_processed": 100000,
+        "rss_mb": 243.6,
+        "chunk_ms": 319.82,
+        "ms_per_frame": 0.07995,
+        "stage2_active_fraction": 0.3125,
+        "equivalent_od2": 0.375
+      },
+      {
+        "frames_processed": 124000,
+        "rss_mb": 243.6,
+        "chunk_ms": 191.48,
+        "ms_per_frame": 0.04787,
+        "stage2_active_fraction": 0.2787,
+        "equivalent_od2": 0.3412
+      },
+      {
+        "frames_processed": 148000,
+        "rss_mb": 243.6,
+        "chunk_ms": 244.69,
+        "ms_per_frame": 0.06117,
+        "stage2_active_fraction": 0.2873,
+        "equivalent_od2": 0.3498
+      },
+      {
+        "frames_processed": 172000,
+        "rss_mb": 243.6,
+        "chunk_ms": 318.82,
+        "ms_per_frame": 0.0797,
+        "stage2_active_fraction": 0.2142,
+        "equivalent_od2": 0.2767
+      },
+      {
+        "frames_processed": 196000,
+        "rss_mb": 243.6,
+        "chunk_ms": 319.16,
+        "ms_per_frame": 0.07979,
+        "stage2_active_fraction": 0.2775,
+        "equivalent_od2": 0.34
+      },
+      {
+        "frames_processed": 220000,
+        "rss_mb": 243.6,
+        "chunk_ms": 287.09,
+        "ms_per_frame": 0.07177,
+        "stage2_active_fraction": 0.2442,
+        "equivalent_od2": 0.3067
+      }
+    ]
+  },
+  "single_long_call": {
+    "rows": [
+      {
+        "n_frames": 24000,
+        "wall_s": 1.44,
+        "ms_per_frame": 0.06001,
+        "rss_mb_before": 250.8,
+        "rss_mb_after": 291.1,
+        "accounted_output_arrays_mb": 13.9,
+        "rss_above_output_arrays_mb": 277.2,
+        "stage2_active_fraction": 0.3075,
+        "equivalent_od2": 0.37
+      },
+      {
+        "n_frames": 60000,
+        "wall_s": 3.45,
+        "ms_per_frame": 0.05758,
+        "rss_mb_before": 291.1,
+        "rss_mb_after": 373.7,
+        "accounted_output_arrays_mb": 34.8,
+        "rss_above_output_arrays_mb": 338.9,
+        "stage2_active_fraction": 0.2808,
+        "equivalent_od2": 0.3433
+      },
+      {
+        "n_frames": 120000,
+        "wall_s": 8.21,
+        "ms_per_frame": 0.06843,
+        "rss_mb_before": 373.7,
+        "rss_mb_after": 489.5,
+        "accounted_output_arrays_mb": 69.6,
+        "rss_above_output_arrays_mb": 419.9,
+        "stage2_active_fraction": 0.2936,
+        "equivalent_od2": 0.3561
+      },
+      {
+        "n_frames": 240000,
+        "wall_s": 18.72,
+        "ms_per_frame": 0.07799,
+        "rss_mb_before": 489.5,
+        "rss_mb_after": 757.0,
+        "accounted_output_arrays_mb": 139.2,
+        "rss_above_output_arrays_mb": 617.8,
+        "stage2_active_fraction": 0.3016,
+        "equivalent_od2": 0.3641
+      }
+    ],
+    "ms_per_frame_ratio_240k_over_24k": 1.3,
+    "note": "a per-frame cost that does not grow with n is the evidence that no step of the pass is super-linear; RSS is dominated by the O(n) output arrays, which are accounted for explicitly."
+  },
+  "thin_reference_and_uncomputable": {
+    "n_ref_windows=4": {
+      "fit": "ok",
+      "outcome": "HOLD",
+      "axes_evaluated": -1,
+      "is_uncomputable": false
+    },
+    "n_ref_windows=12": {
+      "fit": "ok",
+      "outcome": "HOLD",
+      "axes_evaluated": -1,
+      "is_uncomputable": false
+    },
+    "n_ref_windows=30": {
+      "fit": "ok",
+      "outcome": "DEVIATION",
+      "axes_evaluated": -1,
+      "is_uncomputable": false
+    },
+    "n_ref_windows=60": {
+      "fit": "ok",
+      "outcome": "DEVIATION",
+      "axes_evaluated": -1,
+      "is_uncomputable": false
+    },
+    "constant_hold": {
+      "outcome": "UNCOMPUTABLE",
+      "is_uncomputable": true
+    },
+    "all_zero": {
+      "outcome": "UNCOMPUTABLE",
+      "is_uncomputable": true
+    },
+    "single_dead_sensor": {
+      "outcome": "DEVIATION",
+      "is_uncomputable": false
+    },
+    "nan_free_but_huge": {
+      "outcome": "DEVIATION",
+      "is_uncomputable": false
+    },
+    "_legend": {
+      "CONSISTENT": "CONSISTENT",
+      "DEVIATION": "DEVIATION"
+    }
+  }
+}

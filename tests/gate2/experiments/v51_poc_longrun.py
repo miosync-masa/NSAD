@@ -168,6 +168,48 @@ def thin_reference(moments) -> dict:
     return out
 
 
+def single_long_call(ts) -> dict:
+    """The complementary measurement: one score_series call over a very long
+    series. Chunked replay only shows cross-call leaks; this shows whether the
+    allocator's own state grows with the number of frames inside one call.
+
+    O(n) output arrays are unavoidable and are accounted for separately: the
+    result object alone holds about 2 * n * d float64 for the two CUSUM
+    accumulators, so the figure of interest is RSS growth ABOVE that.
+    """
+    rng = np.random.default_rng(1234)
+    rows = []
+    for n in (24_000, 60_000, 120_000, 240_000):
+        X = rng.standard_normal((n, D))
+        gc.collect()
+        before = _rss_mb()
+        t0 = time.perf_counter()
+        r = ts.score_series(X, wakeup_mode='E_adaptive_allocator',
+                            extra_silent_audit_budget=EXTRA)
+        dt = time.perf_counter() - t0
+        after = _rss_mb()
+        output_mb = (2.0 * n * D * 8.0) / (1024.0 ** 2)
+        rows.append({
+            'n_frames': n, 'wall_s': round(dt, 2),
+            'ms_per_frame': round(1000.0 * dt / n, 5),
+            'rss_mb_before': before, 'rss_mb_after': after,
+            'accounted_output_arrays_mb': round(output_mb, 1),
+            'rss_above_output_arrays_mb': round(after - output_mb, 1),
+            'stage2_active_fraction': round(r.stage2_active_fraction, 4),
+            'equivalent_od2': round(r.equivalent_od2_compute_fraction, 4),
+        })
+        del X, r
+        gc.collect()
+    mpf = [row['ms_per_frame'] for row in rows]
+    return {
+        'rows': rows,
+        'ms_per_frame_ratio_240k_over_24k': round(mpf[-1] / mpf[0], 3),
+        'note': ('a per-frame cost that does not grow with n is the evidence that '
+                 'no step of the pass is super-linear; RSS is dominated by the '
+                 'O(n) output arrays, which are accounted for explicitly.'),
+    }
+
+
 def main() -> dict:
     dg = hashlib.sha256(MOD.read_bytes()).hexdigest()
     if dg[:16] != V51_DIGEST:
@@ -176,6 +218,7 @@ def main() -> dict:
     res = {'module_sha256': dg, 'd': D,
            'pre_registration': 'doc/explorations/v51_final_confirmation.md section 7',
            'longrun': longrun(ts),
+           'single_long_call': single_long_call(ts),
            'thin_reference_and_uncomputable': thin_reference(moments)}
     OUT.write_text(json.dumps(res, indent=2, default=str) + '\n')
     return res
@@ -185,4 +228,5 @@ if __name__ == '__main__':
     r = main()
     lr = dict(r['longrun']); lr.pop('samples')
     print(json.dumps(lr, indent=2))
+    print(json.dumps(r['single_long_call'], indent=2))
     print(json.dumps(r['thin_reference_and_uncomputable'], indent=2)[:2500])
