@@ -1,0 +1,536 @@
+{
+  "version": "cycle4_v4_synthetic_mechanism_matrix",
+  "exp1_high_dim_estimators_d40_W32": {
+    "n_trials": 20,
+    "d": 40,
+    "W_short": 32,
+    "W_long": 80,
+    "shrinkage_alpha_sample": {
+      "B_alpha_a": 0.3495,
+      "B_alpha_b": 0.2773
+    },
+    "probes": {
+      "H0_clean_stationary": {
+        "A_fixed": {
+          "any_dev": 4,
+          "path_a": {
+            "location": 0,
+            "variance": 1,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 1,
+            "coupling": 0,
+            "temporal": 2
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 1,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 1,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 1,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 1
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 1,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 1,
+            "coupling": 0,
+            "temporal": 0
+          }
+        }
+      },
+      "H1_settled_post_transition": {
+        "A_fixed": {
+          "any_dev": 1,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 1,
+            "temporal": 0
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 0,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 2,
+          "path_a": {
+            "location": 0,
+            "variance": 1,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 1
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 0,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          }
+        }
+      },
+      "H2_sustained_coupling_swap": {
+        "A_fixed": {
+          "any_dev": 17,
+          "path_a": {
+            "location": 1,
+            "variance": 3,
+            "coupling": 14,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 16,
+            "temporal": 0
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 16,
+          "path_a": {
+            "location": 1,
+            "variance": 9,
+            "coupling": 14,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 14,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 20,
+          "path_a": {
+            "location": 2,
+            "variance": 18,
+            "coupling": 20,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 1,
+            "variance": 0,
+            "coupling": 20,
+            "temporal": 0
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 20,
+          "path_a": {
+            "location": 1,
+            "variance": 9,
+            "coupling": 20,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 20,
+            "temporal": 0
+          }
+        }
+      },
+      "H3_acute_8frame_variance_burst": {
+        "A_fixed": {
+          "any_dev": 14,
+          "path_a": {
+            "location": 0,
+            "variance": 12,
+            "coupling": 13,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 7,
+            "coupling": 0,
+            "temporal": 1
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 16,
+          "path_a": {
+            "location": 0,
+            "variance": 16,
+            "coupling": 10,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 7,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 13,
+          "path_a": {
+            "location": 0,
+            "variance": 13,
+            "coupling": 8,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 4,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 16,
+          "path_a": {
+            "location": 0,
+            "variance": 16,
+            "coupling": 8,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 7,
+            "coupling": 0,
+            "temporal": 0
+          }
+        }
+      },
+      "H4_acute_10frame_hf_chatter": {
+        "A_fixed": {
+          "any_dev": 4,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 4,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 1,
+            "variance": 0,
+            "coupling": 1,
+            "temporal": 0
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 7,
+          "path_a": {
+            "location": 0,
+            "variance": 5,
+            "coupling": 4,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 1,
+            "variance": 0,
+            "coupling": 3,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 6,
+          "path_a": {
+            "location": 0,
+            "variance": 2,
+            "coupling": 4,
+            "temporal": 4
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 6,
+          "path_a": {
+            "location": 0,
+            "variance": 5,
+            "coupling": 1,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 1,
+            "variance": 0,
+            "coupling": 1,
+            "temporal": 0
+          }
+        }
+      },
+      "H5_moderate_single_pair_decouple": {
+        "A_fixed": {
+          "any_dev": 9,
+          "path_a": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 9,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 0,
+            "temporal": 0
+          }
+        },
+        "B_shrinkage": {
+          "any_dev": 12,
+          "path_a": {
+            "location": 0,
+            "variance": 3,
+            "coupling": 7,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 9,
+            "temporal": 0
+          }
+        },
+        "C_adaptive_window": {
+          "any_dev": 19,
+          "path_a": {
+            "location": 0,
+            "variance": 5,
+            "coupling": 19,
+            "temporal": 2
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 11,
+            "temporal": 12
+          }
+        },
+        "D_multiresolution": {
+          "any_dev": 19,
+          "path_a": {
+            "location": 0,
+            "variance": 3,
+            "coupling": 18,
+            "temporal": 0
+          },
+          "path_b": {
+            "location": 0,
+            "variance": 0,
+            "coupling": 19,
+            "temporal": 0
+          }
+        }
+      }
+    }
+  },
+  "exp2_adaptive_wakeup_and_budget_curve": {
+    "wakeup_modes": {
+      "A_fixed": {
+        "mean_stage2_active_fraction": 0.9591,
+        "stage2_episode_capture": 20,
+        "total_episodes": 20,
+        "capture_rate": 1.0,
+        "mean_frozen_cumulative_ledger_end": 827.19
+      },
+      "B_ewma": {
+        "mean_stage2_active_fraction": 0.0924,
+        "stage2_episode_capture": 4,
+        "total_episodes": 20,
+        "capture_rate": 0.2,
+        "mean_frozen_cumulative_ledger_end": 827.19
+      },
+      "C_ewma_plus_frozen_accum": {
+        "mean_stage2_active_fraction": 0.1541,
+        "stage2_episode_capture": 4,
+        "total_episodes": 20,
+        "capture_rate": 0.2,
+        "mean_frozen_cumulative_ledger_end": 827.19
+      },
+      "D_budgeted_audit": {
+        "mean_stage2_active_fraction": 0.2649,
+        "stage2_episode_capture": 11,
+        "total_episodes": 20,
+        "capture_rate": 0.55,
+        "mean_frozen_cumulative_ledger_end": 827.19
+      }
+    },
+    "budget_capture_curve": [
+      {
+        "extra_silent_budget": 0.0,
+        "mean_stage2_active_fraction": 0.1541,
+        "mean_silent_audit_fraction": 0.0,
+        "stage2_captured": 4,
+        "audit_only_captured": 0,
+        "total_episodes": 20,
+        "capture_rate": 0.2
+      },
+      {
+        "extra_silent_budget": 0.03,
+        "mean_stage2_active_fraction": 0.1816,
+        "mean_silent_audit_fraction": 0.0275,
+        "stage2_captured": 6,
+        "audit_only_captured": 3,
+        "total_episodes": 20,
+        "capture_rate": 0.3
+      },
+      {
+        "extra_silent_budget": 0.06,
+        "mean_stage2_active_fraction": 0.2116,
+        "mean_silent_audit_fraction": 0.0575,
+        "stage2_captured": 8,
+        "audit_only_captured": 5,
+        "total_episodes": 20,
+        "capture_rate": 0.4
+      },
+      {
+        "extra_silent_budget": 0.1,
+        "mean_stage2_active_fraction": 0.2649,
+        "mean_silent_audit_fraction": 0.1107,
+        "stage2_captured": 11,
+        "audit_only_captured": 8,
+        "total_episodes": 20,
+        "capture_rate": 0.55
+      },
+      {
+        "extra_silent_budget": 0.15,
+        "mean_stage2_active_fraction": 0.3311,
+        "mean_silent_audit_fraction": 0.177,
+        "stage2_captured": 15,
+        "audit_only_captured": 13,
+        "total_episodes": 20,
+        "capture_rate": 0.75
+      },
+      {
+        "extra_silent_budget": 0.2,
+        "mean_stage2_active_fraction": 0.393,
+        "mean_silent_audit_fraction": 0.2389,
+        "stage2_captured": 16,
+        "audit_only_captured": 16,
+        "total_episodes": 20,
+        "capture_rate": 0.8
+      },
+      {
+        "extra_silent_budget": 0.3,
+        "mean_stage2_active_fraction": 0.5034,
+        "mean_silent_audit_fraction": 0.3493,
+        "stage2_captured": 18,
+        "audit_only_captured": 18,
+        "total_episodes": 20,
+        "capture_rate": 0.9
+      },
+      {
+        "extra_silent_budget": 0.5,
+        "mean_stage2_active_fraction": 0.7127,
+        "mean_silent_audit_fraction": 0.5586,
+        "stage2_captured": 20,
+        "audit_only_captured": 20,
+        "total_episodes": 20,
+        "capture_rate": 1.0
+      },
+      {
+        "extra_silent_budget": 0.8,
+        "mean_stage2_active_fraction": 0.9101,
+        "mean_silent_audit_fraction": 0.756,
+        "stage2_captured": 20,
+        "audit_only_captured": 20,
+        "total_episodes": 20,
+        "capture_rate": 1.0
+      }
+    ]
+  },
+  "exp3_multi_reference_reverse_absorption": {
+    "n_trials": 20,
+    "cases": {
+      "R1_forward_location_hijack": {
+        "dev": 20,
+        "loc_b": 17,
+        "coup_b": 0,
+        "gmm_preserved_coup": 15,
+        "types": {
+          "location_hijack": 17,
+          "transition_mixed": 3
+        }
+      },
+      "R2_reverse_cov_mutation_with_prev0": {
+        "dev": 20,
+        "loc_b": 0,
+        "coup_b": 20,
+        "types": {
+          "chimera_mismatch": 10,
+          "cross_regime_covariance_mutation": 10
+        }
+      },
+      "R3_stateless_chimera_bullseye": {
+        "dev": 20,
+        "loc_b": 0,
+        "coup_b": 18,
+        "types": {
+          "chimera_mismatch": 19,
+          "transition_mixed": 1
+        }
+      }
+    }
+  },
+  "elapsed_s": 15.26
+}
