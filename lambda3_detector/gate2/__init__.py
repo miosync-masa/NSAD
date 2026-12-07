@@ -79,6 +79,7 @@ from .episode_triage import (
     DIFFERENTIAL_DRIFT,
     ISOLATED_SPIKE,
     SENSOR_VARIANCE_OR_SHIFT,
+    TEMPORAL_DYNAMICS_CHANGE,
     TRANSITION_ECHO,
     TRANSITION_PLUS_DEVIATION,
     UNCLASSIFIED_ALARM,
@@ -90,6 +91,8 @@ from .ortho_cusum import (
     MODES as ORTHO_CUSUM_MODES,
     OrthoCUSUMResult,
     OrthogonalComplementCUSUM,
+    TwoStageOrthoCUSUM,
+    TwoStageOrthoCUSUMResult,
     helmert_basis,
 )
 from .reference_health import (
@@ -126,9 +129,12 @@ __all__ = [
     'HOLD_AXIS_REFERENCE_THIN', 'HOLD_NODE_REFERENCE_BUDGET',
     'HOLD_DIAGNOSTIC_FAILED', 'REMEDY',
     'RegimeMoments', 'SpatialMomentDiagnosis', 'SpatialMomentVerdict',
-    'OrthogonalComplementCUSUM', 'OrthoCUSUMResult', 'ORTHO_CUSUM_MODES', 'helmert_basis',
+    'OrthogonalComplementCUSUM', 'OrthoCUSUMResult',
+    'TwoStageOrthoCUSUM', 'TwoStageOrthoCUSUMResult',
+    'ORTHO_CUSUM_MODES', 'helmert_basis',
     'EpisodeDiagnosisRecord', 'extract_candidate_episodes', 'diagnose_episodes',
     'TRANSITION_ECHO', 'TRANSITION_PLUS_DEVIATION', 'ISOLATED_SPIKE',
     'COMMON_MODE_LOCATION_SHIFT', 'SENSOR_VARIANCE_OR_SHIFT',
-    'COUPLING_CHANGE', 'DIFFERENTIAL_DRIFT', 'UNCLASSIFIED_ALARM',
+    'COUPLING_CHANGE', 'TEMPORAL_DYNAMICS_CHANGE', 'DIFFERENTIAL_DRIFT',
+    'UNCLASSIFIED_ALARM',
 ]

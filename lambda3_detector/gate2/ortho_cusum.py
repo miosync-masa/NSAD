@@ -391,3 +391,292 @@ class OrthogonalComplementCUSUM:
             dominant_sign=dom_s,
             regimes=rt,
         )
+
+
+@dataclass
+class TwoStageOrthoCUSUMResult:
+    """Output of TwoStageOrthoCUSUM (O(d) always-on + triggered local project_then_whiten)."""
+
+    mode: str
+    ratio: np.ndarray                     # (n,) max(stage1_ratio, stage2_ratio on woken spans)
+    flagged: np.ndarray                   # (n,) bool (`ratio >= 1.0`)
+    stage1_ratio: np.ndarray              # (n,) always-on O(d) sensor_aligned ratio
+    stage2_ratio: np.ndarray              # (n,) local O(d^2) project_then_whiten ratio (0 outside spans)
+    stage2_evaluated_mask: np.ndarray     # (n,) bool frames where O(d^2) Stage 2 ran
+    stage2_active_fraction: float         # fraction of frames evaluated by O(d^2) Stage 2
+    n_candidate_spans: int                # number of merged candidate spans evaluated by Stage 2
+    dominant_sensor: np.ndarray           # (n,) physical sensor index (from unmixed Stage 1 when >0)
+    dominant_sign: np.ndarray             # (n,) +1 / -1 / 0
+    regimes: np.ndarray                   # (n,) stabilized regime per frame
+
+
+@dataclass
+class TwoStageOrthoCUSUM:
+    """Two-stage `1^perp` CUSUM: O(d) `sensor_aligned` monitor -> local `project_then_whiten`.
+
+    Stage 1 runs `sensor_aligned` on every frame in O(d) time.
+    Stage 2 (`project_then_whiten`, O(d^2)) runs ONLY on merged candidate spans
+    `[t - warmup_frames, t + cooldown_frames]` where Stage 1 exceeds its per-regime
+    empirical `wakeup_percentile` on normal reference blocks (or an optional external
+    wakeup mask is active), bounding O(d^2) cost across arbitrary dimension `d` and
+    autocorrelation while recovering correlated weak differential drifts in `1^perp`.
+    """
+
+    wakeup_percentile: float = 95.0
+    wakeup_ratio: Optional[float] = None
+    min_wakeup_run: int = 3
+    warmup_frames: int = 32
+    cooldown_frames: int = 6
+    slack_k: float = 0.5
+    decay: float = 0.995
+    percentile: float = 99.0
+    trim_fraction: float = 0.01
+    reg_lambda: float = 1e-3
+    min_frames_per_regime: int = 30
+
+    wakeup_thresholds_per_regime: Dict[int, float] = field(default_factory=dict)
+    global_wakeup_threshold: float = float('inf')
+
+    stage1_aligned: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
+    stage2_whitened: Optional[OrthogonalComplementCUSUM] = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        if not (50.0 <= self.wakeup_percentile < 100.0):
+            raise ValueError('wakeup_percentile must lie in [50.0, 100.0)')
+        if self.wakeup_ratio is not None and not (0.0 < self.wakeup_ratio <= 1.0):
+            raise ValueError('wakeup_ratio must lie in (0, 1]')
+        if self.min_wakeup_run < 1:
+            raise ValueError('min_wakeup_run must be >= 1')
+        if self.warmup_frames < 0 or self.cooldown_frames < 0:
+            raise ValueError('warmup_frames and cooldown_frames must be >= 0')
+
+    def fit(
+        self,
+        reference_blocks: Sequence[np.ndarray],
+        moments: Optional[RegimeMoments] = None,
+        reference_regimes: Optional[Sequence[np.ndarray]] = None,
+    ) -> 'TwoStageOrthoCUSUM':
+        """Fit O(d) Stage 1, Stage 2, and empirical per-regime Stage 1 wakeup thresholds."""
+        blocks = [np.asarray(b, dtype=np.float64) for b in reference_blocks if len(b) > 0]
+        if not blocks:
+            raise ValueError('at least one non-empty reference block is required')
+        if moments is None:
+            moments = RegimeMoments.from_reference_windows(blocks, reg_lambda=self.reg_lambda)
+
+        common_kw = dict(
+            slack_k=self.slack_k,
+            decay=self.decay,
+            percentile=self.percentile,
+            trim_fraction=self.trim_fraction,
+            reg_lambda=self.reg_lambda,
+            min_frames_per_regime=self.min_frames_per_regime,
+        )
+        self.stage1_aligned = OrthogonalComplementCUSUM(mode='sensor_aligned', **common_kw).fit(
+            blocks, moments=moments, reference_regimes=reference_regimes
+        )
+        self.stage2_whitened = OrthogonalComplementCUSUM(
+            mode='project_then_whiten', **common_kw
+        ).fit(blocks, moments=moments, reference_regimes=reference_regimes)
+
+        # Empirical per-regime wakeup threshold from full Stage 1 reference trajectories
+        s1_scores: List[np.ndarray] = []
+        s1_regs: List[np.ndarray] = []
+        for idx, blk in enumerate(blocks):
+            regs = (
+                moments.assign_regimes(blk)
+                if reference_regimes is None
+                else np.asarray(reference_regimes[idx], dtype=np.int32)
+            )
+            raw_max, _, _ = self.stage1_aligned._run_block_raw(blk, regs)
+            s1_scores.append(raw_max)
+            s1_regs.append(regs)
+
+        scores_cat = np.concatenate(s1_scores)
+        regs_cat = np.concatenate(s1_regs)
+        self.global_wakeup_threshold = max(
+            float(np.percentile(scores_cat, self.wakeup_percentile)), 1e-9
+        )
+        self.wakeup_thresholds_per_regime = {}
+        for k in range(moments.n_regimes):
+            mk = regs_cat == k
+            if int(mk.sum()) < self.min_frames_per_regime:
+                w_thr = self.global_wakeup_threshold
+            else:
+                w_thr = max(float(np.percentile(scores_cat[mk], self.wakeup_percentile)), 1e-9)
+            alarm_thr = self.stage1_aligned.thresholds_per_regime.get(
+                k, self.stage1_aligned.global_threshold
+            )
+            self.wakeup_thresholds_per_regime[k] = min(w_thr, 0.85 * alarm_thr)
+
+        return self
+
+    @staticmethod
+    def _sustained_mask(raw_wake: np.ndarray, min_run: int) -> np.ndarray:
+        """O(n) causal persistence filter: True once `raw_wake` holds for `min_run` frames."""
+        if min_run <= 1:
+            return raw_wake
+        out = np.zeros_like(raw_wake, dtype=bool)
+        run = 0
+        for t in range(len(raw_wake)):
+            if raw_wake[t]:
+                run += 1
+                if run >= min_run:
+                    out[t] = True
+            else:
+                run = 0
+        return out
+
+    @staticmethod
+    def _merge_woken_spans(
+        trigger_mask: np.ndarray, warmup: int, cooldown: int
+    ) -> List[Tuple[int, int]]:
+        """Convert boolean wakeup triggers into merged inclusive `[start, end]` spans."""
+        n = len(trigger_mask)
+        idx = np.flatnonzero(trigger_mask)
+        if idx.size == 0:
+            return []
+        spans: List[Tuple[int, int]] = []
+        cur_s = max(0, int(idx[0]) - warmup)
+        cur_e = min(n - 1, int(idx[0]) + cooldown)
+        for raw_i in idx[1:]:
+            s = max(0, int(raw_i) - warmup)
+            e = min(n - 1, int(raw_i) + cooldown)
+            if s <= cur_e + 1:
+                cur_e = max(cur_e, e)
+            else:
+                spans.append((cur_s, cur_e))
+                cur_s, cur_e = s, e
+        spans.append((cur_s, cur_e))
+        return spans
+
+    def score_series(
+        self,
+        X: np.ndarray,
+        regimes: Optional[np.ndarray] = None,
+        lookback_prefix: Optional[np.ndarray] = None,
+        lookback_regimes: Optional[np.ndarray] = None,
+        unknown_mask: Optional[np.ndarray] = None,
+        external_wakeup_mask: Optional[np.ndarray] = None,
+    ) -> TwoStageOrthoCUSUMResult:
+        """Run O(d) Stage 1 everywhere and local Stage 2 ONLY on woken candidate spans."""
+        if self.stage1_aligned is None or self.stage2_whitened is None:
+            raise RuntimeError('call fit() before score_series()')
+
+        Xt = np.asarray(X, dtype=np.float64)
+        n = len(Xt)
+        res1 = self.stage1_aligned.score_series(
+            Xt,
+            regimes=regimes,
+            lookback_prefix=lookback_prefix,
+            lookback_regimes=lookback_regimes,
+            unknown_mask=unknown_mask,
+        )
+        rt = res1.regimes
+        r1 = res1.ratio
+
+        if self.wakeup_ratio is not None:
+            raw_wake = r1 >= self.wakeup_ratio
+        else:
+            w_arr = np.array(
+                [
+                    self.wakeup_thresholds_per_regime.get(int(k), self.global_wakeup_threshold)
+                    for k in rt
+                ],
+                dtype=np.float64,
+            )
+            raw_wake = res1.raw_max >= w_arr
+        wake = self._sustained_mask(raw_wake, self.min_wakeup_run) | res1.flagged
+        if external_wakeup_mask is not None:
+            wake = wake | np.asarray(external_wakeup_mask, dtype=bool)
+
+        # Build combined buffer if lookback_prefix is provided so warmup near t=0 can use prefix
+        if lookback_prefix is not None and len(lookback_prefix) > 0:
+            Xp = np.asarray(lookback_prefix, dtype=np.float64)
+            rp = (
+                self.stage1_aligned.moments.assign_regimes(Xp)
+                if lookback_regimes is None
+                else np.asarray(lookback_regimes, dtype=np.int32)
+            )
+            X_buf = np.vstack([Xp, Xt])
+            r_buf = np.concatenate([rp, rt])
+            offset = len(Xp)
+        else:
+            X_buf = Xt
+            r_buf = rt
+            offset = 0
+
+        spans = self._merge_woken_spans(wake, warmup=0, cooldown=self.cooldown_frames)
+        # Expand each test-index span `[a, b]` backward by `warmup_frames` into `X_buf`
+        buf_spans: List[Tuple[int, int, int, int]] = []
+        for a, b in spans:
+            bs = max(0, offset + a - self.warmup_frames)
+            be = offset + b
+            if buf_spans and bs <= buf_spans[-1][1] + 1:
+                prev_bs, prev_be, prev_a, _ = buf_spans[-1]
+                buf_spans[-1] = (prev_bs, max(prev_be, be), prev_a, b)
+            else:
+                buf_spans.append((bs, be, a, b))
+
+        r2 = np.zeros(n, dtype=np.float64)
+        eval_mask = np.zeros(n, dtype=bool)
+        dom_j = res1.dominant_sensor.copy()
+        dom_s = res1.dominant_sign.copy()
+
+        s2 = self.stage2_whitened
+        for bs, be, _, _ in buf_spans:
+            raw_sub, pos_sub, neg_sub = s2._run_block_raw(
+                X_buf[bs : be + 1], r_buf[bs : be + 1]
+            )
+            # Map buffer slice back to test indices `[t_start, t_end]`
+            t_start = max(0, bs - offset)
+            t_end = be - offset
+            sub_from = t_start - (bs - offset)
+            sub_to = sub_from + (t_end - t_start + 1)
+
+            raw_t = raw_sub[sub_from:sub_to]
+            pos_t = pos_sub[sub_from:sub_to]
+            neg_t = neg_sub[sub_from:sub_to]
+            rt_slice = rt[t_start : t_end + 1]
+
+            thr_slice = np.array(
+                [s2.thresholds_per_regime.get(int(k), s2.global_threshold) for k in rt_slice],
+                dtype=np.float64,
+            )
+            valid = np.isfinite(thr_slice) & (thr_slice > 0)
+            ratio_slice = np.where(valid, raw_t / (thr_slice + 1e-12), 0.0)
+
+            r2[t_start : t_end + 1] = np.maximum(r2[t_start : t_end + 1], ratio_slice)
+            eval_mask[t_start : t_end + 1] = True
+
+            # Only fill dominant_sensor from Stage 2 where Stage 1 accumulator was completely silent
+            silent = res1.raw_max[t_start : t_end + 1] <= 1e-12
+            if np.any(silent):
+                m_len = len(raw_t)
+                pj = np.argmax(pos_t, axis=1)
+                nj = np.argmax(neg_t, axis=1)
+                pv = pos_t[np.arange(m_len), pj]
+                nv = neg_t[np.arange(m_len), nj]
+                up = pv >= nv
+                s2_j = np.where(up, pj, nj).astype(np.int32)
+                s2_s = np.where(raw_t <= 0.0, 0, np.where(up, 1, -1)).astype(np.int32)
+                idx_slice = np.arange(t_start, t_end + 1)[silent]
+                dom_j[idx_slice] = s2_j[silent]
+                dom_s[idx_slice] = s2_s[silent]
+
+        combined_ratio = np.maximum(r1, r2)
+        active_frac = float(eval_mask.mean()) if n > 0 else 0.0
+
+        return TwoStageOrthoCUSUMResult(
+            mode='two_stage_align_then_whiten',
+            ratio=combined_ratio,
+            flagged=combined_ratio >= 1.0,
+            stage1_ratio=r1,
+            stage2_ratio=r2,
+            stage2_evaluated_mask=eval_mask,
+            stage2_active_fraction=active_frac,
+            n_candidate_spans=len(buf_spans),
+            dominant_sensor=dom_j,
+            dominant_sign=dom_s,
+            regimes=rt,
+        )
+
