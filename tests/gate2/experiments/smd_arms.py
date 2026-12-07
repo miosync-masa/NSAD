@@ -41,6 +41,12 @@ SEVERE_Q = 0.90          # quantile of severity_margin on the TRAIN replay
 EPISODE_GAP = 0          # SMD labels are per-frame; no merging
 
 OUT = pathlib.Path(__file__).resolve().parent / 'smd_arms.json'
+#: Per-machine checkpoints. A container restart loses only the machine in
+#: flight, not the run: 28 machines at several minutes each is long enough that
+#: an all-or-nothing run would be thrown away by any interruption.
+CKPT = (pathlib.Path(__file__).resolve().parents[3]
+        / 'results' / 'gate2_stage2' / 'smd_arms_per_machine')
+CKPT.mkdir(parents=True, exist_ok=True)
 
 
 def run_machine(m: str) -> dict:
@@ -118,8 +124,15 @@ def main() -> dict:
     machines = data.machine_ids()
     per = []
     for m in machines:
-        per.append(run_machine(m))
-        print(f'  {m}: done', flush=True)
+        ck = CKPT / f'{m}.json'
+        if ck.exists():
+            per.append(json.loads(ck.read_text()))
+            print(f'  {m}: from checkpoint', flush=True)
+            continue
+        row = run_machine(m)
+        ck.write_text(json.dumps(row, indent=2))
+        per.append(row)
+        print(f'  {m}: done ({round(time.time() - t0, 1)}s elapsed)', flush=True)
 
     ran = [r for r in per if 'skipped' not in r]
     res = check_resolution({r['machine']: r['n_episodes'] for r in ran})
@@ -161,6 +174,22 @@ def main() -> dict:
 
 
 if __name__ == '__main__':
+    # With machine names as arguments, run only those and write their
+    # checkpoints -- the shard worker. The windows and scorers here are small
+    # enough that BLAS threading is pure overhead, so shards run
+    # single-threaded (OMP_NUM_THREADS=1) and the parallelism is across
+    # machines, which are independent by construction.
+    if len(sys.argv) > 1:
+        t0 = time.time()
+        for _m in sys.argv[1:]:
+            _ck = CKPT / f'{_m}.json'
+            if _ck.exists():
+                print(f'  {_m}: from checkpoint', flush=True)
+                continue
+            _ck.write_text(json.dumps(run_machine(_m), indent=2))
+            print(f'  {_m}: done ({round(time.time() - t0, 1)}s)', flush=True)
+        raise SystemExit(0)
+
     s = main()
     print(json.dumps({'resolution': s['resolution']['decision'],
                       'totals': s['totals'],
