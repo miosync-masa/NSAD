@@ -17,6 +17,19 @@ means the upstream reference budget of a node is inadequate. They must not
 collapse into one label.
 """
 
+from .arms import (
+    ARMS,
+    M0,
+    M1,
+    M2,
+    M3,
+    M4,
+    SUPPRESSING_ARMS,
+    AlarmRecord,
+    ArmResult,
+    run_all_arms,
+    run_arm,
+)
 from .combined import (
     CHANNEL_A,
     CHANNEL_B,
@@ -73,6 +86,8 @@ from .reference_health import (
 )
 
 __all__ = [
+    'ARMS', 'M0', 'M1', 'M2', 'M3', 'M4', 'SUPPRESSING_ARMS',
+    'AlarmRecord', 'ArmResult', 'run_arm', 'run_all_arms',
     'DirectStructuralDiagnosis', 'DirectStructuralVerdict', 'diagnose_direct',
     'Assessment', 'ReferenceBudget', 'ReferenceHealthReport', 'Thresholds',
     'assess_reference_health', 'QUANTITIES',
