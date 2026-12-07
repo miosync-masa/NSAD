@@ -1,0 +1,271 @@
+{
+  "finding": "F1",
+  "what_is_tested": "prefix equivalence of TwoStageOrthoCUSUM.score_series; a disagreement outside the forward horizon is use of a future frame",
+  "forward_horizon_frames": 41,
+  "params": {
+    "seed": 20261207,
+    "d": 20,
+    "n": 1000,
+    "cuts": [
+      300,
+      500,
+      650,
+      700,
+      900
+    ]
+  },
+  "configs": [
+    {
+      "wakeup_mode": "A_fixed",
+      "extra_silent_audit_budget": 0.0,
+      "prefix_equivalent": true,
+      "divergences": {},
+      "equivalent_od2_compute_fraction": 0.964,
+      "stage2_active_fraction": 0.964,
+      "silent_audit_fraction": 0.0
+    },
+    {
+      "wakeup_mode": "B_ewma",
+      "extra_silent_audit_budget": 0.0,
+      "prefix_equivalent": true,
+      "divergences": {},
+      "equivalent_od2_compute_fraction": 0.124,
+      "stage2_active_fraction": 0.124,
+      "silent_audit_fraction": 0.0
+    },
+    {
+      "wakeup_mode": "C_ewma_plus_frozen_accum",
+      "extra_silent_audit_budget": 0.0,
+      "prefix_equivalent": true,
+      "divergences": {},
+      "equivalent_od2_compute_fraction": 0.167,
+      "stage2_active_fraction": 0.167,
+      "silent_audit_fraction": 0.0
+    },
+    {
+      "wakeup_mode": "D_budgeted_audit",
+      "extra_silent_audit_budget": 0.0,
+      "prefix_equivalent": true,
+      "divergences": {},
+      "equivalent_od2_compute_fraction": 0.167,
+      "stage2_active_fraction": 0.167,
+      "silent_audit_fraction": 0.0
+    },
+    {
+      "wakeup_mode": "D_budgeted_audit",
+      "extra_silent_audit_budget": 0.05,
+      "prefix_equivalent": false,
+      "divergences": {
+        "stage2_ratio": [
+          {
+            "T": 300,
+            "n_differing": 19,
+            "n_compared": 259
+          }
+        ],
+        "stage2_flagged": [
+          {
+            "T": 300,
+            "n_differing": 1,
+            "n_compared": 259
+          }
+        ],
+        "stage2_evaluated_mask": [
+          {
+            "T": 300,
+            "n_differing": 19,
+            "n_compared": 259
+          }
+        ],
+        "audit_only_evaluated_mask": [
+          {
+            "T": 300,
+            "n_differing": 19,
+            "n_compared": 259
+          }
+        ]
+      },
+      "equivalent_od2_compute_fraction": 0.215,
+      "stage2_active_fraction": 0.215,
+      "silent_audit_fraction": 0.048
+    },
+    {
+      "wakeup_mode": "E_adaptive_allocator",
+      "extra_silent_audit_budget": 0.0,
+      "prefix_equivalent": true,
+      "divergences": {},
+      "equivalent_od2_compute_fraction": 0.303,
+      "stage2_active_fraction": 0.24,
+      "silent_audit_fraction": 0.144
+    },
+    {
+      "wakeup_mode": "E_adaptive_allocator",
+      "extra_silent_audit_budget": 0.02,
+      "prefix_equivalent": false,
+      "divergences": {
+        "stage2_ratio": [
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          }
+        ],
+        "stage2_flagged": [
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          }
+        ],
+        "stage2_evaluated_mask": [
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          }
+        ],
+        "audit_only_evaluated_mask": [
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          }
+        ]
+      },
+      "equivalent_od2_compute_fraction": 0.319,
+      "stage2_active_fraction": 0.256,
+      "silent_audit_fraction": 0.16
+    },
+    {
+      "wakeup_mode": "E_adaptive_allocator",
+      "extra_silent_audit_budget": 0.05,
+      "prefix_equivalent": false,
+      "divergences": {
+        "stage2_ratio": [
+          {
+            "T": 500,
+            "n_differing": 16,
+            "n_compared": 459
+          },
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          },
+          {
+            "T": 900,
+            "n_differing": 16,
+            "n_compared": 859
+          }
+        ],
+        "stage2_flagged": [
+          {
+            "T": 500,
+            "n_differing": 16,
+            "n_compared": 459
+          },
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          },
+          {
+            "T": 900,
+            "n_differing": 16,
+            "n_compared": 859
+          }
+        ],
+        "stage2_evaluated_mask": [
+          {
+            "T": 500,
+            "n_differing": 16,
+            "n_compared": 459
+          },
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          },
+          {
+            "T": 900,
+            "n_differing": 16,
+            "n_compared": 859
+          }
+        ],
+        "audit_only_evaluated_mask": [
+          {
+            "T": 500,
+            "n_differing": 16,
+            "n_compared": 459
+          },
+          {
+            "T": 650,
+            "n_differing": 16,
+            "n_compared": 609
+          },
+          {
+            "T": 700,
+            "n_differing": 16,
+            "n_compared": 659
+          },
+          {
+            "T": 900,
+            "n_differing": 16,
+            "n_compared": 859
+          }
+        ]
+      },
+      "equivalent_od2_compute_fraction": 0.351,
+      "stage2_active_fraction": 0.288,
+      "silent_audit_fraction": 0.192
+    }
+  ],
+  "causal_configs": [
+    "A_fixed@0.0",
+    "B_ewma@0.0",
+    "C_ewma_plus_frozen_accum@0.0",
+    "D_budgeted_audit@0.0",
+    "E_adaptive_allocator@0.0"
+  ],
+  "non_causal_configs": [
+    "D_budgeted_audit@0.05",
+    "E_adaptive_allocator@0.02",
+    "E_adaptive_allocator@0.05"
+  ],
+  "elapsed_s": 2.0
+}
