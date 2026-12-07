@@ -22,12 +22,15 @@ import numpy as np
 import pytest
 
 from lambda3_detector.gate2 import (
+    CausalRegimeRingBuffer,
+    CausalRegimeStreamIndex,
     DirectStructuralDiagnosis,
     EpisodeDiagnosisRecord,
     OrthogonalComplementCUSUM,
     RegimeMoments,
     SpatialMomentDiagnosis,
     TwoStageOrthoCUSUM,
+    compute_budget_capture_curve,
     diagnose_episodes,
     simulate_episode_management,
 )
@@ -571,4 +574,212 @@ def test_episode_lifecycle_distinguishes_online_causal_hold_latency_from_ex_post
     assert sim_on['promotion_delay_frames']['max'] == 2
 
 
+def test_causal_regime_ring_buffer_matches_stream_index_and_eliminates_short_dwell_mixing():
+    rng = np.random.default_rng(91)
+    d, w_s, w_l = 24, 32, 64
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+
+    def build_rapid_switching_stream(n_visits: int, dwell: int = 10) -> tuple[np.ndarray, np.ndarray]:
+        xs, rs = [], []
+        prev_mu = mu0
+        for v in range(n_visits):
+            k = v % 2
+            mu_k, L_k = (mu0, L0) if k == 0 else (mu1, L1)
+            seg = mu_k + (rng.standard_normal((dwell, d)) @ L_k.T)
+            if v > 0:
+                # Physical 2-frame transition slew chord at regime boundary
+                seg[0] = 0.65 * prev_mu + 0.35 * mu_k + 0.3 * rng.standard_normal(d)
+                seg[1] = 0.25 * prev_mu + 0.75 * mu_k + 0.3 * rng.standard_normal(d)
+            xs.append(seg)
+            rs.append(np.full(dwell, k, dtype=np.int32))
+            prev_mu = mu_k
+        return np.vstack(xs), np.concatenate(rs)
+
+    X_tr, r_tr = build_rapid_switching_stream(120, dwell=10)
+    X_te, r_te = build_rapid_switching_stream(40, dwell=10)
+    clean_mask = np.ones(len(X_te), dtype=bool)
+    # Inject a severe fault during visit 20 (frames 200..209, regime 0) and mark it non-clean
+    X_te[200:210, 0] += 9.0
+    X_te[200:210, 3] *= 6.0
+    clean_mask[200:210] = False
+
+    # 1. Incremental CausalRegimeRingBuffer must match CausalRegimeStreamIndex bit-identically
+    ring = CausalRegimeRingBuffer(n_regimes=2, n_features=d, short_capacity=w_s, long_capacity=w_l)
+    idx_stream = CausalRegimeStreamIndex(
+        X_te, r_te, n_regimes=2, short_capacity=w_s, long_capacity=w_l, clean_background_mask=clean_mask
+    )
+    for t in range(len(X_te)):
+        ring.update(t, X_te[t], int(r_te[t]), is_clean_background=bool(clean_mask[t]))
+        if t in (155, 208, 248, 328):
+            q_inc = ring.query(int(r_te[t]), eval_t=t, episode_start=t - 5, moments=moments)
+            q_idx = idx_stream.query_at(int(r_te[t]), eval_t=t, episode_start=t - 5, moments=moments)
+            assert q_inc is not None and q_idx is not None
+            assert np.array_equal(q_inc.short_indices, q_idx.short_indices)
+            assert np.array_equal(q_inc.long_indices, q_idx.long_indices)
+            assert np.allclose(q_inc.short_window, q_idx.short_window)
+            assert np.allclose(q_inc.long_window, q_idx.long_window)
+
+    # 2. Fit Mode E on rapid-switching train stream; verify healthy post-fault visit (frames 240..249)
+    #    in regime 0 is pure single-regime, splice-safe, and NOT poisoned by visit 20's fault!
+    tr_chunks = [X_tr[s : s + 32] for s in range(0, len(X_tr) - 32 + 1, 32)]
+    tr_r_chunks = [r_tr[s : s + 32] for s in range(0, len(X_tr) - 32 + 1, 32)]
+    sp_e = SpatialMomentDiagnosis(
+        moments=moments,
+        estimator_mode='E_regime_ring_multiresolution',
+        base_window_size=w_s,
+        long_window_size=w_l,
+    ).fit(tr_chunks, reference_regimes=tr_r_chunks)
+
+    q_after = idx_stream.query_at(0, eval_t=249, episode_start=240, moments=moments)
+    v_after = sp_e.diagnose(X_te[249 - w_s + 1 : 250], regimes=r_te[249 - w_s + 1 : 250], ring_query=q_after)
+    assert v_after.ring_buffer_used is True
+    assert v_after.is_mixed_regime_window is False
+    assert v_after.coupling_window_n == w_l
+    assert v_after.outcome == CONSISTENT
+
+
+def test_causal_regime_ring_buffer_detects_single_visit_burst_and_intermittent_coupling():
+    rng = np.random.default_rng(97)
+    d, w_s, w_l = 24, 32, 64
+    moments, (mu0, cov0), (mu1, cov1) = _two_regime_moments(d)
+    L0 = np.linalg.cholesky(cov0)
+    L1 = np.linalg.cholesky(cov1)
+
+    def make_stream(n_visits: int, swap_reg1: bool = False, burst_visit: int = -1):
+        xs, rs = [], []
+        for v in range(n_visits):
+            k = v % 2
+            mu_k, L_k = (mu0, L0) if k == 0 else (mu1, L1)
+            fluct = rng.standard_normal((12, d)) @ L_k.T
+            if k == 1 and swap_reg1:
+                fluct[:, [0, 3]] = fluct[:, [3, 0]]
+            if v == burst_visit:
+                fluct[-8:, 4] *= 5.0
+            xs.append(mu_k + fluct)
+            rs.append(np.full(12, k, dtype=np.int32))
+        return np.vstack(xs), np.concatenate(rs)
+
+    X_tr, r_tr = make_stream(100)
+    sp_e = SpatialMomentDiagnosis(
+        moments=moments,
+        estimator_mode='E_regime_ring_multiresolution',
+        base_window_size=w_s,
+        long_window_size=w_l,
+    ).fit(
+        [X_tr[s : s + 32] for s in range(0, len(X_tr) - 32 + 1, 32)],
+        reference_regimes=[r_tr[s : s + 32] for s in range(0, len(r_tr) - 32 + 1, 32)],
+    )
+
+    # 1. Intermittent coupling fault active ONLY during regime 1 visits (12 frames at a time)
+    X_coup, r_coup = make_stream(24, swap_reg1=True)
+    idx_c = CausalRegimeStreamIndex(X_coup, r_coup, n_regimes=2, short_capacity=w_s, long_capacity=w_l)
+    q_c = idx_c.query_at(1, eval_t=len(X_coup) - 1, episode_start=0, moments=moments)
+    v_c = sp_e.diagnose(X_coup[-w_s:], regimes=r_coup[-w_s:], ring_query=q_c)
+    assert v_c.outcome == DEVIATION
+    assert 'coupling' in v_c.deviated_components_b
+
+    # 2. Single-visit 8-frame acute variance burst on sensor 4 in final regime-1 visit
+    X_b, r_b = make_stream(24, burst_visit=23)
+    idx_b = CausalRegimeStreamIndex(X_b, r_b, n_regimes=2, short_capacity=w_s, long_capacity=w_l)
+    q_b = idx_b.query_at(1, eval_t=len(X_b) - 1, episode_start=len(X_b) - 12, moments=moments)
+    v_b = sp_e.diagnose(X_b[-w_s:], regimes=r_b[-w_s:], ring_query=q_b)
+    assert v_b.outcome == DEVIATION
+    assert 'variance' in v_b.deviated_components_b
+    assert v_b.top_variance_sensors[0][0] == 4
+
+
+def test_adaptive_allocator_recovers_subslack_correlated_drift_under_honest_od2_budget():
+    rng = np.random.default_rng(103)
+    d = 20
+    cov = np.eye(d, dtype=np.float64)
+    cov[0, 1] = cov[1, 0] = 0.96
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+
+    refs = [rng.standard_normal((800, d)) @ L.T for _ in range(6)]
+    ts = TwoStageOrthoCUSUM().fit(refs, moments=moments)
+
+    X = rng.standard_normal((1000, d)) @ L.T
+    # Static baseline plateau on sensor 6 from t=50..1000
+    X[50:, 6] += 0.80
+    # Subtle sub-slack correlated opposing drift (+0.15 / -0.15 marginal -> ~0.75 whitened/frame,
+    # invisible to marginal O(d) Stage 1 and marginal silent-patrol ranking!)
+    X[520:600, 0] += 0.15
+    X[520:600, 1] -= 0.15
+
+    res_c = ts.score_series(X, wakeup_mode='C_ewma_plus_frozen_accum')
+    res_e = ts.score_series(X, wakeup_mode='E_adaptive_allocator')
+
+    # Exact common-mode shift invariance (+7.5 * 1_d) preserved in Mode E
+    res_e_cm = ts.score_series(X + 7.5, wakeup_mode='E_adaptive_allocator')
+    assert np.max(np.abs(res_e_cm.ratio - res_e.ratio)) < 1e-11
+    assert np.allclose(res_c.frozen_cumulative_ledger, res_e.frozen_cumulative_ledger)
+
+    # Honest O(d^2) compute accounting: frame Stage 2 + 1/16 coarse whitened scout < 0.30
+    assert res_e.coarse_scout_od2_fraction == pytest.approx(np.ceil(1000 / 16) / 1000, abs=1e-3)
+    assert res_e.equivalent_od2_compute_fraction == pytest.approx(
+        res_e.stage2_active_fraction + res_e.coarse_scout_od2_fraction, abs=1e-4
+    )
+    assert res_e.equivalent_od2_compute_fraction < 0.30
+    # Mode E recovers the subtle correlated drift at [520..600] without extra budget!
+    assert not bool(np.any(res_c.stage2_flagged[520:600]))
+    assert bool(np.any(res_e.stage2_flagged[520:600]))
+
+
+def test_budget_capture_curve_mode_e_is_monotone_and_dominates_mode_d_at_low_budget():
+    rng = np.random.default_rng(109)
+    d = 30
+    cov = np.eye(d, dtype=np.float64) * 1.4
+    for p in range(0, 8, 2):
+        cov[p, p] = cov[p + 1, p + 1] = 1.6
+        cov[p, p + 1] = cov[p + 1, p] = 1.6 * 0.965
+    L = np.linalg.cholesky(cov)
+    moments = RegimeMoments.from_means_covs(np.zeros((1, d)), cov[None, :, :])
+
+    def sim_ar_block(n_len: int) -> np.ndarray:
+        phi = 0.72
+        sc = np.sqrt(1.0 - phi * phi)
+        eps = rng.standard_normal((n_len, d)) @ L.T
+        out = np.empty((n_len, d), dtype=np.float64)
+        z = rng.standard_normal(d) @ L.T
+        for t in range(n_len):
+            z = phi * z + sc * eps[t]
+            out[t] = z
+        return out
+
+    refs = [sim_ar_block(1200) for _ in range(5)]
+    ts = TwoStageOrthoCUSUM().fit(refs, moments=moments)
+
+    X = sim_ar_block(3600)
+    X[50:, 12] += 0.80
+    episodes = [
+        (320, 380),
+        (720, 780),
+        (1120, 1180),
+        (1520, 1580),
+        (1920, 1980),
+        (2320, 2380),
+        (2720, 2780),
+        (3120, 3180),
+    ]
+    for idx, (a, b) in enumerate(episodes):
+        c0 = 2 * (idx % 4)
+        ramp = np.linspace(0.08, 0.22, b - a + 1)
+        X[a : b + 1, c0] += ramp
+        X[a : b + 1, c0 + 1] -= ramp
+
+    budgets = (0.0, 0.03, 0.08, 0.15, 0.30)
+    curve_d = compute_budget_capture_curve(
+        ts, X, episodes, budgets=budgets, allocator_mode='D_budgeted_audit'
+    )
+    curve_e = compute_budget_capture_curve(
+        ts, X, episodes, budgets=budgets, allocator_mode='E_adaptive_allocator'
+    )
+
+    caps_e = [pt['total_two_stage_capture'] for pt in curve_e]
+    assert caps_e == sorted(caps_e)
+    # At low extra budget (0.03), Mode E's whitened scout captures strictly more than Mode D
+    assert curve_e[1]['total_two_stage_capture'] > curve_d[1]['total_two_stage_capture']
 

@@ -28,7 +28,11 @@ import numpy as np
 
 from .direct_structural import DEVIATION
 from .ortho_cusum import OrthoCUSUMResult, TwoStageOrthoCUSUMResult
-from .spatial_moment import SpatialMomentDiagnosis, SpatialMomentVerdict
+from .spatial_moment import (
+    CausalRegimeStreamIndex,
+    SpatialMomentDiagnosis,
+    SpatialMomentVerdict,
+)
 
 TRANSITION_ECHO = 'transition_echo'
 TRANSITION_PLUS_DEVIATION = 'transition_plus_deviation'
@@ -136,6 +140,48 @@ def _find_prev_stable_regime(
     return int(regimes[max(0, onset - 3)])
 
 
+def _build_ring_stream_index(
+    X: np.ndarray,
+    regimes: np.ndarray,
+    clean_bg_mask: np.ndarray,
+    spatial_diag: SpatialMomentDiagnosis,
+    w_short: int,
+    w_long: int,
+    lookback_X: Optional[np.ndarray] = None,
+    lookback_regimes: Optional[np.ndarray] = None,
+) -> Tuple[Optional[CausalRegimeStreamIndex], int]:
+    """Build causal stream index (optionally pre-warmed by causal lookback prefix)."""
+    if (
+        spatial_diag.estimator_mode != 'E_regime_ring_multiresolution'
+        or spatial_diag.moments is None
+    ):
+        return None, 0
+    if lookback_X is not None and len(lookback_X) > 0:
+        Xp = np.asarray(lookback_X, dtype=np.float64)
+        rp = (
+            spatial_diag.moments.assign_regimes(Xp)
+            if lookback_regimes is None
+            else np.asarray(lookback_regimes, dtype=np.int32)
+        )
+        X_all = np.vstack([Xp, X])
+        r_all = np.concatenate([rp, regimes])
+        c_all = np.concatenate([np.ones(len(Xp), dtype=bool), clean_bg_mask])
+        off = len(Xp)
+    else:
+        X_all, r_all, c_all, off = X, regimes, clean_bg_mask, 0
+
+    idx_obj = CausalRegimeStreamIndex(
+        X_all,
+        r_all,
+        n_regimes=spatial_diag.moments.n_regimes,
+        short_capacity=w_short,
+        long_capacity=w_long,
+        clean_background_mask=c_all,
+        saddle_frames=spatial_diag.ring_saddle_frames,
+    )
+    return idx_obj, off
+
+
 def diagnose_episodes(
     X_std: np.ndarray,
     gate1_out: Dict[str, object],
@@ -148,6 +194,8 @@ def diagnose_episodes(
     spike_max_len: int = 2,
     common_mode_ratio_cut: float = 0.65,
     gap_tolerance: int = 2,
+    lookback_X: Optional[np.ndarray] = None,
+    lookback_regimes: Optional[np.ndarray] = None,
 ) -> List[EpisodeDiagnosisRecord]:
     """Build non-suppressing diagnostic records for all candidate episodes."""
     X = np.asarray(X_std, dtype=np.float64)
@@ -169,6 +217,18 @@ def diagnose_episodes(
 
     ortho_flag = ortho_res.flagged if ortho_res is not None else np.zeros(n, dtype=bool)
     ortho_ratio = ortho_res.ratio if ortho_res is not None else np.zeros(n, dtype=np.float64)
+
+    clean_bg_mask = (~binary) & (~unknown) & (~ortho_flag)
+    ring_index, ring_off = _build_ring_stream_index(
+        X,
+        regimes,
+        clean_bg_mask,
+        spatial_diag,
+        w_short=win_sz,
+        w_long=w_long_rec,
+        lookback_X=lookback_X,
+        lookback_regimes=lookback_regimes,
+    )
 
     spans = extract_candidate_episodes(
         binary, unknown, ortho_flag, gap_tolerance=gap_tolerance
@@ -231,10 +291,26 @@ def diagnose_episodes(
         X_win = X[w_start : anchor + 1]
         reg_win = regimes[w_start : anchor + 1]
 
-        # Long coupling window for Mode D (`D_multiresolution`)
+        # Long coupling window for Mode D (`D_multiresolution`) or Causal Ring Query for Mode E
         X_long = None
         reg_long = None
-        if spatial_diag.estimator_mode == 'D_multiresolution' and w_long_rec > win_sz:
+        rq = None
+        if ring_index is not None:
+            # Strictly causal horizon: never look 76 frames into the future!
+            eval_t = min(n - 1, max(b, a + saddle_frames + 4))
+            post_start = min(eval_t, a + saddle_frames) if onset_transition else a
+            post_sl = regimes[post_start : eval_t + 1]
+            if post_sl.size == 0:
+                post_sl = regimes[a : eval_t + 1]
+            u_p, c_p = np.unique(post_sl, return_counts=True)
+            target_k = int(u_p[int(np.argmax(c_p))])
+            rq = ring_index.query_at(
+                target_k,
+                eval_t=ring_off + eval_t,
+                episode_start=ring_off + a,
+                moments=spatial_diag.moments,
+            )
+        elif spatial_diag.estimator_mode == 'D_multiresolution' and w_long_rec > win_sz:
             if onset_transition and (a + saddle_frames + w_long_rec <= n):
                 ls = a + saddle_frames
                 le = ls + w_long_rec - 1
@@ -250,6 +326,7 @@ def diagnose_episodes(
             regimes=reg_win,
             long_window=X_long,
             long_regimes=reg_long,
+            ring_query=rq,
             prev_stable_regime=prev_stable,
         )
 
@@ -385,6 +462,11 @@ def diagnose_episodes(
                 'coupling_window_n': sp_verdict.coupling_window_n,
                 'shrinkage_alpha_a': round(sp_verdict.shrinkage_alpha_a, 4),
                 'shrinkage_alpha_b': round(sp_verdict.shrinkage_alpha_b, 4),
+                'ring_buffer_used': sp_verdict.ring_buffer_used,
+                'ring_target_regime': sp_verdict.ring_target_regime,
+                'ring_active_frames_n': sp_verdict.ring_active_frames_n,
+                'ring_background_frames_n': sp_verdict.ring_background_frames_n,
+                'ring_adjacent_lag1_pairs': sp_verdict.ring_adjacent_lag1_pairs,
             },
             'path_a_deviated': sp_verdict.deviated_components_a,
             'path_b_deviated': sp_verdict.deviated_components_b,
@@ -465,24 +547,10 @@ def simulate_episode_management(
     echo_hold_frames: int = 8,
     shift_coalesce_gap: int = 48,
     multi_coalesce_gap: int = 16,
+    lookback_X: Optional[np.ndarray] = None,
+    lookback_regimes: Optional[np.ndarray] = None,
 ) -> Dict[str, object]:
-    """Counterfactual prototype of episode aggregation, holding, and promotion (Section 5).
-
-    Distinguishes:
-      * `'ex_post'`: Uses the episode's completed span `[a, b]` and settled post-onset
-        window (future frames after `a` are visible at classification time).
-      * `'online_causal'`: Evaluates causally from `t = a` using only frames `<= t`!
-        - An onset that looks like a potential isolated spike (`unknown[a] == False`,
-          no regime switch at `a`, `<= 1` scorer active at `a`) is held for up to
-          `spike_hold_frames` (`2` frames): if it terminates within `<= 2` frames and
-          the causal window ending at `b` shows no spatial/temporal/CUSUM deviation,
-          it resolves quietly (`hold_resolved_spike`); if it persists to `a + 2` or
-          escalates (`unknown` or 2nd scorer at `a + 1`), it promotes at that causal
-          frame, recording the exact `1–2` frame notification latency!
-        - An onset at a regime switch (`reg[a] != reg[a-1]`) without severe multi-channel
-          break enters `echo_hold_frames` causal hold and promotes if alarm or causal
-          window deviation persists beyond `a + echo_hold_frames`.
-    """
+    """Counterfactual prototype of episode aggregation, holding, and promotion (Section 5)."""
     if policy_mode not in ('online_causal', 'ex_post'):
         raise ValueError(f'unknown policy_mode {policy_mode!r}')
 
@@ -494,6 +562,24 @@ def simulate_episode_management(
     n_total = len(binary)
 
     X = np.asarray(X_std, dtype=np.float64) if X_std is not None else None
+    sim_ring_index: Optional[CausalRegimeStreamIndex] = None
+    sim_ring_off = 0
+    if (
+        X is not None
+        and spatial_diag is not None
+        and spatial_diag.estimator_mode == 'E_regime_ring_multiresolution'
+    ):
+        ws_rec, wl_rec = spatial_diag.recommended_window_sizes(X.shape[1])
+        sim_ring_index, sim_ring_off = _build_ring_stream_index(
+            X,
+            regimes,
+            (~binary) & (~unknown),
+            spatial_diag,
+            w_short=ws_rec,
+            w_long=wl_rec,
+            lookback_X=lookback_X,
+            lookback_regimes=lookback_regimes,
+        )
 
     def _scorers_at(t: int) -> int:
         if not thr_per_reg or not per_scorer:
@@ -501,14 +587,24 @@ def simulate_episode_management(
         rk = thr_per_reg.get(int(regimes[t]), {})
         return sum(1 for sn, arr in per_scorer.items() if arr[t] >= rk.get(sn, float('inf')))
 
-    def _causal_window_consistent(t_end: int) -> bool:
+    def _causal_window_consistent(t_end: int, ep_start: Optional[int] = None) -> bool:
         if X is None or spatial_diag is None:
             return True
         w_sz = spatial_diag.recommended_window_sizes(X.shape[1])[0]
         if t_end + 1 < 4:
             return True
         ws = max(0, t_end + 1 - w_sz)
-        v = spatial_diag.diagnose(X[ws : t_end + 1], regimes=regimes[ws : t_end + 1])
+        rq = None
+        if sim_ring_index is not None:
+            rq = sim_ring_index.query_at(
+                int(regimes[t_end]),
+                eval_t=sim_ring_off + t_end,
+                episode_start=None if ep_start is None else (sim_ring_off + ep_start),
+                moments=spatial_diag.moments,
+            )
+        v = spatial_diag.diagnose(
+            X[ws : t_end + 1], regimes=regimes[ws : t_end + 1], ring_query=rq
+        )
         return v.outcome != DEVIATION
 
     decisions: List[EpisodeLifecycleDecision] = []
@@ -544,7 +640,6 @@ def simulate_episode_management(
             )
 
             if onset_single_spike_like:
-                # Hold up to `spike_hold_frames` causally
                 promoted_early = None
                 for dt in range(1, spike_hold_frames + 1):
                     t_chk = a + dt
@@ -555,23 +650,21 @@ def simulate_episode_management(
                         break
                 if promoted_early is not None:
                     notify_t = promoted_early
-                elif dur <= spike_hold_frames and _causal_window_consistent(b):
+                elif dur <= spike_hold_frames and _causal_window_consistent(b, ep_start=a):
                     resolved_action = ACTION_HOLD_RESOLVED_SPIKE
                 else:
                     notify_t = min(b, a + spike_hold_frames)
             elif onset_is_switch:
-                # Causal transition-echo hold up to `echo_hold_frames`
                 t_eval = min(n_total - 1, a + echo_hold_frames)
                 still_active_after_hold = b > t_eval
                 unk_persists = bool(np.any(unknown[min(n_total, a + 3) : t_eval + 1]))
                 if (
                     not still_active_after_hold
                     and not unk_persists
-                    and _causal_window_consistent(t_eval)
+                    and _causal_window_consistent(t_eval, ep_start=a)
                 ):
                     resolved_action = ACTION_HOLD_RESOLVED_ECHO
                 else:
-                    # Promote as soon as structural/unknown persistence is clear
                     notify_t = min(b, a + min(3, echo_hold_frames)) if unk_persists else min(b, t_eval)
 
         if resolved_action is not None:

@@ -113,6 +113,9 @@ from .reference_health import (
 )
 from .spatial_moment import (
     ESTIMATOR_MODES,
+    CausalRegimeRingBuffer,
+    CausalRegimeRingQuery,
+    CausalRegimeStreamIndex,
     RegimeDisagreement,
     RegimeMoments,
     SpatialMomentDiagnosis,
@@ -136,6 +139,7 @@ __all__ = [
     'HOLD_AXIS_REFERENCE_THIN', 'HOLD_NODE_REFERENCE_BUDGET',
     'HOLD_DIAGNOSTIC_FAILED', 'REMEDY',
     'ESTIMATOR_MODES', 'RegimeDisagreement',
+    'CausalRegimeRingBuffer', 'CausalRegimeRingQuery', 'CausalRegimeStreamIndex',
     'RegimeMoments', 'SpatialMomentDiagnosis', 'SpatialMomentVerdict',
     'OrthogonalComplementCUSUM', 'OrthoCUSUMResult',
     'TwoStageOrthoCUSUM', 'TwoStageOrthoCUSUMResult',

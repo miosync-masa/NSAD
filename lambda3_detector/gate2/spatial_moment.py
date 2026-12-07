@@ -1,6 +1,6 @@
-"""Spatial & 1-Lag Second-Moment Diagnosis (Cycle 4 / v4 — Adaptive High-Dim & Multi-Regime).
+"""Spatial & 1-Lag Second-Moment Diagnosis (Cycle 5 / v5 — Causal Regime Ring Buffer & Multi-Scale).
 
-Capabilities across Cycles 1–4:
+Capabilities across Cycles 1–5 (`v4` modes preserved intact):
   * **4 Orthogonal Diagnostic Channels (Never Collapsed to a Scalar)**:
       1. `location`  — 1st spatial moment shift (+ common-mode energy ratio)
       2. `variance`  — 0-lag per-sensor marginal log-variance departure
@@ -8,22 +8,22 @@ Capabilities across Cycles 1–4:
                        vs Path B scale-invariant Fisher-z physical sensor pairs)
       4. `temporal`  — 1-lag variance-decoupled von Neumann roughness `E[(dX)^2]/Var(X)`
                        + directional lag-1 skew Fisher-z lead-lag asymmetry
-  * **Cycle 4 High-Dimensional Estimators (`estimator_mode`)**:
+  * **High-Dimensional & Multi-Regime Estimators (`estimator_mode`)**:
       - `'A_fixed'` (alias `'fixed'`): Fixed window `W`, sample covariance/correlation.
       - `'B_shrinkage'`: Closed-form O(W*d + d^2) Ledoit-Wolf / Schafer-Strimmer
-        analytical linear shrinkage toward identity (eliminates rank deficiency when
-        `W <= d` while remaining unbiased in every regime via matched reference shrinkage).
-      - `'C_adaptive_window'`: Adaptive window `W_eff = max(base_window, 2 * d)`.
-      - `'D_multiresolution'`: Dual-window diagnosis — short window `W_short` for
-        acute O(d) channels (`location`, `variance`, `temporal`, avoiding long-window
-        dilution of short bursts) + long window `W_long = max(64, 2 * d)` (with
-        shrinkage safeguard) for O(d^2) persistent `coupling`.
-  * **Cycle 4 Multi-Reference Disagreement Ledger (`RegimeDisagreement`)**:
+        analytical linear shrinkage toward identity (matched reference shrinkage).
+      - `'C_adaptive_window'`: Adaptive contiguous window `W_eff = max(base_window, 2 * d)`.
+      - `'D_multiresolution'`: Dual contiguous window — short window `W_short` for acute
+        O(d) channels + long contiguous window `W_long = max(64, 2 * d)` for `coupling`.
+      - `'E_regime_ring_multiresolution'` (Cycle 5 / v5): Two-tier causal regime-conditioned
+        ring buffer (`CausalRegimeRingBuffer`). Eliminates `transition_mixed` multi-regime
+        covariance mixing in short-dwell plants without future lookahead, avoids splice
+        lag jumps via exact adjacency mask `t_{i+1} - t_i == 1`, prevents acute-burst
+        dilution (`W_short` active-first window), and prevents post-fault afterglow
+        poisoning via settled clean-background prefixing.
+  * **Multi-Reference Disagreement Ledger (`RegimeDisagreement`)**:
       Independently retains `gmm_regime`, `cov_regime`, `prev_stable_regime`, and
-      per-regime deviation profiles without overwriting raw GMM deviations. Solves both
-      forward location-induced regime hijacking (`location_hijack`) and the reverse
-      cross-regime anomaly absorption problem (`cross_regime_covariance_mutation` /
-      `chimera_mismatch`).
+      per-regime deviation profiles without overwriting raw GMM deviations.
 """
 
 from __future__ import annotations
@@ -44,6 +44,7 @@ ESTIMATOR_MODES = (
     'B_shrinkage',
     'C_adaptive_window',
     'D_multiresolution',
+    'E_regime_ring_multiresolution',
 )
 
 
@@ -305,6 +306,11 @@ class SpatialMomentVerdict:
     shrinkage_alpha_a: float = 0.0
     shrinkage_alpha_b: float = 0.0
     coupling_window_n: int = 0
+    ring_buffer_used: bool = False
+    ring_target_regime: Optional[int] = None
+    ring_active_frames_n: int = 0
+    ring_background_frames_n: int = 0
+    ring_adjacent_lag1_pairs: int = 0
 
     reasons: List[str] = field(default_factory=list)
     reference_n: int = 0
@@ -334,6 +340,7 @@ def _raw_for_regime_seq(
     moments: RegimeMoments,
     k_seq: np.ndarray,
     use_shrinkage: bool = False,
+    frame_indices: Optional[np.ndarray] = None,
 ) -> Optional[Dict[str, object]]:
     """Evaluate Path A & Path B 0-lag and 1-lag raw observables under `k_seq`."""
     W, d = X.shape
@@ -436,8 +443,12 @@ def _raw_for_regime_seq(
         'coupling_fisher_max': float(np.max(np.abs(off_fisher))),
     }
 
-    # 1-lag / first-difference spatial dynamics (decoupled from 0-lag marginal variance)
+    # 1-lag / first-difference spatial dynamics (splice-safe when `frame_indices` is given)
     same_reg = k_seq[1:] == k_seq[:-1]
+    if frame_indices is not None:
+        f_idx = np.asarray(frame_indices, dtype=np.int64)
+        if f_idx.shape == (W,):
+            same_reg = same_reg & ((f_idx[1:] - f_idx[:-1]) == 1)
     n_adj = int(np.sum(same_reg))
     if n_adj >= 3:
         dU = U_c[1:][same_reg] - U_c[:-1][same_reg]
@@ -485,6 +496,7 @@ def _raw_for_regime_seq(
         'regime_counts': {int(k): int(c) for k, c in zip(uniq_k, counts)},
         'alpha_a': float(alpha_a),
         'alpha_b': float(alpha_b),
+        'n_adjacent_lag1_pairs': n_adj,
     }
 
 
@@ -537,6 +549,501 @@ def _synthesize_long_windows(
 
 
 @dataclass
+class CausalRegimeRingQuery:
+    """Result of a strictly causal two-tier regime ring-buffer query at `eval_t`."""
+
+    target_regime: int
+    short_window: np.ndarray
+    short_regimes: np.ndarray
+    short_indices: np.ndarray
+    long_window: np.ndarray
+    long_regimes: np.ndarray
+    long_indices: np.ndarray
+    n_active_frames: int
+    n_background_frames: int
+    used_ring_buffer: bool
+
+
+def _compute_regime_run_ages(regimes: np.ndarray, saddle_frames: int) -> np.ndarray:
+    """Causal consecutive run age per frame (`run_age[0] = saddle_frames`)."""
+    n = len(regimes)
+    ages = np.zeros(n, dtype=np.int32)
+    if n == 0:
+        return ages
+    ages[0] = max(saddle_frames, 0)
+    age = ages[0]
+    for t in range(1, n):
+        if regimes[t] == regimes[t - 1]:
+            age += 1
+        else:
+            age = 0
+        ages[t] = age
+    return ages
+
+
+class CausalRegimeRingBuffer:
+    """Strictly causal O(d)-update two-tier per-regime FIFO ring buffer (`v5`).
+
+    Maintains per-regime circular histories of:
+      1. Settled clean background frames (`_clean_times[k]`, `_clean_frames[k]`) —
+         excludes boundary transition-chord saddle frames and flagged episode bursts,
+         preventing post-fault afterglow poisoning.
+      2. Settled all-frame history (`_settled_times[k]`, `_settled_frames[k]`) and
+         unconditional raw regime history (`_raw_times[k]`, `_raw_frames[k]`) so active
+         anomalous visits are always observed at full power without starvation.
+    """
+
+    def __init__(
+        self,
+        n_regimes: int,
+        n_features: int,
+        short_capacity: int = 32,
+        long_capacity: Optional[int] = None,
+        saddle_frames: int = 2,
+    ) -> None:
+        if n_regimes < 1 or n_features < 2:
+            raise ValueError('n_regimes >= 1 and n_features >= 2 required')
+        self.n_regimes = int(n_regimes)
+        self.n_features = int(n_features)
+        self.short_capacity = int(short_capacity)
+        self.long_capacity = int(
+            long_capacity if long_capacity is not None else max(64, 2 * n_features)
+        )
+        self.saddle_frames = max(0, int(saddle_frames))
+        self._buf_limit = max(2 * self.long_capacity + self.short_capacity, 128)
+        self.reset()
+
+    def reset(self) -> None:
+        self._prev_regime: Optional[int] = None
+        self._run_age: int = 0
+        self._last_t: int = -1
+        self._clean_frames: Dict[int, List[np.ndarray]] = {
+            k: [] for k in range(self.n_regimes)
+        }
+        self._clean_times: Dict[int, List[int]] = {k: [] for k in range(self.n_regimes)}
+        self._settled_frames: Dict[int, List[np.ndarray]] = {
+            k: [] for k in range(self.n_regimes)
+        }
+        self._settled_times: Dict[int, List[int]] = {k: [] for k in range(self.n_regimes)}
+        self._raw_frames: Dict[int, List[np.ndarray]] = {
+            k: [] for k in range(self.n_regimes)
+        }
+        self._raw_times: Dict[int, List[int]] = {k: [] for k in range(self.n_regimes)}
+
+    def update(
+        self,
+        t: int,
+        x_t: np.ndarray,
+        regime: int,
+        is_clean_background: bool = True,
+    ) -> None:
+        """Ingest one causal frame `(t, x_t, regime)` in O(d) time."""
+        ti = int(t)
+        if ti <= self._last_t:
+            raise ValueError(f'timestamps must increase strictly ({ti} <= {self._last_t})')
+        k = int(regime)
+        arr = np.asarray(x_t, dtype=np.float64)
+        if self._prev_regime is None:
+            self._run_age = self.saddle_frames
+        elif k == self._prev_regime and ti == self._last_t + 1:
+            self._run_age += 1
+        else:
+            self._run_age = 0
+        self._prev_regime = k
+        self._last_t = ti
+
+        lim = self._buf_limit
+        rf, rt = self._raw_frames[k], self._raw_times[k]
+        rf.append(arr)
+        rt.append(ti)
+        if len(rt) > lim:
+            del rf[0]
+            del rt[0]
+
+        if self._run_age >= self.saddle_frames:
+            sf, st = self._settled_frames[k], self._settled_times[k]
+            sf.append(arr)
+            st.append(ti)
+            if len(st) > lim:
+                del sf[0]
+                del st[0]
+            if is_clean_background:
+                cf, ct = self._clean_frames[k], self._clean_times[k]
+                cf.append(arr)
+                ct.append(ti)
+                if len(ct) > lim:
+                    del cf[0]
+                    del ct[0]
+
+    def query(
+        self,
+        target_regime: int,
+        eval_t: Optional[int] = None,
+        episode_start: Optional[int] = None,
+        moments: Optional[RegimeMoments] = None,
+    ) -> Optional[CausalRegimeRingQuery]:
+        """Assemble causal `w_short` and `w_long` pure-regime windows at `<= eval_t`."""
+        k = int(target_regime)
+        t_cap = self._last_t if eval_t is None else int(eval_t)
+        if k not in self._raw_times or not self._raw_times[k]:
+            return None
+
+        w_s, w_l = self.short_capacity, self.long_capacity
+        ep_s = (t_cap - w_s + 1) if episode_start is None else int(episode_start)
+
+        st_arr = np.asarray(self._settled_times[k], dtype=np.int64)
+        rt_arr = np.asarray(self._raw_times[k], dtype=np.int64)
+        ct_arr = np.asarray(self._clean_times[k], dtype=np.int64)
+
+        act_mask_s = (st_arr >= ep_s) & (st_arr <= t_cap)
+        if int(act_mask_s.sum()) >= 4:
+            act_pos = np.flatnonzero(act_mask_s)
+            act_times = st_arr[act_pos]
+            act_X = np.stack([self._settled_frames[k][i] for i in act_pos], axis=0)
+        else:
+            act_mask_r = (rt_arr >= ep_s) & (rt_arr <= t_cap)
+            act_pos = np.flatnonzero(act_mask_r)
+            act_times = rt_arr[act_pos]
+            act_X = (
+                np.stack([self._raw_frames[k][i] for i in act_pos], axis=0)
+                if act_pos.size > 0
+                else np.empty((0, self.n_features), dtype=np.float64)
+            )
+
+        bg_pos_c = np.flatnonzero(ct_arr < ep_s)
+        bg_times_list = [int(ct_arr[i]) for i in bg_pos_c[-w_l:]]
+        bg_frames_map: Dict[int, np.ndarray] = {
+            int(ct_arr[i]): self._clean_frames[k][i] for i in bg_pos_c[-w_l:]
+        }
+        if len(bg_times_list) + len(act_times) < w_l:
+            need = w_l - (len(bg_times_list) + len(act_times))
+            st_pre = np.flatnonzero(st_arr < ep_s)
+            extra_t = [
+                int(st_arr[i]) for i in st_pre if int(st_arr[i]) not in bg_frames_map
+            ][-need:]
+            for idx_i in st_pre:
+                ti_val = int(st_arr[idx_i])
+                if ti_val in extra_t and ti_val not in bg_frames_map:
+                    bg_frames_map[ti_val] = self._settled_frames[k][idx_i]
+            bg_times_list = sorted(bg_frames_map.keys())[-w_l:]
+
+        if len(bg_times_list) + len(act_times) < 8:
+            # Final fallback to raw regime frames <= t_cap if regime visits were ultra-short
+            r_pos = np.flatnonzero(rt_arr <= t_cap)[-w_l:]
+            if r_pos.size < 8:
+                return None
+            X_all = np.stack([self._raw_frames[k][i] for i in r_pos], axis=0)
+            t_all = rt_arr[r_pos]
+            X_s = X_all[-w_s:]
+            t_s = t_all[-w_s:]
+            return CausalRegimeRingQuery(
+                target_regime=k,
+                short_window=X_s,
+                short_regimes=np.full(len(X_s), k, dtype=np.int32),
+                short_indices=t_s,
+                long_window=X_all,
+                long_regimes=np.full(len(X_all), k, dtype=np.int32),
+                long_indices=t_all,
+                n_active_frames=int(len(act_times)),
+                n_background_frames=max(0, len(X_all) - len(act_times)),
+                used_ring_buffer=True,
+            )
+
+        bg_times = np.asarray(bg_times_list, dtype=np.int64)
+        bg_X = (
+            np.stack([bg_frames_map[int(ti)] for ti in bg_times], axis=0)
+            if bg_times.size > 0
+            else np.empty((0, self.n_features), dtype=np.float64)
+        )
+
+        # Anti-blurring guard for active covariance hijack/mutation
+        disallow_short_pad = False
+        if (
+            moments is not None
+            and moments.n_regimes > 1
+            and len(act_X) >= 12
+            and moments.match_covariance_regime(act_X[-w_s:]) != k
+        ):
+            disallow_short_pad = True
+
+        act_s_X = act_X[-w_s:]
+        act_s_t = act_times[-w_s:]
+        if disallow_short_pad or len(act_s_X) >= w_s or len(bg_X) == 0:
+            X_s = act_s_X if len(act_s_X) >= 8 else np.vstack([bg_X[-(8 - len(act_s_X)) :], act_s_X])
+            t_s = (
+                act_s_t
+                if len(act_s_t) >= 8
+                else np.concatenate([bg_times[-(8 - len(act_s_t)) :], act_s_t])
+            )
+        else:
+            pad_s = w_s - len(act_s_X)
+            X_s = np.vstack([bg_X[-pad_s:], act_s_X])
+            t_s = np.concatenate([bg_times[-pad_s:], act_s_t])
+
+        act_l_X = act_X[-w_l:]
+        act_l_t = act_times[-w_l:]
+        if disallow_short_pad and len(act_l_X) >= 16:
+            X_l = act_l_X
+            t_l = act_l_t
+            n_bg_used = 0
+        elif len(act_l_X) >= w_l or len(bg_X) == 0:
+            X_l = act_l_X
+            t_l = act_l_t
+            n_bg_used = 0
+        else:
+            pad_l = w_l - len(act_l_X)
+            bg_used_X = bg_X[-pad_l:]
+            bg_used_t = bg_times[-pad_l:]
+            X_l = np.vstack([bg_used_X, act_l_X])
+            t_l = np.concatenate([bg_used_t, act_l_t])
+            n_bg_used = int(len(bg_used_t))
+
+        return CausalRegimeRingQuery(
+            target_regime=k,
+            short_window=X_s,
+            short_regimes=np.full(len(X_s), k, dtype=np.int32),
+            short_indices=t_s,
+            long_window=X_l,
+            long_regimes=np.full(len(X_l), k, dtype=np.int32),
+            long_indices=t_l,
+            n_active_frames=int(len(act_l_t)),
+            n_background_frames=n_bg_used,
+            used_ring_buffer=True,
+        )
+
+
+class CausalRegimeStreamIndex:
+    """O(1)-lookup causal index equivalent to streaming `CausalRegimeRingBuffer` up to `eval_t`."""
+
+    def __init__(
+        self,
+        X: np.ndarray,
+        regimes: np.ndarray,
+        n_regimes: int,
+        short_capacity: int = 32,
+        long_capacity: Optional[int] = None,
+        clean_background_mask: Optional[np.ndarray] = None,
+        saddle_frames: int = 2,
+    ) -> None:
+        self.X = np.asarray(X, dtype=np.float64)
+        self.regimes = np.asarray(regimes, dtype=np.int32)
+        n, d = self.X.shape
+        self.n_regimes = int(n_regimes)
+        self.n_features = int(d)
+        self.short_capacity = int(short_capacity)
+        self.long_capacity = int(long_capacity if long_capacity is not None else max(64, 2 * d))
+        self.saddle_frames = max(0, int(saddle_frames))
+
+        ages = _compute_regime_run_ages(self.regimes, self.saddle_frames)
+        settled_mask = ages >= self.saddle_frames
+        clean_mask = (
+            np.ones(n, dtype=bool)
+            if clean_background_mask is None
+            else np.asarray(clean_background_mask, dtype=bool)
+        )
+
+        self._raw_idx: Dict[int, np.ndarray] = {}
+        self._settled_idx: Dict[int, np.ndarray] = {}
+        self._clean_idx: Dict[int, np.ndarray] = {}
+        for k in range(self.n_regimes):
+            mk = self.regimes == k
+            self._raw_idx[k] = np.flatnonzero(mk).astype(np.int64)
+            self._settled_idx[k] = np.flatnonzero(mk & settled_mask).astype(np.int64)
+            self._clean_idx[k] = np.flatnonzero(mk & settled_mask & clean_mask).astype(np.int64)
+
+    def query_at(
+        self,
+        target_regime: int,
+        eval_t: int,
+        episode_start: Optional[int] = None,
+        moments: Optional[RegimeMoments] = None,
+    ) -> Optional[CausalRegimeRingQuery]:
+        """Exact O(log N + M*d) causal equivalent of `CausalRegimeRingBuffer.query` at `eval_t`."""
+        k = int(target_regime)
+        t_cap = min(int(eval_t), len(self.X) - 1)
+        if k not in self._raw_idx or self._raw_idx[k].size == 0 or t_cap < 0:
+            return None
+
+        w_s, w_l = self.short_capacity, self.long_capacity
+        ep_s = (t_cap - w_s + 1) if episode_start is None else int(episode_start)
+
+        st_arr = self._settled_idx[k]
+        rt_arr = self._raw_idx[k]
+        ct_arr = self._clean_idx[k]
+
+        s_lo = int(np.searchsorted(st_arr, ep_s, side='left'))
+        s_hi = int(np.searchsorted(st_arr, t_cap, side='right'))
+        if s_hi - s_lo >= 4:
+            act_times = st_arr[s_lo:s_hi]
+        else:
+            r_lo = int(np.searchsorted(rt_arr, ep_s, side='left'))
+            r_hi = int(np.searchsorted(rt_arr, t_cap, side='right'))
+            act_times = rt_arr[r_lo:r_hi]
+
+        c_hi = int(np.searchsorted(ct_arr, ep_s, side='left'))
+        bg_c = ct_arr[max(0, c_hi - w_l) : c_hi]
+        if len(bg_c) + len(act_times) < w_l:
+            need = w_l - (len(bg_c) + len(act_times))
+            st_pre_hi = int(np.searchsorted(st_arr, ep_s, side='left'))
+            st_cand = st_arr[max(0, st_pre_hi - 2 * w_l) : st_pre_hi]
+            bg_set = set(int(v) for v in bg_c)
+            extra = [int(v) for v in st_cand if int(v) not in bg_set][-need:]
+            bg_times = np.asarray(sorted(list(bg_set) + extra)[-w_l:], dtype=np.int64)
+        else:
+            bg_times = bg_c
+
+        if len(bg_times) + len(act_times) < 8:
+            r_cap_hi = int(np.searchsorted(rt_arr, t_cap, side='right'))
+            t_all = rt_arr[max(0, r_cap_hi - w_l) : r_cap_hi]
+            if t_all.size < 8:
+                return None
+            X_all = self.X[t_all]
+            t_s = t_all[-w_s:]
+            X_s = self.X[t_s]
+            return CausalRegimeRingQuery(
+                target_regime=k,
+                short_window=X_s,
+                short_regimes=np.full(len(X_s), k, dtype=np.int32),
+                short_indices=t_s,
+                long_window=X_all,
+                long_regimes=np.full(len(X_all), k, dtype=np.int32),
+                long_indices=t_all,
+                n_active_frames=int(len(act_times)),
+                n_background_frames=max(0, len(X_all) - len(act_times)),
+                used_ring_buffer=True,
+            )
+
+        act_X = self.X[act_times] if act_times.size > 0 else np.empty((0, self.n_features))
+        bg_X = self.X[bg_times] if bg_times.size > 0 else np.empty((0, self.n_features))
+
+        disallow_short_pad = False
+        if (
+            moments is not None
+            and moments.n_regimes > 1
+            and len(act_X) >= 12
+            and moments.match_covariance_regime(act_X[-w_s:]) != k
+        ):
+            disallow_short_pad = True
+
+        act_s_t = act_times[-w_s:]
+        act_s_X = self.X[act_s_t] if act_s_t.size > 0 else np.empty((0, self.n_features))
+        if disallow_short_pad or len(act_s_t) >= w_s or len(bg_times) == 0:
+            if len(act_s_t) >= 8 or len(bg_times) == 0:
+                t_s, X_s = act_s_t, act_s_X
+            else:
+                need_s = 8 - len(act_s_t)
+                t_s = np.concatenate([bg_times[-need_s:], act_s_t])
+                X_s = self.X[t_s]
+        else:
+            pad_s = w_s - len(act_s_t)
+            t_s = np.concatenate([bg_times[-pad_s:], act_s_t])
+            X_s = self.X[t_s]
+
+        act_l_t = act_times[-w_l:]
+        if disallow_short_pad and len(act_l_t) >= 16:
+            t_l = act_l_t
+            n_bg_used = 0
+        elif len(act_l_t) >= w_l or len(bg_times) == 0:
+            t_l = act_l_t
+            n_bg_used = 0
+        else:
+            pad_l = w_l - len(act_l_t)
+            bg_used_t = bg_times[-pad_l:]
+            t_l = np.concatenate([bg_used_t, act_l_t])
+            n_bg_used = int(len(bg_used_t))
+        X_l = self.X[t_l]
+
+        return CausalRegimeRingQuery(
+            target_regime=k,
+            short_window=X_s,
+            short_regimes=np.full(len(X_s), k, dtype=np.int32),
+            short_indices=t_s,
+            long_window=X_l,
+            long_regimes=np.full(len(X_l), k, dtype=np.int32),
+            long_indices=t_l,
+            n_active_frames=int(len(act_l_t)),
+            n_background_frames=n_bg_used,
+            used_ring_buffer=True,
+        )
+
+
+def _synthesize_regime_ring_snapshots(
+    windows: Sequence[np.ndarray],
+    regimes: Optional[Sequence[np.ndarray]],
+    moments: RegimeMoments,
+    w_short: int,
+    w_long: int,
+    saddle_frames: int = 2,
+    max_out: int = 200,
+) -> Tuple[
+    List[np.ndarray],
+    List[np.ndarray],
+    List[np.ndarray],
+    List[np.ndarray],
+    List[np.ndarray],
+    List[np.ndarray],
+]:
+    """Extract causal per-regime short & long ring snapshots (with splice-safe indices) from train."""
+    valid_w: List[np.ndarray] = []
+    valid_r: List[np.ndarray] = []
+    offset = 0
+    time_blocks: List[np.ndarray] = []
+    for idx, w in enumerate(windows):
+        arr = np.asarray(w, dtype=np.float64)
+        if arr.ndim == 2 and arr.shape[0] >= 4 and np.all(np.isfinite(arr)):
+            valid_w.append(arr)
+            if regimes is not None and idx < len(regimes) and regimes[idx] is not None:
+                valid_r.append(np.asarray(regimes[idx], dtype=np.int32))
+            else:
+                valid_r.append(moments.assign_regimes(arr))
+            # Leave a 2-step timestamp gap between disjoint windows if not full stream
+            time_blocks.append(np.arange(offset, offset + len(arr), dtype=np.int64))
+            offset += len(arr) + 2
+
+    if not valid_w:
+        return [], [], [], [], [], []
+
+    X_cat = np.vstack(valid_w)
+    r_cat = np.concatenate(valid_r)
+    t_cat = np.concatenate(time_blocks)
+
+    ring = CausalRegimeRingBuffer(
+        n_regimes=moments.n_regimes,
+        n_features=moments.n_features,
+        short_capacity=w_short,
+        long_capacity=w_long,
+        saddle_frames=saddle_frames,
+    )
+    short_ws: List[np.ndarray] = []
+    short_rs: List[np.ndarray] = []
+    short_ts: List[np.ndarray] = []
+    long_ws: List[np.ndarray] = []
+    long_rs: List[np.ndarray] = []
+    long_ts: List[np.ndarray] = []
+
+    stride = max(w_short // 2, len(X_cat) // max(max_out, 1), 1)
+    next_sample = w_short - 1
+    for i in range(len(X_cat)):
+        ring.update(int(t_cat[i]), X_cat[i], int(r_cat[i]), is_clean_background=True)
+        if i >= next_sample:
+            k_cur = int(r_cat[i])
+            q = ring.query(k_cur, eval_t=int(t_cat[i]))
+            if q is not None and len(q.short_window) >= max(16, w_short // 2):
+                short_ws.append(q.short_window)
+                short_rs.append(q.short_regimes)
+                short_ts.append(q.short_indices)
+                if len(q.long_window) >= max(w_short, w_long // 2):
+                    long_ws.append(q.long_window)
+                    long_rs.append(q.long_regimes)
+                    long_ts.append(q.long_indices)
+                next_sample = i + stride
+                if len(short_ws) >= max_out:
+                    break
+
+    return short_ws, short_rs, short_ts, long_ws, long_rs, long_ts
+
+
+@dataclass
 class SpatialMomentDiagnosis:
     """Empirical reference-calibrated Dual-Path Spatial & 1-Lag Diagnostic (`v4`)."""
 
@@ -549,6 +1056,7 @@ class SpatialMomentDiagnosis:
     estimator_mode: str = 'A_fixed'
     base_window_size: int = 32
     long_window_size: Optional[int] = None
+    ring_saddle_frames: int = 2
 
     _n_ref: int = 0
     _effective_window_size: int = 32
@@ -594,14 +1102,18 @@ class SpatialMomentDiagnosis:
 
     @property
     def _use_shrinkage(self) -> bool:
-        return self.estimator_mode in ('B_shrinkage', 'D_multiresolution')
+        return self.estimator_mode in (
+            'B_shrinkage',
+            'D_multiresolution',
+            'E_regime_ring_multiresolution',
+        )
 
     def recommended_window_sizes(self, d: int) -> Tuple[int, int]:
         """Return `(short_or_primary_W, long_coupling_W)` for feature dimension `d`."""
         if self.estimator_mode == 'C_adaptive_window':
             w = max(self.base_window_size, 2 * d)
             return w, w
-        if self.estimator_mode == 'D_multiresolution':
+        if self.estimator_mode in ('D_multiresolution', 'E_regime_ring_multiresolution'):
             w_s = self.base_window_size
             w_l = self.long_window_size if self.long_window_size is not None else max(64, 2 * d)
             return w_s, w_l
@@ -613,6 +1125,8 @@ class SpatialMomentDiagnosis:
         reference_regimes: Optional[Sequence[np.ndarray]] = None,
         long_reference_windows: Optional[Sequence[np.ndarray]] = None,
         long_reference_regimes: Optional[Sequence[np.ndarray]] = None,
+        reference_indices: Optional[Sequence[np.ndarray]] = None,
+        long_reference_indices: Optional[Sequence[np.ndarray]] = None,
     ) -> 'SpatialMomentDiagnosis':
         """Calibrate Path A & Path B (0-lag and 1-lag) on normal reference windows."""
         if not reference_windows:
@@ -639,9 +1153,13 @@ class SpatialMomentDiagnosis:
         w_primary, w_long = self.recommended_window_sizes(d)
         self._effective_window_size = w_primary
 
-        # If Mode C (`C_adaptive_window`) was given short windows < 2d, synthesize `w_primary`
-        cal_ws = reference_windows
-        cal_rs = reference_regimes
+        cal_ws: Sequence[np.ndarray] = reference_windows
+        cal_rs: Optional[Sequence[np.ndarray]] = reference_regimes
+        cal_ts: Optional[Sequence[np.ndarray]] = reference_indices
+        ring_long_ws: Optional[List[np.ndarray]] = None
+        ring_long_rs: Optional[List[np.ndarray]] = None
+        ring_long_ts: Optional[List[np.ndarray]] = None
+
         if (
             self.estimator_mode == 'C_adaptive_window'
             and int(np.median([w.shape[0] for w in valid_ws])) < w_primary
@@ -651,6 +1169,20 @@ class SpatialMomentDiagnosis:
             )
             if len(syn_w) >= self.min_reference_windows:
                 cal_ws, cal_rs = syn_w, syn_r
+        elif self.estimator_mode == 'E_regime_ring_multiresolution':
+            if reference_indices is None:
+                sw, sr, st, lw_syn, lr_syn, lt_syn = _synthesize_regime_ring_snapshots(
+                    reference_windows,
+                    reference_regimes,
+                    self.moments,
+                    w_short=w_primary,
+                    w_long=w_long,
+                    saddle_frames=self.ring_saddle_frames,
+                )
+                if len(sw) >= self.min_reference_windows:
+                    cal_ws, cal_rs, cal_ts = sw, sr, st
+                if len(lw_syn) >= self.min_reference_windows:
+                    ring_long_ws, ring_long_rs, ring_long_ts = lw_syn, lr_syn, lt_syn
 
         rows = []
         for idx, w in enumerate(cal_ws):
@@ -664,8 +1196,17 @@ class SpatialMomentDiagnosis:
             )
             if k_seq.shape != (arr.shape[0],):
                 continue
+            f_idx = (
+                None
+                if (cal_ts is None or idx >= len(cal_ts) or cal_ts[idx] is None)
+                else np.asarray(cal_ts[idx], dtype=np.int64)
+            )
             raw = _raw_for_regime_seq(
-                arr, self.moments, k_seq, use_shrinkage=self._use_shrinkage
+                arr,
+                self.moments,
+                k_seq,
+                use_shrinkage=self._use_shrinkage,
+                frame_indices=f_idx,
             )
             if raw is not None:
                 rows.append(raw)
@@ -735,12 +1276,15 @@ class SpatialMomentDiagnosis:
             ref_skew_z.max(axis=1), min_scale=0.05
         )
 
-        # Mode D (`D_multiresolution`): calibrate long-window shrunk coupling model
-        if self.estimator_mode == 'D_multiresolution':
+        # Modes D (`D_multiresolution`) and E (`E_regime_ring_multiresolution`):
+        # calibrate long-window shrunk coupling model (homogeneous ring-pure in Mode E!)
+        if self.estimator_mode in ('D_multiresolution', 'E_regime_ring_multiresolution'):
+            lw_idx: Optional[Sequence[np.ndarray]] = long_reference_indices
             if long_reference_windows is not None:
-                lw, lr = list(long_reference_windows), (
-                    list(long_reference_regimes) if long_reference_regimes is not None else None
-                )
+                lw = list(long_reference_windows)
+                lr = list(long_reference_regimes) if long_reference_regimes is not None else None
+            elif self.estimator_mode == 'E_regime_ring_multiresolution' and ring_long_ws is not None:
+                lw, lr, lw_idx = ring_long_ws, ring_long_rs, ring_long_ts
             else:
                 lw, lr = _synthesize_long_windows(
                     reference_windows, reference_regimes, self.moments, w_long
@@ -755,7 +1299,7 @@ class SpatialMomentDiagnosis:
                     enable_temporal_lag1=False,
                     estimator_mode='B_shrinkage',
                     base_window_size=w_long,
-                ).fit(lw, reference_regimes=lr)
+                ).fit(lw, reference_regimes=lr, reference_indices=lw_idx)
             else:
                 self._long_coupling_diag = None
 
@@ -782,9 +1326,15 @@ class SpatialMomentDiagnosis:
         z_var_vec = (raw['var_log_diff'] - self._var_loc) / self._var_scale
         z_cov_mat = (raw['delta_cov'] - self._cov_loc) / self._cov_scale
         z_fish_mat = (raw['delta_fisher'] - self._fisher_loc) / self._fisher_scale
-        z_temp_a_vec = (raw['log_eta_a'] - self._eta_a_loc) / self._eta_a_scale
-        z_temp_b_vec = (raw['log_eta_b'] - self._eta_b_loc) / self._eta_b_scale
-        z_skew1_mat = (raw['skew_lag1'] - self._skew1_loc) / self._skew1_scale
+        has_lag1 = int(raw.get('n_adjacent_lag1_pairs', 3)) >= 3
+        if has_lag1:
+            z_temp_a_vec = (raw['log_eta_a'] - self._eta_a_loc) / self._eta_a_scale
+            z_temp_b_vec = (raw['log_eta_b'] - self._eta_b_loc) / self._eta_b_scale
+            z_skew1_mat = (raw['skew_lag1'] - self._skew1_loc) / self._skew1_scale
+        else:
+            z_temp_a_vec = np.zeros(d, dtype=np.float64)
+            z_temp_b_vec = np.zeros(d, dtype=np.float64)
+            z_skew1_mat = np.zeros((d, d), dtype=np.float64)
         np.fill_diagonal(z_cov_mat, 0.0)
         np.fill_diagonal(z_fish_mat, 0.0)
         np.fill_diagonal(z_skew1_mat, 0.0)
@@ -802,8 +1352,12 @@ class SpatialMomentDiagnosis:
         ta_peak = float(np.max(np.abs(z_temp_a_vec)))
         p_a_raw['temporal_roughness_frob'] = ta_frob
         p_a_raw['temporal_roughness_peak'] = ta_peak
-        z_a['temporal_frob'] = (ta_frob - self._temp_a_frob_loc) / self._temp_a_frob_scale
-        z_a['temporal_peak'] = (ta_peak - self._temp_a_peak_loc) / self._temp_a_peak_scale
+        z_a['temporal_frob'] = (
+            (ta_frob - self._temp_a_frob_loc) / self._temp_a_frob_scale if has_lag1 else 0.0
+        )
+        z_a['temporal_peak'] = (
+            (ta_peak - self._temp_a_peak_loc) / self._temp_a_peak_scale if has_lag1 else 0.0
+        )
 
         tb_frob = float(np.linalg.norm(z_temp_b_vec) / np.sqrt(d))
         tb_peak = float(np.max(np.abs(z_temp_b_vec)))
@@ -811,10 +1365,16 @@ class SpatialMomentDiagnosis:
         p_b_raw['temporal_roughness_frob'] = tb_frob
         p_b_raw['temporal_roughness_peak'] = tb_peak
         p_b_raw['temporal_lag1_asym_peak'] = raw_lag1_peak
-        z_b['temporal_roughness_frob'] = (tb_frob - self._temp_b_frob_loc) / self._temp_b_frob_scale
-        z_b['temporal_roughness_peak'] = (tb_peak - self._temp_b_peak_loc) / self._temp_b_peak_scale
+        z_b['temporal_roughness_frob'] = (
+            (tb_frob - self._temp_b_frob_loc) / self._temp_b_frob_scale if has_lag1 else 0.0
+        )
+        z_b['temporal_roughness_peak'] = (
+            (tb_peak - self._temp_b_peak_loc) / self._temp_b_peak_scale if has_lag1 else 0.0
+        )
         z_b['temporal_lag1_asym_peak'] = (
             (raw_lag1_peak - self._lag1_pair_peak_loc) / self._lag1_pair_peak_scale
+            if has_lag1
+            else 0.0
         )
 
         thr = self.z_threshold
@@ -877,9 +1437,34 @@ class SpatialMomentDiagnosis:
         *,
         long_window: Optional[np.ndarray] = None,
         long_regimes: Optional[np.ndarray] = None,
+        window_indices: Optional[np.ndarray] = None,
+        long_window_indices: Optional[np.ndarray] = None,
+        ring_query: Optional[CausalRegimeRingQuery] = None,
         prev_stable_regime: Optional[int] = None,
     ) -> SpatialMomentVerdict:
-        X = np.asarray(window, dtype=np.float64)
+        ring_used = False
+        ring_target_k: Optional[int] = None
+        ring_act_n = 0
+        ring_bg_n = 0
+
+        if (
+            self.estimator_mode == 'E_regime_ring_multiresolution'
+            and ring_query is not None
+            and ring_query.used_ring_buffer
+        ):
+            X = np.asarray(ring_query.short_window, dtype=np.float64)
+            regimes = ring_query.short_regimes
+            window_indices = ring_query.short_indices
+            long_window = ring_query.long_window
+            long_regimes = ring_query.long_regimes
+            long_window_indices = ring_query.long_indices
+            ring_used = True
+            ring_target_k = int(ring_query.target_regime)
+            ring_act_n = int(ring_query.n_active_frames)
+            ring_bg_n = int(ring_query.n_background_frames)
+        else:
+            X = np.asarray(window, dtype=np.float64)
+
         win_n = int(X.shape[0]) if X.ndim >= 1 else 0
 
         if self.moments is None:
@@ -932,7 +1517,11 @@ class SpatialMomentDiagnosis:
             )
 
         raw_gmm = _raw_for_regime_seq(
-            X, self.moments, k_map, use_shrinkage=self._use_shrinkage
+            X,
+            self.moments,
+            k_map,
+            use_shrinkage=self._use_shrinkage,
+            frame_indices=window_indices,
         )
         if raw_gmm is None:
             return SpatialMomentVerdict(
@@ -980,6 +1569,7 @@ class SpatialMomentDiagnosis:
                         self.moments,
                         np.full(W, k, dtype=np.int32),
                         use_shrinkage=self._use_shrinkage,
+                        frame_indices=window_indices,
                     )
                     ev_k = self._score_raw_dict(rk, d) if rk is not None else ev_gmm
                 per_reg_eval[k] = ev_k
@@ -1101,22 +1691,25 @@ class SpatialMomentDiagnosis:
         pair_scores = chosen_ev['pair_scores']
         lag1_pair_scores = chosen_ev['lag1_pair_scores']
         coupling_win_n = win_n
+        adj_pairs_n = int(chosen_ev['raw'].get('n_adjacent_lag1_pairs', 0))
 
-        # Mode D (`D_multiresolution`): use long window for persistent `coupling` while
-        # keeping `location`, `variance`, and `temporal` on the acute short window!
+        # Modes D (`D_multiresolution`) and E (`E_regime_ring_multiresolution`):
+        # use long window for persistent `coupling` while keeping `location`, `variance`,
+        # and `temporal` on the acute short window!
         if (
-            self.estimator_mode == 'D_multiresolution'
+            self.estimator_mode in ('D_multiresolution', 'E_regime_ring_multiresolution')
             and self._long_coupling_diag is not None
             and long_window is not None
         ):
             Xl = np.asarray(long_window, dtype=np.float64)
             if Xl.ndim == 2 and Xl.shape[0] > win_n and Xl.shape[1] == d and np.all(np.isfinite(Xl)):
                 lv = self._long_coupling_diag.diagnose(
-                    Xl, regimes=long_regimes, prev_stable_regime=prev_stable_regime
+                    Xl,
+                    regimes=long_regimes,
+                    window_indices=long_window_indices,
+                    prev_stable_regime=prev_stable_regime,
                 )
                 if lv.decided:
-                    # Acute burst rescue: if short window has extreme shrunk pair peak (> thr + 2.0)
-                    # on a very short burst, retain it; otherwise govern coupling from long window!
                     short_acute_coup = z_b.get('coupling_pair_peak', 0.0) > (self.z_threshold + 2.0)
                     long_coup_a = 'coupling' in lv.deviated_components_a
                     long_coup_b = 'coupling' in lv.deviated_components_b
@@ -1205,6 +1798,11 @@ class SpatialMomentDiagnosis:
                 shrinkage_alpha_a=chosen_ev['raw']['alpha_a'],
                 shrinkage_alpha_b=chosen_ev['raw']['alpha_b'],
                 coupling_window_n=coupling_win_n,
+                ring_buffer_used=ring_used,
+                ring_target_regime=ring_target_k,
+                ring_active_frames_n=ring_act_n,
+                ring_background_frames_n=ring_bg_n,
+                ring_adjacent_lag1_pairs=adj_pairs_n,
                 reasons=reasons,
                 reference_n=self._n_ref,
                 window_n=win_n,
@@ -1263,6 +1861,11 @@ class SpatialMomentDiagnosis:
             shrinkage_alpha_a=chosen_ev['raw']['alpha_a'],
             shrinkage_alpha_b=chosen_ev['raw']['alpha_b'],
             coupling_window_n=coupling_win_n,
+            ring_buffer_used=ring_used,
+            ring_target_regime=ring_target_k,
+            ring_active_frames_n=ring_act_n,
+            ring_background_frames_n=ring_bg_n,
+            ring_adjacent_lag1_pairs=adj_pairs_n,
             reasons=reasons,
             reference_n=self._n_ref,
             window_n=win_n,
