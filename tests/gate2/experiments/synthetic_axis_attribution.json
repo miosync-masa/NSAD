@@ -1,0 +1,54 @@
+{
+  "pre_registration": "gate2_stage2_preregistration.md section 7.4",
+  "invariant_axes": [
+    "gram_fro",
+    "sv_top_share",
+    "eff_rank",
+    "cos_mean",
+    "cos_std"
+  ],
+  "dynamic_axes": [
+    "step_mean",
+    "step_max"
+  ],
+  "z_threshold": 4.0,
+  "deviation_frames": {
+    "base_no_deformation": 591,
+    "D_dyn_time_order": 754,
+    "D_str_structural": 523
+  },
+  "axis_exceedance_counts": {
+    "base_no_deformation": {
+      "step_max": 540,
+      "step_mean": 328,
+      "gram_fro": 44,
+      "sv_top_share": 17,
+      "cos_mean": 1,
+      "cos_std": 6
+    },
+    "D_dyn_time_order": {
+      "step_max": 754,
+      "step_mean": 701
+    },
+    "D_str_structural": {
+      "step_max": 506,
+      "step_mean": 74,
+      "gram_fro": 112,
+      "sv_top_share": 27,
+      "cos_std": 26
+    }
+  },
+  "carried_by": {
+    "D_dyn_time_order": {
+      "dynamic_only": 754,
+      "invariant_only": 0,
+      "both": 0
+    },
+    "D_str_structural": {
+      "dynamic_only": 397,
+      "invariant_only": 17,
+      "both": 109
+    }
+  },
+  "elapsed_s": 1.1
+}

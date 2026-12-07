@@ -1,0 +1,112 @@
+{
+  "pre_registration": "gate2_stage2_preregistration.md section 4",
+  "params": {
+    "seed": 20261207,
+    "D": 14,
+    "n_train": 6000,
+    "n_test": 6000,
+    "W": 32,
+    "episode_len": 64,
+    "n_episodes_per_family": 12,
+    "ar": 0.8,
+    "rank_keep": 4,
+    "z_threshold": 4.0,
+    "severe_quantile": 0.9,
+    "severity_cut": -1.497509200438258
+  },
+  "gate1": {
+    "n_fired": 1392,
+    "n_unknown_state2": 166
+  },
+  "gate2a": {
+    "outcome_counts": {
+      "DEVIATION": 1868,
+      "CONSISTENT": 4101,
+      "UNCOMPUTABLE": 31
+    }
+  },
+  "per_family": {
+    "D_dyn_time_order": {
+      "n_episodes_constructed": 12,
+      "n_episodes_measured": 12,
+      "capture_gate1": 12,
+      "capture_gate2a": 12,
+      "n_gate1_frames_in_family": 744,
+      "n_gate2a_frames_in_family": 754
+    },
+    "D_str_structural": {
+      "n_episodes_constructed": 11,
+      "n_episodes_measured": 11,
+      "capture_gate1": 11,
+      "capture_gate2a": 11,
+      "n_gate1_frames_in_family": 276,
+      "n_gate2a_frames_in_family": 523
+    }
+  },
+  "arms": {
+    "M0_gate1_alone": {
+      "notifications": 1392,
+      "diagnostic_invocations": 0,
+      "axis_evaluations": 0,
+      "n_suppressed": 0,
+      "quadrants": {},
+      "capture_D_dyn": 12,
+      "capture_D_str": 11
+    },
+    "M1_gate2a_strict": {
+      "notifications": 1342,
+      "diagnostic_invocations": 1392,
+      "axis_evaluations": 9744,
+      "n_suppressed": 50,
+      "quadrants": {
+        "UNDECIDED": 1,
+        "Q11": 1311,
+        "Q10": 80
+      },
+      "capture_D_dyn": 12,
+      "capture_D_str": 11
+    },
+    "M2_grounds_no_suppression": {
+      "notifications": 1392,
+      "diagnostic_invocations": 1392,
+      "axis_evaluations": 9744,
+      "n_suppressed": 0,
+      "quadrants": {
+        "UNDECIDED": 1,
+        "Q11": 1311,
+        "Q10": 80
+      },
+      "capture_D_dyn": 12,
+      "capture_D_str": 11
+    },
+    "M3_second_observer_on_disagreement": {
+      "notifications": 1392,
+      "diagnostic_invocations": 1472,
+      "axis_evaluations": 9744,
+      "n_suppressed": 0,
+      "quadrants": {
+        "UNDECIDED": 1,
+        "Q11": 1311,
+        "Q10": 80
+      },
+      "capture_D_dyn": 12,
+      "capture_D_str": 11
+    },
+    "M4_adaptive_with_normal_audit": {
+      "notifications": 1392,
+      "diagnostic_invocations": 1632,
+      "axis_evaluations": 10752,
+      "n_suppressed": 0,
+      "quadrants": {
+        "UNDECIDED": 2,
+        "Q00": 127,
+        "Q01": 16,
+        "Q11": 1311,
+        "Q10": 80
+      },
+      "capture_D_dyn": 12,
+      "capture_D_str": 11
+    }
+  },
+  "elapsed_s": 61.6
+}

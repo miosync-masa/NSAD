@@ -105,3 +105,109 @@ No SOTA, no physical fault diagnosis, no causality, no online normality
 acquisition, no production readiness. No fault is confirmed for any unit. A
 held arm is reported as held, with its reason, and is not filled in by another
 dataset's numbers.
+
+---
+
+# 7. Synthetic arm — run, and the prediction failed
+
+Ran 2026-12-07, `tests/gate2/experiments/synthetic_complementarity.py`,
+`synthetic_complementarity.json`. 50.5 s. **The §4 prediction is wrong and is
+kept as it came out.**
+
+| family | episodes | captured by Gate 1 | captured by Gate 2a | Gate 1 frames | Gate 2a frames |
+|---|---|---|---|---|---|
+| D-dyn (time order) | 12 | **12** | **12** | 744 | 754 |
+| D-str (structural) | 11 | **11** | **11** | 276 | 523 |
+
+§4 predicted D-dyn would be missed by Gate 2a. It was not: **12 of 12.**
+
+## 7.1 Why — and it should have been foreseen
+
+The blind-spot proof (§19.1, `test_gate2a_axis_blindspots.py`) covers **five of
+Gate 2a's seven axes**. `step_mean` and `step_max` read `np.diff` and see time
+order perfectly well, and `min_axes_for_decision = 4` lets a decision stand on
+a subset. So a time-order deformation is visible to the diagnosis as a whole,
+even though most of its axes are blind to it. The prediction confused "most
+axes are invariant" with "the diagnosis is invariant". That is my error, not the
+instrument's, and it is the third time in this work that I have overstated what
+an invariance implies.
+
+## 7.2 What the arm did establish
+
+- **Episode level: no complementarity on these two families.** Both observers
+  capture both. The synthetic arm therefore did **not** establish mathematical
+  complementarity, and no such claim is made.
+- **Frame level: a sensitivity difference that is real but is not
+  complementarity.** On D-str, Gate 2a fires on 523 frames against Gate 1's
+  276 — 1.9× — while on D-dyn they are within 1.3 % of each other (754 vs 744).
+  Gate 2a is the more sensitive instrument *on the structural family only*.
+- **Q10 = 80 frames** where Gate 1 fired and Gate 2a did not reach `DEVIATION`;
+  Q01 = 16 under M4's audit. Neither is treated as a false positive.
+- 11 D-str episodes were placed, not the 12 asked for: the guard bands (2 W on
+  each side, disjoint from the other family) exhausted the placement pool. 11
+  clears the floor of 6, so the family proceeded; the shortfall is recorded
+  rather than fixed by relaxing the guard.
+
+## 7.3 The arms, on synthetic
+
+| arm | notifications | diagnostic invocations | axis evaluations | suppressed | capture D-dyn / D-str |
+|---|---|---|---|---|---|
+| M0 | 1392 | 0 | 0 | 0 | 12 / 11 |
+| M1 | 1342 | 1392 | 9744 | **50** | 12 / 11 |
+| M2 | 1392 | 1392 | 9744 | 0 | 12 / 11 |
+| M3 | 1392 | 1472 | 9744 | 0 | 12 / 11 |
+| M4 | 1392 | 1632 | 10752 | 0 | 12 / 11 |
+
+M1 suppressed 50 notifications **and lost no episode here** — unlike §18's Rack
+30 result, where the same arm lost four of five. One favourable case does not
+overturn that; it says the arm's cost depends on the data, which is why both
+numbers stay in the comparison. M2–M4 match M0's capture exactly, as the
+construction requires.
+
+## 7.4 The next measurement, pre-registered before running
+
+Descriptive, no comparison: for each family, **which of the seven axes exceeded
+the z threshold**, counted per frame. If D-dyn's deviations are carried by
+`step_mean` / `step_max` alone, §7.1's explanation is confirmed by measurement
+rather than by argument. If they are carried by the five invariant axes too,
+then either the permutation is leaking structure through the sliding window or
+the invariance test is weaker than it claims — and that would be the more
+interesting finding. No threshold, axis or family is changed on the basis of
+what comes out.
+
+## 7.5 The axis attribution, run — §7.1 confirmed by measurement
+
+`synthetic_axis_attribution.py`, 1.1 s. Deviation frames, by which axis group
+exceeded z = 4:
+
+| family | deviation frames | dynamic axes only | invariant axes only | both |
+|---|---|---|---|---|
+| D-dyn (time order) | 754 | **754** | **0** | **0** |
+| D-str (structural) | 523 | 397 | 17 | 109 |
+
+**Not one of D-dyn's 754 deviation frames exceeded any of the five invariant
+axes.** Per-axis counts: D-dyn fires `step_max` 754 and `step_mean` 701, and
+`gram_fro`, `sv_top_share`, `eff_rank`, `cos_mean`, `cos_std` **zero times
+each**. The invariance holds exactly as §19.1 proves it; §7.1's reading is
+confirmed by measurement, not by argument.
+
+So the complementarity is real, and it lives **at the axis level, where the
+proof lives — not at the episode level**:
+
+- a time-order deformation is invisible to five of seven axes, measured: 0 of
+  754 frames;
+- a structural deformation reaches those five axes in 126 of 523 frames
+  (17 alone, 109 alongside the dynamic pair);
+- and because `min_axes_for_decision = 4` admits a decision on the dynamic pair
+  plus any two others, the **diagnosis** sees both families even though most of
+  its **axes** see only one.
+
+That last line is the finding worth keeping. It also tells the next design
+something concrete: if an observer is wanted that is genuinely blind to time
+order — a true complement to Gate 1's dynamic axes — it must be built from the
+five invariant axes alone, and `min_axes_for_decision` must then be at most
+five. That is a design option this measurement opens, not a change made here.
+
+Base-frame deviations (591 frames with no deformation at all, `step_max` 540 of
+them) are the drift already measured in §18's specificity run and are not
+revisited.
