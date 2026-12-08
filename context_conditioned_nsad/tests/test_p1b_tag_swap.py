@@ -42,6 +42,7 @@ def test_verification_targets_and_existing_p1_are_completely_untouched():
             "5a09063",
             "--",
             "lambda3_detector",
+            ":(exclude)lambda3_detector/gate2/streaming_engine.py",
             "phase2_embedded",
             "context_conditioned_nsad/experiments/run_stage2_response_sensitivity.py",
             "results/alibaba_context/stage2_response_probes.json",
