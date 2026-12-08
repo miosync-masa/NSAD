@@ -4,7 +4,7 @@
 **文書版**：完成版・Phase 2拡張追補（v5.2.1 記述整合性監査済み本文を維持し、外部指令条件付き正常参照と P1b 反事実タグ置換実証を追補）  
 **読者**：設計原理を理解したい研究者・技術者、実装を追って検証したい開発者
 
-NSADは、同じ設備でも負荷や運転状態が変われば正常な振る舞いが変わる、という前提から出発する。正常時の構造を参照として持ち、新しい観測がその構造から**どの量で、どの時間幅で**外れたかを記録する。本書は凍結された V5.2.1 数学コアと、それを変更せずに外側で正常参照を切り替える Phase 2 コンテキスト層を明確に区別して、数学と実装の対応を説明する。導入手順、性能の詳細、運用上の契約は製品技術仕様書で扱う。
+NSADは、同じ設備でも負荷や運転状態が変われば正常な振る舞いが変わる、という前提から出発する。正常時の構造を参照として持ち、新しい観測がその構造から**どの量で、どの時間幅で**外れたかを記録する。本書は凍結された V5.2.1 数学コアと、それを変更せずに外側で正常参照を切り替える Phase 2 コンテキスト層を明確に区別して、数学的原理・観測機構・設計根拠と実装の対応を説明する。対になる正式技術文書である[日本語製品技術仕様書](./product_specification_ja.md)では、API契約・導入条件・運用仕様・性能実測・受入基準を扱う。
 
 ## 1. NSADの設計思想と正常性の定義
 
@@ -447,9 +447,10 @@ P1b では、参照学習・分位点凍結区間（Days 1–3, `t < 259,200 s`�
 
 **参考文献と読む順序**
 
-1. リポジトリの[既存アーキテクチャ](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/architecture.md)。六観測器とレジーム校正の詳細。旧バッチ経路の計算量はV5.2.1の縮約実装とは区別する。
-2. Schwarz, G. (1978). [Estimating the Dimension of a Model](https://doi.org/10.1214/aos/1176344136). GMM成分候補の複雑さに罰則を与える考え方。
-3. Page, E. S. (1954). [Continuous Inspection Schemes](https://doi.org/10.1093/biomet/41.1-2.100). 逐次累積和の背景。NSADの両側・減衰・参照条件付きの仕様は実装を参照。
-4. Ledoit, O. & Wolf, M. (2004). [A well-conditioned estimator for large-dimensional covariance matrices](https://doi.org/10.1016/S0047-259X(03)00096-4). 標本共分散の縮小推定。
-5. Schäfer, J. & Strimmer, K. (2005). [A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics](https://pubmed.ncbi.nlm.nih.gov/16646851/). 短窓・高次元での相関構造推定の背景。
+1. 対になる正式技術文書 [日本語製品技術仕様書](./product_specification_ja.md)。V5.2.1凍結コアおよび Phase 2 外部拡張のAPI契約・導入条件・運用仕様・性能実測・PoC受入基準。
+2. リポジトリの[既存アーキテクチャ](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/architecture.md)。六観測器とレジーム校正の詳細。旧バッチ経路の計算量はV5.2.1の縮約実装とは区別する。
+3. Schwarz, G. (1978). [Estimating the Dimension of a Model](https://doi.org/10.1214/aos/1176344136). GMM成分候補の複雑さに罰則を与える考え方。
+4. Page, E. S. (1954). [Continuous Inspection Schemes](https://doi.org/10.1093/biomet/41.1-2.100). 逐次累積和の背景。NSADの両側・減衰・参照条件付きの仕様は実装を参照。
+5. Ledoit, O. & Wolf, M. (2004). [A well-conditioned estimator for large-dimensional covariance matrices](https://doi.org/10.1016/S0047-259X(03)00096-4). 標本共分散の縮小推定。
+6. Schäfer, J. & Strimmer, K. (2005). [A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics](https://pubmed.ncbi.nlm.nih.gov/16646851/). 短窓・高次元での相関構造推定の背景。
 
