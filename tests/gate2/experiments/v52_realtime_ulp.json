@@ -1,0 +1,138 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+    "lambda3_detector/gate2/streaming_engine.py": "8e0d1b51f7434a152f3812e258b8eecca63ebb516d69a2c7fc0d7f848d8dd958"
+  },
+  "pre_registration": "doc/explorations/v52_final_qa.md section 2",
+  "reference": "1-frame streaming run, same data and models",
+  "prereg_float_tolerance": 1e-09,
+  "rows": [
+    {
+      "schedule": "fixed7",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed13",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed16",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed64",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed97",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed112",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed128",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed333",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "fixed900",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "random1",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "random3",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    },
+    {
+      "schedule": "boundary_in_every_anomaly",
+      "fields": {
+        "gate1_severity_margin": {
+          "n_frames_not_bit_identical": 108,
+          "max_abs_difference": 2.220446049250313e-15,
+          "within_prereg_tolerance": true
+        }
+      }
+    }
+  ],
+  "summary": {
+    "fields_ever_not_bit_identical": [
+      "gate1_severity_margin"
+    ],
+    "max_abs_difference_over_all_schedules": 2.220446049250313e-15,
+    "all_within_prereg_tolerance": true
+  }
+}

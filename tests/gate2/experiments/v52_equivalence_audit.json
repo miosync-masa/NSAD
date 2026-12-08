@@ -1,0 +1,801 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+    "lambda3_detector/gate2/streaming_engine.py": "8e0d1b51f7434a152f3812e258b8eecca63ebb516d69a2c7fc0d7f848d8dd958"
+  },
+  "pre_registration": "doc/explorations/v52_final_qa.md sections 2-4",
+  "oracle": "V5.1 batch: RegimeAwareDetector.predict + score_series + diagnose_episodes + simulate_episode_management(online_causal)",
+  "extra_silent_audit_budget": 0.02,
+  "scout_block_frames": 16,
+  "equivalence": {
+    "truth_episodes": [
+      [
+        192,
+        231
+      ],
+      [
+        319,
+        342
+      ],
+      [
+        449,
+        472
+      ],
+      [
+        10,
+        17
+      ],
+      [
+        544,
+        703
+      ]
+    ],
+    "rows": [
+      {
+        "schedule": "one",
+        "n_chunks": 900,
+        "max_chunk": 1,
+        "wall_s": 0.39,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": true
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 91.8,
+          "max": 402,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed7",
+        "n_chunks": 129,
+        "max_chunk": 7,
+        "wall_s": 0.23,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 94.2,
+          "max": 406,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed13",
+        "n_chunks": 70,
+        "max_chunk": 13,
+        "wall_s": 0.22,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 97.0,
+          "max": 402,
+          "min": 9
+        }
+      },
+      {
+        "schedule": "fixed16",
+        "n_chunks": 57,
+        "max_chunk": 16,
+        "wall_s": 0.24,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 97.2,
+          "max": 412,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed64",
+        "n_chunks": 15,
+        "max_chunk": 64,
+        "wall_s": 0.23,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 119.6,
+          "max": 444,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed97",
+        "n_chunks": 10,
+        "max_chunk": 97,
+        "wall_s": 0.2,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 142.6,
+          "max": 483,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "fixed112",
+        "n_chunks": 9,
+        "max_chunk": 112,
+        "wall_s": 0.18,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 8,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            191,
+            191,
+            "sensor_variance_or_shift"
+          ],
+          [
+            195,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            191,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(191, 'promote_standard', True, 191)",
+          "(195, 'escalate_multi_mechanism', True, 195)"
+        ],
+        "retro_decisions_only_batch": [
+          "(191, 'escalate_multi_mechanism', True, 191)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 129.2,
+          "max": 476,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed128",
+        "n_chunks": 8,
+        "max_chunk": 128,
+        "wall_s": 0.18,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            191,
+            594,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            191,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 132.4,
+          "max": 444,
+          "min": 8
+        }
+      },
+      {
+        "schedule": "fixed333",
+        "n_chunks": 3,
+        "max_chunk": 333,
+        "wall_s": 0.18,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 8,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            10,
+            40,
+            "temporal_dynamics_change"
+          ],
+          [
+            191,
+            191,
+            "sensor_variance_or_shift"
+          ],
+          [
+            195,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            0,
+            40,
+            "temporal_dynamics_change"
+          ],
+          [
+            191,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(10, 'escalate_multi_mechanism', True, 10)",
+          "(191, 'promote_standard', True, 191)",
+          "(195, 'escalate_multi_mechanism', True, 195)"
+        ],
+        "retro_decisions_only_batch": [
+          "(0, 'escalate_multi_mechanism', True, 0)",
+          "(191, 'escalate_multi_mechanism', True, 191)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 195.6,
+          "max": 470,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "fixed900",
+        "n_chunks": 1,
+        "max_chunk": 900,
+        "wall_s": 0.19,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 8,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            10,
+            40,
+            "temporal_dynamics_change"
+          ],
+          [
+            191,
+            191,
+            "sensor_variance_or_shift"
+          ],
+          [
+            195,
+            594,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            0,
+            40,
+            "temporal_dynamics_change"
+          ],
+          [
+            191,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(10, 'escalate_multi_mechanism', True, 10)",
+          "(191, 'promote_standard', True, 191)",
+          "(195, 'escalate_multi_mechanism', True, 195)"
+        ],
+        "retro_decisions_only_batch": [
+          "(0, 'escalate_multi_mechanism', True, 0)",
+          "(191, 'escalate_multi_mechanism', True, 191)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 469.2,
+          "max": 889,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "random1",
+        "n_chunks": 17,
+        "max_chunk": 87,
+        "wall_s": 0.26,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 8,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            191,
+            191,
+            "sensor_variance_or_shift"
+          ],
+          [
+            195,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            191,
+            598,
+            "sensor_variance_or_shift"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(191, 'promote_standard', True, 191)",
+          "(195, 'escalate_multi_mechanism', True, 195)"
+        ],
+        "retro_decisions_only_batch": [
+          "(191, 'escalate_multi_mechanism', True, 191)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 117.2,
+          "max": 422,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "random2",
+        "n_chunks": 19,
+        "max_chunk": 96,
+        "wall_s": 0.19,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 115.6,
+          "max": 426,
+          "min": 9
+        }
+      },
+      {
+        "schedule": "random3",
+        "n_chunks": 21,
+        "max_chunk": 92,
+        "wall_s": 0.22,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 8,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            0,
+            4,
+            "differential_drift"
+          ],
+          [
+            10,
+            40,
+            "temporal_dynamics_change"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            0,
+            40,
+            "temporal_dynamics_change"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(0, 'promote_standard', True, 0)",
+          "(10, 'escalate_multi_mechanism', True, 10)"
+        ],
+        "retro_decisions_only_batch": [
+          "(0, 'escalate_multi_mechanism', True, 0)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 109.6,
+          "max": 415,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "random4",
+        "n_chunks": 21,
+        "max_chunk": 97,
+        "wall_s": 0.2,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 107.8,
+          "max": 411,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "random5",
+        "n_chunks": 15,
+        "max_chunk": 95,
+        "wall_s": 0.19,
+        "batch_equivalent_retrospective_channel": true,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [],
+        "retro_episodes_only_batch": [],
+        "retro_decisions_only_streaming": [],
+        "retro_decisions_only_batch": [],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 109.6,
+          "max": 402,
+          "min": 12
+        }
+      },
+      {
+        "schedule": "boundary_in_every_anomaly",
+        "n_chunks": 11,
+        "max_chunk": 197,
+        "wall_s": 0.22,
+        "batch_equivalent_retrospective_channel": false,
+        "max_float_error": 1.4210854715202004e-13,
+        "observation_field_diffs": {},
+        "retro_episodes_streaming": 7,
+        "retro_episodes_batch": 7,
+        "retro_episodes_only_streaming": [
+          [
+            10,
+            40,
+            "temporal_dynamics_change"
+          ]
+        ],
+        "retro_episodes_only_batch": [
+          [
+            0,
+            40,
+            "temporal_dynamics_change"
+          ]
+        ],
+        "retro_decisions_only_streaming": [
+          "(10, 'escalate_multi_mechanism', True, 10)"
+        ],
+        "retro_decisions_only_batch": [
+          "(0, 'escalate_multi_mechanism', True, 0)"
+        ],
+        "realtime_channel": {
+          "reference": false,
+          "array_fields_differing_from_one_frame": {
+            "gate1_severity_margin": 108
+          },
+          "episodes_differ": [],
+          "decisions_differ": [],
+          "identical_to_one_frame": false
+        },
+        "n_emitted_notifications": 5,
+        "n_delivered_before_recorded_frame": 0,
+        "delivery_lag_frames": {
+          "mean": 154.6,
+          "max": 507,
+          "min": 12
+        }
+      }
+    ]
+  },
+  "kernel_contraction": {
+    "cases": [
+      {
+        "d": 8,
+        "n_frames": 100000,
+        "scorer": "StreamingKernelScorer",
+        "max_abs_error": 8.526512829121202e-14,
+        "mean_abs_error": 4.250972907016149e-15,
+        "max_rel_error": 1.1124939282879233e-15,
+        "max_abs_error_first_decile": 8.526512829121202e-14,
+        "max_abs_error_last_decile": 5.684341886080802e-14,
+        "error_grows_with_frame_count": false
+      },
+      {
+        "d": 38,
+        "n_frames": 20000,
+        "scorer": "StreamingKernelScorer",
+        "max_abs_error": 4.547473508864641e-13,
+        "mean_abs_error": 3.448477059464494e-14,
+        "max_rel_error": 1.0948189538940467e-15,
+        "max_abs_error_first_decile": 3.410605131648481e-13,
+        "max_abs_error_last_decile": 2.8421709430404007e-13,
+        "error_grows_with_frame_count": false
+      }
+    ]
+  },
+  "counterfactual_futures": {
+    "prefix_frames": 512,
+    "rows": [
+      {
+        "suffix": "violent",
+        "reference_suffix": "benign",
+        "array_fields_differing": {},
+        "notifications_differing": [],
+        "identical_in_shared_prefix": true
+      },
+      {
+        "suffix": "constant_hold",
+        "reference_suffix": "benign",
+        "array_fields_differing": {},
+        "notifications_differing": [],
+        "identical_in_shared_prefix": true
+      },
+      {
+        "suffix": "reversed_prefix",
+        "reference_suffix": "benign",
+        "array_fields_differing": {},
+        "notifications_differing": [],
+        "identical_in_shared_prefix": true
+      },
+      {
+        "suffix": "mid_anomaly",
+        "reference_suffix": "benign",
+        "array_fields_differing": {},
+        "notifications_differing": [],
+        "identical_in_shared_prefix": true
+      }
+    ]
+  },
+  "prefix_truncation": {
+    "rows": [
+      {
+        "T": 160,
+        "horizon": 0,
+        "fields_differing": {},
+        "identical": true
+      },
+      {
+        "T": 320,
+        "horizon": 0,
+        "fields_differing": {},
+        "identical": true
+      },
+      {
+        "T": 448,
+        "horizon": 0,
+        "fields_differing": {},
+        "identical": true
+      },
+      {
+        "T": 640,
+        "horizon": 0,
+        "fields_differing": {},
+        "identical": true
+      },
+      {
+        "T": 800,
+        "horizon": 0,
+        "fields_differing": {},
+        "identical": true
+      }
+    ]
+  },
+  "summary": {
+    "n_schedules": 16,
+    "n_schedules_with_observation_field_diffs": 0,
+    "max_float_error_over_all_schedules": 1.4210854715202004e-13,
+    "n_schedules_realtime_identical_to_one_frame": 1,
+    "n_schedules_retrospective_channel_equal_to_batch": 9,
+    "schedules_where_retrospective_channel_diverges": [
+      "fixed112",
+      "fixed128",
+      "fixed333",
+      "fixed900",
+      "random1",
+      "random3",
+      "boundary_in_every_anomaly"
+    ],
+    "n_notifications_delivered_before_their_recorded_frame": 0,
+    "counterfactual_all_identical": true,
+    "prefix_truncation_all_identical": true
+  },
+  "elapsed_s": 248.5
+}

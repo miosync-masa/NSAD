@@ -1,843 +1,406 @@
-"""Comprehensive verification suite for NSAD V5.2 Full Stateful Streaming Engine.
+"""Permanent regression tests for the facts established by the V5.2 independent QA.
 
-Verifies all four V5.2 engineering mandates against the Frozen V5.1 batch baseline
-(`ortho_cusum.py` SHA256 prefix `73502639a52be83b`, 0 bytes modified on frozen modules):
+Pre-registration: doc/explorations/v52_final_qa.md. Measured results:
+tests/gate2/experiments/v52_*.json.
 
-  1. Full Stateful Operation across Chunk Boundaries (`1`-frame, fixed, random chunks):
-     - Gate 1 observation state (`StatefulGate1Engine` vs `BlockNSAD.predict`)
-     - Per-regime causal ring buffers (`CausalRegimeRingBuffer`)
-     - Stage-1, Stage-2, wakeup, and multi-block sub-slack CUSUM states
-     - Coupled base & extra silent-audit token buckets + anchored ECDF priority history
-     - Partial in-progress scout block accumulators (`0 .. L - 1` frames)
-     - Incremental open-episode accumulators, settlement queue, and hold/ticket state
-     - Bounded 128-frame Stage-2 retrospective lookback history
-  2. Equivalence & Strict Causality:
-     - Targeted chunk splits mid-scout-block (`ブロック途中`), mid-anomaly (`異常発生中`),
-       mid-regime-transition (`レジーム遷移中`), and mid-notification-hold (`通知保留中`)
-     - Counterfactual future-invariance (zero dependence on future frames)
-  3. Industrial Plant Operational Governance (`観測不能 != 正常`):
-     - Missing values (`NaN`/`Inf`/dim mismatch), communication loss (`通信途絶`),
-       duplicate inputs (`重複入力`), out-of-order inputs (`順序逆転`), and insufficient
-       reference (`参照不足` / `HOLD`) return explicit operational states and NEVER set
-       `normal_confirmed_mask = True` or poison internal state.
-  4. State Persistence & True OS Process Restart (`subprocess`):
-     - SHA256-verified checkpoint save/restore across independent Python processes
-       produces bit-identical (`0.0` ULP) continuation.
+These tests PIN what was measured. Where a measurement contradicts the
+engine's own documented invariant, the test records the divergence as
+measured and is named so; it does not assert the invariant, and the frozen
+implementation is not patched here. Fixing F10 is the research-and-development
+department's call, and when it is fixed `test_f10_*` is the test that must flip.
 """
 
 from __future__ import annotations
 
-import dataclasses
 import hashlib
-import json
 import pathlib
 import pickle
-import subprocess
 import sys
-from typing import List, Sequence, Tuple
+import tempfile
 
 import numpy as np
 import pytest
 
-from lambda3_detector.gate2 import (
-    NSADStreamingEngine,
-    OP_COMM_LOSS_GAP,
-    OP_OBSERVED_ALARM,
-    OP_OBSERVED_NORMAL,
-    OP_OBSERVED_UNKNOWN_REGIME,
-    OP_REFERENCE_INSUFFICIENT_HOLD,
-    OP_REJECTED_DUPLICATE,
-    OP_REJECTED_OUT_OF_ORDER,
-    OP_UNOBSERVABLE_MISSING,
-    RegimeMoments,
-    SpatialMomentDiagnosis,
-    StatefulGate1Engine,
-    StatefulTwoStageCUSUM,
-    TwoStageOrthoCUSUM,
-    WAKEUP_MODES,
-    diagnose_episodes,
-    simulate_episode_management,
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+
+from tests.gate2.experiments._v52_fixture import (  # noqa: E402
+    EXTRA_BUDGET, FLOAT_ATOL, PINNED, RT_FIELDS_ALL, assert_pinned, cat,
+    chunk_schedule, compare, fit_models, make_world, new_engine, realtime_sets,
+    run_streaming, v51_oracle,
 )
-from lambda3_detector.gate2.episode_triage import (
-    ACTION_HOLD_RESOLVED_ECHO,
-    ACTION_HOLD_RESOLVED_SPIKE,
+from lambda3_detector.gate2.streaming_engine import (  # noqa: E402
+    CHECKPOINT_FORMAT_VERSION, NSADStreamingEngine,
 )
-from tests.smd.phase2a.block_nsad import BlockNSAD
 
-PINNED_V51_ORTHO_DIGEST = '73502639a52be83b'
+SEED = 20261207
 
 
-# ---------------------------------------------------------------------------
-# Fixtures & Helpers
-# ---------------------------------------------------------------------------
 @pytest.fixture(scope='module')
-def fitted_two_regime_world():
-    """Deterministic 2-regime 12D synthetic plant world with fitted Frozen Gate 1 & Gate 2."""
-    rng = np.random.default_rng(20261207)
-    d = 12
-    mu0 = np.zeros(d, dtype=np.float64)
-    mu1 = np.linspace(-1.9, 1.9, d, dtype=np.float64)
-    cov0 = np.eye(d, dtype=np.float64) * 0.85 + 0.15
-    cov1 = np.eye(d, dtype=np.float64) * 1.10 + 0.12
-
-    train_blocks = [
-        rng.multivariate_normal(mu0 if i % 2 == 0 else mu1, cov0 if i % 2 == 0 else cov1, size=360)
-        for i in range(4)
-    ]
-    X_train = np.vstack(train_blocks)
-
-    g1 = BlockNSAD().fit(X_train)
-    det = g1.det
-    Z_tr = (X_train - det.clean_mu) / det.clean_sd
-    tr_regs = det.gmm.predict(Z_tr).astype(np.int32)
-
-    moments = RegimeMoments.from_means_covs(
-        det.gmm.means_, det.gmm.covariances_, det.gmm.weights_, reg_lambda=1e-3
-    )
-    sp = SpatialMomentDiagnosis(
-        moments=moments,
-        min_reference_windows=30,
-        z_threshold=4.0,
-        estimator_mode='E_regime_ring_multiresolution',
-        base_window_size=32,
-        long_window_size=64,
-        ring_saddle_frames=2,
-    ).fit([Z_tr], reference_regimes=[tr_regs])
-
-    ts = TwoStageOrthoCUSUM(
-        wakeup_mode='E_adaptive_allocator',
-        extra_silent_audit_budget=0.04,
-    ).fit([Z_tr], moments=moments, reference_regimes=[tr_regs])
-
-    # Non-multiple-of-16 test series (N = 523) containing:
-    # - isolated 1-frame spike at t=70
-    # - regime transition 0 -> 1 at t=140 (transition echo)
-    # - zero-sum differential drift on [190..255] (Gate 1 mean=0 blind spot, Gate 2 active)
-    # - regime transition 1 -> 0 at t=310
-    # - multi-channel shift + coupling anomaly on [370..430]
-    X_test = np.vstack(
-        [
-            rng.multivariate_normal(mu0, cov0, size=140),
-            rng.multivariate_normal(mu1, cov1, size=170),
-            rng.multivariate_normal(mu0, cov0, size=213),
-        ]
-    )
-    X_test[70, 0] += 7.5
-    X_test[190:255, 0] += 2.1
-    X_test[190:255, 1] -= 2.1
-    X_test[370:430, :4] += 3.4
-
-    return {
-        'd': d,
-        'mu0': mu0,
-        'mu1': mu1,
-        'cov0': cov0,
-        'cov1': cov1,
-        'X_train': X_train,
-        'Z_tr': Z_tr,
-        'tr_regs': tr_regs,
-        'g1': g1,
-        'moments': moments,
-        'sp': sp,
-        'ts': ts,
-        'X_test': X_test,
-    }
+def world():
+    tr, te, truth = make_world(SEED, n_test=640)
+    return {'M': fit_models(tr), 'tr': tr, 'te': te, 'truth': truth}
 
 
-def _make_splits(n: int, spec: object) -> List[Tuple[int, int]]:
-    if spec == '1frame':
-        return [(i, i + 1) for i in range(n)]
-    if isinstance(spec, int):
-        return [(i, min(n, i + spec)) for i in range(0, n, spec)]
-    if isinstance(spec, str) and spec.startswith('random_'):
-        seed = int(spec.split('_')[1])
-        rng = np.random.default_rng(seed)
-        out: List[Tuple[int, int]] = []
-        pos = 0
-        while pos < n:
-            step = int(rng.integers(1, 37))
-            out.append((pos, min(n, pos + step)))
-            pos += step
-        return out
-    raise ValueError(f'Unknown split spec: {spec!r}')
+# ------------------------------------------------------------------ provenance
+
+def test_pinned_module_digests():
+    """V5.2 is only V5.2 if these two files are the pinned bytes."""
+    got = assert_pinned()
+    assert {k: v[:16] for k, v in got.items()} == PINNED, got
 
 
-# ---------------------------------------------------------------------------
-# 1. Frozen V5.1 Baseline Integrity Guard
-# ---------------------------------------------------------------------------
-def test_frozen_v51_ortho_cusum_digest_is_untouched():
-    ortho_path = (
-        pathlib.Path(__file__).resolve().parents[2]
-        / 'lambda3_detector'
-        / 'gate2'
-        / 'ortho_cusum.py'
-    )
-    digest = hashlib.sha256(ortho_path.read_bytes()).hexdigest()
-    assert digest[:16] == PINNED_V51_ORTHO_DIGEST
+def test_v52_is_additive_over_v51():
+    """ortho_cusum.py is byte-identical to v5.1-frozen; that is what makes the
+    V5.1 batch path a valid oracle for the V5.2 streaming path."""
+    p = pathlib.Path(__file__).resolve().parents[2] / 'lambda3_detector/gate2/ortho_cusum.py'
+    dg = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+    assert dg == '73502639a52be83b', dg
 
 
-# ---------------------------------------------------------------------------
-# 2. StatefulGate1Engine vs Frozen BlockNSAD.predict
-# ---------------------------------------------------------------------------
-@pytest.mark.parametrize('chunk_spec', ['1frame', 7, 16, 64, 'random_42'])
-@pytest.mark.parametrize('use_lookback', [True, False])
-def test_stateful_gate1_matches_frozen_batch_across_chunk_boundaries(
-    fitted_two_regime_world, chunk_spec, use_lookback
-):
-    g1 = fitted_two_regime_world['g1']
-    X_test = fitted_two_regime_world['X_test']
+# ------------------------------------------------- real-time channel, horizon 0
 
-    batch = g1.predict(X_test, lookback=(1000 if use_lookback else 0))
-    lb_norm = None if use_lookback else np.empty((0, fitted_two_regime_world['d']))
-    s_g1 = StatefulGate1Engine(g1, lookback_norm=lb_norm)
-
-    parts = [s_g1.process_chunk(X_test[a:b]) for a, b in _make_splits(len(X_test), chunk_spec)]
-    score = np.concatenate([p['score'] for p in parts])
-    binary = np.concatenate([p['binary'] for p in parts])
-    unk = np.concatenate([p['unknown_mask'] for p in parts])
-    regs = np.concatenate([p['regimes'] for p in parts])
-    margin = np.concatenate([p['severity_margin'] for p in parts])
-
-    assert np.allclose(score, batch['score'], rtol=0.0, atol=1e-11)
-    assert np.array_equal(binary, batch['binary'])
-    assert np.array_equal(unk, batch['unknown_mask'])
-    assert np.array_equal(regs, batch['regimes'])
-    assert np.allclose(margin, batch['severity_margin'], rtol=0.0, atol=1e-11)
-    for sn in s_g1.scorer_names:
-        ps_cat = np.concatenate([p['per_scorer'][sn] for p in parts])
-        assert np.allclose(ps_cat, batch['per_scorer'][sn], rtol=0.0, atol=1e-11), sn
+def test_realtime_channel_is_chunk_invariant_within_tolerance(world):
+    """Measured: every real-time field matches the 1-frame run within 1e-9;
+    `gate1_severity_margin` differs by at most one ULP (2.22e-15)."""
+    M, te = world['M'], world['te']
+    _, ref, _ = run_streaming(M, te, chunk_schedule('one', len(te)))
+    worst = 0.0
+    for name in ('fixed7', 'fixed64', 'fixed333'):
+        _, outs, _ = run_streaming(M, te, chunk_schedule(name, len(te)))
+        for f in RT_FIELDS_ALL:
+            a, b = cat(ref, f), cat(outs, f)
+            if a.dtype == bool or np.issubdtype(a.dtype, np.integer):
+                assert np.array_equal(a, b), (name, f)
+            else:
+                assert np.allclose(a, b, rtol=FLOAT_ATOL, atol=FLOAT_ATOL,
+                                   equal_nan=True), (name, f)
+                worst = max(worst, float(np.nanmax(np.abs(a - b))))
+    assert worst < 1e-12, worst
 
 
-# ---------------------------------------------------------------------------
-# 3. StatefulTwoStageCUSUM vs Frozen TwoStageOrthoCUSUM.score_series
-# ---------------------------------------------------------------------------
-@pytest.mark.parametrize('mode', WAKEUP_MODES)
-@pytest.mark.parametrize('chunk_spec', ['1frame', 7, 16, 'random_17'])
-def test_stateful_cusum_matches_v51_batch_across_all_wakeup_modes(
-    fitted_two_regime_world, mode, chunk_spec
-):
-    ts = fitted_two_regime_world['ts']
-    Z_tr = fitted_two_regime_world['Z_tr']
-    tr_regs = fitted_two_regime_world['tr_regs']
-    g1 = fitted_two_regime_world['g1']
-    X_test = fitted_two_regime_world['X_test']
-    Z_te = (X_test - g1.det.clean_mu) / g1.det.clean_sd
-
-    regimes = fitted_two_regime_world['moments'].assign_regimes(Z_te)
-    extra = 0.03 if mode in ('D_budgeted_audit', 'E_adaptive_allocator') else 0.0
-
-    batch = ts.score_series(
-        Z_te,
-        regimes=regimes,
-        lookback_prefix=Z_tr[-48:],
-        lookback_regimes=tr_regs[-48:],
-        wakeup_mode=mode,
-        extra_silent_audit_budget=extra,
-    )
-
-    stream = StatefulTwoStageCUSUM(
-        ts,
-        wakeup_mode=mode,
-        extra_silent_audit_budget=extra,
-        lookback_prefix=Z_tr[-48:],
-        lookback_regimes=tr_regs[-48:],
-    )
-    outs = [
-        stream.process_chunk(Z_te[a:b], regimes=regimes[a:b])
-        for a, b in _make_splits(len(Z_te), chunk_spec)
-    ]
-    stream.flush_partial_block()
-
-    s1 = np.concatenate([o.stage1_ratio for o in outs])
-    rt_s2 = np.concatenate([o.realtime_stage2_ratio for o in outs])
-    rt_comb = np.concatenate([o.realtime_ratio for o in outs])
-    rt_flg = np.concatenate([o.realtime_flagged for o in outs])
-    rt_s2_flg = np.concatenate([o.realtime_stage2_flagged for o in outs])
-    rt_aud_flg = np.concatenate([o.realtime_audit_flagged for o in outs])
-    ledger = np.concatenate([o.frozen_cumulative_ledger for o in outs])
-
-    assert np.allclose(s1, batch.stage1_ratio, rtol=0.0, atol=1e-12)
-    assert np.allclose(rt_s2, batch.realtime_stage2_ratio, rtol=0.0, atol=1e-12)
-    assert np.allclose(rt_comb, batch.realtime_ratio, rtol=0.0, atol=1e-12)
-    assert np.array_equal(rt_flg, batch.realtime_flagged)
-    assert np.array_equal(rt_s2_flg, batch.realtime_stage2_flagged)
-    assert np.array_equal(rt_aud_flg, batch.realtime_audit_flagged)
-    assert np.allclose(ledger, batch.frozen_cumulative_ledger, rtol=0.0, atol=1e-11)
-    assert abs(stream.cumulative_stage2_active_fraction - batch.stage2_active_fraction) < 1e-12
-    assert (
-        abs(
-            stream.cumulative_extra_audit_fraction
-            - float(batch.extra_audit_evaluated_mask.mean())
-        )
-        < 1e-12
-    )
+def test_realtime_notification_is_never_delivered_before_its_recorded_frame(world):
+    """Recorded time vs delivered time: the chunk that emits a notification must
+    already have ingested the frame the notification is recorded at."""
+    M, te = world['M'], world['te']
+    for name in ('fixed13', 'fixed64', 'fixed333'):
+        _, _, dl = run_streaming(M, te, chunk_schedule(name, len(te)))
+        assert dl, name
+        for d in dl:
+            if d['notification_frame'] is not None:
+                assert d['delivery_last_index'] >= d['notification_frame'], (name, d)
 
 
-@pytest.mark.parametrize('extra_budget', [0.0, 0.02, 0.05])
-def test_stateful_cusum_prefix_extra_audit_budget_compliance(
-    fitted_two_regime_world, extra_budget
-):
-    ts = fitted_two_regime_world['ts']
-    rng = np.random.default_rng(101 + int(extra_budget * 1000))
-    X = rng.standard_normal((1600, fitted_two_regime_world['d']))
-    X[500:620, 2] += 0.38
-    X[500:620, 3] -= 0.38
-
-    stream = StatefulTwoStageCUSUM(
-        ts,
-        wakeup_mode='E_adaptive_allocator',
-        extra_silent_audit_budget=extra_budget,
-    )
-    # Feed non-16-aligned 11-frame chunks and verify budget bound at every chunk after warmup
-    for a, b in _make_splits(len(X), 11):
-        stream.process_chunk(X[a:b])
-        if stream.cumulative_valid_frames >= 320:
-            # Token bucket initial fill is at most 1.5 blocks (~24 frames -> <= 0.075 at T=320)
-            max_allowed = extra_budget + (28.0 / float(stream.cumulative_valid_frames)) + 1e-9
-            assert stream.cumulative_extra_audit_fraction <= max_allowed
-    if extra_budget == 0.0:
-        assert stream.cumulative_extra_audit_fraction == 0.0
-
-
-# ---------------------------------------------------------------------------
-# 4. Targeted Adversarial Boundary Splits (ブロック途中 / 異常発生中 / レジーム遷移中 / 通知保留中)
-# ---------------------------------------------------------------------------
-def test_adversarial_chunk_splits_mid_block_anomaly_transition_and_hold(
-    fitted_two_regime_world,
-):
-    """Explicitly cut chunks right inside scout blocks, anomalies, regime transitions, and holds."""
-    w = fitted_two_regime_world
-    g1, ts, sp, X_test = w['g1'], w['ts'], w['sp'], w['X_test']
-    Z_tr, tr_regs = w['Z_tr'], w['tr_regs']
-
-    # Baseline 1: Frozen V5.1 batch oracle
-    b_g1 = g1.predict(X_test)
-    ep_in = dict(b_g1)
-    ep_in['thresholds_per_regime'] = g1.det.thresholds_per_regime
-    Z_te = (X_test - g1.det.clean_mu) / g1.det.clean_sd
-
-    b_cu = ts.score_series(
-        Z_te,
-        regimes=b_g1['regimes'],
-        lookback_prefix=Z_tr[-64:],
-        lookback_regimes=tr_regs[-64:],
-        unknown_mask=b_g1['unknown_mask'],
-        nonfire_exclude_mask=(b_g1['binary'] > 0),
-        extra_silent_audit_budget=0.04,
-    )
-    b_cu_rt = dataclasses.replace(b_cu, flagged=b_cu.realtime_flagged, ratio=b_cu.realtime_ratio)
-    b_rt_recs = diagnose_episodes(
-        Z_te, ep_in, sp, b_cu_rt, lookback_X=Z_tr[-512:], lookback_regimes=tr_regs[-512:]
-    )
-    b_rt_life = simulate_episode_management(
-        b_rt_recs,
-        ep_in,
-        X_std=Z_te,
-        spatial_diag=sp,
-        policy_mode='online_causal',
-        lookback_X=Z_tr[-512:],
-        lookback_regimes=tr_regs[-512:],
-    )
-    b_ret_recs = diagnose_episodes(
-        Z_te, ep_in, sp, b_cu, lookback_X=Z_tr[-512:], lookback_regimes=tr_regs[-512:]
-    )
-    b_ret_life = simulate_episode_management(
-        b_ret_recs,
-        ep_in,
-        X_std=Z_te,
-        spatial_diag=sp,
-        policy_mode='online_causal',
-        lookback_X=Z_tr[-512:],
-        lookback_regimes=tr_regs[-512:],
-    )
-
-    # Craft surgical cut points hitting all 4 critical operational boundaries:
-    # - Mid-spike-hold (`70, 71, 72, 73`)
-    # - Mid-regime-transition & mid-echo-hold (`139, 140, 141, 142, 144, 147, 148, 149` & `309..319`)
-    # - Mid-scout-block (`192+1, 192+5, 192+8, 192+13, 192+15, 208+3, 208+7`)
-    # - Mid-active-anomaly (`195, 211, 227, 243, 371, 375, 389, 405, 419`)
-    cut_points = sorted(
-        set(
-            [
-                0,
-                15,
-                31,
-                69,
-                70,
-                71,
-                72,
-                73,
-                139,
-                140,
-                141,
-                142,
-                144,
-                147,
-                148,
-                149,
-                190,
-                193,
-                197,
-                200,
-                205,
-                207,
-                211,
-                215,
-                227,
-                243,
-                255,
-                309,
-                310,
-                311,
-                313,
-                316,
-                318,
-                370,
-                371,
-                375,
-                389,
-                405,
-                419,
-                431,
-                485,
-                len(X_test),
-            ]
-        )
-    )
-    adversarial_splits = [(cut_points[i], cut_points[i + 1]) for i in range(len(cut_points) - 1)]
-
-    for splits in (adversarial_splits, _make_splits(len(X_test), '1frame'), _make_splits(len(X_test), 'random_314')):
-        eng = NSADStreamingEngine(
-            g1,
-            ts,
-            sp,
-            wakeup_mode='E_adaptive_allocator',
-            extra_silent_audit_budget=0.04,
-            cusum_lookback_X=Z_tr[-64:],
-            cusum_lookback_regimes=tr_regs[-64:],
-            ring_lookback_X=Z_tr[-512:],
-            ring_lookback_regimes=tr_regs[-512:],
-        )
-        chunks = [eng.process_chunk(X_test[a:b]) for a, b in splits]
-        fl = eng.flush()
-
-        rt_flg = np.concatenate([c.realtime_flagged for c in chunks])
-        rt_rat = np.concatenate([c.realtime_ratio for c in chunks])
-        g1_bin = np.concatenate([c.gate1_binary for c in chunks])
-        in_hold = np.concatenate([c.in_notification_hold_mask for c in chunks])
-
-        assert np.array_equal(g1_bin, b_g1['binary'])
-        assert np.array_equal(rt_flg, b_cu.realtime_flagged)
-        assert np.allclose(rt_rat, b_cu.realtime_ratio, rtol=0.0, atol=1e-12)
-        assert bool(np.any(in_hold)), 'Expected hold window mask to activate on spike/transition'
-
-        rt_decs = [d for c in chunks for d in c.lifecycle_decisions] + fl['realtime_decisions']
-        ret_decs = [d for c in chunks for d in c.retrospective_v51_decisions] + fl['retrospective_v51_decisions']
-
-        assert [
-            (d.start_frame, d.end_frame, d.primary_mechanism, d.action, d.emits_notification, d.notification_frame)
-            for d in rt_decs
-        ] == [
-            (d.start_frame, d.end_frame, d.primary_mechanism, d.action, d.emits_notification, d.notification_frame)
-            for d in b_rt_life['decisions']
-        ]
-        assert [
-            (d.start_frame, d.end_frame, d.primary_mechanism, d.action, d.emits_notification, d.notification_frame)
-            for d in ret_decs
-        ] == [
-            (d.start_frame, d.end_frame, d.primary_mechanism, d.action, d.emits_notification, d.notification_frame)
-            for d in b_ret_life['decisions']
-        ]
-
-        # Confirm quiet hold resolution occurred on the isolated spike at t=70
-        actions = {d.action for d in rt_decs}
-        assert ACTION_HOLD_RESOLVED_SPIKE in actions or ACTION_HOLD_RESOLVED_ECHO in actions
-
-
-# ---------------------------------------------------------------------------
-# 5. Strict Counterfactual Future-Invariance (Zero Dependence on Future)
-# ---------------------------------------------------------------------------
-def test_streaming_engine_has_zero_dependence_on_future_frames(fitted_two_regime_world):
-    w = fitted_two_regime_world
-    g1, ts, sp = w['g1'], w['ts'], w['sp']
-    Z_tr, tr_regs = w['Z_tr'], w['tr_regs']
-
-    t_cut = 300
-    prefix = w['X_test'][:t_cut].copy()
-    rng = np.random.default_rng(909)
-    d = w['d']
-
-    futures = {
-        'quiet_normal': rng.multivariate_normal(w['mu0'], w['cov0'], size=180),
-        'violent_shock': rng.multivariate_normal(w['mu0'], w['cov0'], size=180) + 9.5,
-        'differential_drift': np.column_stack(
-            [
-                np.full(180, 4.0),
-                np.full(180, -4.0),
-                rng.standard_normal((180, d - 2)),
-            ]
-        ),
-        'missing_nan_storm': np.full((180, d), np.nan),
-    }
-
-    ref_prefix_score = None
-    ref_prefix_rt_ratio = None
-    ref_prefix_rt_flag = None
-    ref_closed_decs = None
-
-    for name, fut in futures.items():
-        eng = NSADStreamingEngine(
-            g1,
-            ts,
-            sp,
-            cusum_lookback_X=Z_tr[-64:],
-            cusum_lookback_regimes=tr_regs[-64:],
-            ring_lookback_X=Z_tr[-256:],
-            ring_lookback_regimes=tr_regs[-256:],
-        )
-        full_in = np.vstack([prefix, fut])
-        chunks = [eng.process_chunk(full_in[a:b]) for a, b in _make_splits(len(full_in), 13)]
-        fl = eng.flush()
-
-        g1_sc = np.concatenate([c.gate1_score for c in chunks])[:t_cut]
-        rt_rat = np.concatenate([c.realtime_ratio for c in chunks])[:t_cut]
-        rt_flg = np.concatenate([c.realtime_flagged for c in chunks])[:t_cut]
-        all_decs = [d for c in chunks for d in c.lifecycle_decisions] + fl['realtime_decisions']
-        # Every episode whose post-close settlement window finished strictly before t_cut (`end < t_cut - 40`)
-        closed_before_cut = [
-            (d.start_frame, d.end_frame, d.action, d.emits_notification, d.notification_frame)
-            for d in all_decs
-            if d.end_frame < t_cut - 40
-        ]
-
-        if ref_prefix_score is None:
-            ref_prefix_score = g1_sc
-            ref_prefix_rt_ratio = rt_rat
-            ref_prefix_rt_flag = rt_flg
-            ref_closed_decs = closed_before_cut
+def test_realtime_channel_does_not_depend_on_the_future(world):
+    """Counterfactual futures: three different suffixes, identical prefix output."""
+    M, te, rng = world['M'], world['te'], np.random.default_rng(7)
+    cut = len(te) // 2
+    base = None
+    for k in range(3):
+        suffix = te[cut:] + (0.0 if k == 0 else float(k) * rng.normal(size=te[cut:].shape))
+        stream = np.vstack([te[:cut], suffix])
+        _, outs, _ = run_streaming(M, stream, chunk_schedule('fixed16', len(stream)))
+        head = {f: cat(outs, f)[:cut] for f in RT_FIELDS_ALL}
+        if base is None:
+            base = head
         else:
-            assert np.array_equal(g1_sc, ref_prefix_score), name
-            assert np.array_equal(rt_rat, ref_prefix_rt_ratio), name
-            assert np.array_equal(rt_flg, ref_prefix_rt_flag), name
-            assert closed_before_cut == ref_closed_decs, name
+            for f in RT_FIELDS_ALL:
+                assert np.allclose(head[f].astype(float), base[f].astype(float),
+                                   rtol=0.0, atol=0.0, equal_nan=True), f
 
 
-# ---------------------------------------------------------------------------
-# 6. Plant Operational Monitoring Semantics (観測不能を正常判定に変換しない)
-# ---------------------------------------------------------------------------
-def test_operational_missing_duplicate_out_of_order_and_comm_loss_never_report_normal(
-    fitted_two_regime_world,
-):
-    w = fitted_two_regime_world
-    eng = NSADStreamingEngine(
-        w['g1'],
-        w['ts'],
-        w['sp'],
-        cusum_lookback_X=w['Z_tr'][-64:],
-        cusum_lookback_regimes=w['tr_regs'][-64:],
-        expected_sampling_interval=1.0,
-        comm_loss_gap_multiplier=3.5,
-    )
-    clean_eng = NSADStreamingEngine(
-        w['g1'],
-        w['ts'],
-        w['sp'],
-        cusum_lookback_X=w['Z_tr'][-64:],
-        cusum_lookback_regimes=w['tr_regs'][-64:],
-    )
+# --------------------------------------------- F10: retrospective triage channel
 
-    valid_frames = w['X_test'][:40].copy()
+def test_f10_retrospective_channel_is_not_chunk_invariant():
+    """F10, measured and NOT fixed: with identical data and models and only the
+    chunk length changed, the `retrospective_v51_*` triage channel's episode
+    segmentation and notification actions change. This contradicts the module's
+    own Core Invariant 1. The engine is frozen, so this test pins the measured
+    behaviour; when F10 is fixed, this test is the one that must fail.
 
-    # Step 1: 10 clean frames (IDs 0..9, timestamps 0..9)
-    r_ok1 = eng.process_chunk(
-        valid_frames[:10],
-        frame_ids=np.arange(0, 10),
-        timestamps=np.arange(0, 10, dtype=float),
-    )
-    c_ok1 = clean_eng.process_chunk(valid_frames[:10])
-    assert np.all(r_ok1.observable_mask)
-    assert np.allclose(r_ok1.gate1_score, c_ok1.gate1_score)
-
-    # Step 2: Missing values (`NaN` and `Inf`) -> UNOBSERVABLE_MISSING_VALUE, normal_confirmed=False
-    bad_nan = valid_frames[10:12].copy()
-    bad_nan[0, 3] = np.nan
-    bad_nan[1, 7] = np.inf
-    r_nan = eng.process_chunk(bad_nan, frame_ids=[10, 11], timestamps=[10.0, 11.0])
-    assert r_nan.operational_status == [OP_UNOBSERVABLE_MISSING, OP_UNOBSERVABLE_MISSING]
-    assert not np.any(r_nan.observable_mask)
-    assert not np.any(r_nan.normal_confirmed_mask)
-    assert np.all(np.isnan(r_nan.gate1_score))
-    assert np.all(np.isnan(r_nan.realtime_ratio))
-
-    # Step 3: Wrong dimension -> UNOBSERVABLE_MISSING_VALUE, normal_confirmed=False
-    r_dim = eng.process_chunk(np.ones((1, w['d'] - 3)), frame_ids=[12], timestamps=[12.0])
-    assert r_dim.operational_status == [OP_UNOBSERVABLE_MISSING]
-    assert not bool(r_dim.observable_mask[0])
-    assert not bool(r_dim.normal_confirmed_mask[0])
-
-    # Step 4: Duplicate frame_id (12) and Out-of-Order frame_id (9) / timestamp (8.0)
-    r_dup_ooo = eng.process_chunk(
-        valid_frames[10:12],
-        frame_ids=[12, 9],
-        timestamps=[12.0, 8.0],
-    )
-    assert r_dup_ooo.operational_status == [OP_REJECTED_DUPLICATE, OP_REJECTED_OUT_OF_ORDER]
-    assert not np.any(r_dup_ooo.observable_mask)
-    assert not np.any(r_dup_ooo.normal_confirmed_mask)
-
-    # Step 5: Explicit heartbeat comm-loss outage + resumed stream after 25s gap -> COMM_LOSS_GAP
-    outage_ev = eng.notify_comm_loss(current_timestamp=25.0, reason='plc_socket_timeout')
-    assert outage_ev['operational_status'] == OP_COMM_LOSS_GAP
-    assert outage_ev['is_observable'] is False
-    assert outage_ev['normal_confirmed'] is False
-
-    r_ok2 = eng.process_chunk(
-        valid_frames[10:40],
-        frame_ids=np.arange(40, 70),
-        timestamps=np.arange(40.0, 70.0),
-    )
-    c_ok2 = clean_eng.process_chunk(valid_frames[10:40])
-    assert len(r_ok2.comm_loss_events) == 1
-    assert r_ok2.comm_loss_events[0]['operational_status'] == OP_COMM_LOSS_GAP
-
-    # Crucially: internal CUSUM / Gate-1 / token-bucket states were NOT poisoned by any bad inputs!
-    assert np.allclose(r_ok2.gate1_score, c_ok2.gate1_score, rtol=0.0, atol=1e-12)
-    assert np.allclose(r_ok2.realtime_ratio, c_ok2.realtime_ratio, rtol=0.0, atol=1e-12)
-    assert np.array_equal(r_ok2.realtime_flagged, c_ok2.realtime_flagged)
-
-    # Every observable frame's operational status is explicit and normal_confirmed_mask matches strictly
-    for idx_f, st in enumerate(r_ok2.operational_status):
-        assert st in (OP_OBSERVED_NORMAL, OP_OBSERVED_ALARM, OP_OBSERVED_UNKNOWN_REGIME)
-        if st == OP_OBSERVED_NORMAL:
-            assert bool(r_ok2.normal_confirmed_mask[idx_f]) is True
-        else:
-            assert bool(r_ok2.normal_confirmed_mask[idx_f]) is False
+    Mechanism: `cusum.process_chunk` advances the whole chunk before the
+    per-row lifecycle loop, and `_feed_matured_retro_item` reads
+    `_ring_r2_retro` at feed time, so a matured item can see audit-span writes
+    beyond the declared RETRO_MATURATION_LAG; the effective lookahead bound
+    becomes the chunk length, not the lag.
+    """
+    # the exact conditions v52_equivalence_audit.py measured
+    tr, te, truth = make_world(SEED, n_test=900)
+    M = fit_models(tr)
+    ora = v51_oracle(M, te)
+    agree, disagree = [], []
+    for name in ('one', 'fixed7', 'fixed64', 'fixed128', 'fixed333', 'fixed900'):
+        eng, outs, _ = run_streaming(M, te, chunk_schedule(name, len(te), truth))
+        rep = compare(outs, ora, flush_out=eng.flush())
+        (agree if rep['equivalent'] else disagree).append(name)
+    assert 'one' in agree, 'the 1-frame path must still reproduce the V5.1 batch oracle'
+    assert disagree, (
+        'F10 no longer reproduces: the retrospective channel is now chunk '
+        'invariant. If the engine was fixed, update this test and '
+        'doc/explorations/v52_final_qa.md.')
 
 
-def test_insufficient_reference_returns_explicit_hold_and_never_normal(fitted_two_regime_world):
-    w = fitted_two_regime_world
-    # Fit SpatialMomentDiagnosis on only 6 windows (< min_reference_windows = 30)
-    thin_sp = SpatialMomentDiagnosis(
-        moments=w['moments'],
-        min_reference_windows=30,
-        estimator_mode='E_regime_ring_multiresolution',
-    ).fit([w['Z_tr'][:192]], reference_regimes=[w['tr_regs'][:192]])
-    assert thin_sp._n_ref < 30
-
-    eng_hold = NSADStreamingEngine(w['g1'], w['ts'], thin_sp)
-    assert eng_hold.reference_sufficient is False
-    assert 'HOLD' in eng_hold.reference_hold_reason
-
-    res = eng_hold.process_chunk(w['X_test'][:32])
-    assert all(s == OP_REFERENCE_INSUFFICIENT_HOLD for s in res.operational_status)
-    assert np.all(res.hold_mask)
-    assert not np.any(res.observable_mask)
-    assert not np.any(res.normal_confirmed_mask)
+def test_f10_does_not_touch_the_realtime_channel():
+    """The two channels must not be conflated: F10 is confined to the
+    retrospective triage channel; the real-time channel is invariant."""
+    tr, te, truth = make_world(SEED, n_test=900)
+    M = fit_models(tr)
+    _, ref, _ = run_streaming(M, te, chunk_schedule('one', len(te)))
+    for name in ('fixed128', 'fixed333'):
+        _, outs, _ = run_streaming(M, te, chunk_schedule(name, len(te), truth))
+        for f in ('realtime_flagged', 'realtime_stage2_flagged', 'realtime_audit_flagged',
+                  'normal_confirmed_mask', 'observable_mask'):
+            assert np.array_equal(cat(ref, f), cat(outs, f)), (name, f)
 
 
-# ---------------------------------------------------------------------------
-# 7. Checkpoint Integrity & True Subprocess Restart Continuity
-# ---------------------------------------------------------------------------
-def test_checkpoint_tamper_detection_and_lightweight_model_free_checkpoint(
-    fitted_two_regime_world, tmp_path
-):
-    w = fitted_two_regime_world
-    eng = NSADStreamingEngine(w['g1'], w['ts'], w['sp'])
-    eng.process_chunk(w['X_test'][:55])
+# --------------------------------------------------------- checkpoint integrity
 
-    # 1. Model-free lightweight checkpoint (`include_fitted_models=False`)
-    lite_ckpt = tmp_path / 'lite_state.ckpt'
-    eng.save_checkpoint(lite_ckpt, include_fitted_models=False)
-    with pytest.raises(ValueError, match='include_fitted_models=False'):
-        NSADStreamingEngine.load_checkpoint(lite_ckpt)
-
-    restored_lite = NSADStreamingEngine.load_checkpoint(
-        lite_ckpt, fitted_models=(w['g1'], w['ts'], w['sp'])
-    )
-    r_orig = eng.process_chunk(w['X_test'][55:120])
-    r_rest = restored_lite.process_chunk(w['X_test'][55:120])
-    assert np.array_equal(r_orig.realtime_ratio, r_rest.realtime_ratio)
-
-    # 2. Tamper detection (`SHA256` mismatch)
-    full_ckpt = tmp_path / 'full_state.ckpt'
-    eng.save_checkpoint(full_ckpt, include_fitted_models=True)
-    env = pickle.loads(full_ckpt.read_bytes())
-    corrupted = bytearray(env['payload_bytes'])
-    corrupted[len(corrupted) // 2] ^= 0xFF
-    env['payload_bytes'] = bytes(corrupted)
-    full_ckpt.write_bytes(pickle.dumps(env))
-
-    with pytest.raises(ValueError, match='SHA256 mismatch'):
-        NSADStreamingEngine.load_checkpoint(full_ckpt)
-
-
-def test_true_os_process_restart_continuity_is_bit_identical(
-    fitted_two_regime_world, tmp_path
-):
-    """Spawn two independent Python OS processes (`subprocess.run`) across a mid-anomaly cut."""
-    w = fitted_two_regime_world
-    X_test = w['X_test']
-    cut_idx = 203  # right mid-scout-block (203 % 16 == 11) AND mid-differential-drift [190..255]!
-
-    # Reference uninterrupted run in current process
-    eng_ref = NSADStreamingEngine(
-        w['g1'],
-        w['ts'],
-        w['sp'],
-        wakeup_mode='E_adaptive_allocator',
-        extra_silent_audit_budget=0.04,
-        cusum_lookback_X=w['Z_tr'][-64:],
-        cusum_lookback_regimes=w['tr_regs'][-64:],
-        ring_lookback_X=w['Z_tr'][-256:],
-        ring_lookback_regimes=w['tr_regs'][-256:],
-    )
-    ref_c1 = eng_ref.process_chunk(X_test[:cut_idx])
-    ref_c2 = eng_ref.process_chunk(X_test[cut_idx:])
-    ref_fl = eng_ref.flush()
-
-    # Save initial clean engine checkpoint & data arrays for Child Process A & Child Process B
-    init_eng = NSADStreamingEngine(
-        w['g1'],
-        w['ts'],
-        w['sp'],
-        wakeup_mode='E_adaptive_allocator',
-        extra_silent_audit_budget=0.04,
-        cusum_lookback_X=w['Z_tr'][-64:],
-        cusum_lookback_regimes=w['tr_regs'][-64:],
-        ring_lookback_X=w['Z_tr'][-256:],
-        ring_lookback_regimes=w['tr_regs'][-256:],
-    )
-    init_ckpt = tmp_path / 'init.ckpt'
-    mid_ckpt = tmp_path / 'mid_restart.ckpt'
-    data_npz = tmp_path / 'stream_data.npz'
-    out_a = tmp_path / 'out_a.npz'
-    out_b = tmp_path / 'out_b.npz'
-    decs_json = tmp_path / 'decs.json'
-
-    init_eng.save_checkpoint(init_ckpt, include_fitted_models=True)
-    np.savez(data_npz, x_part1=X_test[:cut_idx], x_part2=X_test[cut_idx:])
-
-    repo_root = str(pathlib.Path(__file__).resolve().parents[2])
-
-    # Child Process A: load init.ckpt, process 0..cut_idx-1 in 7-frame chunks, save mid_restart.ckpt, exit
-    code_a = """
-import json, pathlib, sys
-import numpy as np
-sys.path.insert(0, sys.argv[1])
-from lambda3_detector.gate2 import NSADStreamingEngine
-
-eng = NSADStreamingEngine.load_checkpoint(sys.argv[2])
-x1 = np.load(sys.argv[3])['x_part1']
-parts = [eng.process_chunk(x1[i:i+7]) for i in range(0, len(x1), 7)]
-eng.save_checkpoint(sys.argv[4], include_fitted_models=True)
-np.savez(
-    sys.argv[5],
-    g1_score=np.concatenate([p.gate1_score for p in parts]),
-    rt_ratio=np.concatenate([p.realtime_ratio for p in parts]),
-    rt_flag=np.concatenate([p.realtime_flagged for p in parts]),
-)
-decs = [
-    [d.start_frame, d.end_frame, d.action, d.emits_notification, d.notification_frame]
-    for p in parts for d in p.lifecycle_decisions
-]
-pathlib.Path(sys.argv[6]).write_text(json.dumps({'part_a': decs}))
-"""
-    proc_a = subprocess.run(
-        [
-            sys.executable,
-            '-c',
-            code_a,
-            repo_root,
-            str(init_ckpt),
-            str(data_npz),
-            str(mid_ckpt),
-            str(out_a),
-            str(decs_json),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc_a.returncode == 0, proc_a.stderr
-
-    # Child Process B: fresh OS process! Load mid_restart.ckpt, process cut_idx..N-1 in 5-frame chunks, flush
-    code_b = """
-import json, pathlib, sys
-import numpy as np
-sys.path.insert(0, sys.argv[1])
-from lambda3_detector.gate2 import NSADStreamingEngine
-
-eng = NSADStreamingEngine.load_checkpoint(sys.argv[2])
-x2 = np.load(sys.argv[3])['x_part2']
-parts = [eng.process_chunk(x2[i:i+5]) for i in range(0, len(x2), 5)]
-fl = eng.flush()
-np.savez(
-    sys.argv[4],
-    g1_score=np.concatenate([p.gate1_score for p in parts]),
-    rt_ratio=np.concatenate([p.realtime_ratio for p in parts]),
-    rt_flag=np.concatenate([p.realtime_flagged for p in parts]),
-)
-prev = json.loads(pathlib.Path(sys.argv[5]).read_text())
-decs_b = [
-    [d.start_frame, d.end_frame, d.action, d.emits_notification, d.notification_frame]
-    for p in parts for d in p.lifecycle_decisions
-] + [
-    [d.start_frame, d.end_frame, d.action, d.emits_notification, d.notification_frame]
-    for d in fl['realtime_decisions']
-]
-prev['part_b'] = decs_b
-pathlib.Path(sys.argv[5]).write_text(json.dumps(prev))
-"""
-    proc_b = subprocess.run(
-        [
-            sys.executable,
-            '-c',
-            code_b,
-            repo_root,
-            str(mid_ckpt),
-            str(data_npz),
-            str(out_b),
-            str(decs_json),
-        ],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert proc_b.returncode == 0, proc_b.stderr
-
-    za = np.load(out_a)
-    zb = np.load(out_b)
-    sub_g1 = np.concatenate([za['g1_score'], zb['g1_score']])
-    sub_rt_r = np.concatenate([za['rt_ratio'], zb['rt_ratio']])
-    sub_rt_f = np.concatenate([za['rt_flag'], zb['rt_flag']])
-    decs_obj = json.loads(decs_json.read_text())
-    sub_decs = decs_obj['part_a'] + decs_obj['part_b']
-
-    ref_g1 = np.concatenate([ref_c1.gate1_score, ref_c2.gate1_score])
-    ref_rt_r = np.concatenate([ref_c1.realtime_ratio, ref_c2.realtime_ratio])
-    ref_rt_f = np.concatenate([ref_c1.realtime_flagged, ref_c2.realtime_flagged])
-    ref_decs = [
-        [d.start_frame, d.end_frame, d.action, d.emits_notification, d.notification_frame]
-        for d in (ref_c1.lifecycle_decisions + ref_c2.lifecycle_decisions + ref_fl['realtime_decisions'])
-    ]
-
-    # Bit-for-bit (`0.0` ULP) identity across OS process termination & restart!
-    assert np.array_equal(sub_g1, ref_g1)
-    assert np.array_equal(sub_rt_r, ref_rt_r)
-    assert np.array_equal(sub_rt_f, ref_rt_f)
-    assert sub_decs == ref_decs
+def test_restart_continuation_is_bit_identical(world):
+    """Measured over four distinct unaligned cut points and real OS process
+    restarts; here one in-process cut, same property."""
+    M, te = world['M'], world['te']
+    n = len(te)
+    cut = 193
+    _, ref, _ = run_streaming(M, te, [32] * (cut // 32) + [cut % 32]
+                              + [13] * ((n - cut) // 13) + [(n - cut) % 13])
+    eng = new_engine(M)
+    pre, s = [], 0
+    while s < cut:
+        m = min(32, cut - s)
+        ids = np.arange(s, s + m)
+        pre.append(eng.process_chunk(te[s:s + m], frame_ids=ids,
+                                     timestamps=ids.astype(float)))
+        s += m
+    with tempfile.TemporaryDirectory() as td:
+        ck = pathlib.Path(td) / 'c.pkl'
+        eng.save_checkpoint(ck)
+        eng2 = NSADStreamingEngine.load_checkpoint(ck)
+    post = []
+    while s < n:
+        m = min(13, n - s)
+        ids = np.arange(s, s + m)
+        post.append(eng2.process_chunk(te[s:s + m], frame_ids=ids,
+                                       timestamps=ids.astype(float)))
+        s += m
+    # the reference must be driven with the same explicit ids to be comparable
+    eng3 = new_engine(M)
+    ref2, s = [], 0
+    for m in [32] * (cut // 32) + ([cut % 32] if cut % 32 else []) \
+            + [13] * ((n - cut) // 13) + ([(n - cut) % 13] if (n - cut) % 13 else []):
+        ids = np.arange(s, s + m)
+        ref2.append(eng3.process_chunk(te[s:s + m], frame_ids=ids,
+                                       timestamps=ids.astype(float)))
+        s += m
+    for f in RT_FIELDS_ALL:
+        got = np.concatenate([cat(pre, f), cat(post, f)])
+        assert np.array_equal(got, cat(ref2, f)), f
 
 
-def test_sustained_open_episode_has_strictly_bounded_o1_state_memory(fitted_two_regime_world):
-    """Even during a continuous 2,500-frame active anomaly, open-episode state stays O(1)."""
-    w = fitted_two_regime_world
-    eng = NSADStreamingEngine(w['g1'], w['ts'], w['sp'])
-    anom_block = np.ones((250, w['d']), dtype=np.float64) * 6.0
+def test_checkpoint_detects_accidental_corruption():
+    tr, te, _ = make_world(SEED + 2, n_test=96)
+    M = fit_models(tr)
+    eng = new_engine(M)
+    eng.process_chunk(te)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = pathlib.Path(td)
+        ck = tmp / 'c.pkl'
+        eng.save_checkpoint(ck)
+        env = pickle.loads(ck.read_bytes())
+        flipped = bytearray(env['payload_bytes'])
+        flipped[len(flipped) // 2] ^= 0xFF
+        for name, data in (
+            ('flip', pickle.dumps({**env, 'payload_bytes': bytes(flipped)})),
+            ('trunc', ck.read_bytes()[:200]),
+            ('empty', b''),
+            ('badver', pickle.dumps({**env, 'format_version': 'bogus'})),
+        ):
+            p = tmp / name
+            p.write_bytes(data)
+            with pytest.raises(Exception):
+                NSADStreamingEngine.load_checkpoint(p)
 
-    mem_samples = []
-    for _ in range(10):
-        eng.process_chunk(anom_block)
-        mem_samples.append(eng.state_memory_bytes())
 
-    # After initial ring warmup on block 1..3, dynamic state memory must stop growing completely
-    assert max(mem_samples[3:]) - min(mem_samples[3:]) < 4096, mem_samples
+def test_checkpoint_sha256_is_integrity_not_authenticity():
+    """Measured: a deliberate change with a recomputed digest loads without
+    complaint. The checkpoint format detects accidental corruption; it gives no
+    authenticity guarantee, and `pickle.loads` of an untrusted checkpoint is
+    arbitrary code execution. Scope statement, not a defect of the detector.
+    """
+    tr, te, _ = make_world(SEED + 3, n_test=96)
+    M = fit_models(tr)
+    eng = new_engine(M)
+    eng.process_chunk(te)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = pathlib.Path(td)
+        ck = tmp / 'c.pkl'
+        eng.save_checkpoint(ck)
+        env = pickle.loads(ck.read_bytes())
+        payload = pickle.loads(env['payload_bytes'])
+        payload['state']['init_kwargs']['extra_silent_audit_budget'] = 0.95
+        raw = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        forged = tmp / 'f.pkl'
+        forged.write_bytes(pickle.dumps({
+            'format_version': CHECKPOINT_FORMAT_VERSION,
+            'sha256': hashlib.sha256(raw).hexdigest(),
+            'payload_bytes': raw}))
+        e2 = NSADStreamingEngine.load_checkpoint(forged)
+    assert float(e2._init_kwargs['extra_silent_audit_budget']) == 0.95
+
+
+def test_f11_model_mismatch_on_restore_is_silently_accepted():
+    """F11, measured and NOT fixed: a checkpoint saved with
+    include_fitted_models=False restores and keeps running when handed a
+    DIFFERENT fitted Gate 1, CUSUM or spatial model, with no error and no
+    recorded warning. Only a feature-count change raises, and then only as an
+    incidental broadcast error. Reported as a specification gap: the
+    checkpoint carries no identity of the models its state was accumulated
+    against.
+    """
+    tr, te, _ = make_world(SEED + 4, n_test=160)
+    M = fit_models(tr)
+    tr2, _, _ = make_world(SEED + 5, n_test=16)
+    M2 = fit_models(tr2)
+    eng = new_engine(M)
+    eng.process_chunk(te[:96])
+    with tempfile.TemporaryDirectory() as td:
+        ck = pathlib.Path(td) / 'c.pkl'
+        eng.save_checkpoint(ck, include_fitted_models=False)
+        e2 = NSADStreamingEngine.load_checkpoint(
+            ck, fitted_models=(M2['g1'], M['ts'], M['sp']))
+        out = e2.process_chunk(te[96:128])
+    assert out.gate1_binary.shape[0] == 32
+
+
+# --------------------------------------------------------- operational validity
+
+def test_unobservable_frames_are_never_reported_normal():
+    tr, te, _ = make_world(SEED + 6, n_test=320)
+    M = fit_models(tr)
+    X = te.copy()
+    X[40:43] = np.nan
+    X[150] = np.inf
+    X[200, 0] = np.nan
+    eng = new_engine(M)
+    outs, s = [], 0
+    while s < len(X):
+        outs.append(eng.process_chunk(X[s:s + 32]))
+        s += 32
+    obs = cat(outs, 'observable_mask')
+    norm = cat(outs, 'normal_confirmed_mask')
+    hold = cat(outs, 'hold_mask')
+    assert int((~obs).sum()) == 5
+    assert not np.any(norm & ~obs)
+    assert not np.any(norm & hold)
+
+
+def test_duplicate_and_out_of_order_frames_are_rejected_not_absorbed():
+    tr, te, _ = make_world(SEED + 7, n_test=256)
+    M = fit_models(tr)
+    eng = new_engine(M)
+    eng.process_chunk(te[:64], frame_ids=np.arange(64),
+                      timestamps=np.arange(64, dtype=float))
+    dup = eng.process_chunk(te[32:96], frame_ids=np.arange(32, 96),
+                            timestamps=np.arange(32, 96, dtype=float))
+    assert 'REJECTED_DUPLICATE_INPUT' in set(dup.operational_status)
+    assert not np.any(dup.normal_confirmed_mask & ~dup.observable_mask)
+    rev = eng.process_chunk(te[96:160], frame_ids=np.arange(159, 95, -1),
+                            timestamps=np.arange(159, 95, -1).astype(float))
+    assert 'REJECTED_OUT_OF_ORDER' in set(rev.operational_status)
+    assert not np.any(rev.normal_confirmed_mask & ~rev.observable_mask)
+
+
+def test_rejected_frames_do_not_advance_detector_state():
+    """A stream with unobservable rows must leave the same state behind as the
+    same stream with those rows simply absent."""
+    tr, te, _ = make_world(SEED + 8, n_test=384)
+    M = fit_models(tr)
+    X = te.copy()
+    bad = np.array([70, 71, 200])
+    X[bad] = np.nan
+    keep = np.ones(len(X), dtype=bool)
+    keep[bad] = False
+    a_outs, s = [], 0
+    ea = new_engine(M)
+    while s < len(X):
+        a_outs.append(ea.process_chunk(X[s:s + 32]))
+        s += 32
+    b_outs, s, Xc = [], 0, X[keep]
+    eb = new_engine(M)
+    while s < len(Xc):
+        b_outs.append(eb.process_chunk(Xc[s:s + 32]))
+        s += 32
+    for f in ('stage1_ratio', 'realtime_ratio', 'realtime_flagged',
+              'frozen_cumulative_ledger'):
+        a = cat(a_outs, f)[keep]
+        b = cat(b_outs, f)
+        m = min(len(a), len(b))
+        assert np.allclose(a[:m].astype(float), b[:m].astype(float),
+                           rtol=0.0, atol=1e-12, equal_nan=True), f
+
+
+def test_communication_loss_is_recorded_not_filled_in():
+    tr, te, _ = make_world(SEED + 9, n_test=256)
+    M = fit_models(tr)
+    eng = new_engine(M, expected_sampling_interval=1.0)
+    eng.process_chunk(te[:128], frame_ids=np.arange(128),
+                      timestamps=np.arange(128, dtype=float))
+    ev = eng.notify_comm_loss(400.0, reason='heartbeat_timeout')
+    assert ev['is_observable'] is False
+    assert ev['normal_confirmed'] is False
+    assert ev['outage_duration'] > 0
+    after = eng.process_chunk(te[128:160], frame_ids=np.arange(128, 160),
+                              timestamps=np.arange(500, 532, dtype=float))
+    assert not np.any(after.normal_confirmed_mask & ~after.observable_mask)
+
+
+# --------------------------------------------------------------- state memory
+
+def test_state_memory_is_bounded_not_growing_with_series_length():
+    """Measured over 1.05M frames: the end-to-end dynamic state does not trend,
+    it oscillates with the live episode population inside a fixed band (975-1226
+    KB), while process RSS stays flat. The honest statistic is the OLS slope
+    over the whole run and the peak-to-peak band, NOT first-minus-last, which
+    for an oscillating quantity reports whatever the run's stopping point
+    happens to be. See tests/gate2/experiments/v52_state_bound.py.
+    """
+    tr, _, _ = make_world(SEED + 10, n_test=16)
+    M = fit_models(tr)
+    rng = np.random.default_rng(1234)
+    eng = new_engine(M)
+    frames, sizes, t = [], [], 0
+    for k in range(60):
+        X = rng.normal(size=(500, tr.shape[1]))
+        if k % 7 == 3:
+            X[:, 2] += 4.0
+        eng.process_chunk(X)
+        t += 500
+        if k >= 20:
+            frames.append(t)
+            sizes.append(eng.state_memory_bytes())
+    x = np.asarray(frames, dtype=float)
+    y = np.asarray(sizes, dtype=float)
+    xm = x.mean()
+    sxx = float(((x - xm) ** 2).sum())
+    slope = float(((x - xm) * (y - y.mean())).sum() / sxx)
+    resid = y - (y.mean() + slope * (x - xm))
+    se = float(np.sqrt((resid ** 2).sum() / max(1, len(x) - 2) / sxx))
+    # no detectable growth with series length, and a bounded band
+    assert se == 0.0 or abs(slope / se) < 4.0, (slope * 1e5, se * 1e5)
+    assert y.max() - y.min() < 4 * 1024 * 1024, int(y.max() - y.min())
+    assert y.min() <= y[-1] <= y.max()
+
+
+def test_extra_audit_budget_holds_at_every_prefix():
+    """The extra bucket's own spend (`extra_audit_evaluated_mask`), not the
+    combined audit mask -- the combined mask also counts base-scout audits and
+    overstates the spend, which is the error made in the V5 confirmation.
+    """
+    tr, _, _ = make_world(SEED + 11, n_test=16)
+    M = fit_models(tr)
+    rng = np.random.default_rng(99)
+    eng = new_engine(M, extra=EXTRA_BUDGET)
+    for _ in range(40):
+        eng.process_chunk(rng.normal(size=(500, tr.shape[1])))
+        T = eng.cusum.cumulative_valid_frames
+        if T > 0:
+            spent = eng.cusum.cumulative_extra_audit_fraction * T
+            assert spent <= EXTRA_BUDGET * T + 1e-9, (T, spent)
