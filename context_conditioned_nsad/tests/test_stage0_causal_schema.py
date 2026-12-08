@@ -33,7 +33,17 @@ def test_frozen_v521_core_is_completely_untouched():
     assert res_py.stdout == "", f"Frozen v5.2.1 Python core modified:\n{res_py.stdout}"
 
     res_main = subprocess.run(
-        ["git", "diff", "origin/main", "--", "lambda3_detector", "phase2_embedded", "results"],
+        [
+            "git",
+            "diff",
+            "origin/main",
+            "--",
+            "lambda3_detector",
+            "phase2_embedded",
+            "results",
+            ":(exclude)results/alibaba_stage0",
+            ":(exclude)results/alibaba_context",
+        ],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

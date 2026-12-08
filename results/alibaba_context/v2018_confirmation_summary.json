@@ -1,0 +1,472 @@
+{
+  "summary": {
+    "cohort": "confirmation",
+    "tag_schema": "C5_phase_x_batch_tier",
+    "n_machines": 36,
+    "dispersion_summary_vrr_and_sdr": {
+      "M2_tags_reference": {
+        "trace_vrr_mean": 0.26579,
+        "trace_sdr_mean": 0.14421,
+        "mean_channel_vrr_mean": 0.33688,
+        "mean_channel_sdr_mean": 0.20375,
+        "cpu_channel_vrr_mean": 0.30711,
+        "cpu_channel_sdr_mean": 0.16909
+      },
+      "M1_gmm_evaluation": {
+        "trace_vrr_mean": 0.02919,
+        "trace_sdr_mean": 0.01489,
+        "mean_channel_vrr_mean": 0.08299,
+        "mean_channel_sdr_mean": 0.04839,
+        "cpu_channel_vrr_mean": 0.02428,
+        "cpu_channel_sdr_mean": 0.01239
+      },
+      "M2_tags_evaluation": {
+        "trace_vrr_mean": 0.24218,
+        "trace_sdr_mean": 0.13074,
+        "mean_channel_vrr_mean": 0.08902,
+        "mean_channel_sdr_mean": 0.04808,
+        "cpu_channel_vrr_mean": 0.3034,
+        "cpu_channel_sdr_mean": 0.16742
+      },
+      "M3_tags_x_gmm_evaluation": {
+        "trace_vrr_mean": 0.26521,
+        "trace_sdr_mean": 0.14425,
+        "mean_channel_vrr_mean": 0.16848,
+        "mean_channel_sdr_mean": 0.09173,
+        "cpu_channel_vrr_mean": 0.31506,
+        "cpu_channel_sdr_mean": 0.17458
+      }
+    },
+    "arms_summary": {
+      "M0_uncond_K1": {
+        "machines": 36,
+        "mean_total_regimes": 1.0,
+        "mean_dynamic_state_memory_kb": 208.32,
+        "mean_model_footprint_kb": 5921.44,
+        "eval_normal_confirmed_rate_mean": 0.006724,
+        "eval_normal_confirmed_rate_median": 0.0,
+        "eval_gate1_binary_firing_rate_mean": 0.942312,
+        "eval_gate1_binary_firing_rate_median": 0.952841,
+        "eval_gate2_ortho_firing_rate_mean": 0.952747,
+        "eval_gate2_ortho_firing_rate_median": 0.962429,
+        "eval_unknown_regime_rate_mean": 0.848942,
+        "eval_unknown_regime_rate_median": 0.892631,
+        "eval_context_hold_rate_mean": 0.0,
+        "eval_supported_context_coverage_mean": 1.0,
+        "eval_alarm_rate_near_transition_mean": 0.932901,
+        "eval_alarm_rate_steady_state_mean": 0.992175,
+        "cal_to_eval_alarm_drift_mean": 0.542208,
+        "cal_to_eval_unknown_drift_mean": 0.62951,
+        "total_diagnosed_episodes": 443,
+        "total_emitted_notifications": 261,
+        "total_notifications_near_routine_transition": 261,
+        "mean_notifications_per_machine_96h": 7.25,
+        "mean_throughput_frames_per_sec": 3336.6,
+        "mean_us_per_frame": 324.61,
+        "episode_mechanisms_total": {
+          "common_mode_location_shift": 105,
+          "temporal_dynamics_change": 190,
+          "unclassified_alarm": 23,
+          "coupling_change": 75,
+          "sensor_variance_or_shift": 47,
+          "isolated_spike": 1,
+          "differential_drift": 2
+        },
+        "lifecycle_actions_total": {
+          "aggregate_shift_primary": 45,
+          "promote_temporal_dynamics": 38,
+          "promote_standard": 69,
+          "promote_spatial_coupling": 23,
+          "escalate_multi_mechanism": 86,
+          "aggregate_attached_update": 181,
+          "hold_resolved_spike": 1
+        },
+        "cal_day4_alarm_rate_mean": 0.445861
+      },
+      "M1_uncond_Kauto": {
+        "machines": 36,
+        "mean_total_regimes": 4.944444,
+        "mean_dynamic_state_memory_kb": 276.38,
+        "mean_model_footprint_kb": 5943.37,
+        "eval_normal_confirmed_rate_mean": 0.0,
+        "eval_normal_confirmed_rate_median": 0.0,
+        "eval_gate1_binary_firing_rate_mean": 0.840119,
+        "eval_gate1_binary_firing_rate_median": 0.938457,
+        "eval_gate2_ortho_firing_rate_mean": 0.988648,
+        "eval_gate2_ortho_firing_rate_median": 1.0,
+        "eval_unknown_regime_rate_mean": 0.974073,
+        "eval_unknown_regime_rate_median": 1.0,
+        "eval_context_hold_rate_mean": 0.0,
+        "eval_supported_context_coverage_mean": 1.0,
+        "eval_alarm_rate_near_transition_mean": 0.94014,
+        "eval_alarm_rate_steady_state_mean": 0.992175,
+        "cal_to_eval_alarm_drift_mean": 0.150649,
+        "cal_to_eval_unknown_drift_mean": 0.492442,
+        "total_diagnosed_episodes": 0,
+        "total_emitted_notifications": 0,
+        "total_notifications_near_routine_transition": 0,
+        "mean_notifications_per_machine_96h": 0.0,
+        "mean_throughput_frames_per_sec": 3303.5,
+        "mean_us_per_frame": 327.11,
+        "episode_mechanisms_total": {},
+        "lifecycle_actions_total": {},
+        "cal_day4_alarm_rate_mean": 0.844649
+      },
+      "M2_context_K1": {
+        "machines": 36,
+        "mean_total_regimes": 3.694444,
+        "mean_dynamic_state_memory_kb": 266.62,
+        "mean_model_footprint_kb": 7835.99,
+        "eval_normal_confirmed_rate_mean": 0.000285,
+        "eval_normal_confirmed_rate_median": 0.0,
+        "eval_gate1_binary_firing_rate_mean": 0.980822,
+        "eval_gate1_binary_firing_rate_median": 0.985758,
+        "eval_gate2_ortho_firing_rate_mean": 0.97838,
+        "eval_gate2_ortho_firing_rate_median": 0.992253,
+        "eval_unknown_regime_rate_mean": 0.940375,
+        "eval_unknown_regime_rate_median": 0.975694,
+        "eval_context_hold_rate_mean": 0.00093,
+        "eval_supported_context_coverage_mean": 0.99907,
+        "eval_alarm_rate_near_transition_mean": 0.94378,
+        "eval_alarm_rate_steady_state_mean": 0.944444,
+        "cal_to_eval_alarm_drift_mean": 0.367958,
+        "cal_to_eval_unknown_drift_mean": 0.542487,
+        "total_diagnosed_episodes": 36,
+        "total_emitted_notifications": 24,
+        "total_notifications_near_routine_transition": 24,
+        "mean_notifications_per_machine_96h": 0.67,
+        "mean_throughput_frames_per_sec": 3380.9,
+        "mean_us_per_frame": 323.14,
+        "episode_mechanisms_total": {
+          "sensor_variance_or_shift": 15,
+          "transition_echo": 1,
+          "transition_plus_deviation": 12,
+          "regime_disagreement_chimera": 7,
+          "differential_drift": 1
+        },
+        "lifecycle_actions_total": {
+          "escalate_multi_mechanism": 9,
+          "promote_standard": 15,
+          "aggregate_attached_update": 12
+        },
+        "cal_day4_alarm_rate_mean": 0.630052
+      },
+      "M3_context_Kauto": {
+        "machines": 36,
+        "mean_total_regimes": 15.333333,
+        "mean_dynamic_state_memory_kb": 349.79,
+        "mean_model_footprint_kb": 7906.44,
+        "eval_normal_confirmed_rate_mean": 0.0,
+        "eval_normal_confirmed_rate_median": 0.0,
+        "eval_gate1_binary_firing_rate_mean": 0.95496,
+        "eval_gate1_binary_firing_rate_median": 0.987336,
+        "eval_gate2_ortho_firing_rate_mean": 0.99637,
+        "eval_gate2_ortho_firing_rate_median": 1.0,
+        "eval_unknown_regime_rate_mean": 0.98551,
+        "eval_unknown_regime_rate_median": 1.0,
+        "eval_context_hold_rate_mean": 0.00093,
+        "eval_supported_context_coverage_mean": 0.99907,
+        "eval_alarm_rate_near_transition_mean": 0.9444,
+        "eval_alarm_rate_steady_state_mean": 0.944444,
+        "cal_to_eval_alarm_drift_mean": 0.086815,
+        "cal_to_eval_unknown_drift_mean": 0.231148,
+        "total_diagnosed_episodes": 0,
+        "total_emitted_notifications": 0,
+        "total_notifications_near_routine_transition": 0,
+        "mean_notifications_per_machine_96h": 0.0,
+        "mean_throughput_frames_per_sec": 3361.0,
+        "mean_us_per_frame": 320.36,
+        "episode_mechanisms_total": {},
+        "lifecycle_actions_total": {},
+        "cal_day4_alarm_rate_mean": 0.911815
+      }
+    },
+    "stage2_aggregate": {
+      "batch_start_step_trajectory": {
+        "pre_60_30s": {
+          "ref_mean_5ch": [
+            31.551,
+            89.383,
+            38.448,
+            31.016,
+            6.938
+          ],
+          "eval_mean_5ch": [
+            16.814,
+            84.31,
+            48.525,
+            39.292,
+            5.287
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "pre_30_0s": {
+          "ref_mean_5ch": [
+            30.592,
+            89.316,
+            38.449,
+            31.017,
+            6.831
+          ],
+          "eval_mean_5ch": [
+            16.487,
+            84.194,
+            48.525,
+            39.292,
+            5.648
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "onset_0_10s": {
+          "ref_mean_5ch": [
+            31.476,
+            89.185,
+            38.278,
+            30.796,
+            6.518
+          ],
+          "eval_mean_5ch": [
+            19.285,
+            84.228,
+            48.525,
+            39.292,
+            5.723
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "ramp_10_30s": {
+          "ref_mean_5ch": [
+            32.063,
+            89.323,
+            38.28,
+            30.797,
+            6.536
+          ],
+          "eval_mean_5ch": [
+            17.289,
+            84.308,
+            48.525,
+            39.292,
+            5.725
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "active_30_60s": {
+          "ref_mean_5ch": [
+            31.675,
+            89.382,
+            38.28,
+            30.797,
+            6.643
+          ],
+          "eval_mean_5ch": [
+            18.39,
+            84.388,
+            48.525,
+            39.292,
+            5.872
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "active_60_120s": {
+          "ref_mean_5ch": [
+            31.98,
+            89.311,
+            38.285,
+            30.801,
+            6.696
+          ],
+          "eval_mean_5ch": [
+            18.308,
+            84.548,
+            48.525,
+            39.292,
+            6.198
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        },
+        "active_120_180s": {
+          "ref_mean_5ch": [
+            32.359,
+            89.25,
+            38.285,
+            30.801,
+            6.634
+          ],
+          "eval_mean_5ch": [
+            19.133,
+            84.564,
+            48.525,
+            39.292,
+            6.13
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 1.0
+        }
+      },
+      "batch_end_settling_trajectory": {
+        "just_ended_0_10s": {
+          "ref_mean_5ch": [
+            32.422,
+            89.419,
+            37.96,
+            30.155,
+            6.201
+          ],
+          "eval_mean_5ch": [
+            16.606,
+            84.189,
+            48.525,
+            39.292,
+            5.746
+          ]
+        },
+        "decay_10_30s": {
+          "ref_mean_5ch": [
+            30.539,
+            89.526,
+            37.792,
+            30.013,
+            5.999
+          ],
+          "eval_mean_5ch": [
+            11.542,
+            83.0,
+            47.209,
+            37.512,
+            6.125
+          ]
+        },
+        "settling_30_60s": {
+          "ref_mean_5ch": [
+            30.629,
+            89.612,
+            37.734,
+            29.967,
+            6.027
+          ],
+          "eval_mean_5ch": [
+            8.916,
+            82.5,
+            48.09,
+            37.635,
+            8.5
+          ]
+        },
+        "settled_60_120s": {
+          "ref_mean_5ch": [
+            31.852,
+            89.432,
+            38.237,
+            30.764,
+            6.494
+          ],
+          "eval_mean_5ch": null
+        },
+        "settled_120_180s": {
+          "ref_mean_5ch": [
+            32.327,
+            89.692,
+            38.328,
+            30.91,
+            6.594
+          ],
+          "eval_mean_5ch": null
+        }
+      },
+      "mean_idle_corr_matrix_5ch": [
+        [
+          1.0,
+          0.132,
+          -0.1726,
+          -0.1846,
+          0.2984
+        ],
+        [
+          0.132,
+          1.0,
+          0.2282,
+          0.2266,
+          0.0622
+        ],
+        [
+          -0.1726,
+          0.2282,
+          1.0,
+          0.9843,
+          -0.0472
+        ],
+        [
+          -0.1846,
+          0.2266,
+          0.9843,
+          1.0,
+          -0.0535
+        ],
+        [
+          0.2984,
+          0.0622,
+          -0.0472,
+          -0.0535,
+          1.0
+        ]
+      ],
+      "mean_high_batch_corr_matrix_5ch": [
+        [
+          1.0,
+          0.2103,
+          0.1292,
+          0.0997,
+          0.2401
+        ],
+        [
+          0.2103,
+          1.0,
+          0.1563,
+          0.131,
+          0.0435
+        ],
+        [
+          0.1292,
+          0.1563,
+          1.0,
+          0.7531,
+          0.1309
+        ],
+        [
+          0.0997,
+          0.131,
+          0.7531,
+          1.0,
+          0.1095
+        ],
+        [
+          0.2401,
+          0.0435,
+          0.1309,
+          0.1095,
+          1.0
+        ]
+      ],
+      "gate1_scorer_episode_participation_by_arm": {
+        "M0_uncond_K1": {
+          "StreamingJumpScorer": 116,
+          "StreamingGradualScorer": 47,
+          "StreamingStructuralDriftScorer": 432,
+          "StreamingReconstructionScorer": 58,
+          "StreamingKernelScorer": 433,
+          "StreamingStructuralScorer": 67
+        },
+        "M1_uncond_Kauto": {},
+        "M2_context_K1": {
+          "StreamingJumpScorer": 13,
+          "StreamingGradualScorer": 6,
+          "StreamingStructuralDriftScorer": 32,
+          "StreamingReconstructionScorer": 5,
+          "StreamingKernelScorer": 32,
+          "StreamingStructuralScorer": 5
+        },
+        "M3_context_Kauto": {}
+      }
+    }
+  }
+}

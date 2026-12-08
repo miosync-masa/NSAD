@@ -1,0 +1,366 @@
+{
+  "note": "Explicitly labeled controlled perturbations on real confirmation-cohort streams; never conflated with natural field events.",
+  "window_frames": 60,
+  "probes_summary": {
+    "P1_real_highload_replay_during_idle": {
+      "M0_uncond_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.5883,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.3,
+        "gate2_ortho_window_hit_rate": 0.7,
+        "mean_cumulative_ledger_delta": 73.7228,
+        "top_scorers": {
+          "StreamingJumpScorer": 23,
+          "StreamingKernelScorer": 20,
+          "StreamingReconstructionScorer": 19,
+          "StreamingStructuralDriftScorer": 17,
+          "StreamingStructuralScorer": 16,
+          "StreamingGradualScorer": 15
+        },
+        "top_mechanisms": {
+          "coupling_change": 14,
+          "sensor_variance_or_shift": 7,
+          "temporal_dynamics_change": 3
+        }
+      },
+      "M1_uncond_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.9833,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 32.5838,
+        "top_scorers": {
+          "StreamingJumpScorer": 11,
+          "StreamingGradualScorer": 11,
+          "StreamingReconstructionScorer": 11,
+          "StreamingStructuralScorer": 11,
+          "StreamingStructuralDriftScorer": 10,
+          "StreamingKernelScorer": 10
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 6,
+          "transition_plus_deviation": 4,
+          "coupling_change": 1
+        }
+      },
+      "M2_context_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.895,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.9,
+        "gate2_ortho_window_hit_rate": 0.9,
+        "mean_cumulative_ledger_delta": 148.113,
+        "top_scorers": {
+          "StreamingJumpScorer": 16,
+          "StreamingReconstructionScorer": 16,
+          "StreamingStructuralDriftScorer": 15,
+          "StreamingKernelScorer": 15,
+          "StreamingStructuralScorer": 15,
+          "StreamingGradualScorer": 14
+        },
+        "top_mechanisms": {
+          "coupling_change": 6,
+          "regime_disagreement_chimera": 5,
+          "transition_plus_deviation": 5
+        }
+      },
+      "M3_context_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.8,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 138.8661,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingStructuralDriftScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 10,
+          "StreamingStructuralScorer": 10
+        },
+        "top_mechanisms": {
+          "transition_plus_deviation": 5,
+          "regime_disagreement_chimera": 5
+        }
+      }
+    },
+    "P2_post_job_settling_retention": {
+      "M0_uncond_K1": {
+        "evaluated_windows": 12,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.9181,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.6667,
+        "gate2_ortho_window_hit_rate": 0.8333,
+        "mean_cumulative_ledger_delta": 213.4483,
+        "top_scorers": {
+          "StreamingJumpScorer": 13,
+          "StreamingKernelScorer": 13,
+          "StreamingGradualScorer": 11,
+          "StreamingStructuralDriftScorer": 11,
+          "StreamingReconstructionScorer": 10,
+          "StreamingStructuralScorer": 5
+        },
+        "top_mechanisms": {
+          "sensor_variance_or_shift": 10,
+          "coupling_change": 2,
+          "common_mode_location_shift": 1
+        }
+      },
+      "M1_uncond_Kauto": {
+        "evaluated_windows": 12,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 0.9167,
+        "gate1_unknown_window_hit_rate": 0.9167,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 466.7707,
+        "top_scorers": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 12,
+          "StreamingKernelScorer": 10,
+          "StreamingReconstructionScorer": 9,
+          "StreamingStructuralScorer": 7
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 6,
+          "transition_plus_deviation": 4,
+          "coupling_change": 1,
+          "sensor_variance_or_shift": 1
+        }
+      },
+      "M2_context_K1": {
+        "evaluated_windows": 12,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 0.9167,
+        "mean_cumulative_ledger_delta": 251.7674,
+        "top_scorers": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 12,
+          "StreamingReconstructionScorer": 12,
+          "StreamingKernelScorer": 12,
+          "StreamingStructuralScorer": 12
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 5,
+          "transition_plus_deviation": 3,
+          "sensor_variance_or_shift": 2,
+          "coupling_change": 2
+        }
+      },
+      "M3_context_Kauto": {
+        "evaluated_windows": 12,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 432.378,
+        "top_scorers": {
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 12,
+          "StreamingReconstructionScorer": 12,
+          "StreamingKernelScorer": 12,
+          "StreamingStructuralScorer": 11
+        },
+        "top_mechanisms": {
+          "transition_plus_deviation": 6,
+          "regime_disagreement_chimera": 6
+        }
+      }
+    },
+    "P3_intra_command_differential_decoupling": {
+      "M0_uncond_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 447.4097,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 10,
+          "StreamingStructuralScorer": 10,
+          "StreamingStructuralDriftScorer": 8
+        },
+        "top_mechanisms": {
+          "sensor_variance_or_shift": 7,
+          "coupling_change": 2,
+          "common_mode_location_shift": 1
+        }
+      },
+      "M1_uncond_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 818.2772,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingStructuralDriftScorer": 9,
+          "StreamingStructuralScorer": 9,
+          "StreamingKernelScorer": 8
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 6,
+          "transition_plus_deviation": 3,
+          "coupling_change": 1
+        }
+      },
+      "M2_context_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 667.6409,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 10,
+          "StreamingStructuralScorer": 10,
+          "StreamingStructuralDriftScorer": 9
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 5,
+          "transition_plus_deviation": 4,
+          "coupling_change": 1
+        }
+      },
+      "M3_context_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 830.6138,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingStructuralDriftScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 10,
+          "StreamingStructuralScorer": 10
+        },
+        "top_mechanisms": {
+          "transition_plus_deviation": 5,
+          "regime_disagreement_chimera": 5
+        }
+      }
+    },
+    "P4_sub_global_efficiency_degradation": {
+      "M0_uncond_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.6967,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 0.5,
+        "gate2_ortho_window_hit_rate": 0.3,
+        "mean_cumulative_ledger_delta": 47.2073,
+        "top_scorers": {
+          "StreamingKernelScorer": 16,
+          "StreamingJumpScorer": 13,
+          "StreamingStructuralDriftScorer": 13,
+          "StreamingGradualScorer": 8,
+          "StreamingReconstructionScorer": 7,
+          "StreamingStructuralScorer": 3
+        },
+        "top_mechanisms": {
+          "sensor_variance_or_shift": 6,
+          "common_mode_location_shift": 4,
+          "temporal_dynamics_change": 3,
+          "unclassified_alarm": 2,
+          "coupling_change": 1
+        }
+      },
+      "M1_uncond_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 0.8,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 163.7748,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 9,
+          "StreamingStructuralDriftScorer": 9,
+          "StreamingKernelScorer": 8,
+          "StreamingReconstructionScorer": 7,
+          "StreamingStructuralScorer": 5
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 6,
+          "transition_plus_deviation": 3,
+          "coupling_change": 1
+        }
+      },
+      "M2_context_K1": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 0.9533,
+        "gate1_binary_window_hit_rate": 1.0,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 0.5,
+        "mean_cumulative_ledger_delta": 74.1878,
+        "top_scorers": {
+          "StreamingKernelScorer": 13,
+          "StreamingJumpScorer": 12,
+          "StreamingGradualScorer": 12,
+          "StreamingStructuralDriftScorer": 12,
+          "StreamingReconstructionScorer": 10,
+          "StreamingStructuralScorer": 10
+        },
+        "top_mechanisms": {
+          "regime_disagreement_chimera": 5,
+          "transition_plus_deviation": 4,
+          "coupling_change": 4
+        }
+      },
+      "M3_context_Kauto": {
+        "evaluated_windows": 10,
+        "window_detection_rate": 1.0,
+        "mean_flagged_frame_fraction": 1.0,
+        "gate1_binary_window_hit_rate": 0.9,
+        "gate1_unknown_window_hit_rate": 1.0,
+        "gate2_ortho_window_hit_rate": 1.0,
+        "mean_cumulative_ledger_delta": 166.8739,
+        "top_scorers": {
+          "StreamingJumpScorer": 10,
+          "StreamingGradualScorer": 10,
+          "StreamingStructuralDriftScorer": 10,
+          "StreamingReconstructionScorer": 10,
+          "StreamingKernelScorer": 10,
+          "StreamingStructuralScorer": 10
+        },
+        "top_mechanisms": {
+          "transition_plus_deviation": 5,
+          "regime_disagreement_chimera": 5
+        }
+      }
+    }
+  }
+}

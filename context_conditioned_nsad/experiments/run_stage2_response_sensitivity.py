@@ -122,43 +122,77 @@ def main() -> None:
 
         X_ref = X[ref_idx]
         tags_ref = [tags[i] for i in ref_idx]
-        # Evaluate on a 1200-frame evaluation segment for fast deterministic multi-probe comparison
-        ev_sub = eval_idx[:1200]
+        # Search full Evaluation span for natural quiet (idle, or low-tier <= 0.5*p50) & active windows
+        X_eval_full = X[eval_idx]
+        fin_eval_full = np.all(np.isfinite(X_eval_full), axis=1)
+        b_cnt_full = st.active_batch_count[eval_idx]
+        b_pcpu_full = st.active_batch_plan_cpu[eval_idx]
+        p50_q = st.quantiles.ref_active_pcpu_p50
+        p85_q = st.quantiles.ref_active_pcpu_p85
+
+        quiet_full = _find_contiguous_tag_window(
+            list(range(len(eval_idx))),
+            fin_eval_full,
+            lambda k: int(b_cnt_full[k]) == 0,
+            length=win_len,
+            min_offset=120,
+        )
+        if quiet_full is None:
+            quiet_full = _find_contiguous_tag_window(
+                list(range(len(eval_idx))),
+                fin_eval_full,
+                lambda k: float(b_pcpu_full[k]) <= 0.6 * p50_q,
+                length=win_len,
+                min_offset=120,
+            )
+
+        # Anchor a 600-frame evaluation slice around `quiet_full` if found, else `eval_idx[:1200]`
+        if quiet_full is not None:
+            s0 = max(0, quiet_full - 180)
+            s1 = min(len(eval_idx), s0 + 600)
+            ev_sub = eval_idx[s0:s1]
+            idle_start = quiet_full - s0
+        else:
+            ev_sub = eval_idx[:800]
+            idle_start = None
+
         X_ev_base = X[ev_sub].copy()
         tags_ev = [tags[i] for i in ev_sub]
         ts_ev = ts[ev_sub].astype(np.float64)
         fids_ev = np.arange(len(ev_sub), dtype=np.int64)
         fin_ev = np.all(np.isfinite(X_ev_base), axis=1)
-
-        # Locate natural target windows causally across any locked tag schema C1..C5
         b_cnt_ev = st.active_batch_count[ev_sub]
         b_pcpu_ev = st.active_batch_plan_cpu[ev_sub]
-        p50_q = st.quantiles.ref_active_pcpu_p50
 
-        idle_start = _find_contiguous_tag_window(
-            list(range(len(ev_sub))), fin_ev, lambda k: int(b_cnt_ev[k]) == 0, length=win_len
-        )
         std_start = _find_contiguous_tag_window(
             list(range(len(ev_sub))),
             fin_ev,
             lambda k: int(b_cnt_ev[k]) > 0 and float(b_pcpu_ev[k]) <= p50_q,
             length=win_len,
+            min_offset=60,
         )
         act_start = _find_contiguous_tag_window(
-            list(range(len(ev_sub))), fin_ev, lambda k: int(b_cnt_ev[k]) > 0, length=win_len
+            list(range(len(ev_sub))),
+            fin_ev,
+            lambda k: int(b_cnt_ev[k]) > 0,
+            length=win_len,
+            min_offset=60,
         )
 
-        # Locate a real high-batch segment from Reference on the same machine for P1
+        # Select top-utilization real high-batch (`pcpu >= p85`) frames from Reference on the same server for P1
         fin_ref = np.all(np.isfinite(X_ref), axis=1)
         b_cnt_ref = st.active_batch_count[ref_idx]
         b_pcpu_ref = st.active_batch_plan_cpu[ref_idx]
-        high_ref_start = _find_contiguous_tag_window(
-            list(range(len(ref_idx))),
-            fin_ref,
-            lambda k: int(b_cnt_ref[k]) > 0 and float(b_pcpu_ref[k]) > p50_q,
-            length=win_len,
-            min_offset=0,
-        )
+        high_candidates = np.where(fin_ref & (b_cnt_ref > 0) & (b_pcpu_ref >= p85_q))[0]
+        high_burst_block: Optional[np.ndarray] = None
+        if len(high_candidates) >= win_len:
+            # Pick contiguous 60-frame window around peak real CPU utilization in high_candidates
+            best_c = int(high_candidates[int(np.argmax(X_ref[high_candidates, 0]))])
+            h0 = min(max(0, best_c - win_len // 2), len(X_ref) - win_len)
+            if np.all(fin_ref[h0 : h0 + win_len]):
+                high_burst_block = X_ref[h0 : h0 + win_len].copy()
+            else:
+                high_burst_block = X_ref[high_candidates[:win_len]].copy()
 
         # Within-context SD of standard active batch in Reference for P4 scaling
         std_ref_rows = [
@@ -174,10 +208,10 @@ def main() -> None:
 
         # Fit frozen models once per machine
         _, meta_m0 = build_frozen_unconditioned_engine(
-            X_ref, K=1, feature_names=st.feature_names, expected_sampling_interval=10.0, floor_holdout_fraction=0.25
+            X_ref, K=1, feature_names=st.feature_names, expected_sampling_interval=10.0, floor_holdout_fraction=0.25, enable_retrospective_v51_triage=False
         )
         _, meta_m1 = build_frozen_unconditioned_engine(
-            X_ref, K="auto", feature_names=st.feature_names, expected_sampling_interval=10.0, floor_holdout_fraction=0.25
+            X_ref, K="auto", feature_names=st.feature_names, expected_sampling_interval=10.0, floor_holdout_fraction=0.25, enable_retrospective_v51_triage=False
         )
         b_m2 = fit_context_conditioned_bundle(
             X_ref, tags_ref, arm_name="M2", K_per_context=1, feature_names=st.feature_names, min_context_ref_frames=200, floor_holdout_fraction=0.25
@@ -188,10 +222,10 @@ def main() -> None:
 
         probe_specs: List[Tuple[str, Optional[int], Optional[np.ndarray]]] = []
 
-        # P1: Replay real high-batch telemetry into real idle command window
-        if idle_start is not None and high_ref_start is not None:
+        # P1: Replay real peak-batch telemetry from same server into real quiet/idle command window
+        if idle_start is not None and high_burst_block is not None:
             Xp1 = X_ev_base.copy()
-            Xp1[idle_start : idle_start + win_len] = X_ref[high_ref_start : high_ref_start + win_len]
+            Xp1[idle_start : idle_start + win_len] = high_burst_block
             probe_specs.append(("P1_real_highload_replay_during_idle", idle_start, Xp1))
 
         # P2: Post-job lingering memory & disk I/O retention during idle
