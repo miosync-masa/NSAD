@@ -29,7 +29,7 @@ from tests.gate2.experiments._v52_fixture import (  # noqa: E402
     run_streaming, v51_oracle,
 )
 from lambda3_detector.gate2.streaming_engine import (  # noqa: E402
-    CHECKPOINT_FORMAT_VERSION, NSADStreamingEngine,
+    CHECKPOINT_FORMAT_VERSION, CheckpointIdentityError, NSADStreamingEngine,
 )
 
 SEED = 20261207
@@ -44,14 +44,14 @@ def world():
 # ------------------------------------------------------------------ provenance
 
 def test_pinned_module_digests():
-    """V5.2 is only V5.2 if these two files are the pinned bytes."""
+    """V5.2.1 keeps V5.1 ortho_cusum.py frozen and pins V5.2.1 streaming_engine.py."""
     got = assert_pinned()
     assert {k: v[:16] for k, v in got.items()} == PINNED, got
 
 
 def test_v52_is_additive_over_v51():
     """ortho_cusum.py is byte-identical to v5.1-frozen; that is what makes the
-    V5.1 batch path a valid oracle for the V5.2 streaming path."""
+    V5.1 batch path a valid oracle for the V5.2/V5.2.1 streaming path."""
     p = pathlib.Path(__file__).resolve().parents[2] / 'lambda3_detector/gate2/ortho_cusum.py'
     dg = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
     assert dg == '73502639a52be83b', dg
@@ -110,38 +110,27 @@ def test_realtime_channel_does_not_depend_on_the_future(world):
 
 # --------------------------------------------- F10: retrospective triage channel
 
-def test_f10_retrospective_channel_is_not_chunk_invariant():
-    """F10, measured and NOT fixed: with identical data and models and only the
-    chunk length changed, the `retrospective_v51_*` triage channel's episode
-    segmentation and notification actions change. This contradicts the module's
-    own Core Invariant 1. The engine is frozen, so this test pins the measured
-    behaviour; when F10 is fixed, this test is the one that must fail.
-
-    Mechanism: `cusum.process_chunk` advances the whole chunk before the
-    per-row lifecycle loop, and `_feed_matured_retro_item` reads
-    `_ring_r2_retro` at feed time, so a matured item can see audit-span writes
-    beyond the declared RETRO_MATURATION_LAG; the effective lookahead bound
-    becomes the chunk length, not the lag.
+def test_f10_retrospective_channel_is_chunk_invariant():
+    """F10 fixed in V5.2.1: decoupling input chunk length from the internal
+    `RETRO_MATURATION_LAG = 56` commit clock makes `retrospective_v51_*` episode
+    segmentation and notification decisions strictly chunk-invariant and equal
+    to the V5.1 batch oracle across all chunk sizes (including >= 56 and >= 128).
     """
-    # the exact conditions v52_equivalence_audit.py measured
     tr, te, truth = make_world(SEED, n_test=900)
     M = fit_models(tr)
     ora = v51_oracle(M, te)
-    agree, disagree = [], []
-    for name in ('one', 'fixed7', 'fixed64', 'fixed128', 'fixed333', 'fixed900'):
+    disagree = {}
+    for name in ('one', 'fixed7', 'fixed64', 'fixed112', 'fixed128', 'fixed333', 'fixed500', 'fixed900'):
         eng, outs, _ = run_streaming(M, te, chunk_schedule(name, len(te), truth))
         rep = compare(outs, ora, flush_out=eng.flush())
-        (agree if rep['equivalent'] else disagree).append(name)
-    assert 'one' in agree, 'the 1-frame path must still reproduce the V5.1 batch oracle'
-    assert disagree, (
-        'F10 no longer reproduces: the retrospective channel is now chunk '
-        'invariant. If the engine was fixed, update this test and '
-        'doc/explorations/v52_final_qa.md.')
+        if not rep['equivalent']:
+            disagree[name] = rep
+    assert not disagree, disagree
 
 
 def test_f10_does_not_touch_the_realtime_channel():
-    """The two channels must not be conflated: F10 is confined to the
-    retrospective triage channel; the real-time channel is invariant."""
+    """The two channels must not be conflated: fixing F10 on the retrospective
+    channel leaves every real-time channel output unchanged and chunk-invariant."""
     tr, te, truth = make_world(SEED, n_test=900)
     M = fit_models(tr)
     _, ref, _ = run_streaming(M, te, chunk_schedule('one', len(te)))
@@ -220,10 +209,11 @@ def test_checkpoint_detects_accidental_corruption():
 
 
 def test_checkpoint_sha256_is_integrity_not_authenticity():
-    """Measured: a deliberate change with a recomputed digest loads without
-    complaint. The checkpoint format detects accidental corruption; it gives no
-    authenticity guarantee, and `pickle.loads` of an untrusted checkpoint is
-    arbitrary code execution. Scope statement, not a defect of the detector.
+    """Scope statement (trusted storage boundary): unkeyed SHA256 detects
+    accidental corruption and operational config/model mismatches, NOT
+    adversarial forgery where an attacker with write access recomputes the
+    unkeyed digests inside the checkpoint file (`pickle.loads` on untrusted
+    paths is arbitrary code execution).
     """
     tr, te, _ = make_world(SEED + 3, n_test=96)
     M = fit_models(tr)
@@ -236,6 +226,21 @@ def test_checkpoint_sha256_is_integrity_not_authenticity():
         env = pickle.loads(ck.read_bytes())
         payload = pickle.loads(env['payload_bytes'])
         payload['state']['init_kwargs']['extra_silent_audit_budget'] = 0.95
+
+        # 1. Partial edit without recomputing inner identity_fingerprint is rejected
+        stale_raw = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        stale_p = tmp / 'stale_fp.pkl'
+        stale_p.write_bytes(pickle.dumps({
+            'format_version': CHECKPOINT_FORMAT_VERSION,
+            'sha256': hashlib.sha256(stale_raw).hexdigest(),
+            'payload_bytes': stale_raw}))
+        with pytest.raises(CheckpointIdentityError, match='observation_config'):
+            NSADStreamingEngine.load_checkpoint(stale_p)
+
+        # 2. Adversary with write access who recomputes BOTH unkeyed SHA256 digests is accepted
+        payload['state']['identity_fingerprint'] = new_engine(
+            M, extra=0.95
+        ).get_identity_fingerprint()
         raw = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
         forged = tmp / 'f.pkl'
         forged.write_bytes(pickle.dumps({
@@ -246,14 +251,9 @@ def test_checkpoint_sha256_is_integrity_not_authenticity():
     assert float(e2._init_kwargs['extra_silent_audit_budget']) == 0.95
 
 
-def test_f11_model_mismatch_on_restore_is_silently_accepted():
-    """F11, measured and NOT fixed: a checkpoint saved with
-    include_fitted_models=False restores and keeps running when handed a
-    DIFFERENT fitted Gate 1, CUSUM or spatial model, with no error and no
-    recorded warning. Only a feature-count change raises, and then only as an
-    incidental broadcast error. Reported as a specification gap: the
-    checkpoint carries no identity of the models its state was accumulated
-    against.
+def test_f11_model_mismatch_on_restore_is_rejected():
+    """F11 fixed in V5.2.1: restoring a checkpoint against a different fitted
+    Gate 1, CUSUM, or Spatial model explicitly raises CheckpointIdentityError.
     """
     tr, te, _ = make_world(SEED + 4, n_test=160)
     M = fit_models(tr)
@@ -264,10 +264,13 @@ def test_f11_model_mismatch_on_restore_is_silently_accepted():
     with tempfile.TemporaryDirectory() as td:
         ck = pathlib.Path(td) / 'c.pkl'
         eng.save_checkpoint(ck, include_fitted_models=False)
-        e2 = NSADStreamingEngine.load_checkpoint(
-            ck, fitted_models=(M2['g1'], M['ts'], M['sp']))
-        out = e2.process_chunk(te[96:128])
-    assert out.gate1_binary.shape[0] == 32
+        for bad_models, expected_tag in (
+            ((M2['g1'], M['ts'], M['sp']), 'gate1_model'),
+            ((M['g1'], M2['ts'], M['sp']), 'cusum_model'),
+            ((M['g1'], M['ts'], M2['sp']), 'spatial_model'),
+        ):
+            with pytest.raises(CheckpointIdentityError, match=expected_tag):
+                NSADStreamingEngine.load_checkpoint(ck, fitted_models=bad_models)
 
 
 # --------------------------------------------------------- operational validity
