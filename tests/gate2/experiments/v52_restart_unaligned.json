@@ -1,0 +1,125 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+    "lambda3_detector/gate2/streaming_engine.py": "8e0d1b51f7434a152f3812e258b8eecca63ebb516d69a2c7fc0d7f848d8dd958"
+  },
+  "pre_registration": "doc/explorations/v52_final_qa.md section 6",
+  "truth_episodes": [
+    [
+      192,
+      231
+    ],
+    [
+      319,
+      342
+    ],
+    [
+      449,
+      472
+    ],
+    [
+      10,
+      17
+    ],
+    [
+      544,
+      703
+    ]
+  ],
+  "reference": "one continuous engine, chunk 32, same data and models",
+  "distinct_cut_frames": [
+    191,
+    193,
+    200,
+    216
+  ],
+  "rows": [
+    {
+      "cut_point": "inside_a_chunk",
+      "cut_frame": 216,
+      "chunk_before_restart": 32,
+      "chunk_after_restart": 13,
+      "resumed_rows": 808,
+      "resumed_operational_statuses": [
+        "OBSERVED_ALARM",
+        "OBSERVED_NORMAL"
+      ],
+      "checkpoint_sha256_prefix": "a251118c69eb5599",
+      "fields_not_bit_identical": {},
+      "all_fields_within_1e-9": true,
+      "n_notifications_reference": 14,
+      "n_notifications_with_restart": 14,
+      "notifications_lost": [],
+      "notifications_spurious": [],
+      "notifications_duplicated": [],
+      "notification_sets_equal": true
+    },
+    {
+      "cut_point": "inside_a_scout_block",
+      "cut_frame": 200,
+      "chunk_before_restart": 32,
+      "chunk_after_restart": 13,
+      "resumed_rows": 824,
+      "resumed_operational_statuses": [
+        "OBSERVED_ALARM",
+        "OBSERVED_NORMAL"
+      ],
+      "checkpoint_sha256_prefix": "c23d5711e8fc68f8",
+      "fields_not_bit_identical": {},
+      "all_fields_within_1e-9": true,
+      "n_notifications_reference": 14,
+      "n_notifications_with_restart": 14,
+      "notifications_lost": [],
+      "notifications_spurious": [],
+      "notifications_duplicated": [],
+      "notification_sets_equal": true
+    },
+    {
+      "cut_point": "one_frame_after_onset",
+      "cut_frame": 193,
+      "chunk_before_restart": 32,
+      "chunk_after_restart": 13,
+      "resumed_rows": 831,
+      "resumed_operational_statuses": [
+        "OBSERVED_ALARM",
+        "OBSERVED_NORMAL"
+      ],
+      "checkpoint_sha256_prefix": "2cac033bcc98f461",
+      "fields_not_bit_identical": {},
+      "all_fields_within_1e-9": true,
+      "n_notifications_reference": 14,
+      "n_notifications_with_restart": 14,
+      "notifications_lost": [],
+      "notifications_spurious": [],
+      "notifications_duplicated": [],
+      "notification_sets_equal": true
+    },
+    {
+      "cut_point": "one_frame_before_onset",
+      "cut_frame": 191,
+      "chunk_before_restart": 32,
+      "chunk_after_restart": 13,
+      "resumed_rows": 833,
+      "resumed_operational_statuses": [
+        "OBSERVED_ALARM",
+        "OBSERVED_NORMAL"
+      ],
+      "checkpoint_sha256_prefix": "6a2b7fbcb9e1202c",
+      "fields_not_bit_identical": {},
+      "all_fields_within_1e-9": true,
+      "n_notifications_reference": 14,
+      "n_notifications_with_restart": 14,
+      "notifications_lost": [],
+      "notifications_spurious": [],
+      "notifications_duplicated": [],
+      "notification_sets_equal": true
+    }
+  ],
+  "summary": {
+    "n_cuts": 4,
+    "n_distinct_cut_frames": 4,
+    "all_within_1e-9": true,
+    "all_bit_identical": true,
+    "all_notification_sets_equal": true
+  }
+}

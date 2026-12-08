@@ -1,0 +1,204 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b5739e7088a4e6a55da0816552cd72d25007418d5087648fc",
+    "lambda3_detector/gate2/streaming_engine.py": "8e0d1b51f7434a152f3812e258b8eecca63ebb516d69a2c7fc0d7f848d8dd958"
+  },
+  "pre_registration": "doc/explorations/v52_final_qa.md section 6",
+  "restart": {
+    "chunk_frames": 32,
+    "rows": [
+      {
+        "cut_point": "mid_anomaly",
+        "cut_frame": 192,
+        "checkpoint_sha256_prefix": "75c32e5e743c471c",
+        "fields_differing": {},
+        "arrays_bit_identical": true,
+        "n_notifications_uninterrupted": 10,
+        "n_notifications_with_restart": 10,
+        "notifications_duplicated": [],
+        "notifications_lost": [],
+        "notifications_spurious": [],
+        "notification_sets_equal": true
+      },
+      {
+        "cut_point": "mid_scout_block",
+        "cut_frame": 224,
+        "checkpoint_sha256_prefix": "dc2668efd1e5ba3c",
+        "fields_differing": {},
+        "arrays_bit_identical": true,
+        "n_notifications_uninterrupted": 10,
+        "n_notifications_with_restart": 10,
+        "notifications_duplicated": [],
+        "notifications_lost": [],
+        "notifications_spurious": [],
+        "notification_sets_equal": true
+      },
+      {
+        "cut_point": "mid_notification_hold",
+        "cut_frame": 192,
+        "checkpoint_sha256_prefix": "75c32e5e743c471c",
+        "fields_differing": {},
+        "arrays_bit_identical": true,
+        "n_notifications_uninterrupted": 10,
+        "n_notifications_with_restart": 10,
+        "notifications_duplicated": [],
+        "notifications_lost": [],
+        "notifications_spurious": [],
+        "notification_sets_equal": true
+      }
+    ]
+  },
+  "checkpoint_integrity": {
+    "rows": [
+      {
+        "case": "flipped_payload_byte",
+        "raised": true,
+        "error": "ValueError: Checkpoint SHA256 mismatch (2b4f9124a01afa4b != 33bd9e1c5a89168f)"
+      },
+      {
+        "case": "truncated_file",
+        "raised": true,
+        "error": "UnpicklingError: pickle data was truncated"
+      },
+      {
+        "case": "empty_file",
+        "raised": true,
+        "error": "EOFError: Ran out of input"
+      },
+      {
+        "case": "wrong_format_version",
+        "raised": true,
+        "error": "ValueError: Invalid or unsupported NSAD V5.2 checkpoint envelope"
+      },
+      {
+        "case": "not_a_checkpoint_at_all",
+        "raised": true,
+        "error": "ValueError: Invalid or unsupported NSAD V5.2 checkpoint envelope"
+      },
+      {
+        "case": "deliberately_altered_with_recomputed_digest",
+        "raised": false,
+        "loaded_extra_silent_audit_budget": 0.95,
+        "outcome": "accepted \u2014 SHA256 detects corruption, not tampering"
+      }
+    ],
+    "note": "the digest is stored inside the same envelope as the payload and the file is loaded with pickle, so it is an integrity check against accidental corruption and not an authenticity guarantee; a checkpoint from an untrusted path is arbitrary code execution."
+  },
+  "model_config_mismatch": {
+    "rows": [
+      {
+        "case": "different_gate1_model",
+        "raised": false,
+        "processed_chunk": true,
+        "n_alarm_frames": 6,
+        "outcome": "loaded and continued \u2014 silent acceptance"
+      },
+      {
+        "case": "different_cusum_model",
+        "raised": false,
+        "processed_chunk": true,
+        "n_alarm_frames": 1,
+        "outcome": "loaded and continued \u2014 silent acceptance"
+      },
+      {
+        "case": "different_spatial_model",
+        "raised": false,
+        "processed_chunk": true,
+        "n_alarm_frames": 1,
+        "outcome": "loaded and continued \u2014 silent acceptance"
+      },
+      {
+        "case": "no_models_supplied",
+        "raised": true,
+        "error": "ValueError: Checkpoint was saved with include_fitted_models=False; supply fitted_models=(g1, ts, sp)"
+      },
+      {
+        "case": "different_feature_count",
+        "raised": true,
+        "error": "ValueError: could not broadcast input array from shape (12,) into shape (16,)"
+      },
+      {
+        "case": "config_roundtrip",
+        "raised": false,
+        "restored_extra_budget": 0.02,
+        "expected": 0.02,
+        "outcome": "config carried in the checkpoint, not re-supplied"
+      }
+    ]
+  },
+  "input_pathologies": {
+    "rows": [
+      {
+        "case": "nan_inf_rows",
+        "n_unobservable": 5,
+        "unobservable_indices": [
+          100,
+          101,
+          102,
+          303,
+          500
+        ],
+        "any_unobservable_marked_normal": false,
+        "any_held_marked_normal": false
+      },
+      {
+        "case": "rejected_rows_do_not_poison_state",
+        "fields_differing_vs_stream_without_them": {},
+        "equivalent": true
+      },
+      {
+        "case": "communication_gap_then_recovery",
+        "comm_loss_events": 1,
+        "statuses_after_gap": [
+          "OBSERVED_ALARM"
+        ],
+        "observable_after_recovery": 1.0,
+        "any_unobservable_marked_normal": false
+      },
+      {
+        "case": "duplicate_and_out_of_order_ids",
+        "duplicate_statuses": [
+          "OBSERVED_ALARM",
+          "OBSERVED_NORMAL",
+          "REJECTED_DUPLICATE_INPUT",
+          "REJECTED_OUT_OF_ORDER"
+        ],
+        "n_duplicate_rejected": 32,
+        "reversed_statuses": [
+          "OBSERVED_NORMAL",
+          "REJECTED_OUT_OF_ORDER"
+        ],
+        "n_reversed_rejected": 63,
+        "any_unobservable_marked_normal": false
+      },
+      {
+        "case": "explicit_comm_loss_notification",
+        "event": {
+          "operational_status": "COMM_LOSS_GAP",
+          "is_observable": "False",
+          "normal_confirmed": "False",
+          "last_valid_timestamp": "127.0",
+          "current_timestamp": "400.0",
+          "outage_duration": "273.0",
+          "reason": "heartbeat_timeout"
+        },
+        "resumed_observable_fraction": 1.0,
+        "any_unobservable_marked_normal": false
+      }
+    ]
+  },
+  "summary": {
+    "restart_all_bit_identical": true,
+    "restart_all_notification_sets_equal": true,
+    "n_corruption_cases_raising": 5,
+    "n_corruption_cases": 6,
+    "tamper_with_recomputed_digest_accepted": true,
+    "any_unobservable_marked_normal": false,
+    "mismatch_cases_silently_accepted": [
+      "different_gate1_model",
+      "different_cusum_model",
+      "different_spatial_model",
+      "config_roundtrip"
+    ]
+  }
+}
