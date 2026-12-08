@@ -1,0 +1,354 @@
+{
+  "governance_label": "INDEPENDENT_STAGE2_WINDOW_PREMISE_AND_C5_TAG_DIAGNOSTIC",
+  "finding_1_P1_P2_never_ran_in_an_idle_window_on_10_of_12_machines": {
+    "explanation": "_find_contiguous_tag_window first requires active_batch_count == 0 for 60 consecutive frames; when that fails it falls back to active_batch_plan_cpu <= 0.6 * ref_active_pcpu_p50, which selects frames that DO have active batch. On 10 of the 12 probe machines the primary predicate never matches, so the 'idle' window is a low-load tier1_std_batch window.",
+    "per_machine": {
+      "m_384": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34333,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 18124,
+          "tier2_high_batch|onset_0_30s": 16002,
+          "tier1_std_batch|steady_active": 194,
+          "tier2_high_batch|steady_active": 13
+        },
+        "ref_active_pcpu_p50": 2275.0
+      },
+      "m_606": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34374,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier2_high_batch|onset_0_30s": 20540,
+          "tier1_std_batch|onset_0_30s": 13622,
+          "tier1_std_batch|steady_active": 186,
+          "tier2_high_batch|steady_active": 26
+        },
+        "ref_active_pcpu_p50": 1950.0
+      },
+      "m_2155": {
+        "primary_idle_window_found": true,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 34379,
+        "eval_frames": 34379,
+        "longest_zero_batch_run": 34379,
+        "eval_tag_top5": {
+          "tier0_idle|settled_idle": 34379
+        },
+        "ref_active_pcpu_p50": 1480.0
+      },
+      "m_1510": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34340,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 18331,
+          "tier2_high_batch|onset_0_30s": 15778,
+          "tier1_std_batch|steady_active": 218,
+          "tier2_high_batch|steady_active": 13
+        },
+        "ref_active_pcpu_p50": 2125.0
+      },
+      "m_156": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34347,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier2_high_batch|onset_0_30s": 17304,
+          "tier1_std_batch|onset_0_30s": 16882,
+          "tier1_std_batch|steady_active": 144,
+          "tier2_high_batch|steady_active": 17
+        },
+        "ref_active_pcpu_p50": 2150.0
+      },
+      "m_3477": {
+        "primary_idle_window_found": true,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 34234,
+        "eval_frames": 34234,
+        "longest_zero_batch_run": 34234,
+        "eval_tag_top5": {
+          "tier0_idle|settled_idle": 34234
+        },
+        "ref_active_pcpu_p50": 150.0
+      },
+      "m_3975": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 8,
+        "eval_frames": 34267,
+        "longest_zero_batch_run": 3,
+        "eval_tag_top5": {
+          "tier2_high_batch|onset_0_30s": 19276,
+          "tier1_std_batch|onset_0_30s": 14879,
+          "tier1_std_batch|steady_active": 89,
+          "tier2_high_batch|steady_active": 15,
+          "tier0_idle|settling_0_60s": 8
+        },
+        "ref_active_pcpu_p50": 2230.0
+      },
+      "m_2747": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 1,
+        "eval_frames": 34183,
+        "longest_zero_batch_run": 1,
+        "eval_tag_top5": {
+          "tier2_high_batch|onset_0_30s": 17716,
+          "tier1_std_batch|onset_0_30s": 16222,
+          "tier1_std_batch|steady_active": 241,
+          "tier2_high_batch|steady_active": 3,
+          "tier0_idle|settling_0_60s": 1
+        },
+        "ref_active_pcpu_p50": 2050.0
+      },
+      "m_1443": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34370,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 17793,
+          "tier2_high_batch|onset_0_30s": 16399,
+          "tier1_std_batch|steady_active": 168,
+          "tier2_high_batch|steady_active": 10
+        },
+        "ref_active_pcpu_p50": 2250.0
+      },
+      "m_186": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 3,
+        "eval_frames": 34368,
+        "longest_zero_batch_run": 1,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 17337,
+          "tier2_high_batch|onset_0_30s": 16836,
+          "tier1_std_batch|steady_active": 177,
+          "tier2_high_batch|steady_active": 15,
+          "tier0_idle|settling_0_60s": 3
+        },
+        "ref_active_pcpu_p50": 1950.0
+      },
+      "m_2452": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 1,
+        "eval_frames": 34305,
+        "longest_zero_batch_run": 1,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 17447,
+          "tier2_high_batch|onset_0_30s": 16533,
+          "tier1_std_batch|steady_active": 307,
+          "tier2_high_batch|steady_active": 17,
+          "tier0_idle|settling_0_60s": 1
+        },
+        "ref_active_pcpu_p50": 2100.0
+      },
+      "m_2330": {
+        "primary_idle_window_found": false,
+        "fallback_window_found": true,
+        "frames_with_zero_batch": 0,
+        "eval_frames": 34359,
+        "longest_zero_batch_run": 0,
+        "eval_tag_top5": {
+          "tier1_std_batch|onset_0_30s": 20744,
+          "tier2_high_batch|onset_0_30s": 13415,
+          "tier1_std_batch|steady_active": 190,
+          "tier2_high_batch|steady_active": 10
+        },
+        "ref_active_pcpu_p50": 2500.0
+      }
+    },
+    "machines_with_a_real_60_frame_idle_window": [
+      "m_2155",
+      "m_3477"
+    ],
+    "machines_without_one": [
+      "m_384",
+      "m_606",
+      "m_1510",
+      "m_156",
+      "m_3975",
+      "m_2747",
+      "m_1443",
+      "m_186",
+      "m_2452",
+      "m_2330"
+    ],
+    "P1_skipped_on_exactly_the_two_machines_that_have_an_idle_window": true,
+    "P1_skip_reason": "P1 also needs >= 60 reference frames with active_batch_plan_cpu >= ref_active_pcpu_p85 to build the high-load replay block; m_2155 and m_3477 run essentially no batch workload, so the block cannot be built and P1 is skipped. The probe designed to test an idle-context hijack therefore never executed in an idle context.",
+    "probe_window_tags": {
+      "P1_real_highload_replay_during_idle": {
+        "machines": [
+          "m_384",
+          "m_606",
+          "m_1510",
+          "m_156",
+          "m_3975",
+          "m_2747",
+          "m_1443",
+          "m_186",
+          "m_2452",
+          "m_2330"
+        ],
+        "machine_count": 10,
+        "pooled_window_tag_histogram": {
+          "tier1_std_batch|onset_0_30s": 589,
+          "tier1_std_batch|steady_active": 11
+        }
+      },
+      "P2_post_job_settling_retention": {
+        "machines": [
+          "m_384",
+          "m_606",
+          "m_2155",
+          "m_1510",
+          "m_156",
+          "m_3477",
+          "m_3975",
+          "m_2747",
+          "m_1443",
+          "m_186",
+          "m_2452",
+          "m_2330"
+        ],
+        "machine_count": 12,
+        "pooled_window_tag_histogram": {
+          "tier1_std_batch|onset_0_30s": 589,
+          "tier0_idle|settled_idle": 120,
+          "tier1_std_batch|steady_active": 11
+        }
+      },
+      "P3_intra_command_differential_decoupling": {
+        "machines": [
+          "m_384",
+          "m_606",
+          "m_1510",
+          "m_156",
+          "m_3975",
+          "m_2747",
+          "m_1443",
+          "m_186",
+          "m_2452",
+          "m_2330"
+        ],
+        "machine_count": 10,
+        "pooled_window_tag_histogram": {
+          "tier1_std_batch|onset_0_30s": 548,
+          "tier1_std_batch|steady_active": 4,
+          "tier2_high_batch|onset_0_30s": 47,
+          "tier2_high_batch|steady_active": 1
+        }
+      },
+      "P4_sub_global_efficiency_degradation": {
+        "machines": [
+          "m_384",
+          "m_606",
+          "m_1510",
+          "m_156",
+          "m_3975",
+          "m_2747",
+          "m_1443",
+          "m_186",
+          "m_2452",
+          "m_2330"
+        ],
+        "machine_count": 10,
+        "pooled_window_tag_histogram": {
+          "tier1_std_batch|onset_0_30s": 595,
+          "tier1_std_batch|steady_active": 5
+        }
+      }
+    }
+  },
+  "finding_2_C5_phase_axis_is_degenerate_on_this_trace": {
+    "frames_counted": 411859,
+    "machines": [
+      "m_1443",
+      "m_1510",
+      "m_156",
+      "m_186",
+      "m_2155",
+      "m_2330",
+      "m_2452",
+      "m_2747",
+      "m_3477",
+      "m_384",
+      "m_3975",
+      "m_606"
+    ],
+    "note": "Pooled over the top-5 C5 tags of each of the 12 probe machines' evaluation spans.",
+    "tag_shares": {
+      "tier1_std_batch|onset_0_30s": {
+        "frames": 171381,
+        "share": 0.416116
+      },
+      "tier2_high_batch|onset_0_30s": {
+        "frames": 169799,
+        "share": 0.412275
+      },
+      "tier0_idle|settled_idle": {
+        "frames": 68613,
+        "share": 0.166593
+      },
+      "tier1_std_batch|steady_active": {
+        "frames": 1914,
+        "share": 0.004647
+      },
+      "tier2_high_batch|steady_active": {
+        "frames": 139,
+        "share": 0.000337
+      },
+      "tier0_idle|settling_0_60s": {
+        "frames": 13,
+        "share": 3.2e-05
+      }
+    },
+    "phase_shares": {
+      "onset_0_30s": {
+        "frames": 341180,
+        "share": 0.82839
+      },
+      "settled_idle": {
+        "frames": 68613,
+        "share": 0.166593
+      },
+      "steady_active": {
+        "frames": 2053,
+        "share": 0.004985
+      },
+      "settling_0_60s": {
+        "frames": 13,
+        "share": 3.2e-05
+      }
+    },
+    "tier_shares": {
+      "tier1_std_batch": {
+        "frames": 173295,
+        "share": 0.420763
+      },
+      "tier2_high_batch": {
+        "frames": 169938,
+        "share": 0.412612
+      },
+      "tier0_idle": {
+        "frames": 68626,
+        "share": 0.166625
+      }
+    },
+    "settled_idle_frames_that_are_tier0_idle": 68613,
+    "tier0_idle_frames_total": 68626,
+    "conclusion": "onset_0_30s covers 82.8% of evaluation frames and settled_idle 16.7%; steady_active is 0.50% and settling_0_60s 0.003% (13 frames). settled_idle occurs almost only when the tier is tier0_idle (68,613 of 68,626). The phase label is therefore nearly a function of the tier, so the primary schema C5_phase_x_batch_tier carries effectively the same information as the tier axis alone. Cause: these machines start roughly 0.5 batch instances per second, so time_since_last_batch_start <= 30 s is almost always true whenever any batch is active."
+  }
+}
