@@ -511,3 +511,113 @@ do. None of them is a defect, and none of them by itself prevents the PoC.
    evaluation conditions. Not a detection-performance evaluation on new data,
    not a physical fault diagnosis, not a causal claim, not online normality
    acquisition, not a production-readiness certification, and no SOTA claim.
+
+## 10. Confirmed specification record
+
+For the Japanese technical specification. This updates PR #33 §13 only where
+V5.2.1 changes it; every value not listed here is unchanged from PR #33.
+
+### 10.1 What changed in V5.2.1
+
+Additive over V5.2. Two files:
+
+| file | V5.2 digest | V5.2.1 digest | change |
+|---|---|---|---|
+| `lambda3_detector/gate2/streaming_engine.py` | `8e0d1b51f7434a15` | `bb128468f909ccb8` | +710 lines: F10 maturation queue, F11 identity fingerprint |
+| `lambda3_detector/gate2/__init__.py` | — | `241de86eb7be9e01` | one export (`CheckpointIdentityError`) |
+
+The V5.1 mathematical core is byte-identical: `ortho_cusum.py`
+`73502639a52be83b`, `spatial_moment.py` `b64de7e6e1837b4b`,
+`episode_triage.py` `30dfb58c25acedd6`, `direct_structural.py`
+`142df04c078189f0`. This is what keeps the V5.1 batch pipeline a valid
+independent oracle, and it is why the equivalence results above mean anything.
+
+### 10.2 F10 mechanism, as confirmed
+
+The commit of a retrospective item runs on the engine's **internal valid
+clock**, not on the input chunk. An `on_frame_committed` callback fires inside
+the CUSUM's per-frame loop; the item enters `_retro_maturation_queue` and is
+drained only while `v_t - queue[0].v_t >= RETRO_MATURATION_LAG`. The input
+chunk length `m` therefore does not appear in the decision at all, which is
+the property §6 measures.
+
+| parameter | value | notes |
+|---|---|---|
+| `RETRO_MATURATION_LAG` | **56** valid frames | enforced on the valid clock; a constructor guard requires `0 <= lag < RETRO_CAP` |
+| `RETRO_CAP` | **128** | retrospective ring capacity |
+| maturation queue bound | **56 entries**, measured max exactly 56 | §8.1 |
+| ring eviction | **raises**, never substitutes zero | V5.2's `… if in_ring else 0.0` is removed |
+| chunk lengths validated | 1 … 2048 and whole-series, fixed and random | §6.1, 38 schedules |
+
+### 10.3 The two output channels
+
+Never to be conflated in the specification, and the distinction is the single
+most load-bearing fact for an operator:
+
+| | real-time | retrospective |
+|---|---|---|
+| fields | `realtime_ratio`, `realtime_flagged`, `realtime_stage2_*`, `realtime_audit_flagged`, `emitted_notifications`, `diagnosed_episodes` | `retrospective_v51_episodes`, `retrospective_v51_decisions`, `retrospective_updates` |
+| horizon | **0** — no data after the reported frame is used | `end_frame + 56` valid frames |
+| V5.1 batch counterpart | none | yes; batch `diagnose_episodes` reads the matured channel |
+| V5.2.1 change | **none, bit-identical** (§8) | chunk-independent (§6) |
+
+A notification is *attributed* to the frame it was decided at; its *delivery*
+happens when the episode closes, or at `flush()` if the stream ends first.
+Delivery order is not decision order.
+
+### 10.4 F11 mechanism, as confirmed
+
+`get_identity_fingerprint()` returns `schema_version`
+(`nsad_v5.2.1_identity_v1`), `n_features`, `feature_names`, six region digests
+and a `composite_sha256`:
+
+| region | digest key | covers |
+|---|---|---|
+| 1 | `gate1_model_sha256` | Gate 1 structure, GMM, floor PCA/GMM, scorer set and windows |
+| 2 | `cusum_model_sha256` | two-stage CUSUM structure and subspace operators |
+| 3 | `spatial_model_sha256` | `SpatialMomentDiagnosis` structure and `RegimeMoments` |
+| 4 | `calibration_state_sha256` | empirical thresholds across Gate 1, CUSUM and spatial |
+| 5 | `observation_config_sha256` | `init_kwargs`, `RETRO_MATURATION_LAG`, `gate2_mu`/`gate2_sd`, scorer names |
+| 6 | `feature_order_sha256` | feature count, names, and the ordered per-coordinate schema |
+
+Restore order on `load_checkpoint`: envelope format version → outer SHA256 →
+fingerprint schema version → feature count (before the engine is constructed,
+so a dimension mismatch is an explicit `CheckpointIdentityError` rather than a
+broadcast error) → engine construction → `load_state_dict`, which verifies the
+remaining regions and the composite **before mutating any state**.
+
+`CHECKPOINT_FORMAT_VERSION = 'nsad_v5.2.1_stateful_streaming_v2'`. V5.2's
+`…_v1` envelopes are rejected, and so is a `_v2` envelope whose state dict
+carries no fingerprint.
+
+Regions are intentionally overlapping, not disjoint: region 6 hashes the
+ordered per-coordinate schema, so a model or `gate2_mu` change names
+`feature_order` too. Rejection is correct; the region list is a diagnostic
+hint, not a localisation guarantee (§9.3).
+
+### 10.5 Confirmed performance and its conditions
+
+From §8.1, measured independently on the changed path in this container,
+single process, chunk 64, `extra_silent_audit_budget=0.02`,
+`wakeup_mode='E_adaptive_allocator'`:
+
+- **4,026 fps** at d=12 over 100,000 frames; **3,381 fps** at d=38 over 25,000.
+- Single-frame (`step_frame`) median **0.324 ms** (d=12) / **0.353 ms** (d=38),
+  p95 0.748 / 0.838 ms, p99 1.97 / 3.49 ms, max 6.08 / 12.40 ms.
+- State memory 537.5 KB (d=12) / 1,627.9 KB (d=38); no detectable growth
+  (OLS slope within one standard error of zero).
+- Audit budget overrun **0.0 frames**.
+
+These are figures for this container, not a hardware specification. They
+support a statement of order of magnitude — a few thousand frames per second
+and sub-millisecond median single-frame latency at these dimensions — and not
+a throughput guarantee.
+
+### 10.6 Fixed evaluation conditions, unchanged
+
+`W_SHORT=32`, `Z_THRESHOLD=4.0`, `RING_SADDLE=2`, `MIN_REF_WINDOWS=30`,
+`MAX_REF_WINDOWS=200`, `CUSUM_BLOCK_LEN=2000`, `EXTRA_BUDGET=0.02`,
+`WAKEUP='E_adaptive_allocator'`,
+`estimator_mode='E_regime_ring_multiresolution'`, `reg_lambda=1e-3`,
+`long_window_size=max(64, 2d)`. No threshold or parameter was adjusted in this
+QA, before or after any result was read.
