@@ -1,0 +1,1258 @@
+{
+  "usage_terms": {
+    "program": "Alibaba Open Cluster Trace Program (github.com/alibaba/clusterdata)",
+    "permitted_use": "Openly published for research or study purposes ('You may use trace however you want as long as it is for research or study purpose').",
+    "raw_data_git_policy": "Stored strictly under gitignored ALIBABA/; never committed to git."
+  },
+  "archives": [
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "machine_meta.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/machine_meta.tar.gz",
+      "acquisition_mode": "downloaded_archive",
+      "bytes": 92432,
+      "official_sha256": "b5b1b786b22cd413a3674b8f2ebfb2f02fac991c95df537f363ef2797c8f6d55",
+      "measured_sha256": "b5b1b786b22cd413a3674b8f2ebfb2f02fac991c95df537f363ef2797c8f6d55",
+      "sha256_verified": true
+    },
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "container_meta.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/container_meta.tar.gz",
+      "acquisition_mode": "downloaded_archive",
+      "bytes": 2491220,
+      "official_sha256": "febd75e693d1f208a8941395e7faa7e466e50d21c256eff12a815b7e2fa2053f",
+      "measured_sha256": "febd75e693d1f208a8941395e7faa7e466e50d21c256eff12a815b7e2fa2053f",
+      "sha256_verified": true
+    },
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "batch_task.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/batch_task.tar.gz",
+      "acquisition_mode": "downloaded_archive",
+      "bytes": 130310549,
+      "official_sha256": "7c4b32361bd1ec2083647a8f52a6854a03bc125ca5c202652316c499fbf978c6",
+      "measured_sha256": "7c4b32361bd1ec2083647a8f52a6854a03bc125ca5c202652316c499fbf978c6",
+      "sha256_verified": true
+    },
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "machine_usage.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/machine_usage.tar.gz",
+      "acquisition_mode": "downloaded_archive",
+      "bytes": 1774523160,
+      "official_sha256": "3e6ee87fd204bb85b9e234c5c75a5096580fdabc8f085b224033080090753a7a",
+      "measured_sha256": "3e6ee87fd204bb85b9e234c5c75a5096580fdabc8f085b224033080090753a7a",
+      "sha256_verified": true
+    },
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "batch_instance.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/batch_instance.tar.gz",
+      "acquisition_mode": "single_pass_stream_audited_and_cohort_filtered",
+      "bytes": 21204654955,
+      "official_sha256": "e73e5a9326669aa079ba20048ddd759383cabe1fe3e58620aa75bd034e2450c6",
+      "measured_sha256": "e73e5a9326669aa079ba20048ddd759383cabe1fe3e58620aa75bd034e2450c6",
+      "sha256_verified": true
+    },
+    {
+      "dataset": "cluster-trace-v2018",
+      "file": "container_usage.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2018Traces/container_usage.tar.gz",
+      "acquisition_mode": "not_downloaded_http_head_verified_only",
+      "bytes": 29208338602,
+      "official_sha256": "b4bd3b1b82f5407c1b0dd47fe736ff5152c4b016a9c30cb26f988e2d1c5e5031",
+      "measured_sha256": null,
+      "sha256_verified": false,
+      "note": "Optional per-container runtime telemetry (28 GB compressed); host telemetry + container_meta commands suffice for machine-level context conditioning."
+    },
+    {
+      "dataset": "cluster-trace-v2017",
+      "file": "alibaba-trace-2017.tar.gz",
+      "url": "https://aliopentrace.oss-cn-beijing.aliyuncs.com/v2017Traces/alibaba-trace-2017.tar.gz",
+      "acquisition_mode": "downloaded_archive",
+      "bytes": 243321159,
+      "official_sha256_note": "GitHub SHA256SUM (02c1fbc4...) references retired filename trace_201708.tgz (HTTP 404); official README2017.md distributes repackaged 2023-02-27 alibaba-trace-2017.tar.gz.",
+      "measured_sha256": "b7efe9dc9caa75352de41b9ac34b329602cde3414fd7cab87c1d21a9a9871d66",
+      "sha256_verified": true
+    }
+  ],
+  "v2018_table_summaries": {
+    "machine_meta": {
+      "rows": 17592,
+      "unique_machines": 4034,
+      "distinct_failure_domain_1": 292,
+      "distinct_failure_domain_2": 21,
+      "status_counts": {
+        "USING": 17587,
+        "IMPORT_INSTALLING": 5
+      },
+      "hardware_configs": {
+        "cpu=96,mem=100": 17592
+      },
+      "status_change_machine_count": 0,
+      "config_change_machine_count": 0,
+      "failure_domain_change_machine_count": 26,
+      "non_using_machines": [
+        {
+          "machine_id": "m_2739",
+          "statuses": [
+            "IMPORT_INSTALLING",
+            "IMPORT_INSTALLING",
+            "IMPORT_INSTALLING",
+            "IMPORT_INSTALLING",
+            "IMPORT_INSTALLING"
+          ]
+        }
+      ]
+    },
+    "container_meta": {
+      "rows": 370540,
+      "unique_containers": 71476,
+      "unique_machines_with_containers": 4005,
+      "machines_without_containers": 29,
+      "orphan_machines_not_in_machine_meta": 0,
+      "migrated_containers_across_machines": 0,
+      "unique_app_du": 9790,
+      "status_counts": {
+        "started": 368100,
+        "stopped": 2265,
+        "allocated": 170,
+        "unknow": 5
+      },
+      "machines_with_post_t0_placement_changes": 2062,
+      "post_t0_placement_changes_p50_p90_max": [
+        1,
+        3,
+        15
+      ],
+      "peak_started_containers_p10_p50_p90_max": [
+        9,
+        17,
+        29,
+        36
+      ],
+      "peak_cpu_request_p10_p50_p90_max": [
+        3700.0,
+        9600.0,
+        12800.0,
+        17600.0
+      ]
+    },
+    "batch_task": {
+      "rows": 14295731,
+      "malformed": 0,
+      "approx_duplicate_job_task_keys": 0,
+      "dag_prefix_counts": {
+        "dag_M": 5981963,
+        "dag_R": 4844922,
+        "dag_J": 1380155,
+        "non_dag_task_": 2088028,
+        "other": 663
+      },
+      "instance_num_bins": {
+        "1": 9353657,
+        "101..1000": 1029852,
+        ">1000": 234850,
+        "2..10": 2023325,
+        "11..100": 1630490,
+        "empty": 23557
+      },
+      "top_15_plan_cpu": [
+        [
+          "100",
+          7476518
+        ],
+        [
+          "50",
+          5003070
+        ],
+        [
+          "10",
+          408738
+        ],
+        [
+          "30",
+          394464
+        ],
+        [
+          "400",
+          382339
+        ],
+        [
+          "5",
+          378372
+        ],
+        [
+          "75",
+          134634
+        ],
+        [
+          "200",
+          37943
+        ],
+        [
+          "300",
+          11180
+        ],
+        [
+          "700",
+          3461
+        ],
+        [
+          "800",
+          1080
+        ],
+        [
+          "500",
+          868
+        ],
+        [
+          "600",
+          702
+        ],
+        [
+          "60",
+          401
+        ],
+        [
+          "1000",
+          102
+        ]
+      ],
+      "plan_mem_bins": {
+        "(0.1,0.5]": 11143828,
+        "(0.5,1.0]": 961414,
+        "<=0.1": 1715409,
+        "(1.0,5.0]": 412120,
+        ">5.0": 1103
+      },
+      "empty_plan_cpu": 61857,
+      "empty_plan_mem": 61857,
+      "neg_plan_cpu": 0,
+      "neg_plan_mem": 0,
+      "gt100_plan_mem": 0
+    },
+    "machine_usage": {
+      "total_rows": 246934820,
+      "malformed_rows": 0,
+      "orphan_machine_id_rows": 0,
+      "unique_machines": 4023,
+      "global_ts_min": 0,
+      "global_ts_max": 691190,
+      "in_stream_dup_ts": 0,
+      "in_stream_ooo_ts": 32191,
+      "in_file_order_dt_buckets": {
+        "10": 27291254,
+        "20": 24249550,
+        "30": 21537163,
+        "60": 15117405,
+        "other_pos": 158703234
+      },
+      "machines_with_any_invalid_7d": 4023,
+      "machines_with_zero_valid_7d": 107,
+      "machines_with_any_invalid_core_5d": 3311,
+      "rows_per_machine_quantiles": {
+        "min": 3570,
+        "p05": 59282,
+        "p10": 59852,
+        "p25": 60694,
+        "p50": 61561,
+        "p75": 62395,
+        "p90": 63077,
+        "p95": 63426,
+        "max": 65044
+      },
+      "per_column": {
+        "cpu_util_percent": {
+          "empty": 6,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 100.0
+        },
+        "mem_util_percent": {
+          "empty": 0,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 98.0
+        },
+        "mem_gps": {
+          "empty": 195912868,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 100.0
+        },
+        "mkpi": {
+          "empty": 195912868,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 18.0
+        },
+        "net_in": {
+          "empty": 0,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 100.0
+        },
+        "net_out": {
+          "empty": 0,
+          "eq_neg1": 0,
+          "eq_101": 0,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 100.0
+        },
+        "disk_io_percent": {
+          "empty": 0,
+          "eq_neg1": 37238,
+          "eq_101": 260330,
+          "lt0_other": 0,
+          "gt100_other": 0,
+          "valid_min": 0.0,
+          "valid_max": 100.0
+        }
+      }
+    },
+    "batch_instance": {
+      "total_rows": 1351255775,
+      "malformed_rows": 0,
+      "cohort_machines_requested": 48,
+      "cohort_rows_written": 16116637,
+      "machine_id_audit": {
+        "valid_in_machine_meta_rows": 1351255775,
+        "empty_machine_id_rows": 0,
+        "orphan_machine_id_rows": 0,
+        "distinct_machines_with_instances": 3867
+      },
+      "status_counts": {
+        "Terminated": 1337561096,
+        "Failed": 2133050,
+        "Running": 11437432,
+        "Waiting": 0,
+        "Cancelled": 0,
+        "Interrupted": 120093,
+        "Other": 4104
+      },
+      "task_type_counts": {
+        "empty": 0,
+        "1": 1310672556,
+        "2": 226,
+        "3": 7136403,
+        "4": 44378,
+        "5": 392088,
+        "6": 15216431,
+        "7": 78705,
+        "8": 10440758,
+        "9": 590767,
+        "10": 3006619,
+        "11": 1707454,
+        "12": 1969390,
+        "other": 0
+      },
+      "timestamp_and_causality_audit": {
+        "min_positive_start_time": 1343,
+        "max_positive_end_time": 772736,
+        "start_time_le_zero": 0,
+        "end_time_le_zero": 3118461,
+        "end_lt_start": 128,
+        "end_eq_start": 20626344,
+        "seq_no_gt_1_retried_attempts": 860771,
+        "total_seq_no_gt_seq_no_future_leak_rows": 1409067,
+        "total_seq_no_lt_seq_no": 0
+      },
+      "ex_post_metrics_missing_or_negative": {
+        "empty_cpu_avg": 14468347,
+        "neg_cpu_avg": 0,
+        "empty_cpu_max": 14467563,
+        "neg_cpu_max": 0,
+        "empty_mem_avg": 89380498,
+        "neg_mem_avg": 0,
+        "empty_mem_max": 122515737,
+        "neg_mem_max": 0
+      }
+    }
+  },
+  "v2018_cohort_and_context_qualification": {
+    "cohort_manifest": {
+      "selection_rule_seed": "NSAD-V5.2.1-Stage0-Cohort:<machine_id>",
+      "total_cluster_machines": 4034,
+      "eligible_machines": 3547,
+      "excluded_reasons": {
+        "non_using_status": 1,
+        "absent_from_machine_usage": 11,
+        "incomplete_time_span": 472,
+        "low_row_density": 3
+      },
+      "median_rows_threshold_85pct": 52326,
+      "median_peak_cpu_request_split": 9600.0,
+      "exploratory_count": 12,
+      "confirmation_count": 36,
+      "exploratory_machines": [
+        "m_2060",
+        "m_2757",
+        "m_1696",
+        "m_2338",
+        "m_839",
+        "m_3489",
+        "m_327",
+        "m_129",
+        "m_2223",
+        "m_3793",
+        "m_3769",
+        "m_3421"
+      ],
+      "confirmation_machines": [
+        "m_384",
+        "m_606",
+        "m_2155",
+        "m_2206",
+        "m_3803",
+        "m_848",
+        "m_2484",
+        "m_1168",
+        "m_2456",
+        "m_1510",
+        "m_156",
+        "m_3477",
+        "m_172",
+        "m_104",
+        "m_2043",
+        "m_3257",
+        "m_546",
+        "m_864",
+        "m_3975",
+        "m_2747",
+        "m_1443",
+        "m_2505",
+        "m_3183",
+        "m_3132",
+        "m_3231",
+        "m_657",
+        "m_2812",
+        "m_186",
+        "m_2452",
+        "m_2330",
+        "m_1325",
+        "m_3426",
+        "m_2398",
+        "m_1703",
+        "m_1622",
+        "m_949"
+      ],
+      "strata_breakdown": {
+        "S1_std_commit_static_containers": {
+          "eligible_in_stratum": 1152,
+          "exploratory_3": [
+            "m_2060",
+            "m_2757",
+            "m_1696"
+          ],
+          "confirmation_9": [
+            "m_384",
+            "m_606",
+            "m_2155",
+            "m_2206",
+            "m_3803",
+            "m_848",
+            "m_2484",
+            "m_1168",
+            "m_2456"
+          ]
+        },
+        "S2_std_commit_dynamic_containers": {
+          "eligible_in_stratum": 913,
+          "exploratory_3": [
+            "m_2338",
+            "m_839",
+            "m_3489"
+          ],
+          "confirmation_9": [
+            "m_1510",
+            "m_156",
+            "m_3477",
+            "m_172",
+            "m_104",
+            "m_2043",
+            "m_3257",
+            "m_546",
+            "m_864"
+          ]
+        },
+        "S3_overcommit_static_containers": {
+          "eligible_in_stratum": 579,
+          "exploratory_3": [
+            "m_327",
+            "m_129",
+            "m_2223"
+          ],
+          "confirmation_9": [
+            "m_3975",
+            "m_2747",
+            "m_1443",
+            "m_2505",
+            "m_3183",
+            "m_3132",
+            "m_3231",
+            "m_657",
+            "m_2812"
+          ]
+        },
+        "S4_overcommit_dynamic_containers": {
+          "eligible_in_stratum": 903,
+          "exploratory_3": [
+            "m_3793",
+            "m_3769",
+            "m_3421"
+          ],
+          "confirmation_9": [
+            "m_186",
+            "m_2452",
+            "m_2330",
+            "m_1325",
+            "m_3426",
+            "m_2398",
+            "m_1703",
+            "m_1622",
+            "m_949"
+          ]
+        }
+      }
+    },
+    "cohort_join_and_causal_context_audit": {
+      "cohort_machines_audited": 48,
+      "total_unique_timestamp_frames": 2943906,
+      "unsorted_machines_in_raw_csv": 48,
+      "duplicate_timestamp_rows_removed": 0,
+      "sorted_dt_top_15": [
+        [
+          10,
+          2928635
+        ],
+        [
+          20,
+          11614
+        ],
+        [
+          70,
+          1030
+        ],
+        [
+          30,
+          575
+        ],
+        [
+          170,
+          304
+        ],
+        [
+          130,
+          271
+        ],
+        [
+          40,
+          168
+        ],
+        [
+          50,
+          91
+        ],
+        [
+          80,
+          71
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          190,
+          49
+        ],
+        [
+          160,
+          45
+        ],
+        [
+          180,
+          43
+        ],
+        [
+          90,
+          29
+        ],
+        [
+          350,
+          26
+        ]
+      ],
+      "per_channel_valid_coverage_rate": {
+        "cpu_util_percent": 1.0,
+        "mem_util_percent": 1.0,
+        "mem_gps": 0.209854,
+        "mkpi": 0.209854,
+        "net_in": 1.0,
+        "net_out": 1.0,
+        "disk_io_percent": 0.999598
+      },
+      "batch_instance_to_batch_task_join": {
+        "cohort_instance_rows": 16116637,
+        "distinct_needed_job_task_keys": 1897208,
+        "matched_keys_in_batch_task": 1897208,
+        "matched_instance_rows": 16116637,
+        "instance_join_rate": 1.0,
+        "matched_rows_with_missing_plan_cpu_or_mem": 4951,
+        "task_type_mismatch_rows": 0,
+        "usable_causal_interval_rows": 16116636,
+        "skipped_nonpositive_or_inverted_ts_rows": 1,
+        "actual_cpu_avg_over_plan_cpu_quantiles": {
+          "p10": 0.21,
+          "p50": 0.72,
+          "p90": 1.7,
+          "p99": 2.38
+        },
+        "unclosed_end_time_le_0_rows": 36736
+      },
+      "reference_calibrated_active_lease_sec_quantiles": {
+        "min": 1192,
+        "p50": 2027,
+        "max": 3312
+      },
+      "causal_plan_cpu_vs_cpu_util_pearson_r_quantiles": {
+        "p10": 0.5539,
+        "p50": 0.613,
+        "p90": 0.6639
+      },
+      "candidate_causal_tag_schemas": {
+        "C1_batch_presence": {
+          "machines": 48,
+          "mean_ref_distinct_tags": 1.96,
+          "mean_eval_distinct_tags": 1.25,
+          "eval_supported_rate_ge_200_ref": 1.0,
+          "eval_thin_ref_rate_1_to_199": 0.0,
+          "eval_unseen_tag_rate": 0.0,
+          "eval_total_hold_rate_lt_200_ref": 0.0,
+          "mean_eval_switches_per_machine": 1.8,
+          "eval_dwell_frames_p50_p90": [
+            129,
+            34350
+          ]
+        },
+        "C2_batch_plan_tier": {
+          "machines": 48,
+          "mean_ref_distinct_tags": 2.92,
+          "mean_eval_distinct_tags": 2.19,
+          "eval_supported_rate_ge_200_ref": 1.0,
+          "eval_thin_ref_rate_1_to_199": 0.0,
+          "eval_unseen_tag_rate": 0.0,
+          "eval_total_hold_rate_lt_200_ref": 0.0,
+          "mean_eval_switches_per_machine": 2409.3,
+          "eval_dwell_frames_p50_p90": [
+            2,
+            21
+          ]
+        },
+        "C3_dag_stage_family": {
+          "machines": 48,
+          "mean_ref_distinct_tags": 3.85,
+          "mean_eval_distinct_tags": 3.12,
+          "eval_supported_rate_ge_200_ref": 1.0,
+          "eval_thin_ref_rate_1_to_199": 0.0,
+          "eval_unseen_tag_rate": 0.0,
+          "eval_total_hold_rate_lt_200_ref": 0.0,
+          "mean_eval_switches_per_machine": 2546.5,
+          "eval_dwell_frames_p50_p90": [
+            2,
+            21
+          ]
+        },
+        "C4_container_x_batch_tier": {
+          "machines": 48,
+          "mean_ref_distinct_tags": 3.65,
+          "mean_eval_distinct_tags": 2.42,
+          "eval_supported_rate_ge_200_ref": 0.82091,
+          "eval_thin_ref_rate_1_to_199": 0.0,
+          "eval_unseen_tag_rate": 0.17909,
+          "eval_total_hold_rate_lt_200_ref": 0.17909,
+          "mean_eval_switches_per_machine": 2409.4,
+          "eval_dwell_frames_p50_p90": [
+            2,
+            21
+          ]
+        },
+        "C5_phase_x_batch_tier": {
+          "machines": 48,
+          "mean_ref_distinct_tags": 5.71,
+          "mean_eval_distinct_tags": 4.06,
+          "eval_supported_rate_ge_200_ref": 0.99914,
+          "eval_thin_ref_rate_1_to_199": 0.00083,
+          "eval_unseen_tag_rate": 3e-05,
+          "eval_total_hold_rate_lt_200_ref": 0.00086,
+          "mean_eval_switches_per_machine": 2620.7,
+          "eval_dwell_frames_p50_p90": [
+            2,
+            23
+          ]
+        }
+      }
+    }
+  },
+  "v2017_auxiliary_summary": {
+    "server_event": {
+      "rows": 1352,
+      "unique_machines": 1313,
+      "event_types": {
+        "add": 1313,
+        "softerror": 39
+      },
+      "fault_details": {
+        "softerror:agent_check": 19,
+        "softerror:machine_fail": 15,
+        "softerror:daemon_check": 3,
+        "softerror:disk_full": 1,
+        "softerror:nc_diskless": 1
+      },
+      "capacity_configs": {
+        "cpu=64,mem=0.69,disk=1.00": 1298,
+        "cpu=64,mem=1.00,disk=1.00": 12,
+        "cpu=64,mem=0.69,disk=0.10": 1,
+        "cpu=64,mem=0.69,disk=0.97": 1,
+        "cpu=64,mem=0.57,disk=1.00": 1
+      },
+      "fault_machine_count": 7,
+      "fault_machine_profiles": {
+        "1075": {
+          "in_server_usage": true,
+          "usage_rows": 144,
+          "valid_rows": 144,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 12,
+          "first_fault_ts": 1351,
+          "pre_first_fault_usage_frames": 0,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 45151,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 52469,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 59862,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 67244,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 74682,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 82122,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 1351,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 8611,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 16052,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 23309,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 30570,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 37891,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 45151,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 52469,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 59862,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 67244,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 74682,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 82122,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            }
+          ]
+        },
+        "372": {
+          "in_server_usage": true,
+          "usage_rows": 142,
+          "valid_rows": 142,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 5,
+          "first_fault_ts": 4407,
+          "pre_first_fault_usage_frames": 0,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 60273,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 67706,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 75268,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 4407,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 60273,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 67706,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 75268,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 82706,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            }
+          ]
+        },
+        "401": {
+          "in_server_usage": true,
+          "usage_rows": 138,
+          "valid_rows": 138,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 4,
+          "first_fault_ts": 49854,
+          "pre_first_fault_usage_frames": 34,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 49854,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 50018,
+              "event_type": "softerror",
+              "event_detail": "nc_diskless"
+            },
+            {
+              "timestamp": 51325,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 51515,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 49854,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 50018,
+              "event_type": "softerror",
+              "event_detail": "nc_diskless"
+            },
+            {
+              "timestamp": 51325,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 51515,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ]
+        },
+        "618": {
+          "in_server_usage": true,
+          "usage_rows": 142,
+          "valid_rows": 141,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 2,
+          "first_fault_ts": 49380,
+          "pre_first_fault_usage_frames": 33,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 49380,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 49473,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 49380,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 49473,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ]
+        },
+        "689": {
+          "in_server_usage": true,
+          "usage_rows": 139,
+          "valid_rows": 139,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 3,
+          "first_fault_ts": 50623,
+          "pre_first_fault_usage_frames": 36,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 50623,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 52005,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 52219,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 50623,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 52005,
+              "event_type": "softerror",
+              "event_detail": "agent_check"
+            },
+            {
+              "timestamp": 52219,
+              "event_type": "softerror",
+              "event_detail": "daemon_check"
+            }
+          ]
+        },
+        "731": {
+          "in_server_usage": true,
+          "usage_rows": 142,
+          "valid_rows": 142,
+          "usage_ts_min": 39600,
+          "usage_ts_max": 82500,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 1,
+          "first_fault_ts": 55222,
+          "pre_first_fault_usage_frames": 51,
+          "fault_events_within_usage_span": [
+            {
+              "timestamp": 55222,
+              "event_type": "softerror",
+              "event_detail": "disk_full"
+            }
+          ],
+          "all_fault_events": [
+            {
+              "timestamp": 55222,
+              "event_type": "softerror",
+              "event_detail": "disk_full"
+            }
+          ]
+        },
+        "930": {
+          "in_server_usage": false,
+          "usage_rows": 0,
+          "valid_rows": 0,
+          "usage_ts_min": null,
+          "usage_ts_max": null,
+          "capacity": [
+            "64",
+            "0.69",
+            "1.00"
+          ],
+          "total_fault_events": 12,
+          "first_fault_ts": 777,
+          "pre_first_fault_usage_frames": 0,
+          "fault_events_within_usage_span": [],
+          "all_fault_events": [
+            {
+              "timestamp": 777,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 8098,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 15420,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 22739,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 30059,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 37379,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 44698,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 52016,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 59337,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 66597,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 73918,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            },
+            {
+              "timestamp": 81179,
+              "event_type": "softerror",
+              "event_detail": "machine_fail"
+            }
+          ]
+        }
+      }
+    },
+    "server_usage": {
+      "rows": 187963,
+      "malformed_or_empty_key_rows": 0,
+      "unique_machines": 1310,
+      "machines_in_server_event": 1310,
+      "duplicate_timestamps": 0,
+      "sorted_dt_counts": {
+        "300": 185984,
+        "600": 667,
+        "1800": 2
+      },
+      "ts_min": 39600,
+      "ts_max": 82500,
+      "rows_per_machine_min_p50_max": [
+        138,
+        144,
+        144
+      ],
+      "per_column_invalid": {
+        "cpu_util": {
+          "empty": 1,
+          "lt0": 0,
+          "gt100": 0
+        },
+        "mem_util": {
+          "empty": 0,
+          "lt0": 0,
+          "gt100": 0
+        },
+        "disk_util": {
+          "empty": 1,
+          "lt0": 0,
+          "gt100": 0
+        },
+        "load1": {
+          "empty": 1,
+          "lt0": 0,
+          "gt100": 0
+        },
+        "load5": {
+          "empty": 1,
+          "lt0": 0,
+          "gt100": 0
+        },
+        "load15": {
+          "empty": 1,
+          "lt0": 0,
+          "gt100": 0
+        }
+      }
+    },
+    "container_event": {
+      "rows": 11102,
+      "unique_machines": 1138,
+      "overlap_with_server_usage": 1138,
+      "event_types": {
+        "Create": 11102
+      },
+      "ts_range": [
+        0,
+        79080
+      ]
+    },
+    "batch_task": {
+      "rows": 80553,
+      "unique_job_task_keys": 80553,
+      "status_counts": {
+        "Terminated": 67013,
+        "Waiting": 8847,
+        "Running": 3567,
+        "Failed": 1126
+      },
+      "missing_plan_cpu_or_mem": 9017
+    },
+    "batch_instance": {
+      "rows": 16094656,
+      "unique_machines": 1293,
+      "overlap_with_server_usage": 1292,
+      "rows_on_server_usage_machines": 14738576,
+      "rows_joining_batch_task": 12102558,
+      "join_rate_to_batch_task": 0.751961,
+      "status_counts": {
+        "Terminated": 13707867,
+        "Interrupted": 5827,
+        "Waiting": 1268982,
+        "Failed": 209168,
+        "Running": 835194,
+        "Ready": 67618
+      },
+      "ts_range": [
+        1,
+        86342
+      ]
+    }
+  }
+}
