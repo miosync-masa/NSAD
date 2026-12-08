@@ -1,0 +1,540 @@
+{
+  "governance_label": "POST_CONFIRMATION_PHYSICAL_COUNTER_TO_RATE_DIAGNOSTIC",
+  "counter_monotonicity_audit_48_machines": {
+    "machines_audited": 48,
+    "net_in_nondecreasing_step_fraction_min": 1.0,
+    "net_in_nondecreasing_step_fraction_mean": 1.0,
+    "net_out_nondecreasing_step_fraction_min": 1.0,
+    "net_out_nondecreasing_step_fraction_mean": 1.0,
+    "net_in_8day_cumulative_gain_median": 13.875,
+    "net_out_8day_cumulative_gain_median": 11.135
+  },
+  "evaluated_machines": [
+    "m_384",
+    "m_606",
+    "m_1510",
+    "m_156",
+    "m_3975",
+    "m_2747",
+    "m_186",
+    "m_2452"
+  ],
+  "summary": {
+    "cohort": "confirmation_8_rate_space_diagnostic",
+    "tag_schema": "C5_phase_x_batch_tier",
+    "n_machines": 8,
+    "dispersion_summary_vrr_and_sdr": {
+      "M2_tags_reference": {
+        "trace_vrr_mean": 0.27391,
+        "trace_sdr_mean": 0.14843,
+        "mean_channel_vrr_mean": 0.09596,
+        "mean_channel_sdr_mean": 0.05173,
+        "cpu_channel_vrr_mean": 0.32441,
+        "cpu_channel_sdr_mean": 0.17892
+      },
+      "M1_gmm_evaluation": {
+        "trace_vrr_mean": 0.39908,
+        "trace_sdr_mean": 0.22677,
+        "mean_channel_vrr_mean": 0.59637,
+        "mean_channel_sdr_mean": 0.47675,
+        "cpu_channel_vrr_mean": 0.39453,
+        "cpu_channel_sdr_mean": 0.22551
+      },
+      "M2_tags_evaluation": {
+        "trace_vrr_mean": 0.28598,
+        "trace_sdr_mean": 0.15524,
+        "mean_channel_vrr_mean": 0.096,
+        "mean_channel_sdr_mean": 0.05206,
+        "cpu_channel_vrr_mean": 0.33641,
+        "cpu_channel_sdr_mean": 0.18591
+      },
+      "M3_tags_x_gmm_evaluation": {
+        "trace_vrr_mean": 0.41915,
+        "trace_sdr_mean": 0.2389,
+        "mean_channel_vrr_mean": 0.56473,
+        "mean_channel_sdr_mean": 0.4305,
+        "cpu_channel_vrr_mean": 0.44867,
+        "cpu_channel_sdr_mean": 0.2586
+      }
+    },
+    "arms_summary": {
+      "M0_uncond_K1": {
+        "machines": 8,
+        "mean_total_regimes": 1.0,
+        "mean_dynamic_state_memory_kb": 189.07,
+        "mean_model_footprint_kb": 5918.96,
+        "eval_normal_confirmed_rate_mean": 0.911997,
+        "eval_normal_confirmed_rate_median": 0.923889,
+        "eval_gate1_binary_firing_rate_mean": 0.046605,
+        "eval_gate1_binary_firing_rate_median": 0.038952,
+        "eval_gate2_ortho_firing_rate_mean": 0.051244,
+        "eval_gate2_ortho_firing_rate_median": 0.051107,
+        "eval_unknown_regime_rate_mean": 0.003022,
+        "eval_unknown_regime_rate_median": 0.002534,
+        "eval_context_hold_rate_mean": 0.0,
+        "eval_supported_context_coverage_mean": 1.0,
+        "eval_alarm_rate_near_transition_mean": 0.08672,
+        "eval_alarm_rate_steady_state_mean": 0.107947,
+        "cal_to_eval_alarm_drift_mean": 0.047632,
+        "cal_to_eval_unknown_drift_mean": 0.000751,
+        "total_diagnosed_episodes": 3243,
+        "total_emitted_notifications": 2367,
+        "total_notifications_near_routine_transition": 2364,
+        "mean_notifications_per_machine_96h": 295.88,
+        "mean_throughput_frames_per_sec": 2924.8,
+        "mean_us_per_frame": 342.06,
+        "episode_mechanisms_total": {
+          "sensor_variance_or_shift": 572,
+          "temporal_dynamics_change": 523,
+          "unclassified_alarm": 1014,
+          "isolated_spike": 985,
+          "coupling_change": 101,
+          "common_mode_location_shift": 5,
+          "differential_drift": 43
+        },
+        "lifecycle_actions_total": {
+          "promote_standard": 1779,
+          "escalate_multi_mechanism": 169,
+          "hold_resolved_spike": 831,
+          "promote_temporal_dynamics": 333,
+          "promote_spatial_coupling": 81,
+          "aggregate_shift_primary": 5,
+          "aggregate_attached_update": 45
+        },
+        "cal_day4_alarm_rate_mean": 0.039022
+      },
+      "M1_uncond_Kauto": {
+        "machines": 8,
+        "mean_total_regimes": 4.875,
+        "mean_dynamic_state_memory_kb": 308.03,
+        "mean_model_footprint_kb": 5940.11,
+        "eval_normal_confirmed_rate_mean": 0.832233,
+        "eval_normal_confirmed_rate_median": 0.859749,
+        "eval_gate1_binary_firing_rate_mean": 0.044574,
+        "eval_gate1_binary_firing_rate_median": 0.057315,
+        "eval_gate2_ortho_firing_rate_mean": 0.145808,
+        "eval_gate2_ortho_firing_rate_median": 0.129761,
+        "eval_unknown_regime_rate_mean": 0.002848,
+        "eval_unknown_regime_rate_median": 0.002155,
+        "eval_context_hold_rate_mean": 0.0,
+        "eval_supported_context_coverage_mean": 1.0,
+        "eval_alarm_rate_near_transition_mean": 0.165682,
+        "eval_alarm_rate_steady_state_mean": 0.339771,
+        "cal_to_eval_alarm_drift_mean": 0.065756,
+        "cal_to_eval_unknown_drift_mean": 0.000807,
+        "total_diagnosed_episodes": 2477,
+        "total_emitted_notifications": 977,
+        "total_notifications_near_routine_transition": 977,
+        "mean_notifications_per_machine_96h": 122.12,
+        "mean_throughput_frames_per_sec": 2162.5,
+        "mean_us_per_frame": 477.23,
+        "episode_mechanisms_total": {
+          "transition_echo": 1572,
+          "unclassified_alarm": 98,
+          "differential_drift": 186,
+          "regime_disagreement_chimera": 21,
+          "sensor_variance_or_shift": 37,
+          "isolated_spike": 186,
+          "transition_plus_deviation": 339,
+          "coupling_change": 26,
+          "temporal_dynamics_change": 12
+        },
+        "lifecycle_actions_total": {
+          "hold_resolved_spike": 273,
+          "hold_resolved_echo": 1180,
+          "promote_standard": 733,
+          "escalate_multi_mechanism": 219,
+          "aggregate_attached_update": 47,
+          "promote_spatial_coupling": 19,
+          "promote_temporal_dynamics": 6
+        },
+        "cal_day4_alarm_rate_mean": 0.119246
+      },
+      "M2_context_K1": {
+        "machines": 8,
+        "mean_total_regimes": 3.875,
+        "mean_dynamic_state_memory_kb": 251.1,
+        "mean_model_footprint_kb": 7539.67,
+        "eval_normal_confirmed_rate_mean": 0.903309,
+        "eval_normal_confirmed_rate_median": 0.918991,
+        "eval_gate1_binary_firing_rate_mean": 0.047783,
+        "eval_gate1_binary_firing_rate_median": 0.049358,
+        "eval_gate2_ortho_firing_rate_mean": 0.054346,
+        "eval_gate2_ortho_firing_rate_median": 0.053378,
+        "eval_unknown_regime_rate_mean": 0.005078,
+        "eval_unknown_regime_rate_median": 0.005362,
+        "eval_context_hold_rate_mean": 0.001599,
+        "eval_supported_context_coverage_mean": 0.998401,
+        "eval_alarm_rate_near_transition_mean": 0.093323,
+        "eval_alarm_rate_steady_state_mean": 0.453564,
+        "cal_to_eval_alarm_drift_mean": 0.071782,
+        "cal_to_eval_unknown_drift_mean": 0.001432,
+        "total_diagnosed_episodes": 3977,
+        "total_emitted_notifications": 2768,
+        "total_notifications_near_routine_transition": 2750,
+        "mean_notifications_per_machine_96h": 346.0,
+        "mean_throughput_frames_per_sec": 1952.4,
+        "mean_us_per_frame": 515.48,
+        "episode_mechanisms_total": {
+          "regime_disagreement_chimera": 729,
+          "sensor_variance_or_shift": 389,
+          "unclassified_alarm": 741,
+          "isolated_spike": 692,
+          "transition_plus_deviation": 700,
+          "transition_echo": 476,
+          "coupling_change": 108,
+          "temporal_dynamics_change": 98,
+          "differential_drift": 39,
+          "common_mode_location_shift": 5
+        },
+        "lifecycle_actions_total": {
+          "escalate_multi_mechanism": 1227,
+          "promote_standard": 1423,
+          "hold_resolved_spike": 721,
+          "aggregate_attached_update": 210,
+          "hold_resolved_echo": 278,
+          "promote_spatial_coupling": 82,
+          "promote_temporal_dynamics": 31,
+          "aggregate_shift_primary": 5
+        },
+        "cal_day4_alarm_rate_mean": 0.07338
+      },
+      "M3_context_Kauto": {
+        "machines": 8,
+        "mean_total_regimes": 11.625,
+        "mean_dynamic_state_memory_kb": 412.84,
+        "mean_model_footprint_kb": 7585.54,
+        "eval_normal_confirmed_rate_mean": 0.783036,
+        "eval_normal_confirmed_rate_median": 0.834177,
+        "eval_gate1_binary_firing_rate_mean": 0.064156,
+        "eval_gate1_binary_firing_rate_median": 0.073774,
+        "eval_gate2_ortho_firing_rate_mean": 0.190453,
+        "eval_gate2_ortho_firing_rate_median": 0.224025,
+        "eval_unknown_regime_rate_mean": 0.005586,
+        "eval_unknown_regime_rate_median": 0.00595,
+        "eval_context_hold_rate_mean": 0.001599,
+        "eval_supported_context_coverage_mean": 0.998401,
+        "eval_alarm_rate_near_transition_mean": 0.212104,
+        "eval_alarm_rate_steady_state_mean": 0.496743,
+        "cal_to_eval_alarm_drift_mean": 0.07875,
+        "cal_to_eval_unknown_drift_mean": 0.001946,
+        "total_diagnosed_episodes": 3653,
+        "total_emitted_notifications": 1264,
+        "total_notifications_near_routine_transition": 1261,
+        "mean_notifications_per_machine_96h": 158.0,
+        "mean_throughput_frames_per_sec": 1623.4,
+        "mean_us_per_frame": 704.93,
+        "episode_mechanisms_total": {
+          "unclassified_alarm": 154,
+          "isolated_spike": 280,
+          "regime_disagreement_chimera": 130,
+          "transition_echo": 2287,
+          "transition_plus_deviation": 465,
+          "differential_drift": 197,
+          "sensor_variance_or_shift": 73,
+          "coupling_change": 56,
+          "temporal_dynamics_change": 11
+        },
+        "lifecycle_actions_total": {
+          "promote_standard": 863,
+          "hold_resolved_spike": 411,
+          "promote_spatial_coupling": 64,
+          "hold_resolved_echo": 1897,
+          "escalate_multi_mechanism": 332,
+          "aggregate_attached_update": 81,
+          "promote_temporal_dynamics": 5
+        },
+        "cal_day4_alarm_rate_mean": 0.168345
+      }
+    },
+    "stage2_aggregate": {
+      "batch_start_step_trajectory": {
+        "pre_60_30s": {
+          "ref_mean_5ch": [
+            29.035,
+            88.991,
+            0.0,
+            0.0,
+            5.125
+          ],
+          "eval_mean_5ch": [
+            17.122,
+            84.344,
+            0.0,
+            0.0,
+            5.67
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.5
+        },
+        "pre_30_0s": {
+          "ref_mean_5ch": [
+            27.469,
+            88.879,
+            0.0,
+            0.0,
+            5.27
+          ],
+          "eval_mean_5ch": [
+            17.583,
+            84.25,
+            0.0,
+            0.0,
+            5.545
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.25
+        },
+        "onset_0_10s": {
+          "ref_mean_5ch": [
+            28.598,
+            88.978,
+            0.0,
+            0.0,
+            5.16
+          ],
+          "eval_mean_5ch": [
+            21.021,
+            84.25,
+            0.0,
+            0.0,
+            5.422
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.0
+        },
+        "ramp_10_30s": {
+          "ref_mean_5ch": [
+            29.497,
+            89.221,
+            0.0,
+            0.0,
+            5.269
+          ],
+          "eval_mean_5ch": [
+            15.969,
+            84.406,
+            0.0,
+            0.0,
+            5.521
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.0
+        },
+        "active_30_60s": {
+          "ref_mean_5ch": [
+            29.725,
+            89.284,
+            0.0,
+            0.0,
+            5.595
+          ],
+          "eval_mean_5ch": [
+            21.691,
+            84.542,
+            0.0,
+            0.0,
+            5.177
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.0
+        },
+        "active_60_120s": {
+          "ref_mean_5ch": [
+            29.995,
+            89.232,
+            0.0,
+            0.0,
+            5.653
+          ],
+          "eval_mean_5ch": [
+            17.424,
+            84.698,
+            0.0,
+            0.0,
+            5.285
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.0
+        },
+        "active_120_180s": {
+          "ref_mean_5ch": [
+            30.386,
+            89.172,
+            0.0,
+            0.0,
+            5.829
+          ],
+          "eval_mean_5ch": [
+            20.661,
+            84.637,
+            0.0,
+            0.0,
+            4.911
+          ],
+          "eval_exceed_3p5sigma_rate_mean": 0.0
+        }
+      },
+      "batch_end_settling_trajectory": {
+        "just_ended_0_10s": {
+          "ref_mean_5ch": [
+            29.466,
+            87.054,
+            0.001,
+            0.0,
+            5.473
+          ],
+          "eval_mean_5ch": [
+            15.802,
+            84.25,
+            0.0,
+            0.0,
+            5.636
+          ]
+        },
+        "decay_10_30s": {
+          "ref_mean_5ch": [
+            28.775,
+            89.326,
+            0.0,
+            0.0,
+            5.037
+          ],
+          "eval_mean_5ch": null
+        },
+        "settling_30_60s": {
+          "ref_mean_5ch": [
+            28.342,
+            89.347,
+            0.0,
+            0.0,
+            4.649
+          ],
+          "eval_mean_5ch": null
+        },
+        "settled_60_120s": {
+          "ref_mean_5ch": [
+            29.639,
+            89.596,
+            0.0,
+            0.0,
+            4.705
+          ],
+          "eval_mean_5ch": null
+        },
+        "settled_120_180s": {
+          "ref_mean_5ch": [
+            30.826,
+            90.013,
+            0.0,
+            0.0,
+            4.949
+          ],
+          "eval_mean_5ch": null
+        }
+      },
+      "mean_idle_corr_matrix_5ch": [
+        [
+          1.0,
+          0.1663,
+          0.038,
+          0.001,
+          0.3283
+        ],
+        [
+          0.1663,
+          1.0,
+          -0.0096,
+          0.0119,
+          0.088
+        ],
+        [
+          0.038,
+          -0.0096,
+          1.0,
+          -0.0055,
+          0.0098
+        ],
+        [
+          0.001,
+          0.0119,
+          -0.0055,
+          1.0,
+          0.0198
+        ],
+        [
+          0.3283,
+          0.088,
+          0.0098,
+          0.0198,
+          1.0
+        ]
+      ],
+      "mean_high_batch_corr_matrix_5ch": [
+        [
+          1.0,
+          0.1315,
+          0.0066,
+          0.0249,
+          0.2157
+        ],
+        [
+          0.1315,
+          1.0,
+          0.0118,
+          0.0106,
+          -0.0059
+        ],
+        [
+          0.0066,
+          0.0118,
+          1.0,
+          -0.0049,
+          0.0048
+        ],
+        [
+          0.0249,
+          0.0106,
+          -0.0049,
+          1.0,
+          -0.016
+        ],
+        [
+          0.2157,
+          -0.0059,
+          0.0048,
+          -0.016,
+          1.0
+        ]
+      ],
+      "gate1_scorer_episode_participation_by_arm": {
+        "M0_uncond_K1": {
+          "StreamingReconstructionScorer": 273,
+          "StreamingKernelScorer": 1930,
+          "StreamingJumpScorer": 2672,
+          "StreamingStructuralDriftScorer": 383,
+          "StreamingGradualScorer": 161,
+          "StreamingStructuralScorer": 119
+        },
+        "M1_uncond_Kauto": {
+          "StreamingJumpScorer": 891,
+          "StreamingGradualScorer": 250,
+          "StreamingStructuralDriftScorer": 649,
+          "StreamingKernelScorer": 592,
+          "StreamingReconstructionScorer": 291,
+          "StreamingStructuralScorer": 285
+        },
+        "M2_context_K1": {
+          "StreamingJumpScorer": 3064,
+          "StreamingKernelScorer": 2401,
+          "StreamingReconstructionScorer": 264,
+          "StreamingStructuralDriftScorer": 438,
+          "StreamingGradualScorer": 166,
+          "StreamingStructuralScorer": 144
+        },
+        "M3_context_Kauto": {
+          "StreamingJumpScorer": 1367,
+          "StreamingKernelScorer": 1143,
+          "StreamingGradualScorer": 261,
+          "StreamingStructuralDriftScorer": 769,
+          "StreamingReconstructionScorer": 326,
+          "StreamingStructuralScorer": 303
+        }
+      }
+    }
+  }
+}
