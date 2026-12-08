@@ -173,6 +173,13 @@ def select_preregistered_eval_windows(
     return {"high": _scan(hi_pred), "low": _scan(lo_pred)}
 
 
+def _fork_engine(eng: object, immutable_objs: Sequence[object]) -> object:
+    import copy
+
+    memo = {id(obj): obj for obj in immutable_objs if obj is not None}
+    return copy.deepcopy(eng, memo)
+
+
 def _run_paired_window_on_arm(
     arm_name: str,
     make_engine: Callable[[], object],
@@ -188,6 +195,10 @@ def _run_paired_window_on_arm(
     tag_match: str,
     tag_swap: str,
     use_warmup: bool,
+    *,
+    prewarmed_engine: Optional[object] = None,
+    clean_base_engine: Optional[object] = None,
+    immutable_objs: Sequence[object] = (),
 ) -> Dict[str, object]:
     """Execute one controlled `(Matched, Mismatched)` evaluation on identical `X_eval`."""
     L = len(X_eval)
@@ -201,16 +212,27 @@ def _run_paired_window_on_arm(
         if (tag_match not in supported_tags) or (tag_swap not in supported_tags):
             return {"held_unsupported_tag": True}
 
-    eng_mat = make_engine()
-    eng_mis = make_engine()
-
     if use_warmup:
-        if is_context_arm:
-            _ = eng_mat.process_chunk(X_warm, tags_warm, frame_ids=fids_warm, timestamps=ts_warm)
-            _ = eng_mis.process_chunk(X_warm, tags_warm, frame_ids=fids_warm, timestamps=ts_warm)
+        if prewarmed_engine is not None:
+            eng_mat = _fork_engine(prewarmed_engine, immutable_objs)
+            eng_mis = _fork_engine(prewarmed_engine, immutable_objs)
         else:
-            _ = eng_mat.process_chunk(X_warm, frame_ids=fids_warm, timestamps=ts_warm)
-            _ = eng_mis.process_chunk(X_warm, frame_ids=fids_warm, timestamps=ts_warm)
+            eng_mat = (
+                _fork_engine(clean_base_engine, immutable_objs)
+                if clean_base_engine is not None
+                else make_engine()
+            )
+            eng_mis = (
+                _fork_engine(clean_base_engine, immutable_objs)
+                if clean_base_engine is not None
+                else make_engine()
+            )
+            if is_context_arm:
+                _ = eng_mat.process_chunk(X_warm, tags_warm, frame_ids=fids_warm, timestamps=ts_warm)
+                _ = eng_mis.process_chunk(X_warm, tags_warm, frame_ids=fids_warm, timestamps=ts_warm)
+            else:
+                _ = eng_mat.process_chunk(X_warm, frame_ids=fids_warm, timestamps=ts_warm)
+                _ = eng_mis.process_chunk(X_warm, frame_ids=fids_warm, timestamps=ts_warm)
 
         # Runtime assertion: exact initial-state identity at entry to evaluation interval
         led0_mat = float(eng_mat.cusum._frozen_cum_ledger)
@@ -224,6 +246,16 @@ def _run_paired_window_on_arm(
         ), f"{arm_name}: Warmup CUSUM _s1_gn diverged"
         assert eng_mat._last_frame_id == eng_mis._last_frame_id
     else:
+        eng_mat = (
+            _fork_engine(clean_base_engine, immutable_objs)
+            if clean_base_engine is not None
+            else make_engine()
+        )
+        eng_mis = (
+            _fork_engine(clean_base_engine, immutable_objs)
+            if clean_base_engine is not None
+            else make_engine()
+        )
         led0_mat = float(eng_mat.cusum._frozen_cum_ledger)
         led0_mis = float(eng_mis.cusum._frozen_cum_ledger)
         assert led0_mat == 0.0 and led0_mis == 0.0
@@ -313,7 +345,7 @@ def evaluate_machine_p1b_for_space(
     X_ref = X[ref_idx]
     tags_ref = [tags[i] for i in ref_idx]
 
-    _, meta_m0 = build_frozen_unconditioned_engine(
+    eng_m0_base, meta_m0 = build_frozen_unconditioned_engine(
         X_ref,
         K=1,
         feature_names=st_space.feature_names,
@@ -322,7 +354,7 @@ def evaluate_machine_p1b_for_space(
         random_state=0,
         enable_retrospective_v51_triage=False,
     )
-    _, meta_m1 = build_frozen_unconditioned_engine(
+    eng_m1_base, meta_m1 = build_frozen_unconditioned_engine(
         X_ref,
         K="auto",
         feature_names=st_space.feature_names,
@@ -351,13 +383,49 @@ def evaluate_machine_p1b_for_space(
         floor_holdout_fraction=0.25,
         random_state=0,
     )
+    eng_m2_base = ContextConditionedNSADEngine(
+        b_m2, expected_sampling_interval=10.0, enable_retrospective_v51_triage=False
+    )
+    eng_m3_base = ContextConditionedNSADEngine(
+        b_m3, expected_sampling_interval=10.0, enable_retrospective_v51_triage=False
+    )
 
     sup_m2 = set(b_m2.supported_contexts.keys())
     sup_m3 = set(b_m3.supported_contexts.keys())
 
-    arm_specs: Dict[str, Tuple[Callable[[], object], bool, Optional[set]]] = {
-        "M0_uncond_K1": (meta_m0["factory"], False, None),
-        "M1_uncond_Kauto": (meta_m1["factory"], False, None),
+    arm_specs: Dict[
+        str, Tuple[Callable[[], object], bool, Optional[set], object, Tuple[object, ...]]
+    ] = {
+        "M0_uncond_K1": (
+            meta_m0["factory"],
+            False,
+            None,
+            eng_m0_base,
+            (
+                eng_m0_base.gate1.det,
+                eng_m0_base.cusum.ts,
+                getattr(
+                    eng_m0_base.lifecycle_realtime,
+                    "spatial_diag",
+                    getattr(eng_m0_base.lifecycle_realtime, "diag", None),
+                ),
+            ),
+        ),
+        "M1_uncond_Kauto": (
+            meta_m1["factory"],
+            False,
+            None,
+            eng_m1_base,
+            (
+                eng_m1_base.gate1.det,
+                eng_m1_base.cusum.ts,
+                getattr(
+                    eng_m1_base.lifecycle_realtime,
+                    "spatial_diag",
+                    getattr(eng_m1_base.lifecycle_realtime, "diag", None),
+                ),
+            ),
+        ),
         "M2_context_K1": (
             lambda: ContextConditionedNSADEngine(
                 b_m2,
@@ -366,6 +434,8 @@ def evaluate_machine_p1b_for_space(
             ),
             True,
             sup_m2,
+            eng_m2_base,
+            (b_m2, b_m2.scorer_carrier_g1_ref, b_m2.cusum_model, b_m2.spatial_diag),
         ),
         "M3_context_Kauto": (
             lambda: ContextConditionedNSADEngine(
@@ -375,8 +445,13 @@ def evaluate_machine_p1b_for_space(
             ),
             True,
             sup_m3,
+            eng_m3_base,
+            (b_m3, b_m3.scorer_carrier_g1_ref, b_m3.cusum_model, b_m3.spatial_diag),
         ),
     }
+
+    # Cache warmed engine per unique window start `s` across tiers & swap directions
+    warm_cache: Dict[Tuple[int, str], object] = {}
 
     out_tiers: Dict[str, object] = {}
     for tier_name, win_map in selected_by_tier.items():
@@ -404,13 +479,25 @@ def evaluate_machine_p1b_for_space(
                     f"Window tag mismatch on {st_space.machine_id}: expected {c_match}"
                 )
 
+                for arm_name in ARM_NAMES:
+                    if (int(s), arm_name) not in warm_cache:
+                        _fac, is_ctx, _sup, base_e, imm = arm_specs[arm_name]
+                        ew = _fork_engine(base_e, imm)
+                        if is_ctx:
+                            _ = ew.process_chunk(
+                                X_warm, tags_warm, frame_ids=fids_warm, timestamps=ts_warm
+                            )
+                        else:
+                            _ = ew.process_chunk(X_warm, frame_ids=fids_warm, timestamps=ts_warm)
+                        warm_cache[(int(s), arm_name)] = ew
+
                 for init_mode, use_warm in (
                     ("causal_warmup_256", True),
                     ("clean_ref_init_0", False),
                 ):
                     arm_out = {}
                     for arm_name in ARM_NAMES:
-                        factory, is_ctx, sup_set = arm_specs[arm_name]
+                        factory, is_ctx, sup_set, base_e, imm = arm_specs[arm_name]
                         arm_out[arm_name] = _run_paired_window_on_arm(
                             arm_name=arm_name,
                             make_engine=factory,
@@ -426,6 +513,9 @@ def evaluate_machine_p1b_for_space(
                             tag_match=c_match,
                             tag_swap=c_swap,
                             use_warmup=use_warm,
+                            prewarmed_engine=(warm_cache[(int(s), arm_name)] if use_warm else None),
+                            clean_base_engine=base_e,
+                            immutable_objs=imm,
                         )
                     tier_records[init_mode][d_name].append(
                         {
