@@ -1,0 +1,489 @@
+{
+  "governance_label": "independent-observation; no production code, default, guard test or frozen tag was modified by this check",
+  "generated_utc": "2026-12-08T18:46:38.265594+00:00",
+  "subject": "PR #46 (fix/comm-loss-gap-before-nonfinite) re-ordered the COMM_LOSS_GAP check ahead of the non-finite/dim-mismatch branch in both NSADStreamingEngine.process_chunk (frozen core) and ContextConditionedNSADEngine.process_chunk",
+  "pr46": {
+    "number": 46,
+    "merge_commit": "d0ee62b9b01b47cb503e92c9429cd321d16be510",
+    "merged_at_utc": "2026-12-08T16:36:40Z",
+    "merged_by": "miosync-masa"
+  },
+  "frozen_tag_immutability": {
+    "v5.2.1_commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "expected": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "tag_unmoved": true
+  },
+  "byte_identity_vs_v5_2_1": {
+    "pathspec": "git diff v5.2.1 -- ':(glob)lambda3_detector/**/*.py' phase2_embedded",
+    "bytes_at_9be3bfc_when_results_were_produced": 0,
+    "bytes_at_current_main": 1711,
+    "verdict": "the original zero-byte invariant no longer holds on main"
+  },
+  "guard_test_scope_change": {
+    "test": "context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched",
+    "changed_in_same_pr": true,
+    "status_on_current_main": "passed",
+    "relaxations": [
+      "first assertion now carries :(exclude)lambda3_detector/gate2/streaming_engine.py",
+      "an AST comparison replaces it, permitting any body for NSADStreamingEngine.process_chunk",
+      "second assertion no longer diffs lambda3_detector against origin/main",
+      "second assertion now also excludes results/independent_verification"
+    ],
+    "note": "the guard is green while the byte invariant it previously enforced is broken; the invariant it now enforces is 'byte-identical except NSADStreamingEngine.process_chunk'"
+  },
+  "arm_symmetry": {
+    "both_engines_reordered": true,
+    "frozen": "lambda3_detector/gate2/streaming_engine.py NSADStreamingEngine.process_chunk (M0/M1)",
+    "context": "context_conditioned_nsad/engine.py ContextConditionedNSADEngine.process_chunk (M2/M3)",
+    "verdict": "no arm asymmetry introduced: the same re-ordering was applied to both, so the four-arm comparability premise is preserved"
+  },
+  "code_reading_conclusion": "a non-finite or dim-mismatched frame still ends as UNOBSERVABLE_MISSING and still advances the watermark in both orderings; only op_counts[COMM_LOSS_GAP], n_comm_loss_events and comm_events can change, and only upward. No frame status, observable_mask, hold_mask or gate output can change.",
+  "empirical_ab_test": {
+    "method": "identical invocation of independent_verification/run_new_cohort_evaluation.py (--space rate, pre-registered new cohort, --limit 3) in two git worktrees",
+    "tree_post_pr46": {
+      "head": "ceae9e2",
+      "describes": "current main (ceae9e2)"
+    },
+    "tree_pre_pr46": {
+      "head": "9be3bfc",
+      "describes": "branch head at which every results/independent_verification artefact was produced"
+    },
+    "machines": [
+      "m_1404",
+      "m_1473",
+      "m_1477"
+    ],
+    "nan_aware_diff_count_excluding_timing": 0,
+    "differing_paths": [],
+    "verdict": "every reported metric is identical across the two trees for all 3 machines x 4 arms"
+  },
+  "scope_of_published_figures": "all artefacts under results/independent_verification/ were produced with lambda3_detector byte-identical to v5.2.1; the A/B above shows PR #46 does not alter any of the metrics reported in doc/verification/nsad_v521_phase2_independent_verification_report.md",
+  "per_machine_rate_space": {
+    "m_1404": {
+      "M0_uncond_K1": {
+        "post_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34336,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.999418,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 566,
+          "diagnosed_episodes": 662,
+          "unknown_rate": 0.009087,
+          "normal_confirmed_rate": 0.869874,
+          "gate1_binary_firing_rate": 0.08079,
+          "gate2_ortho_firing_rate": 0.09541,
+          "gate2_stage2_firing_rate": 0.001078,
+          "frozen_cumulative_ledger_final": 16743.3264,
+          "k_eff": 1
+        },
+        "pre_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34336,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.999418,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 566,
+          "diagnosed_episodes": 662,
+          "unknown_rate": 0.009087,
+          "normal_confirmed_rate": 0.869874,
+          "gate1_binary_firing_rate": 0.08079,
+          "gate2_ortho_firing_rate": 0.09541,
+          "gate2_stage2_firing_rate": 0.001078,
+          "frozen_cumulative_ledger_final": 16743.3264,
+          "k_eff": 1
+        },
+        "identical": true
+      },
+      "M1_uncond_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34336,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.999418,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 128,
+          "diagnosed_episodes": 300,
+          "unknown_rate": 0.007893,
+          "normal_confirmed_rate": 0.7274,
+          "gate1_binary_firing_rate": 0.058073,
+          "gate2_ortho_firing_rate": 0.258562,
+          "gate2_stage2_firing_rate": 0.002709,
+          "frozen_cumulative_ledger_final": 14142.2753,
+          "k_eff": 5
+        },
+        "pre_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34336,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.999418,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 128,
+          "diagnosed_episodes": 300,
+          "unknown_rate": 0.007893,
+          "normal_confirmed_rate": 0.7274,
+          "gate1_binary_firing_rate": 0.058073,
+          "gate2_ortho_firing_rate": 0.258562,
+          "gate2_stage2_firing_rate": 0.002709,
+          "frozen_cumulative_ledger_final": 14142.2753,
+          "k_eff": 5
+        },
+        "identical": true
+      },
+      "M2_context_K1": {
+        "post_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34319,
+          "hold_frames": 17,
+          "context_coverage_observable_over_frames": 0.998923,
+          "hold_rate_over_frames": 0.000495,
+          "emitted_notifications": 625,
+          "diagnosed_episodes": 838,
+          "unknown_rate": 0.011335,
+          "normal_confirmed_rate": 0.942714,
+          "gate1_binary_firing_rate": 0.044961,
+          "gate2_ortho_firing_rate": 0.012355,
+          "gate2_stage2_firing_rate": 0.000466,
+          "frozen_cumulative_ledger_final": 14788.2781,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34319,
+          "hold_frames": 17,
+          "context_coverage_observable_over_frames": 0.998923,
+          "hold_rate_over_frames": 0.000495,
+          "emitted_notifications": 625,
+          "diagnosed_episodes": 838,
+          "unknown_rate": 0.011335,
+          "normal_confirmed_rate": 0.942714,
+          "gate1_binary_firing_rate": 0.044961,
+          "gate2_ortho_firing_rate": 0.012355,
+          "gate2_stage2_firing_rate": 0.000466,
+          "frozen_cumulative_ledger_final": 14788.2781,
+          "k_eff": null
+        },
+        "identical": true
+      },
+      "M3_context_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34319,
+          "hold_frames": 17,
+          "context_coverage_observable_over_frames": 0.998923,
+          "hold_rate_over_frames": 0.000495,
+          "emitted_notifications": 222,
+          "diagnosed_episodes": 755,
+          "unknown_rate": 0.00982,
+          "normal_confirmed_rate": 0.802908,
+          "gate1_binary_firing_rate": 0.112736,
+          "gate2_ortho_firing_rate": 0.13663,
+          "gate2_stage2_firing_rate": 0.004924,
+          "frozen_cumulative_ledger_final": 13868.9975,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 34356,
+          "observable_frames": 34319,
+          "hold_frames": 17,
+          "context_coverage_observable_over_frames": 0.998923,
+          "hold_rate_over_frames": 0.000495,
+          "emitted_notifications": 222,
+          "diagnosed_episodes": 755,
+          "unknown_rate": 0.00982,
+          "normal_confirmed_rate": 0.802908,
+          "gate1_binary_firing_rate": 0.112736,
+          "gate2_ortho_firing_rate": 0.13663,
+          "gate2_stage2_firing_rate": 0.004924,
+          "frozen_cumulative_ledger_final": 13868.9975,
+          "k_eff": null
+        },
+        "identical": true
+      }
+    },
+    "m_1473": {
+      "M0_uncond_K1": {
+        "post_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34244,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.998892,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 194,
+          "diagnosed_episodes": 243,
+          "unknown_rate": 0.000993,
+          "normal_confirmed_rate": 0.963264,
+          "gate1_binary_firing_rate": 0.016266,
+          "gate2_ortho_firing_rate": 0.020792,
+          "gate2_stage2_firing_rate": 8.8e-05,
+          "frozen_cumulative_ledger_final": 12544.4583,
+          "k_eff": 1
+        },
+        "pre_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34244,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.998892,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 194,
+          "diagnosed_episodes": 243,
+          "unknown_rate": 0.000993,
+          "normal_confirmed_rate": 0.963264,
+          "gate1_binary_firing_rate": 0.016266,
+          "gate2_ortho_firing_rate": 0.020792,
+          "gate2_stage2_firing_rate": 8.8e-05,
+          "frozen_cumulative_ledger_final": 12544.4583,
+          "k_eff": 1
+        },
+        "identical": true
+      },
+      "M1_uncond_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34244,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.998892,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 106,
+          "diagnosed_episodes": 288,
+          "unknown_rate": 0.001022,
+          "normal_confirmed_rate": 0.776603,
+          "gate1_binary_firing_rate": 0.009724,
+          "gate2_ortho_firing_rate": 0.214841,
+          "gate2_stage2_firing_rate": 0.000234,
+          "frozen_cumulative_ledger_final": 8979.3238,
+          "k_eff": 5
+        },
+        "pre_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34244,
+          "hold_frames": 0,
+          "context_coverage_observable_over_frames": 0.998892,
+          "hold_rate_over_frames": 0.0,
+          "emitted_notifications": 106,
+          "diagnosed_episodes": 288,
+          "unknown_rate": 0.001022,
+          "normal_confirmed_rate": 0.776603,
+          "gate1_binary_firing_rate": 0.009724,
+          "gate2_ortho_firing_rate": 0.214841,
+          "gate2_stage2_firing_rate": 0.000234,
+          "frozen_cumulative_ledger_final": 8979.3238,
+          "k_eff": 5
+        },
+        "identical": true
+      },
+      "M2_context_K1": {
+        "post_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34218,
+          "hold_frames": 26,
+          "context_coverage_observable_over_frames": 0.998133,
+          "hold_rate_over_frames": 0.000758,
+          "emitted_notifications": 325,
+          "diagnosed_episodes": 549,
+          "unknown_rate": 0.005202,
+          "normal_confirmed_rate": 0.887545,
+          "gate1_binary_firing_rate": 0.078526,
+          "gate2_ortho_firing_rate": 0.03393,
+          "gate2_stage2_firing_rate": 0.0,
+          "frozen_cumulative_ledger_final": 12424.5315,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34218,
+          "hold_frames": 26,
+          "context_coverage_observable_over_frames": 0.998133,
+          "hold_rate_over_frames": 0.000758,
+          "emitted_notifications": 325,
+          "diagnosed_episodes": 549,
+          "unknown_rate": 0.005202,
+          "normal_confirmed_rate": 0.887545,
+          "gate1_binary_firing_rate": 0.078526,
+          "gate2_ortho_firing_rate": 0.03393,
+          "gate2_stage2_firing_rate": 0.0,
+          "frozen_cumulative_ledger_final": 12424.5315,
+          "k_eff": null
+        },
+        "identical": true
+      },
+      "M3_context_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34218,
+          "hold_frames": 26,
+          "context_coverage_observable_over_frames": 0.998133,
+          "hold_rate_over_frames": 0.000758,
+          "emitted_notifications": 176,
+          "diagnosed_episodes": 470,
+          "unknown_rate": 0.003215,
+          "normal_confirmed_rate": 0.727424,
+          "gate1_binary_firing_rate": 0.085248,
+          "gate2_ortho_firing_rate": 0.219709,
+          "gate2_stage2_firing_rate": 0.016424,
+          "frozen_cumulative_ledger_final": 11064.1251,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 34282,
+          "observable_frames": 34218,
+          "hold_frames": 26,
+          "context_coverage_observable_over_frames": 0.998133,
+          "hold_rate_over_frames": 0.000758,
+          "emitted_notifications": 176,
+          "diagnosed_episodes": 470,
+          "unknown_rate": 0.003215,
+          "normal_confirmed_rate": 0.727424,
+          "gate1_binary_firing_rate": 0.085248,
+          "gate2_ortho_firing_rate": 0.219709,
+          "gate2_stage2_firing_rate": 0.016424,
+          "frozen_cumulative_ledger_final": 11064.1251,
+          "k_eff": null
+        },
+        "identical": true
+      }
+    },
+    "m_1477": {
+      "M0_uncond_K1": {
+        "post_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": 1
+        },
+        "pre_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": 1
+        },
+        "identical": true
+      },
+      "M1_uncond_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": 1
+        },
+        "pre_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": 1
+        },
+        "identical": true
+      },
+      "M2_context_K1": {
+        "post_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": null
+        },
+        "identical": true
+      },
+      "M3_context_Kauto": {
+        "post_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": null
+        },
+        "pre_pr46": {
+          "frames_in_period": 32655,
+          "observable_frames": 0,
+          "hold_frames": 32639,
+          "context_coverage_observable_over_frames": 0.0,
+          "hold_rate_over_frames": 0.99951,
+          "emitted_notifications": 0,
+          "diagnosed_episodes": 0,
+          "unknown_rate": null,
+          "normal_confirmed_rate": null,
+          "gate1_binary_firing_rate": null,
+          "gate2_ortho_firing_rate": null,
+          "gate2_stage2_firing_rate": null,
+          "frozen_cumulative_ledger_final": null,
+          "k_eff": null
+        },
+        "identical": true
+      }
+    }
+  }
+}
