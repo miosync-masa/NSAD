@@ -715,6 +715,15 @@ causality holds; audit budget 0.0 overrun frames; maturation queue bounded at
 exactly 56; no detectable state growth; V5.1 mathematical core byte-identical
 (§8, §11).
 
+### Existing test suite: **PASS**
+
+`pytest tests/gate2 -q` — **356 passed, 0 failed, 459.7 s**. That includes my
+17 PR #33 streaming tests (two of which Carbon edited to assert the fixed
+behaviour, recorded in §0), Carbon's own `test_v521_f10_f11_regressions.py`,
+and my 33 independent tests in `tests/gate2/test_v521_f10_f11_independent.py`.
+Carbon's suite is reported as passing but was **not treated as evidence** for
+either finding; the independent suite and the harnesses of §6–§8 are.
+
 ### New defects blocking the PoC: **none found**
 
 Three defects were found in **my own harnesses** and are recorded in §6.3 and
