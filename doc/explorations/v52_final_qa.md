@@ -624,6 +624,12 @@ settled record it can be written from, so that nothing has to be re-derived.
 
 `lambda3_detector.gate2.streaming_engine.NSADStreamingEngine`
 
+The engine's public surface is exactly: `process_chunk`, `step_frame`,
+`flush`, `notify_comm_loss`, `save_checkpoint`, `load_checkpoint`,
+`get_state_dict`, `load_state_dict`, `operational_summary`,
+`state_memory_bytes`, and the class attribute `RETRO_MATURATION_LAG`.
+`flush_partial_block()` belongs to `StatefulTwoStageCUSUM`, not to the engine.
+
 Construction: `NSADStreamingEngine(gate1_model, cusum_model, spatial_model, *,
 wakeup_mode, extra_silent_audit_budget, gate2_mu, gate2_sd, cusum_lookback_X,
 cusum_lookback_regimes, ring_lookback_X, ring_lookback_regimes,
@@ -634,11 +640,12 @@ expected_sampling_interval=1.0)`.
 | `process_chunk(X_raw, *, frame_ids=None, timestamps=None)` | ingests `(m, d)` raw frames, returns `StreamingEngineChunkResult` with one row per **input** frame, rejected frames included. `frame_ids=None` uses an internal counter that advances **only** when ids are not supplied; mixing the two modes in one stream breaks id monotonicity and the engine then rejects frames (§12.1). |
 | `step_frame(...)` | single-frame path; same semantics, measured separately in §11.2 |
 | `flush()` | releases episodes still held at end of stream; **required** for a complete comparison against a batch run |
-| `flush_partial_block()` | releases a partial scout block |
+| `get_state_dict()` / `load_state_dict(state)` | the checkpoint payload without the file layer; `load_state_dict` rejects a foreign `format_version` |
 | `notify_comm_loss(current_timestamp, reason=...)` | records an outage without fabricating frames; returns `is_observable=False`, `normal_confirmed=False` |
 | `save_checkpoint(path, *, include_fitted_models=True)` | atomic (`.tmp` then `replace()`), returns the SHA256 of the payload |
 | `load_checkpoint(path, *, fitted_models=None)` | verifies format version and SHA256; see F11 for what it does **not** verify |
 | `state_memory_bytes()` | dynamic state size; **not** process RSS |
+| `RETRO_MATURATION_LAG` | class attribute, 56 — the declared retrospective lookahead bound; per F10 the effective bound is the chunk length |
 | `operational_summary()` | cumulative counters, operational status histogram, compute fractions |
 
 Two output channels, which must not be conflated:
