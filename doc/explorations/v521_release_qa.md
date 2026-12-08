@@ -102,6 +102,31 @@ Pass conditions, for every schedule in 2.1 and 2.2:
 3. **Chunk-independent release frame**: the valid-clock frame at which an item
    matures is the same number under every schedule.
 
+> **Amendment, recorded after the first run of 2.3 and before any verdict.**
+> Pass conditions 2 and 3 as written above are wrong, and were corrected. Both
+> assume an item is released the instant its own last frame matures. It is not:
+> the episode must also close and its decision must form, which legitimately
+> takes further frames. The 1-frame schedule — which PR #33 measured as
+> equivalent to the batch oracle under every condition, and which is therefore
+> the reference for correct behaviour — shows the same few-frame offset, so the
+> condition as written reports the reference implementation as defective. It
+> flagged 13 of 38 schedules on the first run for that reason alone.
+>
+> Condition 3 was additionally unmeasurable as written: the harness recorded
+> the valid-frame count at the end of the releasing *chunk*, which is
+> chunk-granular by construction, so comparing it across schedules measures
+> chunk boundaries rather than the commit clock.
+>
+> Both are replaced by one condition that is chunk-independent by construction:
+> the 1-frame run gives each item's exact release valid-frame, because its
+> granularity is 1; under every other schedule the item must be released by the
+> **first chunk that reaches that same frame**, and not before. An item the
+> 1-frame run itself released at `flush()` — its maturation frame lying beyond
+> the end of the stream — must be released at `flush()` under every schedule,
+> and conversely; for those items there is no chunk whose granularity to
+> compare, so the comparison is on the release channel. Condition 1, not early,
+> is unchanged and was met on the first run.
+
 ### 2.4 No lost observation and no implicit zero substitution
 
 V5.2 read `self.cusum._ring_r2_retro[sl] if in_ring else 0.0` — a silent zero
@@ -238,3 +263,251 @@ already settled before this release candidate.
 Confirmed specification, parameter values, performance figures and
 applicability boundaries are recorded for the Japanese technical specification,
 updating PR #33 §13 where V5.2.1 changes it.
+
+---
+
+# Results
+
+Everything below was measured after the pre-registration above was committed
+(`302c0f2`), against the pinned artefacts of §0. Where a pass condition was
+wrong as pre-registered, the correction is recorded in place, above, with its
+reason — it is not silently restated. Harness defects of my own are reported as
+such, in the same way PR #33 reported its five.
+
+## 6. F10 — results
+
+### 6.1 Synthetic sweep, 38 chunk schedules
+
+`tests/gate2/experiments/v521_f10_audit.py` → `v521_f10_audit.json`.
+World `make_world(521, d=12, n_train=2500, n_test=900)`, 7 ground-truth
+episodes; V5.1 batch oracle 7 episodes / 7 decisions.
+
+| measurement | result |
+|---|---|
+| schedules exercised | 38 (16 PR #33 + 55/56/57/127/128/129 + 256/500/1000/2048/whole + 12 random) |
+| largest chunk exercised | 900 (the whole series) |
+| equivalent to the V5.1 batch oracle | **38 / 38** |
+| PR #33's 7 counter-examples now equivalent | **yes** (`fixed112`, `fixed128`, `fixed333`, `fixed900`, `random1`, `random3`, `boundary_in_every_anomaly`) |
+| released before maturation | **0** |
+| release outside chunk granularity (corrected condition 2/3) | **0 / 38** |
+| item sets identical to the 1-frame reference | **38 / 38** |
+| eviction guard raised | **0** |
+
+The eviction guard — the `raise` that replaced V5.2's silent zero — did not fire
+on any of the 38 schedules, including every chunk larger than `RETRO_CAP = 128`
+up to the whole 900-frame series. That is pre-registration condition 2.4.2, and
+it is the condition that would have blocked the release had it failed: a crash
+in place of a wrong answer is still a blocker.
+
+### 6.2 Faults inside the maturation window
+
+`tests/gate2/experiments/v521_f10_faults.py` → `v521_f10_faults.json`.
+Each fault is placed at +1, +28 and +55 frames after an anomaly's last frame,
+i.e. inside the 56-frame window, which is the only region where the V5.2 path
+could have lost an observation. Equivalence to the *clean-data* oracle is not
+the criterion — a fault that rejects rows legitimately changes the answer — so
+each faulted stream is replayed under 6 schedules (1, 7, 16, 64, 128, 333) and
+compared against its own 1-frame run.
+
+| fault | result |
+|---|---|
+| 8 rows dropped from the stream | chunk-invariant at +1, +28, +55 |
+| NaN and `+inf` rows | chunk-invariant at +1, +28, +55 |
+| `notify_comm_loss()` mid-window | chunk-invariant at +1, +28, +55 |
+| duplicate frame ids | chunk-invariant at +1, +28, +55 |
+| out-of-order frame ids | chunk-invariant at +1, +28, +55 |
+| clean control | chunk-invariant |
+| **totals** | **16 / 16 chunk-invariant, 0 raises, 0 early releases** |
+
+Cross-process restarts: real `subprocess` relaunches through a checkpoint, cut
+at +1, +28 and +55 inside the window. Episodes, decisions and notifications are
+identical to the uninterrupted run in **3 / 3** cases.
+
+Both halves use explicit continuous frame ids. PR #33 recorded that mixing
+explicit ids before a cut with automatic ids after it makes the resumed engine
+correctly reject every frame as a duplicate; that was a harness defect of mine,
+and the harness here carries the note so it is not reintroduced.
+
+### 6.3 Harness defects of mine, in this section
+
+1. **The "not late" and cross-schedule conditions were wrong as pre-registered.**
+   Recorded and corrected in §2.3 above, with the reason. 13 of 38 schedules
+   were flagged by the wrong condition; 0 by the corrected one.
+2. **The flush branch of the corrected condition flagged the reference run.**
+   Items whose maturation frame lies past the end of the stream are released by
+   `flush()` in *every* schedule including the 1-frame reference. Comparing them
+   on a chunk index flagged 37 of 38. Fixed by comparing the release channel.
+3. **`notify_comm_loss()` was called with the wrong signature** — it takes
+   `current_timestamp` — which surfaced as three `TypeError`s that could have
+   been mistaken for the eviction guard firing. The three cases pass once the
+   call is correct.
+
+## 7. F11 — results
+
+`tests/gate2/experiments/v521_f11_identity.py` → `v521_f11_identity.json`.
+31 restore attempts against one honest checkpoint, each mutation supplied
+through the documented restore surface (`fitted_models`, `expected_config`,
+`expected_feature_names`) so nothing private is reached into. Run for both
+`include_fitted_models=True` and `False`.
+
+### 7.1 The six regions, mutated one at a time
+
+| mutation | rejected | regions the error names |
+|---|---|---|
+| Gate 1 refitted, same `n_features` | yes | `gate1_model`, `calibration_state`, `feature_order` |
+| CUSUM refitted, same `n_features` | yes | `cusum_model`, `calibration_state`, `feature_order` |
+| Spatial refitted, same `n_features` | yes | `spatial_model`, `calibration_state`, `feature_order` |
+| one ULP on `ts.global_wakeup_threshold` | yes | `calibration_state` |
+| one ULP on a per-regime stage-1 threshold | yes | `calibration_state` |
+| `extra_silent_audit_budget` 0.02 → 0.05 | yes | `observation_config` |
+| `wakeup_mode` E → `A_always_on` | yes | `observation_config` |
+| one ULP on one coordinate of `gate2_mu` | yes | `observation_config`, `feature_order` |
+| two feature names transposed | yes | `feature_order` |
+| one feature name changed | yes | `feature_order` |
+| models of `n_features=14` against a d=12 checkpoint | yes | `feature_count` |
+
+**11 / 11 rejected, every one with `CheckpointIdentityError`**, for both values
+of `include_fitted_models`. A one-ULP calibration change is rejected, which was
+a pre-registered condition.
+
+The regions are deliberately **not disjoint**: region 6 hashes the ordered
+per-coordinate schema, which includes `gate2_mu`/`gate2_sd` and the models'
+ordered moments, so a model or per-coordinate change names `feature_order` as
+well as its own region. The *rejection* is correct in every case; the region
+list is over-inclusive as a diagnostic. That is recorded as an operational
+constraint in §9, not as a defect.
+
+### 7.2 The remaining pass conditions
+
+| condition | result |
+|---|---|
+| honest restore accepted | yes, both `include_fitted_models` values |
+| no state change on rejection (state dict, fingerprint, valid-frame count) | yes, byte-for-byte unchanged |
+| restore in a separate OS process | fingerprint and valid-frame count identical |
+| fingerprint determinism (same engine twice / independent equal engine / reloaded) | identical in all three |
+| old-format envelope (`nsad_v5.2_…_v1`) rejected | yes, `ValueError` |
+| V5.2-era state dict with no fingerprint rejected | yes, `CheckpointIdentityError` |
+| one flipped byte detected | yes, `ValueError` naming the SHA256 mismatch |
+| payload edited **and the digest recomputed** | **not detected** — see below |
+
+### 7.3 The two scope limits, demonstrated rather than asserted
+
+**Authenticity.** A writer with access to the checkpoint path who edits the
+payload and recomputes the digest is not detected, and cannot be: unkeyed
+SHA256 detects corruption and operational mix-ups, not forgery. This was
+out of scope by instruction and no authenticity mechanism was added. It is
+demonstrated in the harness and asserted in the test suite so the limit cannot
+be quietly lost, and it is the reason the checkpoint directory is a **trust
+boundary** in §9.
+
+**Sensor wiring.** Constructed explicitly, per pre-registration 3.7. With no
+feature names supplied, the names region degenerates to `None` on both sides.
+A checkpoint saved that way was restored with the *same* models and the input
+columns 0 and 1 transposed downstream: the restore was **accepted** and the
+output **changed**. Supplying `feature_names` makes a renamed or reordered
+schema detectable; it still cannot detect two sensors wired into each other's
+channel upstream of the engine. F11 therefore guarantees model, calibration,
+configuration and feature-order identity — **not correct physical wiring**, and
+the specification must not be read that way.
+
+## 8. Non-regression — results
+
+`tests/gate2/experiments/v521_nonregression.py` → `v521_nonregression.json`.
+The V5.2 engine is loaded side by side out of git at `44ad3bf`, digest-verified
+as `8e0d1b51f7434a15` on the original bytes before any rewrite; only the four
+package-relative import lines were rewritten to absolute, with a guard that
+raises if any non-import line changed.
+
+| row | pass condition | result |
+|---|---|---|
+| 4.1 real-time channel vs V5.2 | **bit-identical**, not within a tolerance | **bit-identical on all 18 arrays, 5 / 5 schedules**; real-time notifications identical |
+| 4.2 zero-horizon causality | prefix outputs unchanged by later data | **holds**: 5 suffix shapes (none / original / shuffled / +25σ shift / constant), prefix bit-identical and notifications identical on all |
+| 4.3 audit budget | extra bucket's own spend ≤ 0.02 | within budget on 5 / 5 schedules, **0.0 overrun frames** |
+| 4.4 maturation queue bound | bounded | max length **exactly 56 = `RETRO_MATURATION_LAG`** at both d=12/100k and d=38/25k |
+| 4.5 V5.1 mathematical core | byte-identical | `ortho_cusum.py` `73502639a52be83b`, `spatial_moment.py` `b64de7e6e1837b4b`, `episode_triage.py` `30dfb58c25acedd6`, `direct_structural.py` `142df04c078189f0` — unchanged |
+
+The retrospective channel *does* differ from V5.2 wherever V5.2 was
+chunk-dependent. That difference is the fix, and it is reported as such rather
+than as a regression.
+
+### 8.1 Measured performance on the changed path
+
+Measurement conditions: this container, single process, `OMP/OPENBLAS/MKL=1`
+where the harness sets them, chunk 64, `extra_silent_audit_budget=0.02`,
+`wakeup_mode='E_adaptive_allocator'`. Single-frame latency is measured with
+`step_frame()` per frame over the first 20,000 frames. These are independent
+measurements, not PR #33 figures carried forward.
+
+| quantity | d=12, 100,000 frames | d=38, 25,000 frames |
+|---|---|---|
+| wall time | 24.84 s | 7.39 s |
+| throughput (chunked, 64) | **4,026 fps** | **3,381 fps** |
+| single-frame median | **0.324 ms** | **0.353 ms** |
+| single-frame p95 | 0.748 ms | 0.838 ms |
+| single-frame p99 | 1.97 ms | 3.49 ms |
+| single-frame max | 6.08 ms | 12.40 ms |
+| single-frame throughput | 2,420 fps | 2,112 fps |
+| state memory, final | 537.5 KB | 1,627.9 KB |
+| state memory, peak-to-peak | 110.6 KB | 259.0 KB |
+| state memory, OLS slope | **+495 ± 1,467 B / 100k frames** | **−28,732 ± 37,257 B / 100k frames** |
+| maturation queue, max length | 56 | 56 |
+| real-time notifications | 1,630 | 381 |
+
+Both slopes are well inside one standard error of zero, so **no state growth is
+detectable** — the same conclusion PR #33 reached, restated with the estimator
+PR #33 had to correct (first-minus-last on an oscillating quantity gave
++26,438 or −5,186 B/100k depending only on where the run stopped). The d=38
+figure is a slope over 25,000 frames and should be read as "no detectable
+growth", not as a measured decline.
+
+Single-frame latency is comparable to PR #33's (median 0.367 ms, p95 0.897 ms);
+these are slightly faster, which is within the variation of this container and
+is not claimed as an improvement. Chunked throughput here (4,026 fps at d=12)
+is below PR #33's end-to-end 5,084 fps, measured on a different world and chunk
+size; the two are not directly comparable and no speed claim is made either way.
+
+## 9. Remaining operational constraints
+
+These are constraints on how V5.2.1 may be deployed and what it may be said to
+do. None of them is a defect, and none of them by itself prevents the PoC.
+
+1. **The checkpoint directory is a trust boundary.** Checkpoints are Python
+   `pickle`; `load_checkpoint` executes whatever is in the file. The outer
+   SHA256 detects accidental corruption and the identity fingerprint detects
+   operational mix-ups; neither detects a writer who edits the payload and
+   recomputes the digest (§7.3, demonstrated). Deployment therefore requires
+   that only the engine's own service account can write the checkpoint path.
+   No cryptographic authenticity was added — it was out of scope by instruction.
+2. **F11 does not certify sensor wiring.** With no `feature_names`, transposed
+   input columns are accepted and change the output (§7.3). Operators should
+   supply `feature_names`, which makes a renamed or reordered schema
+   detectable; even then, two sensors swapped upstream of the engine are not
+   detectable by any checkpoint mechanism.
+3. **The identity error's region list is over-inclusive.** A model or
+   per-coordinate change also names `feature_order`, because region 6 hashes
+   the ordered per-coordinate schema (§7.1). An operator reading the message
+   may look in the wrong place first. Diagnostic quality only; the rejection
+   itself is correct in every case measured.
+4. **The maturation lag is a reporting delay, not a detection delay.** The
+   retrospective channel reports an episode no earlier than
+   `end_frame + 56` valid frames. The horizon-0 real-time channel is unaffected
+   and is the one an operator acts on.
+5. **A held notification is delivered when its episode closes, or at `flush()`.**
+   It is *attributed* to the frame it was decided at, which is what horizon 0
+   constrains, but its delivery moment depends on when the episode closes. An
+   operator reading delivery order as decision order will misread it. (This is
+   what my own §4.2 harness got wrong first; see §8's note and `v521_nonregression.py`.)
+6. **The eviction guard turns a lost retrospective frame into an exception.**
+   It did not fire anywhere in this QA (0 of 38 schedules, 0 of 16 fault cases,
+   0 of 3 restarts). If it ever does fire in the field it will stop the engine
+   rather than report a wrong answer, which is the intended trade; the operator
+   runbook should treat it as a stop-and-escalate, not a retry.
+7. **F8 and F9 remain as settled before this candidate.** `equivalent_od2`
+   0.4859 / 0.4301 and the 0.25σ-L2 detection floor are design targets and
+   applicability bounds, not defects, and were fixed before V5.2.1. No
+   additional detection performance is claimed here.
+8. **Scope of this QA.** Implementation equivalence, chunk independence,
+   checkpoint identity and non-regression, under the already-reported V5.1
+   evaluation conditions. Not a detection-performance evaluation on new data,
+   not a physical fault diagnosis, not a causal claim, not online normality
+   acquisition, not a production-readiness certification, and no SOTA claim.

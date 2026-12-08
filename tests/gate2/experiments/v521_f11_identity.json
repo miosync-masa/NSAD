@@ -1,0 +1,382 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b",
+    "lambda3_detector/gate2/spatial_moment.py": "b64de7e6e1837b4b",
+    "lambda3_detector/gate2/episode_triage.py": "30dfb58c25acedd6",
+    "lambda3_detector/gate2/direct_structural.py": "142df04c078189f0",
+    "lambda3_detector/gate2/streaming_engine.py": "bb128468f909ccb8"
+  },
+  "pre_registration": "doc/explorations/v521_release_qa.md section 3",
+  "checkpoint_format_version": "nsad_v5.2.1_stateful_streaming_v2",
+  "rows": [
+    {
+      "include_fitted_models": true,
+      "mutation": "gate1_model__different_same_dim",
+      "note": "Gate 1 refitted on a different training slice, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "feature_order",
+        "gate1_model"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'gate1_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got 45526d34240d2676 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_0"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "cusum_model__different_same_dim",
+      "note": "TwoStageOrthoCUSUM refitted on different blocks, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "cusum_model",
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'cusum_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got f5cac85345bff411 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_0"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "spatial_model__different_same_dim",
+      "note": "SpatialMomentDiagnosis refitted on different references, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "feature_order",
+        "spatial_model"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'spatial_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got 4b14621b0268daef (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "calibration__global_wakeup_threshold_one_ulp",
+      "note": "one ULP on ts.global_wakeup_threshold",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state"
+      ],
+      "message": "Checkpoint identity mismatch in ['calibration_state']: calibration_state_sha256 expected 01d81eb9294764fe, got 0a1e68630415df97"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "calibration__per_regime_threshold_one_ulp",
+      "note": "one ULP on a single per-regime stage-1 threshold",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state"
+      ],
+      "message": "Checkpoint identity mismatch in ['calibration_state']: calibration_state_sha256 expected 01d81eb9294764fe, got 8d960c5172e9c0f3"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "observation_config__extra_silent_audit_budget",
+      "note": "audit budget 0.02 -> 0.05",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['observation_config']: observation_config_sha256 expected 796a773c3e2b07f5, got fcdd59079cbc7d34"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "observation_config__wakeup_mode",
+      "note": "wakeup allocator E -> A_always_on",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['observation_config']: observation_config_sha256 expected 796a773c3e2b07f5, got 20f534a44ac83814"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "observation_config__gate2_mu_one_ulp",
+      "note": "one ULP on a single coordinate of gate2_mu",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order",
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'observation_config']: feature_order_sha256 expected f45dc52b400412e6, got 48b04bdab1dc9802 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "feature_order__permutation",
+      "note": "two feature names transposed, same multiset",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order']: feature_order_sha256 expected f45dc52b400412e6, got 6276e736fab7bf60 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_01', 'sensor_00', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'senso"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "feature_order__rename",
+      "note": "one feature name changed",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order']: feature_order_sha256 expected f45dc52b400412e6, got 95f03ee80aba4b48 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_xx', 'sensor_04', 'sensor_05', 'sensor_06', 'senso"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "feature_count__d12_to_d14",
+      "note": "models of n_features=14 against a d=12 checkpoint",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_count"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_count']: checkpoint expects n_features=12, got Gate1=14, CUSUM=14, Spatial=14"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "control__honest_restore",
+      "note": "unmutated restore; must be accepted",
+      "rejected": false,
+      "exception": null,
+      "regions_named": [],
+      "message": ""
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "no_state_change_on_rejection",
+      "note": "load_state_dict with a tampered fingerprint",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "cusum_model"
+      ],
+      "message": "Checkpoint identity mismatch in ['cusum_model']: cusum_model_sha256 expected 0000000000000000, got 254acccbd3c643b4",
+      "state_unchanged": true,
+      "fingerprint_unchanged": true,
+      "valid_frames_unchanged": true
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "cross_process_restore",
+      "note": "load_checkpoint in a new interpreter",
+      "rejected": false,
+      "exception": null,
+      "regions_named": [],
+      "message": "",
+      "fingerprint_identical": true,
+      "valid_frames_identical": true
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "fingerprint_determinism",
+      "note": "same engine twice / independent engine / reloaded",
+      "rejected": false,
+      "exception": null,
+      "regions_named": [],
+      "message": "",
+      "stable_within_engine": true,
+      "stable_across_equal_engines": true,
+      "stable_across_reload": true
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "old_format_envelope_rejected",
+      "note": "V5.2 envelope version against the V5.2.1 loader",
+      "rejected": true,
+      "exception": "ValueError",
+      "regions_named": [],
+      "message": "Invalid or unsupported NSAD V5.2.1 checkpoint envelope"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "missing_identity_fingerprint_rejected",
+      "note": "V5.2-era state dict with no fingerprint",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [],
+      "message": "Missing or incompatible checkpoint identity_fingerprint; expected schema_version='nsad_v5.2.1_identity_v1'"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "sha256_detects_corruption",
+      "note": "one bit flipped, digest left as it was",
+      "rejected": true,
+      "exception": "ValueError",
+      "regions_named": [],
+      "message": "Checkpoint SHA256 mismatch (03c99d4ba62ee683 != 2e5120e7d526ccb8)"
+    },
+    {
+      "include_fitted_models": true,
+      "mutation": "sha256_does_not_provide_authenticity",
+      "rejected": false,
+      "exception": null,
+      "regions_named": [],
+      "message": "",
+      "note": "digest RECOMPUTED after the edit: unkeyed SHA256 cannot detect this, which is the documented trust-boundary limit, not a defect"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "gate1_model__different_same_dim",
+      "note": "Gate 1 refitted on a different training slice, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "feature_order",
+        "gate1_model"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'gate1_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got 45526d34240d2676 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_0"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "cusum_model__different_same_dim",
+      "note": "TwoStageOrthoCUSUM refitted on different blocks, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "cusum_model",
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'cusum_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got f5cac85345bff411 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_0"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "spatial_model__different_same_dim",
+      "note": "SpatialMomentDiagnosis refitted on different references, identical n_features",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state",
+        "feature_order",
+        "spatial_model"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'spatial_model', 'calibration_state']: feature_order_sha256 expected f45dc52b400412e6, got 4b14621b0268daef (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "calibration__global_wakeup_threshold_one_ulp",
+      "note": "one ULP on ts.global_wakeup_threshold",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state"
+      ],
+      "message": "Checkpoint identity mismatch in ['calibration_state']: calibration_state_sha256 expected 01d81eb9294764fe, got 0a1e68630415df97"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "calibration__per_regime_threshold_one_ulp",
+      "note": "one ULP on a single per-regime stage-1 threshold",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "calibration_state"
+      ],
+      "message": "Checkpoint identity mismatch in ['calibration_state']: calibration_state_sha256 expected 01d81eb9294764fe, got 8d960c5172e9c0f3"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "observation_config__extra_silent_audit_budget",
+      "note": "audit budget 0.02 -> 0.05",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['observation_config']: observation_config_sha256 expected 796a773c3e2b07f5, got fcdd59079cbc7d34"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "observation_config__wakeup_mode",
+      "note": "wakeup allocator E -> A_always_on",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['observation_config']: observation_config_sha256 expected 796a773c3e2b07f5, got 20f534a44ac83814"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "observation_config__gate2_mu_one_ulp",
+      "note": "one ULP on a single coordinate of gate2_mu",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order",
+        "observation_config"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order', 'observation_config']: feature_order_sha256 expected f45dc52b400412e6, got 48b04bdab1dc9802 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "feature_order__permutation",
+      "note": "two feature names transposed, same multiset",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order']: feature_order_sha256 expected f45dc52b400412e6, got 6276e736fab7bf60 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_01', 'sensor_00', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'senso"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "feature_order__rename",
+      "note": "one feature name changed",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_order"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_order']: feature_order_sha256 expected f45dc52b400412e6, got 95f03ee80aba4b48 (saved_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_03', 'sensor_04', 'sensor_05', 'sensor_06', 'sensor_07', 'sensor_08', 'sensor_09', 'sensor_10', 'sensor_11'), live_names=('sensor_00', 'sensor_01', 'sensor_02', 'sensor_xx', 'sensor_04', 'sensor_05', 'sensor_06', 'senso"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "feature_count__d12_to_d14",
+      "note": "models of n_features=14 against a d=12 checkpoint",
+      "rejected": true,
+      "exception": "CheckpointIdentityError",
+      "regions_named": [
+        "feature_count"
+      ],
+      "message": "Checkpoint identity mismatch in ['feature_count']: checkpoint expects n_features=12, got Gate1=14, CUSUM=14, Spatial=14"
+    },
+    {
+      "include_fitted_models": false,
+      "mutation": "control__honest_restore",
+      "note": "unmutated restore; must be accepted",
+      "rejected": false,
+      "exception": null,
+      "regions_named": [],
+      "message": ""
+    }
+  ],
+  "feature_name_scope_limit": {
+    "feature_names_saved": null,
+    "restore_with_no_names_accepted": true,
+    "transposed_columns_changed_the_output": true,
+    "identity_check_caught_the_transposition": false,
+    "conclusion": "With no feature names supplied, the identity fingerprint cannot detect that incoming columns were transposed: the models and the calibration are the ones the checkpoint names, and the swap happens in the caller. The restore is accepted and the output changes. F11 therefore guarantees model/calibration/config/feature-order identity, NOT correct physical sensor wiring. Supplying feature_names makes a renamed or reordered schema detectable; it still cannot detect two sensors wired into each other's channel upstream of the engine."
+  },
+  "summary": {
+    "n_attempts": 31,
+    "region_mutations_all_rejected": true,
+    "region_mutations_rejected_with_identity_error": true,
+    "region_mutations_not_rejected": [],
+    "honest_restore_accepted": true,
+    "no_state_change_on_rejection": true,
+    "cross_process_restore_identical": true,
+    "fingerprint_deterministic": true,
+    "old_format_rejected": true,
+    "missing_fingerprint_rejected": true,
+    "corruption_detected": true,
+    "forgery_with_recomputed_digest_NOT_detected": true,
+    "miswiring_limit_recorded": true
+  }
+}
