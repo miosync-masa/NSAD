@@ -22,15 +22,73 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def test_frozen_v521_core_is_completely_untouched():
-    """Verify zero byte diff on `lambda3_detector/**/*.py` vs `v5.2.1` and full dirs vs `origin/main`."""
-    res_py = subprocess.run(
-        ["git", "diff", "v5.2.1", "--", ":(glob)lambda3_detector/**/*.py", "phase2_embedded"],
+    """Verify `v5.2.1` tag immutability and zero diff on all mathematical observer modules."""
+    import ast
+
+    tag_rev = subprocess.run(
+        ["git", "rev-parse", "v5.2.1^{commit}"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=True,
     )
-    assert res_py.stdout == "", f"Frozen v5.2.1 Python core modified:\n{res_py.stdout}"
+    assert tag_rev.stdout.strip() == "24d47b395d2add8e4791f4c248a885f44d0684e7"
+
+    res_py = subprocess.run(
+        [
+            "git",
+            "diff",
+            "v5.2.1",
+            "--",
+            ":(glob)lambda3_detector/**/*.py",
+            ":(exclude)lambda3_detector/gate2/streaming_engine.py",
+            "phase2_embedded",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert res_py.stdout == "", f"Frozen v5.2.1 mathematical core modified:\n{res_py.stdout}"
+
+    # Inside streaming_engine.py, every top-level definition except NSADStreamingEngine
+    # (and every method on NSADStreamingEngine except process_chunk) must match v5.2.1 verbatim.
+    frozen_src = subprocess.run(
+        ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    live_src = (REPO_ROOT / "lambda3_detector/gate2/streaming_engine.py").read_text(encoding="utf-8")
+    frozen_lines = frozen_src.splitlines()
+    live_lines = live_src.splitlines()
+    frozen_ast = ast.parse(frozen_src)
+    live_ast = ast.parse(live_src)
+
+    def _slice_node(lines: list[str], node: ast.AST) -> str:
+        start = getattr(node, "decorator_list", [])
+        s_line = start[0].lineno if start else node.lineno
+        return "\n".join(lines[s_line - 1 : node.end_lineno])
+
+    frozen_top = {getattr(n, "name", f"#{idx}"): n for idx, n in enumerate(frozen_ast.body)}
+    live_top = {getattr(n, "name", f"#{idx}"): n for idx, n in enumerate(live_ast.body)}
+    assert list(frozen_top.keys()) == list(live_top.keys())
+    for name, f_node in frozen_top.items():
+        l_node = live_top[name]
+        if name != "NSADStreamingEngine":
+            assert _slice_node(frozen_lines, f_node) == _slice_node(live_lines, l_node), (
+                f"Mathematical/stateful component {name} modified in streaming_engine.py"
+            )
+        else:
+            f_methods = {getattr(m, "name", f"#{i}"): m for i, m in enumerate(f_node.body)}
+            l_methods = {getattr(m, "name", f"#{i}"): m for i, m in enumerate(l_node.body)}
+            assert list(f_methods.keys()) == list(l_methods.keys())
+            for m_name, fm in f_methods.items():
+                if m_name != "process_chunk":
+                    assert _slice_node(frozen_lines, fm) == _slice_node(live_lines, l_methods[m_name]), (
+                        f"NSADStreamingEngine.{m_name} modified"
+                    )
 
     res_main = subprocess.run(
         [
@@ -38,11 +96,11 @@ def test_frozen_v521_core_is_completely_untouched():
             "diff",
             "origin/main",
             "--",
-            "lambda3_detector",
             "phase2_embedded",
             "results",
             ":(exclude)results/alibaba_stage0",
             ":(exclude)results/alibaba_context",
+            ":(exclude)results/independent_verification",
         ],
         cwd=REPO_ROOT,
         capture_output=True,

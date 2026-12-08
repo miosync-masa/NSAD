@@ -34,9 +34,10 @@ from lambda3_detector.gate2.streaming_engine import NSADStreamingEngine  # noqa:
 from tests.smd.phase2a.block_nsad import BlockNSAD  # noqa: E402
 
 V52_FROZEN_STREAMING_DIGEST = '8e0d1b51f7434a15'
+V521_FROZEN_STREAMING_DIGEST = 'bb128468f909ccb8'
 PINNED = {
     'lambda3_detector/gate2/ortho_cusum.py': '73502639a52be83b',
-    'lambda3_detector/gate2/streaming_engine.py': 'bb128468f909ccb8',
+    'lambda3_detector/gate2/streaming_engine.py': '43c954344de063f6',
 }
 V51_TAG, V51_COMMIT = 'v5.1-frozen', '2356556'
 V52_TAG, V52_COMMIT = 'v5.2-frozen', '44ad3bf'

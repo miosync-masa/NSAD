@@ -3541,15 +3541,9 @@ class NSADStreamingEngine:
                     self.op_counts[OP_REJECTED_OUT_OF_ORDER] += 1
                     continue
 
-            if not dim_ok or not bool(finite_rows[i]):
-                statuses[i] = OP_UNOBSERVABLE_MISSING
-                self.op_counts[OP_UNOBSERVABLE_MISSING] += 1
-                # Advance watermark only on sequence ID if missing frame occupied that time slot
-                self._last_frame_id = fid
-                self._last_timestamp = ts_val
-                continue
-
-            # Check communication gap before accepting valid frame
+            # Check communication gap before non-finite feature handling so a
+            # post-outage NaN recovery row records both COMM_LOSS_GAP and
+            # UNOBSERVABLE_MISSING_VALUE.
             if self._last_timestamp is not None:
                 dt = ts_val - self._last_timestamp
                 id_gap = (fid - self._last_frame_id) if self._last_frame_id is not None else 1
@@ -3570,6 +3564,11 @@ class NSADStreamingEngine:
 
             self._last_frame_id = fid
             self._last_timestamp = ts_val
+
+            if not dim_ok or not bool(finite_rows[i]):
+                statuses[i] = OP_UNOBSERVABLE_MISSING
+                self.op_counts[OP_UNOBSERVABLE_MISSING] += 1
+                continue
 
             if not self.reference_sufficient:
                 statuses[i] = OP_REFERENCE_INSUFFICIENT_HOLD
