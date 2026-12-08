@@ -73,7 +73,14 @@ from lambda3_detector.regime import (
     SCORER_NAMES,
     compute_robust_threshold,
 )
-from lambda3_detector.streaming import StreamingKernelScorer
+from lambda3_detector.streaming import (
+    StreamingGradualScorer,
+    StreamingJumpScorer,
+    StreamingKernelScorer,
+    StreamingReconstructionScorer,
+    StreamingStructuralDriftScorer,
+    StreamingStructuralScorer,
+)
 
 # Inherited from `phase2_embedded/phase2/baseline.py` (`SCALE_FLOOR_RATIO = 0.05`)
 SCALE_FLOOR_RATIO = 0.05
@@ -82,18 +89,332 @@ OP_CONTEXT_UNSEEN_OR_THIN_HOLD = "CONTEXT_UNSEEN_OR_THIN_HOLD"
 CONTEXT_OPERATIONAL_STATUSES = OPERATIONAL_STATUSES + (OP_CONTEXT_UNSEEN_OR_THIN_HOLD,)
 
 
-class Poly3FastKernelScorer(StreamingKernelScorer):
-    """Exact O(N_cal d^3) / O(1)-Gram-memory algebraic equivalent of degree-3 `StreamingKernelScorer`.
+def _to_1d_fast(events: np.ndarray) -> np.ndarray:
+    arr = np.asarray(events, dtype=np.float64)
+    return arr.mean(axis=1) if arr.ndim > 1 else arr.ravel()
 
-    Eliminates the `(N_cal, N_cal)` dense Gram allocation (`>8 GB` at `N_cal = 23,000`) during
-    `calibrate()` and accelerates `_distance()` from `O(N_cal d)` to `O(d^3)` via the exact cubic
-    moment identity `(mu_1, M_2, M_3)` while keeping `name == 'StreamingKernelScorer'` and full
-    compatibility with `StatefulGate1Engine`.
-    """
+
+def _delay_embed_2d(X: np.ndarray, W: int) -> np.ndarray:
+    """Exact vectorized equivalent of `[X[t - W + 1 : t + 1].reshape(-1) for t in range(W - 1, len(X))]`."""
+    n, d = X.shape
+    wins = np.lib.stride_tricks.sliding_window_view(X, W, axis=0)  # (n - W + 1, d, W)
+    return np.ascontiguousarray(wins.transpose(0, 2, 1)).reshape(n - W + 1, W * d)
+
+
+class FastJumpScorer(StreamingJumpScorer):
+    """Exact O(N) vectorized equivalent of `StreamingJumpScorer` for large-N reference fitting."""
+
+    @property
+    def name(self) -> str:
+        return "StreamingJumpScorer"
+
+    @staticmethod
+    def _window_raw_vec(sig: np.ndarray, w: int) -> np.ndarray:
+        n = len(sig)
+        out = np.zeros(n, dtype=np.float64)
+        lim = min(w, n)
+        for t in range(2, lim):
+            seg = sig[0:t]
+            out[t] = abs(float(sig[t]) - float(np.mean(seg))) / (float(np.std(seg)) + 1e-12)
+        if n > w:
+            wins = np.lib.stride_tricks.sliding_window_view(sig[:-1], w)
+            mu = wins.mean(axis=1)
+            sd = wins.std(axis=1) + 1e-12
+            out[w:] = np.abs(sig[w:] - mu) / sd
+        return out
+
+    def _score_all(self, events: np.ndarray) -> np.ndarray:
+        sig = _to_1d_fast(events)
+        n = len(sig)
+        best = np.zeros(n, dtype=np.float64)
+        for w in self._window_sizes:
+            thr = self._thresholds.get(w, float("inf"))
+            if not np.isfinite(thr) or thr <= 0.0:
+                continue
+            r = self._window_raw_vec(sig, w) / (thr + 1e-12)
+            best = np.maximum(best, r)
+        return best
+
+    def calibrate(self, events_cal: np.ndarray) -> None:
+        sig = _to_1d_fast(events_cal)
+        n = len(sig)
+        raw_by_w: Dict[int, np.ndarray] = {}
+        for w in self._window_sizes:
+            if w >= n:
+                self._thresholds[w] = float("inf")
+                continue
+            scores = self._window_raw_vec(sig, w)
+            raw_by_w[w] = scores
+            positive = scores[scores > 0.0]
+            if len(positive) > 5:
+                self._thresholds[w] = float(np.percentile(positive, self._percentile))
+            else:
+                self._thresholds[w] = float("inf")
+        self._cal_done = True
+        best = np.zeros(n, dtype=np.float64)
+        for w, scores in raw_by_w.items():
+            thr = self._thresholds.get(w, float("inf"))
+            if np.isfinite(thr) and thr > 0.0:
+                best = np.maximum(best, scores / (thr + 1e-12))
+        self._cache_arr = events_cal
+        self._cache_vec = best
+
+    def score(self, events: np.ndarray, t: int) -> float:
+        if getattr(self, "_cache_arr", None) is not events:
+            self._cache_arr = events
+            self._cache_vec = self._score_all(events)
+        return float(self._cache_vec[t])
+
+
+class FastGradualScorer(StreamingGradualScorer):
+    """Exact O(N) vectorized equivalent of `StreamingGradualScorer` for large-N reference fitting."""
+
+    @property
+    def name(self) -> str:
+        return "StreamingGradualScorer"
+
+    def _compute_all(self, sig: np.ndarray) -> np.ndarray:
+        n = len(sig)
+        best = np.zeros(n, dtype=np.float64)
+        if n < 2:
+            return best
+        for w in self._window_sizes:
+            if w >= n:
+                continue
+            tr = np.zeros(n, dtype=np.float64)
+            for t in range(min(w - 1, n)):
+                tr[t] = self._trend_at(sig, t, w)
+            wts = self._weights[w]
+            wts_norm = wts / wts.sum()
+            wins = np.lib.stride_tricks.sliding_window_view(sig, w)
+            tr[w - 1 :] = wins @ wts_norm
+
+            g = np.zeros(n, dtype=np.float64)
+            g[1:] = np.abs(tr[1:] - tr[:-1])
+            cs = np.concatenate(([0.0], np.cumsum(g)))
+            lookback = max(2, w // 4)
+            t0 = max(1, w // 2)
+            t_arr = np.arange(t0, n)
+            s_arr = np.maximum(1, t_arr - lookback + 1)
+            sust = (cs[t_arr + 1] - cs[s_arr]) / (t_arr - s_arr + 1).astype(np.float64)
+            best[t0:] = np.maximum(best[t0:], sust)
+        return best
+
+    def calibrate(self, events_cal: np.ndarray) -> None:
+        sig = _to_1d_fast(events_cal)
+        scores = self._compute_all(sig)
+        positive = scores[scores > 0.0]
+        if len(positive) > 5:
+            self._threshold = float(np.percentile(positive, self._percentile))
+        else:
+            self._threshold = float("inf")
+        self._cal_done = True
+        self._cache_arr = events_cal
+        self._cache_vec = scores
+
+    def score(self, events: np.ndarray, t: int) -> float:
+        if getattr(self, "_cache_arr", None) is not events:
+            self._cache_arr = events
+            self._cache_vec = self._compute_all(_to_1d_fast(events))
+        return float(self._cache_vec[t])
+
+
+class FastDriftScorer(StreamingStructuralDriftScorer):
+    """Exact O(N) cumulative-sum equivalent of `StreamingStructuralDriftScorer`."""
+
+    @property
+    def name(self) -> str:
+        return "StreamingStructuralDriftScorer"
+
+    def _compute_all(self, sig: np.ndarray) -> np.ndarray:
+        n = len(sig)
+        out = np.zeros(n, dtype=np.float64)
+        if n < self._min_window:
+            return out
+        cs = np.concatenate(([0.0], np.cumsum(sig)))
+        t_arr = np.arange(self._min_window - 1, n)
+        s_arr = np.maximum(0, t_arr - self._W + 1)
+        local = (cs[t_arr + 1] - cs[s_arr]) / (t_arr - s_arr + 1).astype(np.float64)
+        out[self._min_window - 1 :] = np.abs(local - self._ref_mean)
+        return out
+
+    def calibrate(self, events_cal: np.ndarray) -> None:
+        sig = _to_1d_fast(events_cal)
+        if len(sig) == 0:
+            self._ref_mean = 0.0
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        self._ref_mean = float(np.mean(sig))
+        scores = self._compute_all(sig)
+        positive = scores[scores > 0.0]
+        if len(positive) > 5:
+            self._threshold = float(np.percentile(positive, self._percentile))
+        else:
+            self._threshold = float("inf")
+        self._cal_done = True
+        self._cache_arr = events_cal
+        self._cache_vec = scores
+
+    def score(self, events: np.ndarray, t: int) -> float:
+        if getattr(self, "_cache_arr", None) is not events:
+            self._cache_arr = events
+            self._cache_vec = self._compute_all(_to_1d_fast(events))
+        return float(self._cache_vec[t])
+
+
+class FastReconScorer(StreamingReconstructionScorer):
+    """Exact vectorized delay-embedding SVD equivalent of `StreamingReconstructionScorer`."""
+
+    @property
+    def name(self) -> str:
+        return "StreamingReconstructionScorer"
+
+    def _compute_all(self, events: np.ndarray) -> np.ndarray:
+        X = np.asarray(events, dtype=np.float64)
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+        n = len(X)
+        out = np.zeros(n, dtype=np.float64)
+        if not self._cal_done or self._V is None or self._mean is None or n < self._W:
+            return out
+        Z = _delay_embed_2d(X, self._W)
+        Zc = Z - self._mean
+        recon = (Zc @ self._V.T) @ self._V
+        out[self._W - 1 :] = np.linalg.norm(Zc - recon, axis=1)
+        return out
+
+    def calibrate(self, events_cal: np.ndarray) -> None:
+        X = np.asarray(events_cal, dtype=np.float64)
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+        n_cal = len(X)
+        if n_cal < self._W + 2:
+            self._V = None
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        Z = _delay_embed_2d(X, self._W)
+        if Z.shape[0] < 2:
+            self._V = None
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        self._mean = Z.mean(axis=0)
+        Zc = Z - self._mean
+        try:
+            _, _, Vt = np.linalg.svd(Zc, full_matrices=False)
+        except np.linalg.LinAlgError:
+            self._V = None
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        k = max(1, min(self._n_components, Vt.shape[0] - 1))
+        self._V = Vt[:k]
+        recon = (Zc @ self._V.T) @ self._V
+        residuals = np.linalg.norm(Zc - recon, axis=1)
+        positive = residuals[residuals > 1e-12]
+        if len(positive) > 5:
+            self._threshold = float(np.percentile(positive, self._percentile))
+        else:
+            self._threshold = float("inf")
+        self._cal_done = True
+        full_scores = np.zeros(n_cal, dtype=np.float64)
+        full_scores[self._W - 1 :] = residuals
+        self._cache_arr = events_cal
+        self._cache_vec = full_scores
+
+    def score(self, events: np.ndarray, t: int) -> float:
+        if getattr(self, "_cache_arr", None) is not events:
+            self._cache_arr = events
+            self._cache_vec = self._compute_all(events)
+        return float(self._cache_vec[t])
+
+
+class FastStructuralScorer(StreamingStructuralScorer):
+    """Exact vectorized delay-trajectory step-distance equivalent of `StreamingStructuralScorer`."""
+
+    @property
+    def name(self) -> str:
+        return "StreamingStructuralScorer"
+
+    def _compute_all(self, events: np.ndarray) -> np.ndarray:
+        X = np.asarray(events, dtype=np.float64)
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+        n = len(X)
+        if not self._cal_done:
+            return np.zeros(n, dtype=np.float64)
+        zero_z = abs((0.0 - self._cal_mean) / self._cal_std)
+        out = np.full(n, zero_z, dtype=np.float64)
+        if n <= self._W:
+            return out
+        Z = _delay_embed_2d(X, self._W)
+        dists = np.linalg.norm(Z[1:] - Z[:-1], axis=1)
+        out[self._W :] = np.abs((dists - self._cal_mean) / self._cal_std)
+        return out
+
+    def calibrate(self, events_cal: np.ndarray) -> None:
+        X = np.asarray(events_cal, dtype=np.float64)
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+        n_cal = len(X)
+        if n_cal < self._W + 2:
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        Z = _delay_embed_2d(X, self._W)
+        dists = np.linalg.norm(Z[1:] - Z[:-1], axis=1)
+        positive = dists[dists > 1e-12]
+        if len(positive) < 5:
+            self._threshold = float("inf")
+            self._cal_done = True
+            return
+        self._cal_mean = float(np.mean(positive))
+        self._cal_std = float(np.std(positive)) + 1e-10
+        z_scores = np.abs((dists - self._cal_mean) / self._cal_std)
+        self._threshold = float(np.percentile(z_scores, self._percentile))
+        self._cal_done = True
+        zero_z = abs((0.0 - self._cal_mean) / self._cal_std)
+        full_scores = np.full(n_cal, zero_z, dtype=np.float64)
+        full_scores[self._W :] = z_scores
+        self._cache_arr = events_cal
+        self._cache_vec = full_scores
+
+    def score(self, events: np.ndarray, t: int) -> float:
+        if getattr(self, "_cache_arr", None) is not events:
+            self._cache_arr = events
+            self._cache_vec = self._compute_all(events)
+        return float(self._cache_vec[t])
+
+
+class Poly3FastKernelScorer(StreamingKernelScorer):
+    """Exact O(N_cal d^3) / O(1)-Gram-memory algebraic equivalent of degree-3 `StreamingKernelScorer`."""
 
     @property
     def name(self) -> str:
         return "StreamingKernelScorer"
+
+    def _compute_all_poly3(self, events: np.ndarray) -> np.ndarray:
+        X = np.asarray(events, dtype=np.float64)
+        if X.ndim == 1:
+            X = X.reshape(-1, 1)
+        n, d = X.shape
+        if not self._cal_done or not hasattr(self, "_p3_M3") or n == 0:
+            return np.zeros(n, dtype=np.float64)
+        Xn = (X - self._mean_feat) / self._std_feat
+        c = float(self._coef0)
+        cross_all = np.empty(n, dtype=np.float64)
+        blk = 2048
+        for i0 in range(0, n, blk):
+            Xc = Xn[i0 : i0 + blk]
+            Xc2 = (Xc[:, :, None] * Xc[:, None, :]).reshape(len(Xc), d * d)
+            t1 = Xc @ self._p3_mu1
+            t2 = np.sum((Xc @ self._p3_M2) * Xc, axis=1)
+            t3 = np.sum((Xc2 @ self._p3_M3) * Xc, axis=1)
+            cross_all[i0 : i0 + len(Xc)] = (c ** 3) + 3.0 * (c ** 2) * t1 + 3.0 * c * t2 + t3
+        kxx = (np.sum(Xn * Xn, axis=1) + c) ** 3
+        return np.sqrt(np.maximum(kxx - 2.0 * cross_all + self._mean_term, 0.0))
 
     def calibrate(self, events_cal: np.ndarray) -> None:
         X = np.asarray(events_cal, dtype=np.float64)
@@ -125,7 +446,6 @@ class Poly3FastKernelScorer(StreamingKernelScorer):
         M3 /= float(n_cal)
         self._p3_M3 = M3
 
-        # Vectorized exact cross-means over all `n_cal` points in O(n_cal d^3)
         cross_all = np.empty(n_cal, dtype=np.float64)
         for i0 in range(0, n_cal, blk):
             Xc = Xn[i0 : i0 + blk]
@@ -144,6 +464,8 @@ class Poly3FastKernelScorer(StreamingKernelScorer):
         else:
             self._threshold = float("inf")
         self._cal_done = True
+        self._cache_arr = events_cal
+        self._cache_vec = distances
 
     def _distance(self, x_norm: np.ndarray) -> float:
         if hasattr(self, "_p3_M3"):
@@ -156,20 +478,28 @@ class Poly3FastKernelScorer(StreamingKernelScorer):
             return float(np.sqrt(max(kxx - 2.0 * cross + self._mean_term, 0.0)))
         return super()._distance(x_norm)
 
+    def score(self, events: np.ndarray, t: int) -> float:
+        if hasattr(self, "_p3_M3"):
+            if getattr(self, "_cache_arr", None) is not events:
+                self._cache_arr = events
+                self._cache_vec = self._compute_all_poly3(events)
+            return float(self._cache_vec[t])
+        return super().score(events, t)
+
 
 def poly3_fast_scorer_factories(percentile: float = 99.0) -> List[Callable]:
-    """Canonical 6 frozen NSAD scorers with exact constant-memory degree-3 polynomial kernel."""
-    out = []
-    for name in SCORER_NAMES:
-        if name == "kernel":
-            out.append(
-                lambda: Poly3FastKernelScorer(
-                    kernel="polynomial", degree=3, coef0=1.0, percentile=percentile
-                )
-            )
-        else:
-            out.append(SCORER_FACTORIES[name](percentile))
-    return out
+    """Canonical 6 frozen NSAD scorers with exact vectorized O(N) calibration & score caching."""
+    fast_map: Dict[str, Callable[[], object]] = {
+        "jump": lambda: FastJumpScorer(window_sizes=[5, 20, 50, 200], percentile=percentile),
+        "gradual": lambda: FastGradualScorer(window_sizes=[50, 200, 500], percentile=percentile),
+        "drift": lambda: FastDriftScorer(local_window=200, percentile=percentile),
+        "kernel": lambda: Poly3FastKernelScorer(
+            kernel="polynomial", degree=3, coef0=1.0, percentile=percentile
+        ),
+        "recon": lambda: FastReconScorer(n_components=5, delay_window=20, percentile=percentile),
+        "struct": lambda: FastStructuralScorer(delay_window=20, percentile=percentile),
+    }
+    return [fast_map.get(name, SCORER_FACTORIES[name](percentile)) for name in SCORER_NAMES]
 
 
 @dataclass
@@ -190,34 +520,60 @@ class PerContextNormalModel:
     gmm_means: Optional[np.ndarray] = None
     gmm_prec_chol: Optional[np.ndarray] = None
     gmm_const: Optional[np.ndarray] = None
+    fgmm_k: int = 0
+    fgmm_means: Optional[np.ndarray] = None
+    fgmm_prec_chol: Optional[np.ndarray] = None
+    fgmm_const: Optional[np.ndarray] = None
+
+    @staticmethod
+    def _prep_chol(gmm_obj: object, d: int) -> Tuple[int, np.ndarray, np.ndarray, np.ndarray]:
+        means = np.asarray(gmm_obj.means_, dtype=np.float64)
+        pchol = np.asarray(gmm_obj.precisions_cholesky_, dtype=np.float64)
+        k_n = means.shape[0]
+        log_w = np.log(np.maximum(np.asarray(gmm_obj.weights_, dtype=np.float64), 1e-300))
+        log_det = np.array(
+            [float(np.sum(np.log(np.diag(pchol[k])))) for k in range(k_n)],
+            dtype=np.float64,
+        )
+        cst = log_w - 0.5 * float(d) * np.log(2.0 * np.pi) + log_det
+        return k_n, means, pchol, cst
 
     def __post_init__(self) -> None:
         gmm = self.det.gmm
+        fgmm = self.det.floor_gmm if self.det.floor_gmm is not None else gmm
         d = len(self.mu_in_z)
         self.fast_gmm_ok = bool(
             self.det.floor_pca is None
-            and self.det.floor_gmm is gmm
             and hasattr(gmm, "precisions_cholesky_")
             and gmm.precisions_cholesky_.ndim == 3
+            and hasattr(fgmm, "precisions_cholesky_")
+            and fgmm.precisions_cholesky_.ndim == 3
         )
         if self.fast_gmm_ok:
-            self.gmm_means = np.asarray(gmm.means_, dtype=np.float64)
-            self.gmm_prec_chol = np.asarray(gmm.precisions_cholesky_, dtype=np.float64)
-            log_w = np.log(np.maximum(np.asarray(gmm.weights_, dtype=np.float64), 1e-300))
-            log_det = np.array(
-                [
-                    float(np.sum(np.log(np.diag(self.gmm_prec_chol[k]))))
-                    for k in range(self.k_eff)
-                ],
-                dtype=np.float64,
-            )
-            self.gmm_const = log_w - 0.5 * float(d) * np.log(2.0 * np.pi) + log_det
+            _, self.gmm_means, self.gmm_prec_chol, self.gmm_const = self._prep_chol(gmm, d)
+            if fgmm is gmm:
+                self.fgmm_k = self.k_eff
+                self.fgmm_means = self.gmm_means
+                self.fgmm_prec_chol = self.gmm_prec_chol
+                self.fgmm_const = self.gmm_const
+            else:
+                self.fgmm_k, self.fgmm_means, self.fgmm_prec_chol, self.fgmm_const = self._prep_chol(
+                    fgmm, d
+                )
 
     def eval_gmm(
         self, Z_g1_sub: np.ndarray
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Evaluate sub-regime assignment, log-likelihood, unknown mask, and severity margin."""
-        if self.fast_gmm_ok and self.gmm_means is not None and self.gmm_prec_chol is not None and self.gmm_const is not None:
+        if (
+            self.fast_gmm_ok
+            and self.gmm_means is not None
+            and self.gmm_prec_chol is not None
+            and self.gmm_const is not None
+            and self.fgmm_means is not None
+            and self.fgmm_prec_chol is not None
+            and self.fgmm_const is not None
+        ):
             m = Z_g1_sub.shape[0]
             wlp = np.empty((m, self.k_eff), dtype=np.float64)
             for k in range(self.k_eff):
@@ -227,8 +583,16 @@ class PerContextNormalModel:
             max_w = np.max(wlp, axis=1, keepdims=True)
             exp_s = np.exp(wlp - max_w)
             sum_e = np.sum(exp_s, axis=1, keepdims=True)
-            ll = (max_w + np.log(sum_e))[:, 0]
             conf = (exp_s / sum_e).max(axis=1)
+            if self.fgmm_means is self.gmm_means:
+                ll = (max_w + np.log(sum_e))[:, 0]
+            else:
+                fwlp = np.empty((m, self.fgmm_k), dtype=np.float64)
+                for k in range(self.fgmm_k):
+                    yk = (Z_g1_sub - self.fgmm_means[k]) @ self.fgmm_prec_chol[k]
+                    fwlp[:, k] = self.fgmm_const[k] - 0.5 * np.sum(yk * yk, axis=1)
+                fmax = np.max(fwlp, axis=1, keepdims=True)
+                ll = (fmax + np.log(np.sum(np.exp(fwlp - fmax), axis=1, keepdims=True)))[:, 0]
         else:
             local_k = self.det.gmm.predict(Z_g1_sub).astype(np.int32)
             if self.det.floor_pca is not None:
@@ -289,6 +653,7 @@ def build_frozen_unconditioned_engine(
     extra_silent_audit_budget: float = 0.02,
     random_state: int = 0,
     seed_lookback: bool = True,
+    enable_retrospective_v51_triage: bool = True,
 ) -> Tuple[NSADStreamingEngine, Dict[str, object]]:
     """Build exact unmodified V5.2.1 `NSADStreamingEngine` for arms `M0` (`K=1`) and `M1` (`K='auto'`)."""
     X_clean = np.asarray(X_ref, dtype=np.float64)
@@ -360,6 +725,7 @@ def build_frozen_unconditioned_engine(
         spatial_diag,
         wakeup_mode="E_adaptive_allocator",
         extra_silent_audit_budget=extra_silent_audit_budget,
+        enable_retrospective_v51_triage=enable_retrospective_v51_triage,
         gate2_mu=det.clean_mu,
         gate2_sd=safe_sd,
         feature_names=fn_tuple,
@@ -382,6 +748,7 @@ def build_frozen_unconditioned_engine(
             spatial_diag,
             wakeup_mode="E_adaptive_allocator",
             extra_silent_audit_budget=extra_silent_audit_budget,
+            enable_retrospective_v51_triage=enable_retrospective_v51_triage,
             gate2_mu=det.clean_mu,
             gate2_sd=safe_sd,
             feature_names=fn_tuple,
@@ -491,7 +858,7 @@ def fit_context_conditioned_bundle(
             scorer_factories=(
                 poly3_fast_scorer_factories(percentile)
                 if single_passthrough
-                else [SCORER_FACTORIES["jump"](percentile)]
+                else [lambda: FastJumpScorer(percentile=percentile)]
             ),
             random_state=random_state,
         )
@@ -535,24 +902,27 @@ def fit_context_conditioned_bundle(
 
     # Build chronological supported-frame index, composite reference regimes, and residual stream
     sup_frame_indices: List[int] = []
-    comp_ref_regimes_list: List[int] = []
-    eps_list: List[np.ndarray] = []
-
+    pos_by_sup_tag: Dict[str, List[int]] = {}
     for i, tg in enumerate(clean_tags):
-        cmod = supported_models.get(tg)
-        if cmod is None:
-            continue
-        sup_frame_indices.append(i)
-        z_row = Z_g1[i : i + 1]
-        comp_r_arr, _ll, _unk, _cf, _mg = cmod.eval_gmm(z_row)
-        comp_ref_regimes_list.append(int(comp_r_arr[0]))
-        eps_row = (Z_g1[i] - cmod.mu_in_z) * cmod.inv_sd_in_z
-        eps_list.append(eps_row)
+        if tg in supported_models:
+            pos_in_sup = len(sup_frame_indices)
+            sup_frame_indices.append(i)
+            pos_by_sup_tag.setdefault(tg, []).append(pos_in_sup)
 
     sup_idx_arr = np.asarray(sup_frame_indices, dtype=np.int64)
-    comp_ref_regimes = np.asarray(comp_ref_regimes_list, dtype=np.int32)
-    eps_ref = np.stack(eps_list, axis=0)
+    n_sup = len(sup_idx_arr)
+    Z_g1_sup = Z_g1[sup_idx_arr]
     Z_g2_sup = Z_g2[sup_idx_arr]
+    comp_ref_regimes = np.empty(n_sup, dtype=np.int32)
+    eps_ref = np.empty_like(Z_g1_sup)
+
+    for tg, pos_list in pos_by_sup_tag.items():
+        cmod = supported_models[tg]
+        p_arr = np.asarray(pos_list, dtype=np.int64)
+        z_chunk = Z_g1_sup[p_arr]
+        comp_r_arr, _ll, _unk, _cf, _mg = cmod.eval_gmm(z_chunk)
+        comp_ref_regimes[p_arr] = comp_r_arr
+        eps_ref[p_arr] = (z_chunk - cmod.mu_in_z) * cmod.inv_sd_in_z
 
     # Calibrate the shared frozen 6-scorer bank on `eps_ref`
     if single_passthrough:

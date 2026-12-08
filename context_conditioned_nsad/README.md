@@ -74,15 +74,18 @@ python3 context_conditioned_nsad/experiments/stage0_select_cohort.py
 python3 context_conditioned_nsad/experiments/stage0_cohort_join_and_context_audit.py
 python3 context_conditioned_nsad/experiments/stage0_build_dataset_manifest.py
 
-# 2. Exploratory Pilot (12 exploratory machines ONLY — lock tag schema before confirmation)
-PYTHONPATH=. python3 context_conditioned_nsad/experiments/run_comparative_evaluation.py \
-  --cohort exploratory --tag-schema C4_container_x_batch_tier \
-  --out-json results/alibaba_context/v2018_exploratory_pilot.json
+# 2. Exploratory Pilot (12 exploratory machines ONLY — locks C5_phase_x_batch_tier before confirmation)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  python3 context_conditioned_nsad/experiments/run_exploratory_schema_selection.py
 
-# 3. Independent Confirmation (36 held-out v2018 machines + v2017 real-fault benchmark)
-PYTHONPATH=. python3 context_conditioned_nsad/experiments/run_comparative_evaluation.py \
-  --cohort confirmation --tag-schema C4_container_x_batch_tier \
-  --out-json results/alibaba_context/v2018_confirmation_evaluation.json
+# 3. Independent Confirmation (36 held-out v2018 machines + Stage 2 probes + v2017 real-fault benchmark)
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  python3 context_conditioned_nsad/experiments/run_comparative_evaluation.py \
+  --cohort confirmation --tag-schema C5_phase_x_batch_tier \
+  --out-json results/alibaba_context/v2018_confirmation_summary.json
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. \
+  python3 context_conditioned_nsad/experiments/run_stage2_response_sensitivity.py \
+  --tag-schema C5_phase_x_batch_tier
 PYTHONPATH=. python3 context_conditioned_nsad/experiments/run_v2017_fault_evaluation.py
 PYTHONPATH=. python3 context_conditioned_nsad/experiments/generate_figures.py
 ```

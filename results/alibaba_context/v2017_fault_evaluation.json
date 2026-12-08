@@ -1,0 +1,742 @@
+{
+  "reference_peer_count": 32,
+  "clean_evaluation_peer_count": 36,
+  "fault_machines_in_usage_count": 6,
+  "supported_contexts": [
+    "cont_high|batch_heavy",
+    "cont_high|batch_idle",
+    "cont_high|batch_std",
+    "cont_low|batch_heavy",
+    "cont_low|batch_idle",
+    "cont_low|batch_std"
+  ],
+  "single_machine_pre_fault_sufficiency_audit": {
+    "1075": {
+      "first_fault_ts": 1351,
+      "pre_fault_frames": 0,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    },
+    "372": {
+      "first_fault_ts": 4407,
+      "pre_fault_frames": 0,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    },
+    "401": {
+      "first_fault_ts": 49854,
+      "pre_fault_frames": 34,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    },
+    "618": {
+      "first_fault_ts": 49380,
+      "pre_fault_frames": 33,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    },
+    "689": {
+      "first_fault_ts": 50623,
+      "pre_fault_frames": 36,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    },
+    "731": {
+      "first_fault_ts": 55222,
+      "pre_fault_frames": 51,
+      "meets_gate1_min_100_frames": false,
+      "meets_spatial_min_30_w32_windows_61_frames": false,
+      "qualification_verdict": "INSUFFICIENT_SINGLE_MACHINE_PRE_FAULT_HISTORY_REQUIRES_HOMOGENEOUS_PEER_REF"
+    }
+  },
+  "homogeneous_peer_reference_summary_by_arm": {
+    "M0_uncond_K1": {
+      "clean_eval_peer_machines": 36,
+      "verified_false_alarm_rate_strict_dev": 0.21046,
+      "verified_false_alarm_rate_incl_unknown": 0.21778,
+      "clean_peers_with_emitted_notification": 27,
+      "clean_peers_total_emitted_notifications": 54,
+      "fault_machines_evaluated": 6,
+      "fault_machines_detected_any_window": 6,
+      "fault_machines_detected_within_pm_3600s": 6,
+      "fault_detection_rate_any": 1.0,
+      "fault_detection_rate_pm_3600s": 1.0,
+      "median_pre_fault_lead_time_sec": 6236.5
+    },
+    "M1_uncond_Kauto": {
+      "clean_eval_peer_machines": 36,
+      "verified_false_alarm_rate_strict_dev": 0.2363,
+      "verified_false_alarm_rate_incl_unknown": 0.24595,
+      "clean_peers_with_emitted_notification": 27,
+      "clean_peers_total_emitted_notifications": 62,
+      "fault_machines_evaluated": 6,
+      "fault_machines_detected_any_window": 6,
+      "fault_machines_detected_within_pm_3600s": 6,
+      "fault_detection_rate_any": 1.0,
+      "fault_detection_rate_pm_3600s": 1.0,
+      "median_pre_fault_lead_time_sec": 6823.0
+    },
+    "M2_context_K1": {
+      "clean_eval_peer_machines": 36,
+      "verified_false_alarm_rate_strict_dev": 0.27874,
+      "verified_false_alarm_rate_incl_unknown": 0.29282,
+      "clean_peers_with_emitted_notification": 32,
+      "clean_peers_total_emitted_notifications": 75,
+      "fault_machines_evaluated": 6,
+      "fault_machines_detected_any_window": 6,
+      "fault_machines_detected_within_pm_3600s": 6,
+      "fault_detection_rate_any": 1.0,
+      "fault_detection_rate_pm_3600s": 1.0,
+      "median_pre_fault_lead_time_sec": 7001.0
+    },
+    "M3_context_Kauto": {
+      "clean_eval_peer_machines": 36,
+      "verified_false_alarm_rate_strict_dev": 0.44637,
+      "verified_false_alarm_rate_incl_unknown": 0.47261,
+      "clean_peers_with_emitted_notification": 35,
+      "clean_peers_total_emitted_notifications": 77,
+      "fault_machines_evaluated": 6,
+      "fault_machines_detected_any_window": 6,
+      "fault_machines_detected_within_pm_3600s": 6,
+      "fault_detection_rate_any": 1.0,
+      "fault_detection_rate_pm_3600s": 1.0,
+      "median_pre_fault_lead_time_sec": 6722.5
+    }
+  },
+  "fault_machine_details": [
+    {
+      "machine_id": "1075",
+      "fault_events": [
+        {
+          "ts": 1351,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 8611,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 16052,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 23309,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 30570,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 37891,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 45151,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 52469,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 59862,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 67244,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 74682,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 82122,
+          "type": "softerror",
+          "detail": "agent_check"
+        }
+      ],
+      "anchor_in_window_fault_ts": 45151,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 144,
+          "hold_frames": 0,
+          "gate1_binary_frames": 134,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 94,
+          "strict_deviation_frame_rate": 0.93056,
+          "any_departure_or_unknown_frame_rate": 0.93056,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "temporal_dynamics_change": 1,
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 5551.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 144,
+          "hold_frames": 0,
+          "gate1_binary_frames": 132,
+          "gate1_unknown_frames": 22,
+          "gate2_ortho_frames": 101,
+          "strict_deviation_frame_rate": 0.91667,
+          "any_departure_or_unknown_frame_rate": 0.97917,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 4651.0,
+          "first_departure_ts": 40500.0,
+          "first_strict_dev_ts": 40500.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 144,
+          "hold_frames": 0,
+          "gate1_binary_frames": 144,
+          "gate1_unknown_frames": 144,
+          "gate2_ortho_frames": 131,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 5551.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 144,
+          "hold_frames": 0,
+          "gate1_binary_frames": 144,
+          "gate1_unknown_frames": 144,
+          "gate2_ortho_frames": 132,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 5551.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        }
+      }
+    },
+    {
+      "machine_id": "372",
+      "fault_events": [
+        {
+          "ts": 4407,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 60273,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 67706,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 75268,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 82706,
+          "type": "softerror",
+          "detail": "agent_check"
+        }
+      ],
+      "anchor_in_window_fault_ts": 60273,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 84,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7173.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 125,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 80,
+          "strict_deviation_frame_rate": 0.88028,
+          "any_departure_or_unknown_frame_rate": 0.88028,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 2
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7173.0,
+          "first_departure_ts": 40200.0,
+          "first_strict_dev_ts": 40200.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 128,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7173.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 128,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7173.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        }
+      }
+    },
+    {
+      "machine_id": "401",
+      "fault_events": [
+        {
+          "ts": 49854,
+          "type": "softerror",
+          "detail": "machine_fail"
+        },
+        {
+          "ts": 50018,
+          "type": "softerror",
+          "detail": "nc_diskless"
+        },
+        {
+          "ts": 51325,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 51515,
+          "type": "softerror",
+          "detail": "daemon_check"
+        }
+      ],
+      "anchor_in_window_fault_ts": 49854,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 138,
+          "hold_frames": 0,
+          "gate1_binary_frames": 97,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 40,
+          "strict_deviation_frame_rate": 0.7029,
+          "any_departure_or_unknown_frame_rate": 0.7029,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": null,
+          "first_departure_ts": 53400.0,
+          "first_strict_dev_ts": 53400.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 138,
+          "hold_frames": 0,
+          "gate1_binary_frames": 97,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 22,
+          "strict_deviation_frame_rate": 0.7029,
+          "any_departure_or_unknown_frame_rate": 0.7029,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": null,
+          "first_departure_ts": 53400.0,
+          "first_strict_dev_ts": 53400.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 138,
+          "hold_frames": 0,
+          "gate1_binary_frames": 92,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 81,
+          "strict_deviation_frame_rate": 0.66667,
+          "any_departure_or_unknown_frame_rate": 0.66667,
+          "emitted_notifications": 2,
+          "episode_mechanisms": {
+            "transition_echo": 1,
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": null,
+          "first_departure_ts": 53100.0,
+          "first_strict_dev_ts": 53100.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 138,
+          "hold_frames": 0,
+          "gate1_binary_frames": 108,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 78,
+          "strict_deviation_frame_rate": 0.78261,
+          "any_departure_or_unknown_frame_rate": 0.78261,
+          "emitted_notifications": 2,
+          "episode_mechanisms": {
+            "transition_plus_deviation": 3
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 1554.0,
+          "first_departure_ts": 42300.0,
+          "first_strict_dev_ts": 42300.0
+        }
+      }
+    },
+    {
+      "machine_id": "618",
+      "fault_events": [
+        {
+          "ts": 49380,
+          "type": "softerror",
+          "detail": "machine_fail"
+        },
+        {
+          "ts": 49473,
+          "type": "softerror",
+          "detail": "daemon_check"
+        }
+      ],
+      "anchor_in_window_fault_ts": 49380,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 141,
+          "hold_frames": 0,
+          "gate1_binary_frames": 4,
+          "gate1_unknown_frames": 2,
+          "gate2_ortho_frames": 37,
+          "strict_deviation_frame_rate": 0.29078,
+          "any_departure_or_unknown_frame_rate": 0.29787,
+          "emitted_notifications": 3,
+          "episode_mechanisms": {
+            "common_mode_location_shift": 1,
+            "coupling_change": 1,
+            "sensor_variance_or_shift": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 1680.0,
+          "first_departure_ts": 47700.0,
+          "first_strict_dev_ts": 47700.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 141,
+          "hold_frames": 0,
+          "gate1_binary_frames": 23,
+          "gate1_unknown_frames": 58,
+          "gate2_ortho_frames": 2,
+          "strict_deviation_frame_rate": 0.1773,
+          "any_departure_or_unknown_frame_rate": 0.4539,
+          "emitted_notifications": 5,
+          "episode_mechanisms": {
+            "transition_plus_deviation": 1,
+            "coupling_change": 2,
+            "sensor_variance_or_shift": 2
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 1680.0,
+          "first_departure_ts": 47700.0,
+          "first_strict_dev_ts": 47700.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 141,
+          "hold_frames": 0,
+          "gate1_binary_frames": 25,
+          "gate1_unknown_frames": 39,
+          "gate2_ortho_frames": 35,
+          "strict_deviation_frame_rate": 0.41844,
+          "any_departure_or_unknown_frame_rate": 0.61702,
+          "emitted_notifications": 3,
+          "episode_mechanisms": {
+            "regime_disagreement_chimera": 1,
+            "transition_plus_deviation": 4,
+            "sensor_variance_or_shift": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7080.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 141,
+          "hold_frames": 0,
+          "gate1_binary_frames": 62,
+          "gate1_unknown_frames": 27,
+          "gate2_ortho_frames": 73,
+          "strict_deviation_frame_rate": 0.85106,
+          "any_departure_or_unknown_frame_rate": 0.85816,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1,
+            "transition_plus_deviation": 1,
+            "regime_disagreement_chimera": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 7080.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        }
+      }
+    },
+    {
+      "machine_id": "689",
+      "fault_events": [
+        {
+          "ts": 50623,
+          "type": "softerror",
+          "detail": "machine_fail"
+        },
+        {
+          "ts": 52005,
+          "type": "softerror",
+          "detail": "agent_check"
+        },
+        {
+          "ts": 52219,
+          "type": "softerror",
+          "detail": "daemon_check"
+        }
+      ],
+      "anchor_in_window_fault_ts": 50623,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 139,
+          "hold_frames": 0,
+          "gate1_binary_frames": 97,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 26,
+          "strict_deviation_frame_rate": 0.69784,
+          "any_departure_or_unknown_frame_rate": 0.69784,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": null,
+          "first_departure_ts": 53700.0,
+          "first_strict_dev_ts": 53700.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 139,
+          "hold_frames": 0,
+          "gate1_binary_frames": 100,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 68,
+          "strict_deviation_frame_rate": 0.71942,
+          "any_departure_or_unknown_frame_rate": 0.71942,
+          "emitted_notifications": 3,
+          "episode_mechanisms": {
+            "regime_disagreement_chimera": 2,
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6823.0,
+          "first_departure_ts": 43800.0,
+          "first_strict_dev_ts": 43800.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 139,
+          "hold_frames": 0,
+          "gate1_binary_frames": 97,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 77,
+          "strict_deviation_frame_rate": 0.69784,
+          "any_departure_or_unknown_frame_rate": 0.69784,
+          "emitted_notifications": 2,
+          "episode_mechanisms": {
+            "common_mode_location_shift": 1,
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": null,
+          "first_departure_ts": 51900.0,
+          "first_strict_dev_ts": 51900.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 139,
+          "hold_frames": 0,
+          "gate1_binary_frames": 102,
+          "gate1_unknown_frames": 0,
+          "gate2_ortho_frames": 82,
+          "strict_deviation_frame_rate": 0.73381,
+          "any_departure_or_unknown_frame_rate": 0.73381,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "transition_echo": 2,
+            "coupling_change": 1,
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6523.0,
+          "first_departure_ts": 42300.0,
+          "first_strict_dev_ts": 42300.0
+        }
+      }
+    },
+    {
+      "machine_id": "731",
+      "fault_events": [
+        {
+          "ts": 55222,
+          "type": "softerror",
+          "detail": "disk_full"
+        }
+      ],
+      "anchor_in_window_fault_ts": 55222,
+      "arms": {
+        "M0_uncond_K1": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 142,
+          "gate2_ortho_frames": 115,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "sensor_variance_or_shift": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6922.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M1_uncond_Kauto": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 142,
+          "gate2_ortho_frames": 129,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "coupling_change": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6922.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M2_context_K1": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 142,
+          "gate2_ortho_frames": 118,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6922.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        },
+        "M3_context_Kauto": {
+          "observable_frames": 142,
+          "hold_frames": 0,
+          "gate1_binary_frames": 142,
+          "gate1_unknown_frames": 142,
+          "gate2_ortho_frames": 137,
+          "strict_deviation_frame_rate": 1.0,
+          "any_departure_or_unknown_frame_rate": 1.0,
+          "emitted_notifications": 1,
+          "episode_mechanisms": {
+            "transition_plus_deviation": 1
+          },
+          "detected_any_frame": true,
+          "detected_within_pm_3600s_of_fault": true,
+          "pre_fault_lead_time_sec": 6922.0,
+          "first_departure_ts": 39600.0,
+          "first_strict_dev_ts": 39600.0
+        }
+      }
+    }
+  ]
+}

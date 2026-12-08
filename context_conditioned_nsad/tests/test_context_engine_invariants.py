@@ -242,3 +242,49 @@ def test_poly3_fast_kernel_scorer_exact_equivalence():
     sc_fast = np.array([s_fast.score(X_te, t) for t in range(len(X_te))])
     np.testing.assert_allclose(sc_fast, sc_orig, rtol=1e-12, atol=1e-12)
 
+
+def test_all_6_fast_scorers_exact_equivalence():
+    """Verify `poly3_fast_scorer_factories` matches unmodified `build_scorer_factories` to `1e-11`."""
+    from context_conditioned_nsad.engine import poly3_fast_scorer_factories
+    from lambda3_detector.regime import RegimeAwareDetector, build_scorer_factories
+
+    rng = np.random.default_rng(1337)
+    X_ref = rng.normal(size=(650, 5))
+    mask = np.zeros(len(X_ref), dtype=bool)
+
+    det_orig = RegimeAwareDetector(
+        K=2,
+        calibrate_combined=True,
+        percentile=99.0,
+        threshold_method="trimmed_percentile",
+        floor_holdout_fraction=0.25,
+        scorer_factories=build_scorer_factories(percentile=99.0),
+        random_state=0,
+    )
+    det_fast = RegimeAwareDetector(
+        K=2,
+        calibrate_combined=True,
+        percentile=99.0,
+        threshold_method="trimmed_percentile",
+        floor_holdout_fraction=0.25,
+        scorer_factories=poly3_fast_scorer_factories(99.0),
+        random_state=0,
+    )
+
+    out_orig = det_orig.fit_predict(X_ref, mask)
+    out_fast = det_fast.fit_predict(X_ref, mask)
+
+    for k in range(det_orig.K_eff):
+        assert abs(det_fast.combined_tau[k] - det_orig.combined_tau[k]) < 1e-11
+        for sname, tv in det_orig.thresholds_per_regime[k].items():
+            assert abs(det_fast.thresholds_per_regime[k][sname] - tv) < 1e-11
+
+    for sname in out_orig["per_scorer"]:
+        np.testing.assert_allclose(
+            out_fast["per_scorer"][sname], out_orig["per_scorer"][sname], rtol=1e-11, atol=1e-11
+        )
+    np.testing.assert_allclose(out_fast["score"], out_orig["score"], rtol=1e-11, atol=1e-11)
+    np.testing.assert_array_equal(out_fast["binary"], out_orig["binary"])
+    np.testing.assert_array_equal(out_fast["unknown_mask"], out_orig["unknown_mask"])
+
+

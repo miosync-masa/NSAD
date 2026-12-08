@@ -75,6 +75,7 @@ def analyze_machine_command_response(
     t_ref_end: int = 259200,
     t_cal_end: int = 345600,
     eval_results_by_arm: Dict[str, StreamingEngineChunkResult] | None = None,
+    valid_offset_by_arm: Dict[str, int] | None = None,
 ) -> Dict[str, object]:
     """Compute Stage 2 command-response profiles and per-observer reaction attribution."""
     ts = stream.timestamps
@@ -227,16 +228,20 @@ def analyze_machine_command_response(
             g2_rt_tr = float(np.mean(res.realtime_flagged[tr_obs])) if np.any(tr_obs) else 0.0
             g2_rt_st = float(np.mean(res.realtime_flagged[st_obs])) if np.any(st_obs) else 0.0
 
+            obs_rows = np.flatnonzero(obs)
+            v_off = int((valid_offset_by_arm or {}).get(arm_name, 0))
             mech_counts: Counter[str] = Counter()
             scorer_ep_counts: Counter[str] = Counter()
             notif_near_trans = 0
             notif_steady = 0
-            for ep, dec in zip(res.diagnosed_episodes, res.lifecycle_decisions):
+            for ep in res.diagnosed_episodes:
                 mech_counts[ep.primary_mechanism] += 1
-                for sn in ep.grounds.get("gate1_active_scorers", []):
+                for sn in ep.active_gate1_scorers:
                     scorer_ep_counts[sn] += 1
-                if dec.emits_notification:
-                    a_idx = min(max(0, int(ep.start)), len(trans_eval_mask) - 1)
+            if len(obs_rows) > 0:
+                for dec in res.emitted_notifications:
+                    rel_v = min(max(0, int(dec.start_frame) - v_off), len(obs_rows) - 1)
+                    a_idx = int(obs_rows[rel_v])
                     if bool(trans_eval_mask[a_idx]):
                         notif_near_trans += 1
                     else:

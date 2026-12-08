@@ -24,7 +24,7 @@ import math
 import pathlib
 import subprocess
 import time
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -53,26 +53,36 @@ from lambda3_detector.gate2 import (
 
 T_REF_END = 259200
 T_CAL_END = 345600
-STREAM_CHUNK_SIZE = 256
+STREAM_CHUNK_SIZE = 2048
 
 
-def load_v2018_cohort_streams(
-    base_dir: pathlib.Path, target_machines: Sequence[str]
-) -> Dict[str, CausalMachineStream]:
-    """Load strictly causal telemetry + command streams for `target_machines`."""
-    mset = set(target_machines)
+def load_single_v2018_stream(base_dir: pathlib.Path, mid: str) -> CausalMachineStream:
+    """Load and cache strictly causal stream for a single machine `mid` (`<150 MB` RAM)."""
+    import pickle
 
-    usage_by_m: Dict[str, List[Tuple[int, List[str]]]] = defaultdict(list)
-    with (base_dir / "cohort_machine_usage.csv").open("r", encoding="utf-8") as f:
+    cache_dir = base_dir / "streams_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    pkl_p = cache_dir / f"{mid}_v2.pkl"
+    if pkl_p.exists():
+        with pkl_p.open("rb") as pf:
+            return pickle.load(pf)
+
+    by_m_dir = base_dir / "by_machine"
+    u_file = by_m_dir / f"{mid}_usage.csv"
+    i_file = by_m_dir / f"{mid}_intervals.csv"
+
+    usage_rows: List[Tuple[int, List[str]]] = []
+    src_u = u_file if u_file.exists() else (base_dir / "cohort_machine_usage.csv")
+    with src_u.open("r", encoding="utf-8") as f:
         for r in csv.reader(f):
-            if len(r) == 9 and r[0] in mset:
-                usage_by_m[r[0]].append((int(float(r[1])), r[2:]))
+            if len(r) == 9 and r[0] == mid:
+                usage_rows.append((int(float(r[1])), r[2:]))
 
-    cont_by_m: Dict[str, List[CausalContainerEvent]] = defaultdict(list)
+    cont_rows: List[CausalContainerEvent] = []
     with (base_dir / "container_meta.csv").open("r", encoding="utf-8") as f:
         for r in csv.reader(f):
-            if len(r) == 8 and r[1] in mset:
-                cont_by_m[r[1]].append(
+            if len(r) == 8 and r[1] == mid:
+                cont_rows.append(
                     CausalContainerEvent(
                         time_stamp=int(r[2]),
                         container_id=r[0],
@@ -84,103 +94,47 @@ def load_v2018_cohort_streams(
                     )
                 )
 
-    inst_by_m: Dict[str, List[CausalBatchInterval]] = defaultdict(list)
-    joined_cache = base_dir / "cohort_joined_batch_intervals.csv"
-    if joined_cache.exists():
-        with joined_cache.open("r", encoding="utf-8") as f:
-            for line in f:
-                parts = line.rstrip("\r\n").split(",")
-                if len(parts) != 10 or parts[0] not in mset:
-                    continue
-                mid, s_s, e_s, tt, dag_s, pc_s, pm_s, inum_s, seq_s, hp_s = parts
-                e_ts = int(e_s)
-                inst_by_m[mid].append(
-                    CausalBatchInterval(
-                        start_time=int(s_s),
-                        completion_edge_time=(e_ts if e_ts > 0 else None),
-                        task_type=tt,
-                        dag_stage=dag_s,
-                        plan_cpu=float(pc_s),
-                        plan_mem=float(pm_s),
-                        instance_num=int(inum_s),
-                        seq_no=int(seq_s),
-                        has_explicit_plan=(hp_s == "1"),
-                    )
-                )
-    else:
-        # Collect needed (job_name, task_name) keys for target_machines
-        needed_keys: set[Tuple[str, str]] = set()
-        with (base_dir / "cohort_batch_instance.csv").open("r", encoding="utf-8") as f:
-            for r in csv.reader(f):
-                if len(r) == 14 and r[7] in mset:
-                    needed_keys.add((r[2], r[1]))
-
-        task_map: Dict[Tuple[str, str], Tuple[str, int, float, float]] = {}
-        proc = subprocess.Popen(
-            ["tar", "-I", "igzip", "-xO", "-f", str(base_dir / "batch_task.tar.gz")],
-            stdout=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        assert proc.stdout is not None
-        for line in proc.stdout:
+    inst_rows: List[CausalBatchInterval] = []
+    src_i = i_file if i_file.exists() else (base_dir / "cohort_joined_batch_intervals.csv")
+    with src_i.open("r", encoding="utf-8") as f:
+        for line in f:
             parts = line.rstrip("\r\n").split(",")
-            if len(parts) != 9:
+            if len(parts) != 10 or parts[0] != mid:
                 continue
-            tname, inum, jname, ttype, _st, _st_t, _en_t, pcpu, pmem = parts
-            key = (jname, tname)
-            if key in needed_keys:
-                iv = int(inum) if inum else 1
-                cv = float(pcpu) if pcpu else float("nan")
-                mv = float(pmem) if pmem else float("nan")
-                task_map[key] = (ttype, iv, cv, mv)
-        proc.wait()
-
-        with (base_dir / "cohort_batch_instance.csv").open("r", encoding="utf-8") as f:
-            for r in csv.reader(f):
-                if len(r) != 14 or r[7] not in mset:
-                    continue
-                _iname, tname, jname, ttype_i, _st, s_s, e_s, mid, seq_s = r[:9]
-                s_ts = int(s_s) if s_s else -1
-                e_ts = int(e_s) if e_s else -1
-                if s_ts <= 0 or (e_ts > 0 and e_ts < s_ts):
-                    continue
-                tinfo = task_map.get((jname, tname))
-                if tinfo is not None:
-                    tt_t, inum_v, pcpu_v, pmem_v = tinfo
-                    has_plan = not (math.isnan(pcpu_v) or math.isnan(pmem_v))
-                    pc = 0.0 if math.isnan(pcpu_v) else pcpu_v
-                    pm = 0.0 if math.isnan(pmem_v) else pmem_v
-                    tt = ttype_i or tt_t or "unk"
-                else:
-                    inum_v, pc, pm, has_plan = 1, 0.0, 0.0, False
-                    tt = ttype_i or "unk"
-                inst_by_m[mid].append(
-                    CausalBatchInterval(
-                        start_time=s_ts,
-                        completion_edge_time=(e_ts if e_ts > 0 else None),
-                        task_type=tt,
-                        dag_stage=classify_dag_stage(tname),
-                        plan_cpu=pc,
-                        plan_mem=pm,
-                        instance_num=inum_v,
-                        seq_no=(int(seq_s) if seq_s else 1),
-                        has_explicit_plan=has_plan,
-                    )
+            _m, s_s, e_s, tt, dag_s, pc_s, pm_s, inum_s, seq_s, hp_s = parts
+            e_ts = int(e_s)
+            inst_rows.append(
+                CausalBatchInterval(
+                    start_time=int(s_s),
+                    completion_edge_time=(e_ts if e_ts > 0 else None),
+                    task_type=tt,
+                    dag_stage=dag_s,
+                    plan_cpu=float(pc_s),
+                    plan_mem=float(pm_s),
+                    instance_num=int(inum_s),
+                    seq_no=int(seq_s),
+                    has_explicit_plan=(hp_s == "1"),
                 )
+            )
 
-    streams: Dict[str, CausalMachineStream] = {}
-    for mid in target_machines:
-        streams[mid] = build_causal_machine_stream(
-            mid,
-            usage_by_m[mid],
-            cont_by_m[mid],
-            inst_by_m[mid],
-            t_ref_end=T_REF_END,
-            use_all_7_channels=False,
-        )
-    return streams
+    st = build_causal_machine_stream(
+        mid,
+        usage_rows,
+        cont_rows,
+        inst_rows,
+        t_ref_end=T_REF_END,
+        use_all_7_channels=False,
+    )
+    with pkl_p.open("wb") as pf:
+        pickle.dump(st, pf, protocol=pickle.HIGHEST_PROTOCOL)
+    return st
+
+
+def load_v2018_cohort_streams(
+    base_dir: pathlib.Path, target_machines: Sequence[str]
+) -> Dict[str, CausalMachineStream]:
+    """Load strictly causal telemetry + command streams for `target_machines`."""
+    return {mid: load_single_v2018_stream(base_dir, mid) for mid in target_machines}
 
 
 def _stream_in_chunks_uncond(engine, X: np.ndarray, fids: np.ndarray, ts: np.ndarray):
@@ -265,11 +219,14 @@ def _concat_chunk_results(chunks):
     )
 
 
-def _summarize_split_result(res, dt_sec: float, trans_mask: np.ndarray) -> Dict[str, object]:
+def _summarize_split_result(
+    res, dt_sec: float, trans_mask: np.ndarray, valid_offset: int = 0
+) -> Dict[str, object]:
     m = len(res.operational_status)
     st_cnt = Counter(res.operational_status)
     obs = res.observable_mask
-    n_obs = max(1, int(np.sum(obs)))
+    obs_rows = np.flatnonzero(obs)
+    n_obs = max(1, len(obs_rows))
 
     g1_bin_rate = float(np.mean(res.gate1_binary[obs] > 0)) if np.any(obs) else 0.0
     g1_unk_rate = float(np.mean(res.gate1_unknown_mask[obs])) if np.any(obs) else 0.0
@@ -286,10 +243,11 @@ def _summarize_split_result(res, dt_sec: float, trans_mask: np.ndarray) -> Dict[
     mech_cnt = Counter(ep.primary_mechanism for ep in res.diagnosed_episodes)
     act_cnt = Counter(dc.action for dc in res.lifecycle_decisions)
     notif_trans = 0
-    for ep, dc in zip(res.diagnosed_episodes, res.lifecycle_decisions):
-        if dc.emits_notification:
-            idx = min(max(0, int(ep.start)), m - 1)
-            if bool(trans_mask[idx]):
+    if len(obs_rows) > 0:
+        for dc in res.emitted_notifications:
+            rel_v = min(max(0, int(dc.start_frame) - int(valid_offset)), len(obs_rows) - 1)
+            row_idx = int(obs_rows[rel_v])
+            if bool(trans_mask[row_idx]):
                 notif_trans += 1
 
     return {
@@ -325,21 +283,18 @@ def evaluate_single_machine(
     *,
     tag_schema: str,
     min_context_ref_frames: int = 200,
+    uncond_cache: Optional[Dict[str, object]] = None,
+    uncond_pkl_dir: Optional[pathlib.Path] = None,
 ) -> Dict[str, object]:
     """Run controlled `M0`, `M1`, `M2`, `M3` evaluation on a single `CausalMachineStream`."""
+    import pickle
+
     ts = stream.timestamps
     X = stream.X
     tags = stream.tags_by_schema[tag_schema]
 
-    # Chronological split:
-    # `[0, T_CAL_END)` is `[Reference (75% = 72h) + Calibration (25% = 24h)]`:
-    #   - Tag quantile boundaries were ALREADY frozen strictly on `[0, T_REF_END)`!
-    #   - `floor_holdout_fraction` matches exact Calibration share `cal_n / refcal_n` so unknown
-    #     floors calibrate out-of-sample on Day 4 (`[T_REF_END, T_CAL_END)`), while we ALSO
-    #     explicitly measure Calibration vs Evaluation reference stability!
     ref_idx = np.where(ts < T_REF_END)[0]
     cal_idx = np.where((ts >= T_REF_END) & (ts < T_CAL_END))[0]
-    refcal_idx = np.where(ts < T_CAL_END)[0]
     eval_idx = np.where(ts >= T_CAL_END)[0]
 
     X_ref_only = X[ref_idx]
@@ -365,24 +320,76 @@ def evaluate_single_machine(
         | stream.container_change_edge_mask[eval_idx]
     )
 
-    # Fit STRICTLY on Reference `[0, T_REF_END)` (with 0.25 internal tail holdout inside Reference
-    # so Day 4 Calibration `[T_REF_END, T_CAL_END)` is 100% unseen out-of-sample for stability verification!)
-    eng_m0, meta_m0 = build_frozen_unconditioned_engine(
-        X_ref_only,
-        K=1,
-        feature_names=stream.feature_names,
-        expected_sampling_interval=10.0,
-        floor_holdout_fraction=0.25,
-        random_state=0,
-    )
-    eng_m1, meta_m1 = build_frozen_unconditioned_engine(
-        X_ref_only,
-        K="auto",
-        feature_names=stream.feature_names,
-        expected_sampling_interval=10.0,
-        floor_holdout_fraction=0.25,
-        random_state=0,
-    )
+    upkl = (uncond_pkl_dir / f"uncond_{stream.machine_id}.pkl") if uncond_pkl_dir is not None else None
+    if uncond_cache is not None and stream.machine_id in uncond_cache:
+        uc = uncond_cache[stream.machine_id]
+    elif upkl is not None and upkl.exists():
+        with upkl.open("rb") as uf:
+            uc = pickle.load(uf)
+    else:
+        eng_m0, meta_m0 = build_frozen_unconditioned_engine(
+            X_ref_only,
+            K=1,
+            feature_names=stream.feature_names,
+            expected_sampling_interval=10.0,
+            floor_holdout_fraction=0.25,
+            random_state=0,
+            enable_retrospective_v51_triage=False,
+        )
+        eng_m1, meta_m1 = build_frozen_unconditioned_engine(
+            X_ref_only,
+            K="auto",
+            feature_names=stream.feature_names,
+            expected_sampling_interval=10.0,
+            floor_holdout_fraction=0.25,
+            random_state=0,
+            enable_retrospective_v51_triage=False,
+        )
+        cal_m0, dt_cal_m0 = _stream_in_chunks_uncond(eng_m0, X_cal, fids_cal, ts_cal)
+        eval_m0, dt_ev_m0 = _stream_in_chunks_uncond(eng_m0, X_eval, fids_eval, ts_eval)
+        cal_m1, dt_cal_m1 = _stream_in_chunks_uncond(eng_m1, X_cal, fids_cal, ts_cal)
+        eval_m1, dt_ev_m1 = _stream_in_chunks_uncond(eng_m1, X_eval, fids_eval, ts_eval)
+        dyn_m0 = int(
+            eng_m0.gate1.state_memory_bytes()
+            + eng_m0.cusum.state_memory_bytes()
+            + eng_m0.lifecycle_realtime.state_memory_bytes()
+            + (eng_m0.lifecycle_retro_v51.state_memory_bytes() if eng_m0.lifecycle_retro_v51 else 0)
+        )
+        dyn_m1 = int(
+            eng_m1.gate1.state_memory_bytes()
+            + eng_m1.cusum.state_memory_bytes()
+            + eng_m1.lifecycle_realtime.state_memory_bytes()
+            + (eng_m1.lifecycle_retro_v51.state_memory_bytes() if eng_m1.lifecycle_retro_v51 else 0)
+        )
+        uc = {
+            "m0": (
+                dyn_m0,
+                int(meta_m0["model_footprint_bytes"]),
+                int(meta_m0["k_eff"]),
+                cal_m0,
+                dt_cal_m0,
+                eval_m0,
+                dt_ev_m0,
+            ),
+            "m1": (
+                dyn_m1,
+                int(meta_m1["model_footprint_bytes"]),
+                int(meta_m1["k_eff"]),
+                cal_m1,
+                dt_cal_m1,
+                eval_m1,
+                dt_ev_m1,
+            ),
+        }
+        if uncond_cache is not None:
+            uncond_cache[stream.machine_id] = uc
+        if upkl is not None:
+            upkl.parent.mkdir(parents=True, exist_ok=True)
+            with upkl.open("wb") as uf:
+                pickle.dump(uc, uf, protocol=pickle.HIGHEST_PROTOCOL)
+
+    dyn_m0, mod_m0, k_m0, cal_m0, dt_cal_m0, eval_m0, dt_ev_m0 = uc["m0"]
+    dyn_m1, mod_m1, k_m1, cal_m1, dt_cal_m1, eval_m1, dt_ev_m1 = uc["m1"]
 
     bundle_m2 = fit_context_conditioned_bundle(
         X_ref_only,
@@ -394,7 +401,11 @@ def evaluate_single_machine(
         floor_holdout_fraction=0.25,
         random_state=0,
     )
-    eng_m2 = ContextConditionedNSADEngine(bundle_m2, expected_sampling_interval=10.0)
+    eng_m2 = ContextConditionedNSADEngine(
+        bundle_m2,
+        expected_sampling_interval=10.0,
+        enable_retrospective_v51_triage=False,
+    )
 
     bundle_m3 = fit_context_conditioned_bundle(
         X_ref_only,
@@ -406,14 +417,11 @@ def evaluate_single_machine(
         floor_holdout_fraction=0.25,
         random_state=0,
     )
-    eng_m3 = ContextConditionedNSADEngine(bundle_m3, expected_sampling_interval=10.0)
-
-    # Stream Calibration Day 4 causally, then continue seamlessly into Evaluation Days 5-8!
-    cal_m0, dt_cal_m0 = _stream_in_chunks_uncond(eng_m0, X_cal, fids_cal, ts_cal)
-    eval_m0, dt_ev_m0 = _stream_in_chunks_uncond(eng_m0, X_eval, fids_eval, ts_eval)
-
-    cal_m1, dt_cal_m1 = _stream_in_chunks_uncond(eng_m1, X_cal, fids_cal, ts_cal)
-    eval_m1, dt_ev_m1 = _stream_in_chunks_uncond(eng_m1, X_eval, fids_eval, ts_eval)
+    eng_m3 = ContextConditionedNSADEngine(
+        bundle_m3,
+        expected_sampling_interval=10.0,
+        enable_retrospective_v51_triage=False,
+    )
 
     cal_m2, dt_cal_m2 = _stream_in_chunks_ctx(eng_m2, X_cal, tags_cal, fids_cal, ts_cal)
     eval_m2, dt_ev_m2 = _stream_in_chunks_ctx(eng_m2, X_eval, tags_eval, fids_eval, ts_eval)
@@ -442,14 +450,9 @@ def evaluate_single_machine(
             dt_cal_m0,
             eval_m0,
             dt_ev_m0,
-            int(
-                eng_m0.gate1.state_memory_bytes()
-                + eng_m0.cusum.state_memory_bytes()
-                + eng_m0.lifecycle_realtime.state_memory_bytes()
-                + (eng_m0.lifecycle_retro_v51.state_memory_bytes() if eng_m0.lifecycle_retro_v51 else 0)
-            ),
-            int(meta_m0["model_footprint_bytes"]),
-            int(meta_m0["k_eff"]),
+            dyn_m0,
+            mod_m0,
+            k_m0,
         ),
         (
             "M1_uncond_Kauto",
@@ -457,14 +460,9 @@ def evaluate_single_machine(
             dt_cal_m1,
             eval_m1,
             dt_ev_m1,
-            int(
-                eng_m1.gate1.state_memory_bytes()
-                + eng_m1.cusum.state_memory_bytes()
-                + eng_m1.lifecycle_realtime.state_memory_bytes()
-                + (eng_m1.lifecycle_retro_v51.state_memory_bytes() if eng_m1.lifecycle_retro_v51 else 0)
-            ),
-            int(meta_m1["model_footprint_bytes"]),
-            int(meta_m1["k_eff"]),
+            dyn_m1,
+            mod_m1,
+            k_m1,
         ),
         (
             "M2_context_K1",
@@ -487,8 +485,10 @@ def evaluate_single_machine(
             int(bundle_m3.total_composite_regimes),
         ),
     ):
-        s_cal = _summarize_split_result(c_res, dt_c, trans_cal)
-        s_ev = _summarize_split_result(e_res, dt_e, trans_eval)
+        s_cal = _summarize_split_result(c_res, dt_c, trans_cal, valid_offset=0)
+        s_ev = _summarize_split_result(
+            e_res, dt_e, trans_eval, valid_offset=int(s_cal["observable_frames"])
+        )
         arms_out[arm_name] = {
             "total_regimes": n_reg,
             "dynamic_state_memory_bytes": dyn_bytes,
@@ -514,6 +514,10 @@ def evaluate_single_machine(
             "M1_uncond_Kauto": eval_m1,
             "M2_context_K1": eval_m2,
             "M3_context_Kauto": eval_m3,
+        },
+        valid_offset_by_arm={
+            arm_k: int(arms_out[arm_k]["calibration_day4"]["observable_frames"])
+            for arm_k in arms_out
         },
     )
 
@@ -734,6 +738,71 @@ def aggregate_cohort_results(
     }
 
 
+def _eval_worker(args_tuple):
+    base_dir_str, mid, tag_schema, min_ref, ckpt_path_str = args_tuple
+    ckpt_p = pathlib.Path(ckpt_path_str)
+    if ckpt_p.exists():
+        with ckpt_p.open("r", encoding="utf-8") as cf:
+            return json.load(cf), 0.0, True
+    t0 = time.perf_counter()
+    st = load_single_v2018_stream(pathlib.Path(base_dir_str), mid)
+    res = evaluate_single_machine(
+        st,
+        tag_schema=tag_schema,
+        min_context_ref_frames=min_ref,
+        uncond_pkl_dir=ckpt_p.parent,
+    )
+    dt = time.perf_counter() - t0
+    ckpt_p.parent.mkdir(parents=True, exist_ok=True)
+    with ckpt_p.open("w", encoding="utf-8") as cf:
+        json.dump(res, cf)
+    return res, dt, False
+
+
+def evaluate_cohort_parallel(
+    base_dir: pathlib.Path,
+    target_mids: Sequence[str],
+    *,
+    cohort_label: str,
+    tag_schema: str,
+    min_context_ref_frames: int = 200,
+    ckpt_dir: pathlib.Path,
+) -> List[Dict[str, object]]:
+    import concurrent.futures
+    import multiprocessing
+    import os
+
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    tasks = [
+        (
+            str(base_dir),
+            mid,
+            tag_schema,
+            min_context_ref_frames,
+            str(ckpt_dir / f"ckpt_{cohort_label}_{tag_schema}_{mid}.json"),
+        )
+        for mid in target_mids
+    ]
+    n_workers = min(max(1, os.cpu_count() or 2), 2)
+    ctx = multiprocessing.get_context("spawn")
+    results_by_mid: Dict[str, Dict[str, object]] = {}
+    done_cnt = 0
+    with concurrent.futures.ProcessPoolExecutor(max_workers=n_workers, mp_context=ctx) as pool:
+        for m_res, dt_s, from_ckpt in pool.map(_eval_worker, tasks):
+            done_cnt += 1
+            mid = m_res["machine_id"]
+            results_by_mid[mid] = m_res
+            tag_note = "cached" if from_ckpt else f"{dt_s:.1f}s"
+            print(
+                f"[{cohort_label}:{tag_schema} {done_cnt}/{len(target_mids)}] {mid} ({tag_note}) "
+                f"M1_notif={m_res['arms']['M1_uncond_Kauto']['evaluation_days5_8']['emitted_notifications']} "
+                f"M2_notif={m_res['arms']['M2_context_K1']['evaluation_days5_8']['emitted_notifications']} "
+                f"M3_notif={m_res['arms']['M3_context_Kauto']['evaluation_days5_8']['emitted_notifications']}",
+                flush=True,
+            )
+    return [results_by_mid[mid] for mid in target_mids]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cohort", choices=("exploratory", "confirmation"), required=True)
@@ -756,37 +825,21 @@ def main() -> None:
         if args.cohort == "exploratory"
         else manifest["confirmation_machines"]
     )
-    per_machine = []
-    batch_sz = 6
-    done_cnt = 0
-    for b0 in range(0, len(target_mids), batch_sz):
-        sub_mids = target_mids[b0 : b0 + batch_sz]
-        streams = load_v2018_cohort_streams(b18, sub_mids)
-        for mid in sub_mids:
-            done_cnt += 1
-            t0 = time.perf_counter()
-            m_res = evaluate_single_machine(
-                streams[mid],
-                tag_schema=args.tag_schema,
-                min_context_ref_frames=args.min_context_ref_frames,
-            )
-            per_machine.append(m_res)
-            print(
-                f"[{args.cohort} {done_cnt}/{len(target_mids)}] {mid} done in {time.perf_counter()-t0:.1f}s "
-                f"(M1 notif={m_res['arms']['M1_uncond_Kauto']['evaluation_days5_8']['emitted_notifications']}, "
-                f"M2 notif={m_res['arms']['M2_context_K1']['evaluation_days5_8']['emitted_notifications']}, "
-                f"M3 notif={m_res['arms']['M3_context_Kauto']['evaluation_days5_8']['emitted_notifications']})",
-                flush=True,
-            )
-        del streams
+    pm_dir = repo / "results" / "alibaba_context" / "per_machine"
+    per_machine = evaluate_cohort_parallel(
+        b18,
+        target_mids,
+        cohort_label=args.cohort,
+        tag_schema=args.tag_schema,
+        min_context_ref_frames=args.min_context_ref_frames,
+        ckpt_dir=pm_dir,
+    )
 
     summary = aggregate_cohort_results(per_machine, args.cohort, args.tag_schema)
     args.out_json.parent.mkdir(parents=True, exist_ok=True)
     with args.out_json.open("w", encoding="utf-8") as f:
         json.dump({"summary": summary}, f, indent=2)
 
-    pm_dir = repo / "results" / "alibaba_context" / "per_machine"
-    pm_dir.mkdir(parents=True, exist_ok=True)
     with (pm_dir / f"v2018_{args.cohort}_{args.tag_schema}_per_machine.json").open(
         "w", encoding="utf-8"
     ) as f:

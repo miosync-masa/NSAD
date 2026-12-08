@@ -64,7 +64,7 @@ def main() -> None:
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tag-schema", default="C4_container_x_batch_tier")
+    ap.add_argument("--tag-schema", default="C5_phase_x_batch_tier")
     args = ap.parse_args()
 
     repo = pathlib.Path("/home/antigravity/miosync-masa/NSAD")
@@ -270,12 +270,16 @@ def main() -> None:
                 if np.isfinite(led_pre) and np.isfinite(led_post):
                     rec["mean_ledger_delta"].append(float(led_post - led_pre))
 
+                obs_rows = np.flatnonzero(r.observable_mask)
                 all_eps = list(r.diagnosed_episodes) + list(fl.get("realtime_episodes", []))
-                for ep in all_eps:
-                    if int(ep.end) >= w0 and int(ep.start) <= w1:
-                        rec["mechanisms"][ep.primary_mechanism] += 1
-                        for sn in ep.grounds.get("gate1_active_scorers", []):
-                            rec["scorers_fired"][sn] += 1
+                if len(obs_rows) > 0:
+                    for ep in all_eps:
+                        ep_s = int(obs_rows[min(max(0, int(ep.start_frame)), len(obs_rows) - 1)])
+                        ep_e = int(obs_rows[min(max(0, int(ep.end_frame)), len(obs_rows) - 1)])
+                        if ep_e >= w0 and ep_s <= w1:
+                            rec["mechanisms"][ep.primary_mechanism] += 1
+                            for sn in ep.active_gate1_scorers:
+                                rec["scorers_fired"][sn] += 1
 
     out_summary = {}
     for pn in probe_names:

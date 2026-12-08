@@ -21,7 +21,7 @@ import time
 
 from context_conditioned_nsad.experiments.run_comparative_evaluation import (
     aggregate_cohort_results,
-    evaluate_single_machine,
+    evaluate_cohort_parallel,
     load_v2018_cohort_streams,
 )
 
@@ -39,23 +39,26 @@ def main() -> None:
     repo = pathlib.Path("/home/antigravity/miosync-masa/NSAD")
     b18 = repo / "ALIBABA" / "v2018"
     out_path = repo / "results" / "alibaba_context" / "v2018_exploratory_pilot.json"
+    pm_dir = repo / "results" / "alibaba_context" / "per_machine"
 
     with (b18 / "stage0_cohort_manifest.json").open("r", encoding="utf-8") as f:
         manifest = json.load(f)
 
     exp_mids = manifest["exploratory_machines"]
     assert len(exp_mids) == 12
-    streams = load_v2018_cohort_streams(b18, exp_mids)
 
     by_schema = {}
     for s_idx, schema in enumerate(CANDIDATE_SCHEMAS, 1):
         t0 = time.perf_counter()
-        pm = [
-            evaluate_single_machine(streams[mid], tag_schema=schema, min_context_ref_frames=200)
-            for mid in exp_mids
-        ]
+        pm = evaluate_cohort_parallel(
+            b18,
+            exp_mids,
+            cohort_label="exploratory",
+            tag_schema=schema,
+            min_context_ref_frames=200,
+            ckpt_dir=pm_dir,
+        )
         agg = aggregate_cohort_results(pm, "exploratory", schema)
-        # Keep table compact for exploratory comparison
         agg.pop("stage2_aggregate", None)
         by_schema[schema] = agg
         m2_cov = agg["arms_summary"]["M2_context_K1"]["eval_supported_context_coverage_mean"]
