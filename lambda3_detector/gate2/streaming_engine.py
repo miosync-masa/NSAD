@@ -1,11 +1,11 @@
-"""NSAD V5.2 — Full Stateful Streaming Observation, Diagnosis, and Notification Engine.
+"""NSAD V5.2.1 — Pre-Production Stateful Streaming Observation, Diagnosis, and Notification Engine.
 
 Purpose:
   Brings the verified V5.1 mathematical architecture into a production/PoC-ready,
   bounded-memory, chunk-agnostic stateful streaming engine WITHOUT altering any
-  frozen detection algorithm, threshold, or mathematical observation operator
-  (`lambda3_detector/streaming/*`, `lambda3_detector/regime/*`, `ortho_cusum.py`,
-  `spatial_moment.py`, and `episode_triage.py` remain 100% untouched).
+  frozen detection algorithm, threshold, mathematical observation operator, or
+  real-time notification output (`lambda3_detector/streaming/*`, `lambda3_detector/regime/*`,
+  `ortho_cusum.py`, `spatial_moment.py`, and `episode_triage.py` remain 100% untouched).
 
 Core Invariants:
   1. **Chunk-Boundary Invariance (`1`-frame == fixed-chunk == random-chunk == V5.1 batch)**:
@@ -18,18 +18,24 @@ Core Invariants:
        - Anchored 64-point reference + 192-block causal ECDF priority history
        - Partial in-progress scout block accumulators (`0 .. L-1` frames)
        - Incremental open-episode accumulators, post-close settlement queue, and hold/ticket state
-       - Bounded 128-frame Stage-2 retrospective lookback history
+       - Bounded 128-frame Stage-2 retrospective lookback history with frame-exact
+         internal maturation commit at `RETRO_MATURATION_LAG = 56` decoupled from input chunk size.
   2. **Strict Causality**:
      Zero dependence on future frames or total stream length. Real-time outputs emit
-     at horizon 0; bounded retrospective updates emit explicitly as `RetrospectiveSpanUpdate`.
+     at horizon 0; retrospective triage commits strictly at internal valid lag
+     `RETRO_MATURATION_LAG = 56` independent of caller chunking.
   3. **Industrial Operational Semantics (Unobservable != Normal)**:
      Explicitly classifies and isolates missing values (`NaN`/`Inf`), communication loss gaps,
      duplicate inputs, out-of-order timestamps/IDs, and insufficient reference (`HOLD`).
      Unobservable or held frames NEVER set `normal_confirmed_mask = True` and NEVER poison
      internal CUSUM, EWMA, token-bucket, or ring-buffer states.
-  4. **Deterministic Checkpoint Save/Restore**:
+  4. **Deterministic Checkpoint Save/Restore & Model/Config/Feature Identity**:
      Serializes and restores complete engine state across OS process restarts (`subprocess`)
-     with SHA256 integrity verification and bit-identical continuation.
+     with SHA256 corruption detection and explicit identity fingerprint verification over
+     fitted models, empirical calibration state, observation settings, and feature count/order.
+     Trust-boundary scope: checkpoints use `pickle` and assume a trusted storage domain;
+     unkeyed SHA256 digests detect accidental corruption and operational mismatches, not
+     cryptographic authenticity against an adversary with write access to checkpoint files.
 """
 
 from __future__ import annotations
@@ -43,7 +49,7 @@ import json
 import math
 import pathlib
 import pickle
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -116,7 +122,152 @@ UNOBSERVABLE_OR_HOLD_STATUSES = frozenset(
     }
 )
 
-CHECKPOINT_FORMAT_VERSION = 'nsad_v5.2_stateful_streaming_v1'
+CHECKPOINT_FORMAT_VERSION = 'nsad_v5.2.1_stateful_streaming_v2'
+IDENTITY_SCHEMA_VERSION = 'nsad_v5.2.1_identity_v1'
+
+
+class CheckpointIdentityError(ValueError):
+    """Raised when a checkpoint's model, calibration, config, or feature-order identity mismatches."""
+
+
+def _hash_feed(h: 'hashlib._Hash', tag: str, val: object) -> None:
+    """Feed `(tag, val)` into a SHA256 hasher using a prefix-free, process-deterministic encoding."""
+    tb = tag.encode('utf-8')
+    h.update(len(tb).to_bytes(4, 'little') + tb)
+    if val is None:
+        h.update(b'N')
+    elif isinstance(val, bool):
+        h.update(b'B' + (b'\x01' if val else b'\x00'))
+    elif isinstance(val, (int, np.integer)):
+        ib = str(int(val)).encode('ascii')
+        h.update(b'I' + len(ib).to_bytes(4, 'little') + ib)
+    elif isinstance(val, (float, np.floating)):
+        fv = float(val)
+        if math.isnan(fv):
+            h.update(b'F\x00\x00\x00\x00\x00\x00\xf8\x7f')
+        else:
+            if fv == 0.0:
+                fv = 0.0
+            h.update(b'F' + np.array([fv], dtype='<f8').tobytes())
+    elif isinstance(val, str):
+        sb = val.encode('utf-8')
+        h.update(b'S' + len(sb).to_bytes(4, 'little') + sb)
+    elif isinstance(val, (bytes, bytearray)):
+        bb = bytes(val)
+        h.update(b'Y' + len(bb).to_bytes(8, 'little') + bb)
+    elif isinstance(val, np.ndarray):
+        h.update(b'A' + len(val.shape).to_bytes(4, 'little'))
+        for dim in val.shape:
+            h.update(int(dim).to_bytes(8, 'little'))
+        if np.issubdtype(val.dtype, np.floating):
+            a = np.asarray(val, dtype=np.float64).copy()
+            a = np.where(a == 0.0, 0.0, a)
+            nan_mask = np.isnan(a)
+            if np.any(nan_mask):
+                a[nan_mask] = 0.0
+                h.update(b'f8n' + np.ascontiguousarray(a, dtype='<f8').tobytes())
+                h.update(np.ascontiguousarray(nan_mask, dtype='|u1').tobytes())
+            else:
+                h.update(b'f8' + np.ascontiguousarray(a, dtype='<f8').tobytes())
+        elif np.issubdtype(val.dtype, np.bool_):
+            h.update(b'b1' + np.ascontiguousarray(val, dtype='|u1').tobytes())
+        elif np.issubdtype(val.dtype, np.integer):
+            h.update(b'i8' + np.ascontiguousarray(val, dtype='<i8').tobytes())
+        else:
+            _hash_feed(h, 'str_arr', [str(x) for x in val.ravel()])
+    elif isinstance(val, (list, tuple)):
+        h.update(b'L' + len(val).to_bytes(4, 'little'))
+        for idx, item in enumerate(val):
+            _hash_feed(h, f'[{idx}]', item)
+    elif isinstance(val, dict):
+        items_sorted = sorted(val.items(), key=lambda kv: (type(kv[0]).__name__, str(kv[0])))
+        h.update(b'D' + len(items_sorted).to_bytes(4, 'little'))
+        for k, v in items_sorted:
+            _hash_feed(h, f'k:{type(k).__name__}:{k}', v)
+    else:
+        sb = f'{type(val).__qualname__}:{val!r}'.encode('utf-8')
+        h.update(b'O' + len(sb).to_bytes(4, 'little') + sb)
+
+
+def _feed_regime_moments(h: 'hashlib._Hash', prefix: str, mom: Optional[RegimeMoments]) -> None:
+    if mom is None:
+        _hash_feed(h, f'{prefix}.present', False)
+        return
+    _hash_feed(h, f'{prefix}.present', True)
+    _hash_feed(h, f'{prefix}.means', mom.means)
+    _hash_feed(h, f'{prefix}.covariances', mom.covariances)
+    _hash_feed(h, f'{prefix}.weights', mom.weights)
+    _hash_feed(h, f'{prefix}.reg_lambda', float(mom.reg_lambda))
+
+
+def _feed_spatial_model(
+    h: 'hashlib._Hash', prefix: str, sp: Optional[SpatialMomentDiagnosis]
+) -> None:
+    if sp is None:
+        _hash_feed(h, f'{prefix}.present', False)
+        return
+    _hash_feed(h, f'{prefix}.present', True)
+    for attr in (
+        'estimator_mode',
+        'min_reference_windows',
+        'z_threshold',
+        'reg_lambda',
+        'top_k',
+        'enable_temporal_lag1',
+        'base_window_size',
+        'long_window_size',
+        'ring_saddle_frames',
+        '_n_ref',
+        '_effective_window_size',
+    ):
+        _hash_feed(h, f'{prefix}.{attr}', getattr(sp, attr, None))
+    _feed_regime_moments(h, f'{prefix}.moments', getattr(sp, 'moments', None))
+    _feed_spatial_model(h, f'{prefix}.long_diag', getattr(sp, '_long_coupling_diag', None))
+
+
+def _feed_spatial_calibration(
+    h: 'hashlib._Hash', prefix: str, sp: Optional[SpatialMomentDiagnosis]
+) -> None:
+    if sp is None:
+        _hash_feed(h, f'{prefix}.present', False)
+        return
+    _hash_feed(h, f'{prefix}.present', True)
+    for attr in (
+        '_a_loc',
+        '_a_scale',
+        '_b_loc',
+        '_b_scale',
+        '_vmean_loc',
+        '_vmean_scale',
+        '_var_loc',
+        '_var_scale',
+        '_cov_loc',
+        '_cov_scale',
+        '_fisher_loc',
+        '_fisher_scale',
+        '_eta_a_loc',
+        '_eta_a_scale',
+        '_eta_b_loc',
+        '_eta_b_scale',
+        '_skew1_loc',
+        '_skew1_scale',
+        '_peak_pair_loc',
+        '_peak_pair_scale',
+        '_peak_var_loc',
+        '_peak_var_scale',
+        '_temp_a_frob_loc',
+        '_temp_a_frob_scale',
+        '_temp_a_peak_loc',
+        '_temp_a_peak_scale',
+        '_temp_b_frob_loc',
+        '_temp_b_frob_scale',
+        '_temp_b_peak_loc',
+        '_temp_b_peak_scale',
+        '_lag1_pair_peak_loc',
+        '_lag1_pair_peak_scale',
+    ):
+        _hash_feed(h, f'{prefix}.{attr}', getattr(sp, attr, None))
+    _feed_spatial_calibration(h, f'{prefix}.long_diag', getattr(sp, '_long_coupling_diag', None))
 
 
 def _nbytes_nested(obj: object) -> int:
@@ -1063,6 +1214,7 @@ class StatefulTwoStageCUSUM:
         unknown_mask: Optional[np.ndarray] = None,
         external_wakeup_mask: Optional[np.ndarray] = None,
         nonfire_exclude_mask: Optional[np.ndarray] = None,
+        on_frame_committed: Optional[Callable[[int, int, float, int, int], None]] = None,
     ) -> StreamingObserverChunkResult:
         """Process `(m, d)` standardized frames across chunk boundaries in O(1) bounded memory."""
         Xt = np.asarray(X_chunk, dtype=np.float64)
@@ -1362,6 +1514,8 @@ class StatefulTwoStageCUSUM:
 
             out_rt_r2[i] = rt_r2_val
             out_rt_aud[i] = rt_aud_val
+            if on_frame_committed is not None:
+                on_frame_committed(i, t, r1_val, int(out_dom_j[i]), int(out_dom_s[i]))
 
         rt_comb = np.maximum(out_r1, out_rt_r2)
         return StreamingObserverChunkResult(
@@ -3092,6 +3246,7 @@ class NSADStreamingEngine:
         target_total_budget: Optional[float] = None,
         gate2_mu: Optional[np.ndarray] = None,
         gate2_sd: Optional[np.ndarray] = None,
+        feature_names: Optional[Sequence[str]] = None,
         gate1_lookback_norm: Optional[np.ndarray] = None,
         cusum_lookback_X: Optional[np.ndarray] = None,
         cusum_lookback_regimes: Optional[np.ndarray] = None,
@@ -3106,6 +3261,12 @@ class NSADStreamingEngine:
         spike_hold_frames: int = 2,
         echo_hold_frames: int = 8,
     ) -> None:
+        if not (0 <= int(self.RETRO_MATURATION_LAG) < int(StatefulTwoStageCUSUM.RETRO_CAP)):
+            raise ValueError(
+                f'RETRO_MATURATION_LAG ({self.RETRO_MATURATION_LAG}) must satisfy '
+                f'0 <= lag < RETRO_CAP ({StatefulTwoStageCUSUM.RETRO_CAP})'
+            )
+
         self._init_kwargs = {
             'wakeup_mode': str(wakeup_mode),
             'extra_silent_audit_budget': float(extra_silent_audit_budget),
@@ -3123,6 +3284,42 @@ class NSADStreamingEngine:
 
         self.gate1 = StatefulGate1Engine(g1_model, lookback_norm=gate1_lookback_norm)
         self.n_features = self.gate1.n_features
+
+        # Validate feature dimensionality consistency across Gate 1, CUSUM, Spatial, and feature_names
+        ts_d = (
+            int(ts_model.stage1_aligned.moments.n_features)
+            if getattr(ts_model, 'stage1_aligned', None) is not None
+            and getattr(ts_model.stage1_aligned, 'moments', None) is not None
+            else self.n_features
+        )
+        sp_d = (
+            int(spatial_diag.moments.n_features)
+            if getattr(spatial_diag, 'moments', None) is not None
+            else self.n_features
+        )
+        if ts_d != self.n_features or sp_d != self.n_features:
+            raise CheckpointIdentityError(
+                f'Model feature_count mismatch: Gate 1 has {self.n_features} features, '
+                f'CUSUM has {ts_d}, SpatialMomentDiagnosis has {sp_d}'
+            )
+
+        raw_fnames = feature_names
+        if raw_fnames is None:
+            raw_fnames = getattr(g1_model, 'feature_names', None)
+        if raw_fnames is None:
+            raw_fnames = getattr(self.gate1.det, 'feature_names', None)
+        if raw_fnames is not None:
+            fn_tuple = tuple(str(x) for x in raw_fnames)
+            if len(fn_tuple) != self.n_features:
+                raise CheckpointIdentityError(
+                    f'feature_names length ({len(fn_tuple)}) != n_features ({self.n_features})'
+                )
+            if len(set(fn_tuple)) != len(fn_tuple):
+                raise ValueError('feature_names must contain distinct sensor/feature identifiers')
+            self.feature_names: Optional[Tuple[str, ...]] = fn_tuple
+        else:
+            self.feature_names = None
+
         self.gate2_mu = (
             self.gate1.clean_mu.copy()
             if gate2_mu is None
@@ -3133,6 +3330,11 @@ class NSADStreamingEngine:
             if gate2_sd is None
             else np.asarray(gate2_sd, dtype=np.float64).copy()
         )
+        if self.gate2_mu.shape != (self.n_features,) or self.gate2_sd.shape != (self.n_features,):
+            raise CheckpointIdentityError(
+                f'gate2_mu/gate2_sd shapes ({self.gate2_mu.shape}, {self.gate2_sd.shape}) '
+                f'mismatch n_features ({self.n_features},)'
+            )
         self.inv_gate2_sd = 1.0 / np.where(np.abs(self.gate2_sd) <= 1e-12, 1.0, self.gate2_sd)
 
         self.cusum = StatefulTwoStageCUSUM(
@@ -3412,9 +3614,61 @@ class NSADStreamingEngine:
 
         # Pass 2: Stateful Frozen Gate 1 on valid frames
         g1_out = self.gate1.process_chunk(X_val)
+        sc_names = self.gate1.scorer_names
+        fired_mat = g1_out['fired_mat']
+        any_fired_rows = np.any(fired_mat, axis=1)
+        fired_names_per_valid: List[List[str]] = [
+            [sn for j_s, sn in enumerate(sc_names) if bool(fired_mat[k_pos, j_s])]
+            if bool(any_fired_rows[k_pos])
+            else []
+            for k_pos in range(len(valid_rows))
+        ]
 
-        # Pass 3: Stateful TwoStageOrthoCUSUM on Gate-2-standardized valid frames
+        # Pass 3: Stateful TwoStageOrthoCUSUM on Gate-2-standardized valid frames.
+        # Retrospective maturation commits strictly at internal valid clock `v_t` with
+        # exact horizon `RETRO_MATURATION_LAG = 56`, completely decoupled from input chunk size `m`.
         Z_g2 = (X_val - self.gate2_mu) * self.inv_gate2_sd
+        retro_v51_recs: List[EpisodeDiagnosisRecord] = []
+        retro_v51_decs: List[EpisodeLifecycleDecision] = []
+
+        on_frame_hook: Optional[Callable[[int, int, float, int, int], None]] = None
+        if self.lifecycle_retro_v51 is not None:
+            g1_reg_val = g1_out['regimes']
+            g1_bin_val = g1_out['binary']
+            g1_unk_val = g1_out['unknown_mask']
+            g1_scr_val = g1_out['score']
+            g1_mrg_val = g1_out['severity_margin']
+
+            def _commit_retro_at_valid_clock(
+                k_pos: int, v_t: int, s1_r: float, dom_j_k: int, dom_s_k: int
+            ) -> None:
+                self._retro_maturation_queue.append(
+                    {
+                        'v_t': int(v_t),
+                        'z_g2': Z_g2[k_pos].copy(),
+                        'regime': int(g1_reg_val[k_pos]),
+                        'binary': bool(g1_bin_val[k_pos] > 0),
+                        'unknown': bool(g1_unk_val[k_pos]),
+                        'score': float(g1_scr_val[k_pos]),
+                        'margin': float(g1_mrg_val[k_pos]),
+                        'fired_names': fired_names_per_valid[k_pos],
+                        's1_ratio': float(s1_r),
+                        'dom_j': int(dom_j_k),
+                        'dom_s': int(dom_s_k),
+                    }
+                )
+                while (
+                    self._retro_maturation_queue
+                    and (v_t - int(self._retro_maturation_queue[0]['v_t']))
+                    >= self.RETRO_MATURATION_LAG
+                ):
+                    item = self._retro_maturation_queue.popleft()
+                    r_recs, r_decs = self._feed_matured_retro_item(item)
+                    retro_v51_recs.extend(r_recs)
+                    retro_v51_decs.extend(r_decs)
+
+            on_frame_hook = _commit_retro_at_valid_clock
+
         cu_out = self.cusum.process_chunk(
             Z_g2,
             regimes=g1_out['regimes'],
@@ -3422,6 +3676,7 @@ class NSADStreamingEngine:
             nonfire_exclude_mask=(
                 (g1_out['binary'] > 0) if self.nonfire_exclude_gate1_binary else None
             ),
+            on_frame_committed=on_frame_hook,
         )
 
         # Write Gate 1 & Gate 2 outputs into chunk arrays
@@ -3446,16 +3701,10 @@ class NSADStreamingEngine:
         dom_j[v_idx] = cu_out.dominant_sensor
         dom_s[v_idx] = cu_out.dominant_sign
 
-        # Pass 4: Stateful Episode Diagnosis & Online Notification Lifecycle
+        # Pass 4: Zero-horizon Real-Time Episode Diagnosis & Online Notification Lifecycle
         all_recs: List[EpisodeDiagnosisRecord] = []
         all_decs: List[EpisodeLifecycleDecision] = []
         emit_decs: List[EpisodeLifecycleDecision] = []
-        retro_v51_recs: List[EpisodeDiagnosisRecord] = []
-        retro_v51_decs: List[EpisodeLifecycleDecision] = []
-
-        sc_names = self.gate1.scorer_names
-        fired_mat = g1_out['fired_mat']
-        any_fired_rows = np.any(fired_mat, axis=1)
 
         for k_pos, row_i in enumerate(valid_rows):
             b_flag = bool(g1_out['binary'][k_pos] > 0)
@@ -3473,11 +3722,7 @@ class NSADStreamingEngine:
                 norm_conf_mask[row_i] = True
                 self.op_counts[OP_OBSERVED_NORMAL] += 1
 
-            fired_k = (
-                [sn for j_s, sn in enumerate(sc_names) if bool(fired_mat[k_pos, j_s])]
-                if bool(any_fired_rows[k_pos])
-                else []
-            )
+            fired_k = fired_names_per_valid[k_pos]
             in_ep, in_h, recs_now, decs_now = self.lifecycle_realtime.step_frame(
                 Z_g2[k_pos],
                 regime=int(g1_out['regimes'][k_pos]),
@@ -3497,33 +3742,6 @@ class NSADStreamingEngine:
                 all_recs.extend(recs_now)
                 all_decs.extend(decs_now)
                 emit_decs.extend(d for d in decs_now if d.emits_notification)
-
-            if self.lifecycle_retro_v51 is not None:
-                v_t = int(cu_out.valid_indices[k_pos])
-                self._retro_maturation_queue.append(
-                    {
-                        'v_t': v_t,
-                        'z_g2': Z_g2[k_pos].copy(),
-                        'regime': int(g1_out['regimes'][k_pos]),
-                        'binary': b_flag,
-                        'unknown': u_flag,
-                        'score': float(g1_out['score'][k_pos]),
-                        'margin': float(g1_out['severity_margin'][k_pos]),
-                        'fired_names': fired_k,
-                        's1_ratio': float(cu_out.stage1_ratio[k_pos]),
-                        'dom_j': int(cu_out.dominant_sensor[k_pos]),
-                        'dom_s': int(cu_out.dominant_sign[k_pos]),
-                    }
-                )
-                while (
-                    self._retro_maturation_queue
-                    and (v_t - int(self._retro_maturation_queue[0]['v_t']))
-                    >= self.RETRO_MATURATION_LAG
-                ):
-                    item = self._retro_maturation_queue.popleft()
-                    r_recs, r_decs = self._feed_matured_retro_item(item)
-                    retro_v51_recs.extend(r_recs)
-                    retro_v51_decs.extend(r_decs)
 
         return StreamingEngineChunkResult(
             frame_ids=f_ids,
@@ -3566,10 +3784,14 @@ class NSADStreamingEngine:
         assert self.lifecycle_retro_v51 is not None
         vt = int(item['v_t'])
         sl = vt % self.cusum.RETRO_CAP
-        in_ring = int(self.cusum._ring_t[sl]) == vt
-        r2_matured = float(self.cusum._ring_r2_retro[sl]) if in_ring else 0.0
-        dom_j_m = int(self.cusum._ring_dom_j[sl]) if in_ring else int(item['dom_j'])
-        dom_s_m = int(self.cusum._ring_dom_s[sl]) if in_ring else int(item['dom_s'])
+        if int(self.cusum._ring_t[sl]) != vt:
+            raise RuntimeError(
+                f'Retrospective frame {vt} was evicted from ring slot {sl} '
+                f'(ring holds {int(self.cusum._ring_t[sl])}) before maturation commit'
+            )
+        r2_matured = float(self.cusum._ring_r2_retro[sl])
+        dom_j_m = int(self.cusum._ring_dom_j[sl])
+        dom_s_m = int(self.cusum._ring_dom_s[sl])
         comb_rat = max(float(item['s1_ratio']), r2_matured)
         _, _, r_recs, r_decs = self.lifecycle_retro_v51.step_frame(
             item['z_g2'],
@@ -3665,9 +3887,295 @@ class NSADStreamingEngine:
             'state_memory_bytes': self.state_memory_bytes(),
         }
 
+    def get_identity_fingerprint(self) -> Dict[str, object]:
+        """Compute canonical SHA256 fingerprints over models, calibration, config, and feature order."""
+        det = self.gate1.det
+        ts = self.cusum.ts
+        s1 = self.cusum.s1
+        s2 = self.cusum.s2
+        sp = self._raw_models[2]
+
+        # 1. Gate 1 fitted model structure & distribution operators
+        h_g1 = hashlib.sha256()
+        _hash_feed(h_g1, 'n_features', self.n_features)
+        _hash_feed(h_g1, 'K_eff', int(det.K_eff))
+        _hash_feed(h_g1, 'min_frames_per_regime', getattr(det, 'min_frames_per_regime', None))
+        gmm = det.gmm
+        _hash_feed(h_g1, 'gmm.cov_type', getattr(gmm, 'covariance_type', None))
+        _hash_feed(h_g1, 'gmm.weights', getattr(gmm, 'weights_', None))
+        _hash_feed(h_g1, 'gmm.means', getattr(gmm, 'means_', None))
+        _hash_feed(h_g1, 'gmm.covs', getattr(gmm, 'covariances_', None))
+        _hash_feed(h_g1, 'gmm.prec_chol', getattr(gmm, 'precisions_cholesky_', None))
+        fpca = getattr(det, 'floor_pca', None)
+        _hash_feed(h_g1, 'floor_pca.present', fpca is not None)
+        if fpca is not None:
+            _hash_feed(h_g1, 'floor_pca.components', getattr(fpca, 'components_', None))
+            _hash_feed(h_g1, 'floor_pca.mean', getattr(fpca, 'mean_', None))
+            _hash_feed(h_g1, 'floor_pca.var', getattr(fpca, 'explained_variance_', None))
+        fgmm = getattr(det, 'floor_gmm', None)
+        _hash_feed(h_g1, 'floor_gmm.is_gmm', fgmm is gmm)
+        if fgmm is not None and fgmm is not gmm:
+            _hash_feed(h_g1, 'floor_gmm.weights', getattr(fgmm, 'weights_', None))
+            _hash_feed(h_g1, 'floor_gmm.means', getattr(fgmm, 'means_', None))
+            _hash_feed(h_g1, 'floor_gmm.covs', getattr(fgmm, 'covariances_', None))
+            _hash_feed(h_g1, 'floor_gmm.prec_chol', getattr(fgmm, 'precisions_cholesky_', None))
+        _hash_feed(h_g1, 'n_scorers', len(det.scorers))
+        for idx_s, sc in enumerate(det.scorers):
+            p_sc = f'sc[{idx_s}]'
+            _hash_feed(h_g1, f'{p_sc}.cls', type(sc).__qualname__)
+            _hash_feed(h_g1, f'{p_sc}.name', sc.name)
+            if isinstance(sc, StreamingJumpScorer):
+                _hash_feed(h_g1, f'{p_sc}.win', list(sc._window_sizes))
+            elif isinstance(sc, StreamingGradualScorer):
+                _hash_feed(h_g1, f'{p_sc}.win', list(sc._window_sizes))
+                _hash_feed(
+                    h_g1,
+                    f'{p_sc}.wts',
+                    {int(w): np.asarray(sc._weights[w], dtype=np.float64) for w in sc._window_sizes},
+                )
+            elif isinstance(sc, StreamingStructuralDriftScorer):
+                _hash_feed(h_g1, f'{p_sc}.W', int(sc._W))
+                _hash_feed(h_g1, f'{p_sc}.min_W', int(sc._min_window))
+                _hash_feed(h_g1, f'{p_sc}.ref_mean', float(sc._ref_mean))
+            elif isinstance(sc, StreamingReconstructionScorer):
+                _hash_feed(h_g1, f'{p_sc}.W', int(sc._W))
+                _hash_feed(h_g1, f'{p_sc}.n_comp', int(sc._n_components))
+                _hash_feed(h_g1, f'{p_sc}.cal_done', bool(sc._cal_done))
+                _hash_feed(h_g1, f'{p_sc}.mean', getattr(sc, '_mean', None))
+                _hash_feed(h_g1, f'{p_sc}.V', getattr(sc, '_V', None))
+            elif isinstance(sc, StreamingKernelScorer):
+                _hash_feed(h_g1, f'{p_sc}.cal_done', bool(sc._cal_done))
+                _hash_feed(h_g1, f'{p_sc}.kernel', str(sc._kernel))
+                _hash_feed(h_g1, f'{p_sc}.degree', int(sc._degree))
+                _hash_feed(h_g1, f'{p_sc}.coef0', float(sc._coef0))
+                _hash_feed(h_g1, f'{p_sc}.gamma', getattr(sc, '_gamma', None))
+                _hash_feed(h_g1, f'{p_sc}.mean_feat', getattr(sc, '_mean_feat', None))
+                _hash_feed(h_g1, f'{p_sc}.std_feat', getattr(sc, '_std_feat', None))
+                _hash_feed(h_g1, f'{p_sc}.mean_term', float(getattr(sc, '_mean_term', 0.0)))
+                _hash_feed(h_g1, f'{p_sc}.events_cal', getattr(sc, '_events_cal', None))
+            elif isinstance(sc, StreamingStructuralScorer):
+                _hash_feed(h_g1, f'{p_sc}.W', int(sc._W))
+                _hash_feed(h_g1, f'{p_sc}.cal_done', bool(sc._cal_done))
+                _hash_feed(h_g1, f'{p_sc}.cal_mean', float(getattr(sc, '_cal_mean', 0.0)))
+                _hash_feed(h_g1, f'{p_sc}.cal_std', float(getattr(sc, '_cal_std', 1.0)))
+            else:
+                _hash_feed(
+                    h_g1,
+                    f'{p_sc}.vars',
+                    {k: v for k, v in vars(sc).items() if not callable(v)},
+                )
+        g1_sha = h_g1.hexdigest()
+
+        # 2. Gate 2 TwoStageOrthoCUSUM model structure & subspace operators
+        h_cu = hashlib.sha256()
+        for attr in (
+            'wakeup_mode',
+            'wakeup_percentile',
+            'wakeup_ratio',
+            'min_wakeup_run',
+            'warmup_frames',
+            'cooldown_frames',
+            'ewma_alpha',
+            'ewma_clip_sigma',
+            'wakeup_decay',
+            'severe_z_force',
+            'onset_burst_frames',
+            'sustained_floor_ratio',
+            'sustained_recheck_stride',
+            'extra_silent_audit_budget',
+            'target_total_budget',
+            'audit_window_frames',
+            'scout_block_frames',
+            'subslack_k',
+            'subslack_decay',
+            'allocator_base_stage2_budget',
+            'slack_k',
+            'decay',
+            'percentile',
+            'trim_fraction',
+            'reg_lambda',
+            'min_channel_var',
+            'min_frames_per_regime',
+        ):
+            _hash_feed(h_cu, f'ts.{attr}', getattr(ts, attr, None))
+        _hash_feed(h_cu, 's1.mode', getattr(s1, 'mode', None))
+        _hash_feed(h_cu, 's1.slack_k', float(s1.slack_k))
+        _hash_feed(h_cu, 's1.decay', float(s1.decay))
+        _hash_feed(h_cu, 's1.mu_perp', getattr(s1, '_mu_perp', None))
+        _hash_feed(h_cu, 's1.inv_tau', getattr(s1, '_inv_tau', None))
+        _feed_regime_moments(h_cu, 's1.moments', getattr(s1, 'moments', None))
+        _hash_feed(h_cu, 's2.mode', getattr(s2, 'mode', None))
+        _hash_feed(h_cu, 's2.slack_k', float(s2.slack_k))
+        _hash_feed(h_cu, 's2.decay', float(s2.decay))
+        _hash_feed(h_cu, 's2.sub_op', getattr(s2, '_sub_op', None))
+        _feed_regime_moments(h_cu, 's2.moments', getattr(s2, 'moments', None))
+        cu_sha = h_cu.hexdigest()
+
+        # 3. SpatialMomentDiagnosis model structure & RegimeMoments
+        h_sp = hashlib.sha256()
+        _feed_spatial_model(h_sp, 'sp', sp)
+        sp_sha = h_sp.hexdigest()
+
+        # 4. Empirical calibration state across Gate 1, CUSUM, and SpatialMomentDiagnosis
+        h_cal = hashlib.sha256()
+        _hash_feed(h_cal, 'g1.clean_mu', self.gate1.clean_mu)
+        _hash_feed(h_cal, 'g1.clean_sd', self.gate1.clean_sd)
+        _hash_feed(h_cal, 'g1.ll_floor', float(self.gate1.ll_floor))
+        _hash_feed(h_cal, 'g1.ll_clean_iqr', float(self.gate1.ll_clean_iqr))
+        _hash_feed(h_cal, 'g1.cal_clean_frames', getattr(det, 'cal_clean_frames', None))
+        _hash_feed(
+            h_cal,
+            'g1.combined_tau',
+            {int(k): float(v) for k, v in det.combined_tau.items()},
+        )
+        _hash_feed(
+            h_cal,
+            'g1.thresholds_per_regime',
+            {
+                int(k): {str(sn): float(tv) for sn, tv in v.items()}
+                for k, v in det.thresholds_per_regime.items()
+            },
+        )
+        for idx_s, sc in enumerate(det.scorers):
+            _hash_feed(h_cal, f'g1.sc[{idx_s}].thr', getattr(sc, '_threshold', None))
+            _hash_feed(h_cal, f'g1.sc[{idx_s}].thrs', getattr(sc, '_thresholds', None))
+        _hash_feed(h_cal, 's1.global_threshold', float(s1.global_threshold))
+        _hash_feed(h_cal, 's1.thresholds_per_regime', dict(s1.thresholds_per_regime))
+        _hash_feed(h_cal, 's2.global_threshold', float(s2.global_threshold))
+        _hash_feed(h_cal, 's2.thresholds_per_regime', dict(s2.thresholds_per_regime))
+        _hash_feed(h_cal, 'ts.global_wakeup_threshold', float(ts.global_wakeup_threshold))
+        _hash_feed(h_cal, 'ts.wakeup_thresholds_per_regime', dict(ts.wakeup_thresholds_per_regime))
+        _hash_feed(h_cal, 'ts.global_ewma_wakeup_threshold', float(ts.global_ewma_wakeup_threshold))
+        _hash_feed(
+            h_cal, 'ts.ewma_wakeup_thresholds_per_regime', dict(ts.ewma_wakeup_thresholds_per_regime)
+        )
+        _hash_feed(h_cal, 'ts.global_scout_block_scale', ts.global_scout_block_scale)
+        _hash_feed(h_cal, 'ts.scout_block_scale_per_regime', dict(ts.scout_block_scale_per_regime))
+        _hash_feed(h_cal, 'ts.global_subslack_threshold', float(ts.global_subslack_threshold))
+        _hash_feed(
+            h_cal, 'ts.subslack_thresholds_per_regime', dict(ts.subslack_thresholds_per_regime)
+        )
+        _hash_feed(
+            h_cal, 'ts.global_scout_evidence_threshold', float(ts.global_scout_evidence_threshold)
+        )
+        _hash_feed(
+            h_cal,
+            'ts.scout_evidence_thresholds_per_regime',
+            dict(ts.scout_evidence_thresholds_per_regime),
+        )
+        _hash_feed(h_cal, 'ts.ref_d_sketch', getattr(ts, '_ref_d_suspicion_sketch', None))
+        _hash_feed(h_cal, 'ts.ref_e_sketch', getattr(ts, '_ref_e_priority_sketch', None))
+        _feed_spatial_calibration(h_cal, 'sp_cal', sp)
+        cal_sha = h_cal.hexdigest()
+
+        # 5. Runtime observation & lifecycle configuration
+        h_cfg = hashlib.sha256()
+        _hash_feed(h_cfg, 'init_kwargs', dict(self._init_kwargs))
+        _hash_feed(h_cfg, 'retro_maturation_lag', int(self.RETRO_MATURATION_LAG))
+        _hash_feed(h_cfg, 'gate2_mu', self.gate2_mu)
+        _hash_feed(h_cfg, 'gate2_sd', self.gate2_sd)
+        _hash_feed(h_cfg, 'scorer_names', list(self.gate1.scorer_names))
+        cfg_sha = h_cfg.hexdigest()
+
+        # 6. Feature count & exact ordered feature coordinate schema
+        h_feat = hashlib.sha256()
+        _hash_feed(h_feat, 'n_features', int(self.n_features))
+        _hash_feed(h_feat, 'feature_names', self.feature_names)
+        _hash_feed(h_feat, 'g1_clean_mu_order', self.gate1.clean_mu)
+        _hash_feed(h_feat, 'g1_clean_sd_order', self.gate1.clean_sd)
+        _hash_feed(h_feat, 'gate2_mu_order', self.gate2_mu)
+        _hash_feed(h_feat, 'gate2_sd_order', self.gate2_sd)
+        _hash_feed(h_feat, 's1_mu_perp_order', getattr(s1, '_mu_perp', None))
+        _hash_feed(h_feat, 's1_inv_tau_order', getattr(s1, '_inv_tau', None))
+        _hash_feed(h_feat, 's2_means_order', s2.moments.means if s2.moments is not None else None)
+        _hash_feed(
+            h_feat,
+            'sp_means_order',
+            sp.moments.means if getattr(sp, 'moments', None) is not None else None,
+        )
+        _hash_feed(h_feat, 'sp_vmean_scale_order', getattr(sp, '_vmean_scale', None))
+        _hash_feed(h_feat, 'sp_var_scale_order', getattr(sp, '_var_scale', None))
+        feat_sha = h_feat.hexdigest()
+
+        h_comp = hashlib.sha256()
+        _hash_feed(h_comp, 'schema_version', IDENTITY_SCHEMA_VERSION)
+        _hash_feed(h_comp, 'n_features', int(self.n_features))
+        _hash_feed(h_comp, 'feature_names', self.feature_names)
+        _hash_feed(h_comp, 'gate1_model_sha256', g1_sha)
+        _hash_feed(h_comp, 'cusum_model_sha256', cu_sha)
+        _hash_feed(h_comp, 'spatial_model_sha256', sp_sha)
+        _hash_feed(h_comp, 'calibration_state_sha256', cal_sha)
+        _hash_feed(h_comp, 'observation_config_sha256', cfg_sha)
+        _hash_feed(h_comp, 'feature_order_sha256', feat_sha)
+
+        return {
+            'schema_version': IDENTITY_SCHEMA_VERSION,
+            'n_features': int(self.n_features),
+            'feature_names': self.feature_names,
+            'gate1_model_sha256': g1_sha,
+            'cusum_model_sha256': cu_sha,
+            'spatial_model_sha256': sp_sha,
+            'calibration_state_sha256': cal_sha,
+            'observation_config_sha256': cfg_sha,
+            'feature_order_sha256': feat_sha,
+            'composite_sha256': h_comp.hexdigest(),
+        }
+
+    def _verify_identity_fingerprint(self, saved_fp: object) -> None:
+        """Reject state restoration if any model, calibration, config, or feature-order digest mismatches."""
+        if not isinstance(saved_fp, dict) or saved_fp.get('schema_version') != IDENTITY_SCHEMA_VERSION:
+            raise CheckpointIdentityError(
+                'Missing or incompatible checkpoint identity_fingerprint; '
+                f'expected schema_version={IDENTITY_SCHEMA_VERSION!r}'
+            )
+        live_fp = self.get_identity_fingerprint()
+        mismatches: List[str] = []
+        details: List[str] = []
+
+        if int(live_fp['n_features']) != int(saved_fp.get('n_features', -1)):
+            mismatches.append('feature_count')
+            details.append(
+                f"n_features expected {saved_fp.get('n_features')}, got {live_fp['n_features']}"
+            )
+        if (
+            live_fp['feature_names'] != saved_fp.get('feature_names')
+            or live_fp['feature_order_sha256'] != saved_fp.get('feature_order_sha256')
+        ):
+            mismatches.append('feature_order')
+            details.append(
+                f"feature_order_sha256 expected {str(saved_fp.get('feature_order_sha256'))[:16]}, "
+                f"got {str(live_fp['feature_order_sha256'])[:16]} "
+                f"(saved_names={saved_fp.get('feature_names')!r}, live_names={live_fp['feature_names']!r})"
+            )
+        for label, key in (
+            ('gate1_model', 'gate1_model_sha256'),
+            ('cusum_model', 'cusum_model_sha256'),
+            ('spatial_model', 'spatial_model_sha256'),
+            ('calibration_state', 'calibration_state_sha256'),
+            ('observation_config', 'observation_config_sha256'),
+        ):
+            if live_fp[key] != saved_fp.get(key):
+                mismatches.append(label)
+                details.append(
+                    f"{key} expected {str(saved_fp.get(key))[:16]}, got {str(live_fp[key])[:16]}"
+                )
+        if not mismatches and live_fp['composite_sha256'] != saved_fp.get('composite_sha256'):
+            mismatches.append('composite_identity')
+            details.append(
+                f"composite_sha256 expected {str(saved_fp.get('composite_sha256'))[:16]}, "
+                f"got {str(live_fp['composite_sha256'])[:16]}"
+            )
+
+        if mismatches:
+            raise CheckpointIdentityError(
+                f'Checkpoint identity mismatch in {mismatches}: ' + '; '.join(details)
+            )
+
     def get_state_dict(self) -> Dict[str, object]:
         return {
             'format_version': CHECKPOINT_FORMAT_VERSION,
+            'identity_fingerprint': self.get_identity_fingerprint(),
+            'feature_names': self.feature_names,
             'init_kwargs': dict(self._init_kwargs),
             'gate2_mu': self.gate2_mu.copy(),
             'gate2_sd': self.gate2_sd.copy(),
@@ -3693,6 +4201,9 @@ class NSADStreamingEngine:
                 f"Incompatible checkpoint version {state.get('format_version')!r}; "
                 f'expected {CHECKPOINT_FORMAT_VERSION!r}'
             )
+        # Verify model, calibration, observation config, and feature-order identity BEFORE mutating state
+        self._verify_identity_fingerprint(state.get('identity_fingerprint'))
+
         self._last_frame_id = state['last_frame_id']
         self._last_timestamp = state['last_timestamp']
         self._auto_seq_counter = int(state['auto_seq_counter'])
@@ -3708,7 +4219,15 @@ class NSADStreamingEngine:
     def save_checkpoint(
         self, path: Union[str, pathlib.Path], *, include_fitted_models: bool = True
     ) -> str:
-        """Atomically persist engine state (and optionally fitted models) with SHA256 digest."""
+        """Atomically persist engine state, identity fingerprints, and optional fitted models.
+
+        Security & trust-boundary note:
+          Checkpoints use Python `pickle` and assume a **trusted storage boundary**.
+          The outer SHA256 digest detects accidental storage/transport corruption, and
+          `identity_fingerprint` prevents operational model/calibration/config/feature-order
+          mix-ups; unkeyed SHA256 does NOT provide cryptographic authenticity against an
+          adversary with write access to the checkpoint path.
+        """
         p = pathlib.Path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
         models_payload = None
@@ -3719,6 +4238,7 @@ class NSADStreamingEngine:
                 det=det_snap,
                 ll_clean_iqr=float(self.gate1.ll_clean_iqr),
                 train_norm=None,
+                feature_names=self.feature_names,
             )
             models_payload = (g1_snap, self._raw_models[1], self._raw_models[2])
         payload = {
@@ -3745,12 +4265,20 @@ class NSADStreamingEngine:
         path: Union[str, pathlib.Path],
         *,
         fitted_models: Optional[Tuple[object, TwoStageOrthoCUSUM, SpatialMomentDiagnosis]] = None,
+        expected_config: Optional[Dict[str, object]] = None,
+        expected_feature_names: Optional[Sequence[str]] = None,
     ) -> 'NSADStreamingEngine':
-        """Restore `NSADStreamingEngine` from disk, verifying SHA256 integrity."""
+        """Restore `NSADStreamingEngine` from trusted storage, verifying SHA256 & model/config/feature identity.
+
+        Security & trust-boundary note:
+          Assumes `path` resides on trusted storage (`pickle.loads` executes arbitrary code on
+          untrusted files, and unkeyed SHA256 detects corruption/mismatches rather than
+          cryptographic authenticity against deliberate forgery with recomputed digests).
+        """
         p = pathlib.Path(path)
         envelope = pickle.loads(p.read_bytes())
         if not isinstance(envelope, dict) or envelope.get('format_version') != CHECKPOINT_FORMAT_VERSION:
-            raise ValueError('Invalid or unsupported NSAD V5.2 checkpoint envelope')
+            raise ValueError('Invalid or unsupported NSAD V5.2.1 checkpoint envelope')
         raw_bytes = envelope['payload_bytes']
         actual_dg = hashlib.sha256(raw_bytes).hexdigest()
         if actual_dg != envelope.get('sha256'):
@@ -3758,20 +4286,81 @@ class NSADStreamingEngine:
                 f"Checkpoint SHA256 mismatch ({actual_dg[:16]} != {str(envelope.get('sha256'))[:16]})"
             )
         payload = pickle.loads(raw_bytes)
-        models = payload['models'] if payload.get('include_fitted_models') else fitted_models
+        if fitted_models is not None:
+            models = fitted_models
+        elif payload.get('include_fitted_models'):
+            models = payload['models']
+        else:
+            models = None
         if models is None:
             raise ValueError(
                 'Checkpoint was saved with include_fitted_models=False; supply fitted_models=(g1, ts, sp)'
             )
         g1_m, ts_m, sp_m = models
         st = payload['state']
+        saved_fp = st.get('identity_fingerprint')
+        if not isinstance(saved_fp, dict) or saved_fp.get('schema_version') != IDENTITY_SCHEMA_VERSION:
+            raise CheckpointIdentityError(
+                'Missing or incompatible checkpoint identity_fingerprint; '
+                f'expected schema_version={IDENTITY_SCHEMA_VERSION!r}'
+            )
+
+        # Upfront feature_count check BEFORE constructing `cls(...)` so dimension mismatches
+        # fail explicitly via CheckpointIdentityError rather than incidental array broadcast errors.
+        saved_d = int(saved_fp['n_features'])
+        g1_det = getattr(g1_m, 'det', g1_m)
+        g1_d = int(len(np.asarray(g1_det.clean_mu)))
+        ts_d = (
+            int(ts_m.stage1_aligned.moments.n_features)
+            if getattr(ts_m, 'stage1_aligned', None) is not None
+            and getattr(ts_m.stage1_aligned, 'moments', None) is not None
+            else g1_d
+        )
+        sp_d = (
+            int(sp_m.moments.n_features)
+            if getattr(sp_m, 'moments', None) is not None
+            else g1_d
+        )
+        if g1_d != saved_d or ts_d != saved_d or sp_d != saved_d:
+            raise CheckpointIdentityError(
+                f"Checkpoint identity mismatch in ['feature_count']: checkpoint expects "
+                f'n_features={saved_d}, got Gate1={g1_d}, CUSUM={ts_d}, Spatial={sp_d}'
+            )
+
         kw = dict(st['init_kwargs'])
+        g2_mu = st['gate2_mu']
+        g2_sd = st['gate2_sd']
+        if expected_config is not None:
+            valid_cfg_keys = set(kw.keys()) | {'gate2_mu', 'gate2_sd'}
+            unknown_keys = sorted(set(expected_config.keys()) - valid_cfg_keys)
+            if unknown_keys:
+                raise CheckpointIdentityError(
+                    f'Unknown expected_config keys: {unknown_keys}; allowed: {sorted(valid_cfg_keys)}'
+                )
+            for ck_k, ck_v in expected_config.items():
+                if ck_k == 'gate2_mu':
+                    g2_mu = np.asarray(ck_v, dtype=np.float64)
+                elif ck_k == 'gate2_sd':
+                    g2_sd = np.asarray(ck_v, dtype=np.float64)
+                else:
+                    kw[ck_k] = ck_v
+
+        if expected_feature_names is not None:
+            fnames_arg: Optional[Sequence[str]] = expected_feature_names
+        elif getattr(g1_m, 'feature_names', None) is not None:
+            fnames_arg = getattr(g1_m, 'feature_names')
+        elif getattr(g1_det, 'feature_names', None) is not None:
+            fnames_arg = getattr(g1_det, 'feature_names')
+        else:
+            fnames_arg = st.get('feature_names')
+
         eng = cls(
             g1_m,
             ts_m,
             sp_m,
-            gate2_mu=st['gate2_mu'],
-            gate2_sd=st['gate2_sd'],
+            gate2_mu=g2_mu,
+            gate2_sd=g2_sd,
+            feature_names=fnames_arg,
             **kw,
         )
         eng.load_state_dict(st)
@@ -3785,3 +4374,4 @@ class _SerializedGate1Model:
     det: RegimeAwareDetector
     ll_clean_iqr: float
     train_norm: Optional[np.ndarray] = None
+    feature_names: Optional[Tuple[str, ...]] = None
