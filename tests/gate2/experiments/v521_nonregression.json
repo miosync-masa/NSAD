@@ -1,0 +1,274 @@
+{
+  "pinned": {
+    "lambda3_detector/gate2/ortho_cusum.py": "73502639a52be83b",
+    "lambda3_detector/gate2/spatial_moment.py": "b64de7e6e1837b4b",
+    "lambda3_detector/gate2/episode_triage.py": "30dfb58c25acedd6",
+    "lambda3_detector/gate2/direct_structural.py": "142df04c078189f0",
+    "lambda3_detector/gate2/streaming_engine.py": "bb128468f909ccb8"
+  },
+  "v52_baseline_provenance": {
+    "path": "/tmp/nsad_v52_08imjd4s/v52_streaming_engine.py",
+    "digest": "8e0d1b51f7434a15",
+    "original_sha256_16": "8e0d1b51f7434a15",
+    "import_lines_rewritten": [
+      "from .direct_structural import",
+      "from .episode_triage import",
+      "from .ortho_cusum import",
+      "from .spatial_moment import"
+    ],
+    "source_commit": "44ad3bf",
+    "note": "bytes taken from git at V52_COMMIT and digest-verified before any rewrite; only package-relative import lines were rewritten to absolute, and every dependency module is byte-identical between V5.2 and V5.2.1"
+  },
+  "pre_registration": "doc/explorations/v521_release_qa.md section 4",
+  "realtime_identity_vs_v52": {
+    "rows": [
+      {
+        "schedule": "one",
+        "bit_identical": true,
+        "fields_differing": {},
+        "max_abs_difference": 0.0,
+        "notifications_identical": true,
+        "n_notifications": 9
+      },
+      {
+        "schedule": "fixed16",
+        "bit_identical": true,
+        "fields_differing": {},
+        "max_abs_difference": 0.0,
+        "notifications_identical": true,
+        "n_notifications": 9
+      },
+      {
+        "schedule": "fixed64",
+        "bit_identical": true,
+        "fields_differing": {},
+        "max_abs_difference": 0.0,
+        "notifications_identical": true,
+        "n_notifications": 9
+      },
+      {
+        "schedule": "fixed128",
+        "bit_identical": true,
+        "fields_differing": {},
+        "max_abs_difference": 0.0,
+        "notifications_identical": true,
+        "n_notifications": 9
+      },
+      {
+        "schedule": "fixed333",
+        "bit_identical": true,
+        "fields_differing": {},
+        "max_abs_difference": 0.0,
+        "notifications_identical": true,
+        "n_notifications": 9
+      }
+    ],
+    "all_bit_identical": true,
+    "all_notifications_identical": true
+  },
+  "retrospective_channel_counts": {
+    "rows": [
+      {
+        "schedule": "one",
+        "v521_episodes": 6,
+        "v521_decisions": 6,
+        "v52_flush_episodes": 0,
+        "v52_flush_decisions": 0
+      },
+      {
+        "schedule": "fixed16",
+        "v521_episodes": 6,
+        "v521_decisions": 6,
+        "v52_flush_episodes": 0,
+        "v52_flush_decisions": 0
+      },
+      {
+        "schedule": "fixed64",
+        "v521_episodes": 6,
+        "v521_decisions": 6,
+        "v52_flush_episodes": 0,
+        "v52_flush_decisions": 0
+      },
+      {
+        "schedule": "fixed128",
+        "v521_episodes": 6,
+        "v521_decisions": 6,
+        "v52_flush_episodes": 0,
+        "v52_flush_decisions": 0
+      },
+      {
+        "schedule": "fixed333",
+        "v521_episodes": 6,
+        "v521_decisions": 6,
+        "v52_flush_episodes": 0,
+        "v52_flush_decisions": 0
+      }
+    ]
+  },
+  "zero_horizon_causality": {
+    "rows": [
+      {
+        "suffix": "none",
+        "prefix_bit_identical": true,
+        "fields_differing_on_prefix": {},
+        "prefix_notifications_identical": true
+      },
+      {
+        "suffix": "original",
+        "prefix_bit_identical": true,
+        "fields_differing_on_prefix": {},
+        "prefix_notifications_identical": true
+      },
+      {
+        "suffix": "shuffled",
+        "prefix_bit_identical": true,
+        "fields_differing_on_prefix": {},
+        "prefix_notifications_identical": true
+      },
+      {
+        "suffix": "huge_shift",
+        "prefix_bit_identical": true,
+        "fields_differing_on_prefix": {},
+        "prefix_notifications_identical": true
+      },
+      {
+        "suffix": "constant",
+        "prefix_bit_identical": true,
+        "fields_differing_on_prefix": {},
+        "prefix_notifications_identical": true
+      }
+    ],
+    "all_prefixes_bit_identical": true,
+    "all_prefix_notifications_identical": true
+  },
+  "audit_budget": {
+    "rows": [
+      {
+        "schedule": "one",
+        "extra_audit_frames": 0,
+        "valid_frames": 900,
+        "extra_audit_fraction": 0.0,
+        "reported_fraction": 0.0,
+        "configured_budget": 0.02,
+        "within_budget": true,
+        "overrun_frames": 0.0
+      },
+      {
+        "schedule": "fixed16",
+        "extra_audit_frames": 0,
+        "valid_frames": 900,
+        "extra_audit_fraction": 0.0,
+        "reported_fraction": 0.0,
+        "configured_budget": 0.02,
+        "within_budget": true,
+        "overrun_frames": 0.0
+      },
+      {
+        "schedule": "fixed64",
+        "extra_audit_frames": 0,
+        "valid_frames": 900,
+        "extra_audit_fraction": 0.0,
+        "reported_fraction": 0.0,
+        "configured_budget": 0.02,
+        "within_budget": true,
+        "overrun_frames": 0.0
+      },
+      {
+        "schedule": "fixed128",
+        "extra_audit_frames": 0,
+        "valid_frames": 900,
+        "extra_audit_fraction": 0.0,
+        "reported_fraction": 0.0,
+        "configured_budget": 0.02,
+        "within_budget": true,
+        "overrun_frames": 0.0
+      },
+      {
+        "schedule": "fixed333",
+        "extra_audit_frames": 0,
+        "valid_frames": 900,
+        "extra_audit_fraction": 0.0,
+        "reported_fraction": 0.0,
+        "configured_budget": 0.02,
+        "within_budget": true,
+        "overrun_frames": 0.0
+      }
+    ],
+    "all_within_budget": true,
+    "max_overrun_frames": 0.0
+  },
+  "performance_on_changed_path": [
+    {
+      "d": 12,
+      "n_test": 100000,
+      "seed": 521,
+      "chunk": 64,
+      "wall_seconds": 24.841190503999997,
+      "throughput_fps": 4025.571962177003,
+      "state_memory_bytes_final": 537545,
+      "state_memory_bytes_min": 535616,
+      "state_memory_bytes_max": 646203,
+      "state_memory_peak_to_peak": 110587,
+      "state_memory_slope_bytes_per_100k_frames": 494.9992212372862,
+      "state_memory_slope_stderr_per_100k_frames": 1467.0615113180313,
+      "maturation_queue_max_len": 56,
+      "maturation_queue_final_len": 56,
+      "maturation_queue_bound": 56,
+      "maturation_queue_within_bound": true,
+      "single_frame_ms_median": 0.3242755000201214,
+      "single_frame_ms_p95": 0.7477074000917128,
+      "single_frame_ms_p99": 1.9689511800652313,
+      "single_frame_ms_max": 6.08457999987877,
+      "single_frame_fps": 2419.860060606584,
+      "n_notifications": 1630,
+      "n_retro_episodes_at_flush": 0,
+      "_truth_episodes": 5
+    },
+    {
+      "d": 38,
+      "n_test": 25000,
+      "seed": 522,
+      "chunk": 64,
+      "wall_seconds": 7.394538023999985,
+      "throughput_fps": 3380.873817790791,
+      "state_memory_bytes_final": 1627893,
+      "state_memory_bytes_min": 1626232,
+      "state_memory_bytes_max": 1885211,
+      "state_memory_peak_to_peak": 258979,
+      "state_memory_slope_bytes_per_100k_frames": -28731.55885567192,
+      "state_memory_slope_stderr_per_100k_frames": 37257.336935095,
+      "maturation_queue_max_len": 56,
+      "maturation_queue_final_len": 56,
+      "maturation_queue_bound": 56,
+      "maturation_queue_within_bound": true,
+      "single_frame_ms_median": 0.35326750003150664,
+      "single_frame_ms_p95": 0.8382824499904017,
+      "single_frame_ms_p99": 3.490765089868454,
+      "single_frame_ms_max": 12.40137800004959,
+      "single_frame_fps": 2112.093447784293,
+      "n_notifications": 381,
+      "n_retro_episodes_at_flush": 1,
+      "_truth_episodes": 5
+    }
+  ],
+  "summary": {
+    "realtime_bit_identical_to_v52": true,
+    "realtime_notifications_identical_to_v52": true,
+    "zero_horizon_holds": true,
+    "audit_budget_respected": true,
+    "max_audit_overrun_frames": 0.0,
+    "maturation_queue_bounded": true,
+    "state_slope_bytes_per_100k": [
+      494.9992212372862,
+      -28731.55885567192
+    ],
+    "throughput_fps": [
+      4025.571962177003,
+      3380.873817790791
+    ],
+    "single_frame_median_ms": [
+      0.3242755000201214,
+      0.35326750003150664
+    ]
+  }
+}
