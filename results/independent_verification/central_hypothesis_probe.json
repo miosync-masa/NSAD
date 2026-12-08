@@ -1,0 +1,2199 @@
+{
+  "conditions": {
+    "C1_baseline": {
+      "M0_uncond_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.001042,
+            "sd": 0.001884,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002083,
+            "min": 0.0,
+            "max": 0.004167
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.001042,
+            "sd": 0.001884,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002083,
+            "min": 0.0,
+            "max": 0.004167
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.998958,
+            "sd": 0.001884,
+            "ci95_low": 0.997917,
+            "ci95_high": 1.0,
+            "min": 0.995833,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.001136,
+            "sd": 0.002056,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002273,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.001136,
+            "sd": 0.002056,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002273,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.998864,
+            "sd": 0.002056,
+            "ci95_low": 0.997727,
+            "ci95_high": 1.0,
+            "min": 0.995455,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.997222,
+            "sd": 0.004457,
+            "ci95_low": 0.994444,
+            "ci95_high": 0.999444,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.006487,
+            "ci95_low": 0.0,
+            "ci95_high": 0.006944,
+            "min": 0.0,
+            "max": 0.016667
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.006487,
+            "ci95_low": 0.0,
+            "ci95_high": 0.006944,
+            "min": 0.0,
+            "max": 0.016667
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.997222,
+            "sd": 0.006487,
+            "ci95_low": 0.993056,
+            "ci95_high": 1.0,
+            "min": 0.983333,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 12.0,
+          "sd": 3.104249,
+          "ci95_low": 10.416667,
+          "ci95_high": 13.75,
+          "min": 7.0,
+          "max": 19.0
+        }
+      },
+      "M1_uncond_Kauto": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.004167,
+            "sd": 0.003077,
+            "ci95_low": 0.002431,
+            "ci95_high": 0.005903,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.000347,
+            "sd": 0.001203,
+            "ci95_low": 0.0,
+            "ci95_high": 0.001042,
+            "min": 0.0,
+            "max": 0.004167
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.001042,
+            "sd": 0.001884,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002083,
+            "min": 0.0,
+            "max": 0.004167
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.005208,
+            "sd": 0.004022,
+            "ci95_low": 0.003125,
+            "ci95_high": 0.007292,
+            "min": 0.0,
+            "max": 0.0125
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.994792,
+            "sd": 0.004022,
+            "ci95_low": 0.992708,
+            "ci95_high": 0.996875,
+            "min": 0.9875,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.0125,
+            "sd": 0.022613,
+            "ci95_low": 0.0,
+            "ci95_high": 0.025,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.019462,
+            "ci95_low": 0.0,
+            "ci95_high": 0.020833,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.016667,
+            "sd": 0.024618,
+            "ci95_low": 0.004167,
+            "ci95_high": 0.029167,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.983333,
+            "sd": 0.024618,
+            "ci95_low": 0.970833,
+            "ci95_high": 0.995833,
+            "min": 0.95,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.003409,
+            "sd": 0.003426,
+            "ci95_low": 0.001515,
+            "ci95_high": 0.005303,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.000379,
+            "sd": 0.001312,
+            "ci95_low": 0.0,
+            "ci95_high": 0.001136,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.000379,
+            "sd": 0.001312,
+            "ci95_low": 0.0,
+            "ci95_high": 0.001136,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.004167,
+            "sd": 0.003039,
+            "ci95_low": 0.002652,
+            "ci95_high": 0.005682,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.995833,
+            "sd": 0.003039,
+            "ci95_low": 0.994318,
+            "ci95_high": 0.997348,
+            "min": 0.990909,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.003333,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.003333,
+            "ci95_high": 0.007778,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.994444,
+            "sd": 0.004785,
+            "ci95_low": 0.991667,
+            "ci95_high": 0.997222,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.011237,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.015278,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.011237,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.015278,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.991667,
+            "sd": 0.011237,
+            "ci95_low": 0.984722,
+            "ci95_high": 0.997222,
+            "min": 0.966667,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 18.666667,
+          "sd": 3.676296,
+          "ci95_low": 16.75,
+          "ci95_high": 20.75,
+          "min": 14.0,
+          "max": 25.0
+        }
+      },
+      "M2_context_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.019097,
+            "sd": 0.023332,
+            "ci95_low": 0.008333,
+            "ci95_high": 0.032986,
+            "min": 0.0,
+            "max": 0.070833
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.006597,
+            "sd": 0.005746,
+            "ci95_low": 0.003472,
+            "ci95_high": 0.009722,
+            "min": 0.0,
+            "max": 0.016667
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.001042,
+            "sd": 0.001884,
+            "ci95_low": 0.0,
+            "ci95_high": 0.002083,
+            "min": 0.0,
+            "max": 0.004167
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.022222,
+            "sd": 0.023726,
+            "ci95_low": 0.010417,
+            "ci95_high": 0.03612,
+            "min": 0.0,
+            "max": 0.075
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.977778,
+            "sd": 0.023726,
+            "ci95_low": 0.963889,
+            "ci95_high": 0.989236,
+            "min": 0.925,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.0125,
+            "sd": 0.031079,
+            "ci95_low": 0.0,
+            "ci95_high": 0.029167,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.019462,
+            "ci95_low": 0.0,
+            "ci95_high": 0.020833,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.019462,
+            "ci95_low": 0.0,
+            "ci95_high": 0.020833,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.0125,
+            "sd": 0.031079,
+            "ci95_low": 0.0,
+            "ci95_high": 0.033333,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.9875,
+            "sd": 0.031079,
+            "ci95_low": 0.966667,
+            "ci95_high": 1.0,
+            "min": 0.9,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.019697,
+            "sd": 0.023922,
+            "ci95_low": 0.008333,
+            "ci95_high": 0.033712,
+            "min": 0.0,
+            "max": 0.077273
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.006439,
+            "sd": 0.005293,
+            "ci95_low": 0.003788,
+            "ci95_high": 0.00947,
+            "min": 0.0,
+            "max": 0.013636
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.000379,
+            "sd": 0.001312,
+            "ci95_low": 0.0,
+            "ci95_high": 0.001136,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.023106,
+            "sd": 0.024321,
+            "ci95_low": 0.011364,
+            "ci95_high": 0.037879,
+            "min": 0.0,
+            "max": 0.081818
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.976894,
+            "sd": 0.024321,
+            "ci95_low": 0.962869,
+            "ci95_high": 0.988636,
+            "min": 0.918182,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.010556,
+            "sd": 0.015165,
+            "ci95_low": 0.003889,
+            "ci95_high": 0.02,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.006667,
+            "sd": 0.008989,
+            "ci95_low": 0.002222,
+            "ci95_high": 0.011667,
+            "min": 0.0,
+            "max": 0.026667
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.013333,
+            "sd": 0.016081,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.022222,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.986667,
+            "sd": 0.016081,
+            "ci95_low": 0.977222,
+            "ci95_high": 0.994444,
+            "min": 0.946667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.018056,
+            "sd": 0.037912,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.041667,
+            "min": 0.0,
+            "max": 0.133333
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.006944,
+            "sd": 0.011143,
+            "ci95_low": 0.001389,
+            "ci95_high": 0.013889,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.023611,
+            "sd": 0.03724,
+            "ci95_low": 0.008333,
+            "ci95_high": 0.045833,
+            "min": 0.0,
+            "max": 0.133333
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.976389,
+            "sd": 0.03724,
+            "ci95_low": 0.954167,
+            "ci95_high": 0.991667,
+            "min": 0.866667,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 22.833333,
+          "sd": 4.969605,
+          "ci95_low": 20.25,
+          "ci95_high": 25.5,
+          "min": 15.0,
+          "max": 32.0
+        }
+      }
+    },
+    "C2_hijack_batch_under_idle": {
+      "M0_uncond_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.047222,
+            "sd": 0.025272,
+            "ci95_low": 0.035417,
+            "ci95_high": 0.062153,
+            "min": 0.025,
+            "max": 0.104167
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.002083,
+            "sd": 0.002809,
+            "ci95_low": 0.000694,
+            "ci95_high": 0.003819,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.048611,
+            "sd": 0.026551,
+            "ci95_low": 0.035764,
+            "ci95_high": 0.064236,
+            "min": 0.025,
+            "max": 0.108333
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.951389,
+            "sd": 0.026551,
+            "ci95_low": 0.935764,
+            "ci95_high": 0.964236,
+            "min": 0.891667,
+            "max": 0.975
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.3,
+            "sd": 0.253162,
+            "ci95_low": 0.191667,
+            "ci95_high": 0.454271,
+            "min": 0.15,
+            "max": 1.0
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.004167,
+            "sd": 0.014434,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0125,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.3,
+            "sd": 0.253162,
+            "ci95_low": 0.191562,
+            "ci95_high": 0.454271,
+            "min": 0.15,
+            "max": 1.0
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.7,
+            "sd": 0.253162,
+            "ci95_low": 0.545833,
+            "ci95_high": 0.8125,
+            "min": 0.0,
+            "max": 0.85
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.024242,
+            "sd": 0.011021,
+            "ci95_low": 0.018182,
+            "ci95_high": 0.030303,
+            "min": 0.004545,
+            "max": 0.045455
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.001894,
+            "sd": 0.002341,
+            "ci95_low": 0.000758,
+            "ci95_high": 0.00303,
+            "min": 0.0,
+            "max": 0.004545
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.025758,
+            "sd": 0.011683,
+            "ci95_low": 0.019697,
+            "ci95_high": 0.032197,
+            "min": 0.004545,
+            "max": 0.05
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.974242,
+            "sd": 0.011683,
+            "ci95_low": 0.967803,
+            "ci95_high": 0.980303,
+            "min": 0.95,
+            "max": 0.995455
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.997222,
+            "sd": 0.004457,
+            "ci95_low": 0.994444,
+            "ci95_high": 0.999444,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.144444,
+            "sd": 0.061272,
+            "ci95_low": 0.113889,
+            "ci95_high": 0.181944,
+            "min": 0.083333,
+            "max": 0.3
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.144444,
+            "sd": 0.061272,
+            "ci95_low": 0.113889,
+            "ci95_high": 0.180556,
+            "min": 0.083333,
+            "max": 0.3
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.855556,
+            "sd": 0.061272,
+            "ci95_low": 0.819444,
+            "ci95_high": 0.884722,
+            "min": 0.7,
+            "max": 0.916667
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 16.583333,
+          "sd": 3.260182,
+          "ci95_low": 14.916667,
+          "ci95_high": 18.335417,
+          "min": 12.0,
+          "max": 23.0
+        }
+      },
+      "M1_uncond_Kauto": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.028819,
+            "sd": 0.021354,
+            "ci95_low": 0.019097,
+            "ci95_high": 0.041667,
+            "min": 0.016667,
+            "max": 0.083333
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.023611,
+            "sd": 0.021638,
+            "ci95_low": 0.01388,
+            "ci95_high": 0.036458,
+            "min": 0.008333,
+            "max": 0.079167
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.035069,
+            "sd": 0.028173,
+            "ci95_low": 0.020139,
+            "ci95_high": 0.050347,
+            "min": 0.0,
+            "max": 0.079167
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.081597,
+            "sd": 0.044752,
+            "ci95_low": 0.059375,
+            "ci95_high": 0.106597,
+            "min": 0.029167,
+            "max": 0.170833
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.918403,
+            "sd": 0.044752,
+            "ci95_low": 0.89375,
+            "ci95_high": 0.940634,
+            "min": 0.829167,
+            "max": 0.970833
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.258333,
+            "sd": 0.224452,
+            "ci95_low": 0.1625,
+            "ci95_high": 0.391875,
+            "min": 0.15,
+            "max": 0.9
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.020833,
+            "sd": 0.033428,
+            "ci95_low": 0.004167,
+            "ci95_high": 0.041667,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.045833,
+            "sd": 0.078214,
+            "ci95_low": 0.008333,
+            "ci95_high": 0.091667,
+            "min": 0.0,
+            "max": 0.2
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.3,
+            "sd": 0.229624,
+            "ci95_low": 0.2,
+            "ci95_high": 0.441667,
+            "min": 0.15,
+            "max": 0.95
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.7,
+            "sd": 0.229624,
+            "ci95_low": 0.554167,
+            "ci95_high": 0.8,
+            "min": 0.05,
+            "max": 0.85
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.007955,
+            "sd": 0.005855,
+            "ci95_low": 0.004924,
+            "ci95_high": 0.011364,
+            "min": 0.0,
+            "max": 0.022727
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.023864,
+            "sd": 0.021594,
+            "ci95_low": 0.014015,
+            "ci95_high": 0.037121,
+            "min": 0.009091,
+            "max": 0.077273
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.034091,
+            "sd": 0.031102,
+            "ci95_low": 0.018182,
+            "ci95_high": 0.051515,
+            "min": 0.0,
+            "max": 0.086364
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.061742,
+            "sd": 0.03649,
+            "ci95_low": 0.042045,
+            "ci95_high": 0.080682,
+            "min": 0.013636,
+            "max": 0.104545
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.938258,
+            "sd": 0.03649,
+            "ci95_low": 0.918561,
+            "ci95_high": 0.958343,
+            "min": 0.895455,
+            "max": 0.986364
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.003333,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.994444,
+            "sd": 0.004785,
+            "ci95_low": 0.991667,
+            "ci95_high": 0.997222,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.475,
+            "sd": 0.084238,
+            "ci95_low": 0.429167,
+            "ci95_high": 0.519444,
+            "min": 0.333333,
+            "max": 0.6
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.025,
+            "sd": 0.034451,
+            "ci95_low": 0.009722,
+            "ci95_high": 0.044444,
+            "min": 0.0,
+            "max": 0.116667
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.475,
+            "sd": 0.084238,
+            "ci95_low": 0.427778,
+            "ci95_high": 0.519444,
+            "min": 0.333333,
+            "max": 0.6
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.525,
+            "sd": 0.084238,
+            "ci95_low": 0.480556,
+            "ci95_high": 0.570868,
+            "min": 0.4,
+            "max": 0.666667
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 27.0,
+          "sd": 5.830952,
+          "ci95_low": 23.916667,
+          "ci95_high": 30.25,
+          "min": 18.0,
+          "max": 37.0
+        }
+      },
+      "M2_context_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.010556,
+            "sd": 0.015165,
+            "ci95_low": 0.003889,
+            "ci95_high": 0.019444,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.006667,
+            "sd": 0.008989,
+            "ci95_low": 0.002222,
+            "ci95_high": 0.011667,
+            "min": 0.0,
+            "max": 0.026667
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.013333,
+            "sd": 0.016081,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.022778,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.986667,
+            "sd": 0.016081,
+            "ci95_low": 0.977222,
+            "ci95_high": 0.994444,
+            "min": 0.946667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.006944,
+            "sd": 0.011143,
+            "ci95_low": 0.001389,
+            "ci95_high": 0.013889,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 20.5,
+          "sd": 4.16697,
+          "ci95_low": 18.25,
+          "ci95_high": 22.75,
+          "min": 14.0,
+          "max": 27.0
+        }
+      }
+    },
+    "C3_splice_idle_under_idle": {
+      "M0_uncond_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.003244,
+            "ci95_low": 0.001042,
+            "ci95_high": 0.004514,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.003244,
+            "ci95_low": 0.001042,
+            "ci95_high": 0.004514,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.997222,
+            "sd": 0.003244,
+            "ci95_low": 0.995486,
+            "ci95_high": 0.998958,
+            "min": 0.991667,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.00303,
+            "sd": 0.003539,
+            "ci95_low": 0.001136,
+            "ci95_high": 0.004924,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.00303,
+            "sd": 0.003539,
+            "ci95_low": 0.001136,
+            "ci95_high": 0.004924,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.99697,
+            "sd": 0.003539,
+            "ci95_low": 0.995076,
+            "ci95_high": 0.998864,
+            "min": 0.990909,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.002778,
+            "sd": 0.004457,
+            "ci95_low": 0.000556,
+            "ci95_high": 0.005556,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.997222,
+            "sd": 0.004457,
+            "ci95_low": 0.994444,
+            "ci95_high": 0.999444,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.004167,
+            "sd": 0.007538,
+            "ci95_low": 0.0,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.016667
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.004167,
+            "sd": 0.007538,
+            "ci95_low": 0.0,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.016667
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.995833,
+            "sd": 0.007538,
+            "ci95_low": 0.991667,
+            "ci95_high": 1.0,
+            "min": 0.983333,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 12.5,
+          "sd": 3.0,
+          "ci95_low": 10.916667,
+          "ci95_high": 14.166667,
+          "min": 8.0,
+          "max": 19.0
+        }
+      },
+      "M1_uncond_Kauto": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.004514,
+            "sd": 0.003304,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.00625,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.004514,
+            "sd": 0.003304,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.00625,
+            "min": 0.0,
+            "max": 0.008333
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.995486,
+            "sd": 0.003304,
+            "ci95_low": 0.99375,
+            "ci95_high": 0.997222,
+            "min": 0.991667,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 1.0,
+            "sd": 0.0,
+            "ci95_low": 1.0,
+            "ci95_high": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.004924,
+            "sd": 0.003604,
+            "ci95_low": 0.00303,
+            "ci95_high": 0.006818,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.004924,
+            "sd": 0.003604,
+            "ci95_low": 0.00303,
+            "ci95_high": 0.006818,
+            "min": 0.0,
+            "max": 0.009091
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.995076,
+            "sd": 0.003604,
+            "ci95_low": 0.993182,
+            "ci95_high": 0.99697,
+            "min": 0.990909,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.003333,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.005556,
+            "sd": 0.004785,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.008333,
+            "min": 0.0,
+            "max": 0.013333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.994444,
+            "sd": 0.004785,
+            "ci95_low": 0.991667,
+            "ci95_high": 0.996667,
+            "min": 0.986667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.011111,
+            "sd": 0.010856,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.016667,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.011111,
+            "sd": 0.010856,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.016667,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.988889,
+            "sd": 0.010856,
+            "ci95_low": 0.983333,
+            "ci95_high": 0.994444,
+            "min": 0.966667,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 18.5,
+          "sd": 3.942772,
+          "ci95_low": 16.5,
+          "ci95_high": 20.833333,
+          "min": 13.0,
+          "max": 26.0
+        }
+      },
+      "M2_context_K1": {
+        "summary": {
+          "injection_whole.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.016667,
+            "sd": 0.031931,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.036458,
+            "min": 0.0,
+            "max": 0.116667
+          },
+          "injection_whole.unknown_rate": {
+            "n": 12,
+            "mean": 0.008333,
+            "sd": 0.008704,
+            "ci95_low": 0.003819,
+            "ci95_high": 0.013203,
+            "min": 0.0,
+            "max": 0.025
+          },
+          "injection_whole.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_whole.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.021875,
+            "sd": 0.030933,
+            "ci95_low": 0.009722,
+            "ci95_high": 0.040634,
+            "min": 0.0,
+            "max": 0.116667
+          },
+          "injection_whole.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.978125,
+            "sd": 0.030933,
+            "ci95_low": 0.959375,
+            "ci95_high": 0.990278,
+            "min": 0.883333,
+            "max": 1.0
+          },
+          "injection_boundary.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.020833,
+            "sd": 0.033428,
+            "ci95_low": 0.004167,
+            "ci95_high": 0.041667,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "injection_boundary.unknown_rate": {
+            "n": 12,
+            "mean": 0.025,
+            "sd": 0.026112,
+            "ci95_low": 0.0125,
+            "ci95_high": 0.0375,
+            "min": 0.0,
+            "max": 0.05
+          },
+          "injection_boundary.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_boundary.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.033333,
+            "sd": 0.032567,
+            "ci95_low": 0.016667,
+            "ci95_high": 0.05,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "injection_boundary.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.966667,
+            "sd": 0.032567,
+            "ci95_low": 0.95,
+            "ci95_high": 0.983333,
+            "min": 0.9,
+            "max": 1.0
+          },
+          "injection_sustained.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.016288,
+            "sd": 0.033763,
+            "ci95_low": 0.004924,
+            "ci95_high": 0.036364,
+            "min": 0.0,
+            "max": 0.122727
+          },
+          "injection_sustained.unknown_rate": {
+            "n": 12,
+            "mean": 0.006818,
+            "sd": 0.008108,
+            "ci95_low": 0.002652,
+            "ci95_high": 0.011364,
+            "min": 0.0,
+            "max": 0.022727
+          },
+          "injection_sustained.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "injection_sustained.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.020833,
+            "sd": 0.032804,
+            "ci95_low": 0.008712,
+            "ci95_high": 0.040909,
+            "min": 0.0,
+            "max": 0.122727
+          },
+          "injection_sustained.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.979167,
+            "sd": 0.032804,
+            "ci95_low": 0.959091,
+            "ci95_high": 0.991288,
+            "min": 0.877273,
+            "max": 1.0
+          },
+          "pre_injection_baseline.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.010556,
+            "sd": 0.015165,
+            "ci95_low": 0.003889,
+            "ci95_high": 0.02,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.unknown_rate": {
+            "n": 12,
+            "mean": 0.006667,
+            "sd": 0.008989,
+            "ci95_low": 0.002222,
+            "ci95_high": 0.011667,
+            "min": 0.0,
+            "max": 0.026667
+          },
+          "pre_injection_baseline.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "pre_injection_baseline.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.013333,
+            "sd": 0.016081,
+            "ci95_low": 0.005556,
+            "ci95_high": 0.022778,
+            "min": 0.0,
+            "max": 0.053333
+          },
+          "pre_injection_baseline.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.986667,
+            "sd": 0.016081,
+            "ci95_low": 0.977222,
+            "ci95_high": 0.994444,
+            "min": 0.946667,
+            "max": 1.0
+          },
+          "post_injection_recovery.gate1_binary_rate": {
+            "n": 12,
+            "mean": 0.009722,
+            "sd": 0.013216,
+            "ci95_low": 0.002778,
+            "ci95_high": 0.016667,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.unknown_rate": {
+            "n": 12,
+            "mean": 0.006944,
+            "sd": 0.011143,
+            "ci95_low": 0.001389,
+            "ci95_high": 0.013889,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.gate2_realtime_rate": {
+            "n": 12,
+            "mean": 0.0,
+            "sd": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "post_injection_recovery.any_deviation_rate": {
+            "n": 12,
+            "mean": 0.015278,
+            "sd": 0.015006,
+            "ci95_low": 0.006944,
+            "ci95_high": 0.023611,
+            "min": 0.0,
+            "max": 0.033333
+          },
+          "post_injection_recovery.normal_confirmed_rate": {
+            "n": 12,
+            "mean": 0.984722,
+            "sd": 0.015006,
+            "ci95_low": 0.976389,
+            "ci95_high": 0.993056,
+            "min": 0.966667,
+            "max": 1.0
+          }
+        },
+        "emitted_notifications_whole_stream": {
+          "n": 12,
+          "mean": 23.333333,
+          "sd": 4.886593,
+          "ci95_low": 20.666667,
+          "ci95_high": 26.0,
+          "min": 15.0,
+          "max": 31.0
+        }
+      }
+    }
+  },
+  "switch_boundary_artifact_probe_M2_normal_stream": {
+    "boundary_frames_per_switch": 20,
+    "any_deviation_rate_within_boundary_of_a_switch": {
+      "n": 12,
+      "mean": 0.184722,
+      "sd": 0.113587,
+      "ci95_low": 0.129167,
+      "ci95_high": 0.252778,
+      "min": 0.083333,
+      "max": 0.416667
+    },
+    "any_deviation_rate_interior_frames_only": {
+      "n": 12,
+      "mean": 0.058955,
+      "sd": 0.055952,
+      "ci95_low": 0.037127,
+      "ci95_high": 0.092727,
+      "min": 0.026119,
+      "max": 0.229104
+    },
+    "elevation_ratio_mean": 3.1333
+  },
+  "verdict_inputs": {
+    "M2_sustained_deviation_hijack_C2": 1.0,
+    "M2_sustained_deviation_splice_control_C3": 0.020833,
+    "M2_sustained_deviation_baseline_C1": 0.023106,
+    "M1_sustained_deviation_hijack_C2": 0.061742,
+    "M0_sustained_deviation_hijack_C2": 0.025758,
+    "M2_normal_confirmed_on_correct_baseline_C1": 0.986667,
+    "context_effect_minus_splice_effect_M2": 0.979167,
+    "conditioning_gain_over_M1_under_hijack": 0.938258
+  },
+  "metadata": {
+    "governance_label": "INDEPENDENT_VERIFICATION_SYNTHETIC_GROUND_TRUTH",
+    "replicates": 12,
+    "bootstrap_resamples": 4000,
+    "arms": [
+      "M0_uncond_K1",
+      "M1_uncond_Kauto",
+      "M2_context_K1"
+    ],
+    "m1_selected_K_observed": "not_reported_by_builder",
+    "min_context_ref_frames": 200,
+    "all_rate_denominators": "observable frames within the stated index window",
+    "caveat": "Artificial perturbation on a synthetic cluster. These numbers are NOT detection performance on real faults or real attacks, and do not transfer to real equipment.",
+    "wall_clock_seconds": 125.09
+  }
+}

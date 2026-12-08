@@ -1,0 +1,164 @@
+{
+  "governance_label": "INDEPENDENT_VERIFICATION_ENGINEERING_PROFILE",
+  "measurement_conditions": {
+    "host": "single cloud container, single process, single thread",
+    "channels": 5,
+    "operating_conditions": [
+      "BATCH",
+      "IDLE",
+      "ONLINE"
+    ],
+    "reference_frames": 4800,
+    "arm": "M2_context_K1",
+    "numpy": "2.5.3",
+    "note": "Throughput is measured on synthetic streams, not on the Alibaba trace, so it is not comparable frame-for-frame with the 3,380.9 frames/s figure reported for the trace replay. It bounds the engine's own cost, not a machine count."
+  },
+  "model_footprint": {
+    "model_footprint_bytes": 2092662,
+    "dynamic_state_bytes_at_start": 320160,
+    "supported_contexts": 3,
+    "total_composite_regimes": 3,
+    "channels": 5
+  },
+  "throughput_by_chunk_size": [
+    {
+      "chunk_frames": 1,
+      "frames": 24000,
+      "elapsed_seconds": 19.1792,
+      "frames_per_second": 1251.4,
+      "context_switches_in_stream": 3
+    },
+    {
+      "chunk_frames": 16,
+      "frames": 24000,
+      "elapsed_seconds": 9.8377,
+      "frames_per_second": 2439.6,
+      "context_switches_in_stream": 3
+    },
+    {
+      "chunk_frames": 64,
+      "frames": 24000,
+      "elapsed_seconds": 9.3619,
+      "frames_per_second": 2563.6,
+      "context_switches_in_stream": 3
+    },
+    {
+      "chunk_frames": 256,
+      "frames": 24000,
+      "elapsed_seconds": 9.2386,
+      "frames_per_second": 2597.8,
+      "context_switches_in_stream": 3
+    },
+    {
+      "chunk_frames": 1024,
+      "frames": 24000,
+      "elapsed_seconds": 8.8514,
+      "frames_per_second": 2711.4,
+      "context_switches_in_stream": 3
+    }
+  ],
+  "single_frame_latency": {
+    "frames_measured": 2950,
+    "mean_ms": 0.7343,
+    "p50_ms": 0.4349,
+    "p99_ms": 6.8425,
+    "p99_9_ms": 13.4094,
+    "max_ms": 27.7074,
+    "single_frame_throughput_fps": 1361.8
+  },
+  "long_run_state_boundedness": {
+    "probe_points": [
+      {
+        "frames_processed": 5083,
+        "dynamic_state_bytes": 453729,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 10005,
+        "dynamic_state_bytes": 452168,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 15268,
+        "dynamic_state_bytes": 452504,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 20801,
+        "dynamic_state_bytes": 472781,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 25058,
+        "dynamic_state_bytes": 452716,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 30466,
+        "dynamic_state_bytes": 451945,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 35023,
+        "dynamic_state_bytes": 454100,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 40025,
+        "dynamic_state_bytes": 456399,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 45291,
+        "dynamic_state_bytes": 458518,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 50083,
+        "dynamic_state_bytes": 467865,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 55000,
+        "dynamic_state_bytes": 453058,
+        "retro_queue_len": 56
+      },
+      {
+        "frames_processed": 60333,
+        "dynamic_state_bytes": 452088,
+        "retro_queue_len": 56
+      }
+    ],
+    "first_probe_bytes": 453729,
+    "last_probe_bytes": 452088,
+    "max_bytes": 472781,
+    "growth_ratio_last_over_first": 0.996383,
+    "bounded": true
+  },
+  "many_machines_simultaneous_context_state": {
+    "n_machines_held_simultaneously": 200,
+    "frames_per_machine": 360,
+    "total_frames_stepped": 72000,
+    "elapsed_seconds": 449.158,
+    "aggregate_frames_per_second": 160.3,
+    "python_heap_bytes_for_engines": 86403560,
+    "python_heap_peak_bytes": 130136432,
+    "sum_dynamic_state_bytes": 87181600,
+    "mean_dynamic_state_bytes_per_machine": 435908,
+    "note": "Single process, single thread, one shared frozen bundle. A real mixer would hold one bundle per machine class, not per machine; this is a lower bound on memory and an upper bound on per-machine throughput cost."
+  },
+  "specification_provenance": {
+    "demonstrated_by_the_implementation": {
+      "min_context_ref_frames_default_200": "context_conditioned_nsad/engine.py: fit_context_conditioned_bundle default min_context_ref_frames=200; a tag below it is excluded from supported_contexts and every frame carrying it is held (OP_CONTEXT_UNSEEN_OR_THIN_HOLD). Verified by independent_verification/test_causal_invariants.py::test_s6_thin_reference_context_is_held_not_modelled.",
+      "comm_loss_detection_at_3_5x_sampling_interval": "ContextConditionedNSADEngine.__init__ comm_loss_gap_multiplier=3.5 with expected_sampling_interval=10.0 -> 35 s gap threshold.",
+      "duplicate_and_out_of_order_rejection": "process_chunk rejects a frame whose id or timestamp does not strictly advance; verified independently.",
+      "ledger_preservation_across_switches_and_holds": "The cumulative ledger is a monotone watermark carried onto held rows; verified independently."
+    },
+    "unverified_poc_design_conditions": {
+      "qps_context_tag": "No QPS-derived tag exists in the implementation. The frozen schema used in the confirmation runs is C5_phase_x_batch_tier, built from batch phase and batch tier. A QPS tag for an online mixed-workload machine is a design proposal with no code and no measurement behind it.",
+      "switch_debounce_30_to_60_s": "grep over context_conditioned_nsad/ finds no debounce, dwell-time or hysteresis logic on context_tags: process_chunk applies a new tag on the very next frame. The independently measured switch-boundary elevation (see central_hypothesis_probe.json) is the reason such a debounce is wanted, but it is NOT implemented, so no debounced behaviour has been demonstrated.",
+      "200_frames_per_tag_calibration_in_the_field": "The 200-frame figure is the reference-period support threshold, measured on an 8-day trace replay. Whether 200 frames of field telemetry per tag suffice to calibrate a per-tag normal model on real equipment is untested here."
+    }
+  },
+  "wall_clock_seconds": 562.87
+}
