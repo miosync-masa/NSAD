@@ -1,0 +1,250 @@
+{
+  "governance_label": "INDEPENDENT_STAGE0_REPRODUCTION_AND_NEW_COHORT",
+  "pre_registered_rule": {
+    "eligibility": {
+      "status_using_throughout": true,
+      "min_ts_max": 7200,
+      "max_ts_min": 684000,
+      "row_density_fraction_of_median": 0.85
+    },
+    "rank_seed": "NSAD-V5.2.1-Stage0-Cohort:<machine_id>",
+    "new_cohort_ranks_per_stratum": "[12:21]"
+  },
+  "archives_verified_here": {
+    "alibaba-trace-2017.tar.gz": {
+      "sha256": "b7efe9dc9caa75352de41b9ac34b329602cde3414fd7cab87c1d21a9a9871d66",
+      "bytes": 243321159
+    },
+    "batch_instance.tar.gz": {
+      "sha256": "2c68f2119e9de5521ba235a986d964554476fec991acda0115ad95c4d303b999",
+      "bytes": 2163503104
+    },
+    "batch_task.tar.gz": {
+      "sha256": "7c4b32361bd1ec2083647a8f52a6854a03bc125ca5c202652316c499fbf978c6",
+      "bytes": 130310549
+    },
+    "container_meta.tar.gz": {
+      "sha256": "febd75e693d1f208a8941395e7faa7e466e50d21c256eff12a815b7e2fa2053f",
+      "bytes": 2491220
+    },
+    "machine_meta.tar.gz": {
+      "sha256": "b5b1b786b22cd413a3674b8f2ebfb2f02fac991c95df537f363ef2797c8f6d55",
+      "bytes": 92432
+    },
+    "machine_usage.tar.gz": {
+      "sha256": "3e6ee87fd204bb85b9e234c5c75a5096580fdabc8f085b224033080090753a7a",
+      "bytes": 1774523160
+    }
+  },
+  "machine_meta": {
+    "rows": 17592,
+    "machines": 4034,
+    "non_using_machines": 1
+  },
+  "machine_usage_machines": 4023,
+  "median_rows": 61561,
+  "min_required_rows": 52326,
+  "eligible_machines": 3547,
+  "excluded_reasons": {
+    "non_using_status": 1,
+    "absent_from_machine_usage": 11,
+    "incomplete_time_span": 472,
+    "low_row_density": 3
+  },
+  "median_peak_cpu_request_split": 9600.0,
+  "strata_breakdown": {
+    "S1_std_commit_static_containers": {
+      "eligible_in_stratum": 1152,
+      "reproduced_exploratory_3": [
+        "m_2060",
+        "m_2757",
+        "m_1696"
+      ],
+      "reproduced_confirmation_9": [
+        "m_384",
+        "m_606",
+        "m_2155",
+        "m_2206",
+        "m_3803",
+        "m_848",
+        "m_2484",
+        "m_1168",
+        "m_2456"
+      ],
+      "new_confirmation_9_ranks_12_to_20": [
+        "m_1473",
+        "m_694",
+        "m_485",
+        "m_1599",
+        "m_878",
+        "m_3823",
+        "m_58",
+        "m_3168",
+        "m_340"
+      ],
+      "new_cohort_short_of_9": 0
+    },
+    "S2_std_commit_dynamic_containers": {
+      "eligible_in_stratum": 913,
+      "reproduced_exploratory_3": [
+        "m_2338",
+        "m_839",
+        "m_3489"
+      ],
+      "reproduced_confirmation_9": [
+        "m_1510",
+        "m_156",
+        "m_3477",
+        "m_172",
+        "m_104",
+        "m_2043",
+        "m_3257",
+        "m_546",
+        "m_864"
+      ],
+      "new_confirmation_9_ranks_12_to_20": [
+        "m_3086",
+        "m_1477",
+        "m_3754",
+        "m_2290",
+        "m_3782",
+        "m_1873",
+        "m_2922",
+        "m_1905",
+        "m_3834"
+      ],
+      "new_cohort_short_of_9": 0
+    },
+    "S3_overcommit_static_containers": {
+      "eligible_in_stratum": 579,
+      "reproduced_exploratory_3": [
+        "m_327",
+        "m_129",
+        "m_2223"
+      ],
+      "reproduced_confirmation_9": [
+        "m_3975",
+        "m_2747",
+        "m_1443",
+        "m_2505",
+        "m_3183",
+        "m_3132",
+        "m_3231",
+        "m_657",
+        "m_2812"
+      ],
+      "new_confirmation_9_ranks_12_to_20": [
+        "m_2710",
+        "m_434",
+        "m_3917",
+        "m_3097",
+        "m_500",
+        "m_2321",
+        "m_2657",
+        "m_2776",
+        "m_3327"
+      ],
+      "new_cohort_short_of_9": 0
+    },
+    "S4_overcommit_dynamic_containers": {
+      "eligible_in_stratum": 903,
+      "reproduced_exploratory_3": [
+        "m_3793",
+        "m_3769",
+        "m_3421"
+      ],
+      "reproduced_confirmation_9": [
+        "m_186",
+        "m_2452",
+        "m_2330",
+        "m_1325",
+        "m_3426",
+        "m_2398",
+        "m_1703",
+        "m_1622",
+        "m_949"
+      ],
+      "new_confirmation_9_ranks_12_to_20": [
+        "m_1561",
+        "m_919",
+        "m_2704",
+        "m_2515",
+        "m_2527",
+        "m_1404",
+        "m_3413",
+        "m_3381",
+        "m_3337"
+      ],
+      "new_cohort_short_of_9": 0
+    }
+  },
+  "reproduction_checks": {
+    "committed_eligible_machines": 3547,
+    "reproduced_eligible_machines": 3547,
+    "eligible_count_matches": true,
+    "committed_median_rows_threshold_85pct": 52326,
+    "reproduced_median_rows_threshold_85pct": 52326,
+    "row_threshold_matches": true,
+    "committed_median_peak_cpu_request_split": 9600.0,
+    "reproduced_median_peak_cpu_request_split": 9600.0,
+    "cpu_split_matches": true,
+    "exploratory_matches": true,
+    "confirmation_matches": true,
+    "committed_excluded_reasons": {
+      "non_using_status": 1,
+      "absent_from_machine_usage": 11,
+      "incomplete_time_span": 472,
+      "low_row_density": 3
+    },
+    "reproduced_excluded_reasons": {
+      "non_using_status": 1,
+      "absent_from_machine_usage": 11,
+      "incomplete_time_span": 472,
+      "low_row_density": 3
+    },
+    "excluded_reasons_match": true,
+    "new_cohort_size": 36,
+    "new_cohort_disjoint_from_existing_48": true,
+    "new_cohort_overlap_count": 0,
+    "new_cohort_all_eligible": true
+  },
+  "new_confirmation_cohort_36": [
+    "m_1473",
+    "m_694",
+    "m_485",
+    "m_1599",
+    "m_878",
+    "m_3823",
+    "m_58",
+    "m_3168",
+    "m_340",
+    "m_3086",
+    "m_1477",
+    "m_3754",
+    "m_2290",
+    "m_3782",
+    "m_1873",
+    "m_2922",
+    "m_1905",
+    "m_3834",
+    "m_2710",
+    "m_434",
+    "m_3917",
+    "m_3097",
+    "m_500",
+    "m_2321",
+    "m_2657",
+    "m_2776",
+    "m_3327",
+    "m_1561",
+    "m_919",
+    "m_2704",
+    "m_2515",
+    "m_2527",
+    "m_1404",
+    "m_3413",
+    "m_3381",
+    "m_3337"
+  ],
+  "wall_clock_seconds": 256.2
+}
