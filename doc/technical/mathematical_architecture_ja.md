@@ -1,10 +1,10 @@
 # Lambda³ NSAD V5.2.1 数学的アーキテクチャ解説書
 
-**対象**：[正式凍結版 v5.2.1](https://github.com/miosync-masa/NSAD/tree/24d47b395d2add8e4791f4c248a885f44d0684e7)  
-**文書版**：完成版（第3稿に対し、実装参照の確定と第5–11章の定量化を反映。v5.2.1 に対する記述整合性監査済み）  
+**対象**：[正式凍結版 v5.2.1](https://github.com/miosync-masa/NSAD/tree/24d47b395d2add8e4791f4c248a885f44d0684e7)（凍結数学コア `lambda3_detector/`）および Phase 2 外部コンテキスト拡張（`context_conditioned_nsad/`）  
+**文書版**：完成版・Phase 2拡張追補（v5.2.1 記述整合性監査済み本文を維持し、外部指令条件付き正常参照と P1b 反事実タグ置換実証を追補）  
 **読者**：設計原理を理解したい研究者・技術者、実装を追って検証したい開発者
 
-NSADは、同じ設備でも負荷や運転状態が変われば正常な振る舞いが変わる、という前提から出発する。正常時の構造を参照として持ち、新しい観測がその構造から**どの量で、どの時間幅で**外れたかを記録する。本書は数学と実装の対応を説明する。導入手順、性能の詳細、運用上の契約は製品技術仕様書で扱う。
+NSADは、同じ設備でも負荷や運転状態が変われば正常な振る舞いが変わる、という前提から出発する。正常時の構造を参照として持ち、新しい観測がその構造から**どの量で、どの時間幅で**外れたかを記録する。本書は凍結された V5.2.1 数学コアと、それを変更せずに外側で正常参照を切り替える Phase 2 コンテキスト層を明確に区別して、数学的原理・観測機構・設計根拠と実装の対応を説明する。対になる正式技術文書である[日本語製品技術仕様書](./product_specification_ja.md)では、API契約・導入条件・運用仕様・性能実測・受入基準を扱う。
 
 ## 1. NSADの設計思想と正常性の定義
 
@@ -53,6 +53,29 @@ Gate 1のスコアラーの基準自体はクリーン参照全体で校正し�
 
 同型機でも取付けや運転履歴で正常時の分布はずれる。共有構造は比較の尺度、据付け時の校正は導入判定の原点、個体の正常履歴は経時監視の参照に使う。リポジトリにある共有尤度の中央値・IQRによる個体補正は導入校正の例で、経時故障アラームの代用ではない。詳細は[導入原則](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/preregistrations/nsad_deployment_principles.md)。
 
+### 3.1 指令条件付き正常参照（Phase 2外部拡張）
+
+第3章本体の凍結コア（`lambda3_detector/`）は、運転条件を分けずに周辺化した無条件正常参照 $p_N(z)=\sum_{k=1}^{K}\pi_k\phi_d(z;\mu_k,\Sigma_k)$ を観測列のみから構成する。これに対し Phase 2 外部拡張（`context_conditioned_nsad/`）は、凍結コアの演算や閾値定義を変更せず、時点 $t$ までに外部から与えられる離散指令コンテキスト $c_t\in\mathcal C$（ロボット動作指令、歯車負荷指令、サーバーの計画バッチ割当帯など）によって条件付き正常参照 $p_N(z\mid c_t)$ を選択する。
+
+中心命題は、**ある指令条件 $c_1$ の正常支持領域 $\mathcal A(c_1)=\{z:\log p_{N,\mathrm{floor}}(z\mid c_1)\ge\ell_{\min}(c_1)\}$ に属する観測 $x_t$ が、別の条件 $c_2$ の正常支持領域 $\mathcal A(c_2)$ にも属するとは限らない**（$z_t\in\mathcal A(c_1)\not\Rightarrow z_t\in\mathcal A(c_2)$）、という非対称性にある。ただし $c_t$ は当該時点までに既知の操作・スケジューリング条件という時間的先行性（オンライン因果性）を満たす索引であり、**物理的因果関係そのものを保証するわけではない**。未観測の背景負荷や共通要因が $c_t$ と $x_t$ の双方に影響していても、条件付き参照は観測された共変動の範囲しか記述しない。
+
+**潜在レジーム $k_t$ と指令コンテキスト $c_t$ の区別。** 潜在レジーム $k_t=\arg\max_k[\log\pi_k+\log\phi_d(z_t;\mu_k,\Sigma_k)]$ は出力観測 $z_t$ から事後的に推定される統計成分である。そのため無条件混合モデルでは、低負荷指令中に高負荷相当の出力が現れても高負荷側の成分 $k_t$ が選ばれ、周辺分布 $p_N(z)$ の支持内に吸収されうる。一方、指令 $c_t$ は**観測ベクトル $x_t\in\mathbb R^d$ に追加する特徴量ではなく、参照分布と閾値行を切り替える外部条件**である。$c_t$ を $x_t$ の座標に混ぜないことで、ユークリッド距離・標本共分散・第6章の直交補空間 $\mathbf1^\perp$ の幾何学的意味を保ったまま凍結コアを再利用できる。
+
+**M0〜M3 の参照構造。** 比較実験および外部ラッパーが扱う4方式は次の通りである。共通の全体クリーン標準化を $z_t=(x_t-\mu_{\mathrm{clean}})\oslash\sigma_{\mathrm{clean}}$、参照区間でのタグ別有効標本数を $n_{\mathrm{ref}}(c)$、支持採用下限を $n_{\mathrm{ctx},\min}$（標準 `min_context_ref_frames = 200`）、採用タグ集合を $\mathcal C_{\mathrm{sup}}=\{c\in\mathcal C:n_{\mathrm{ref}}(c)\ge n_{\mathrm{ctx},\min}\}$ と置く。
+
+| 方式 | 正常密度モデルと参照選択 | 複合レジーム指数 $r_t$ と実装経路 |
+|---|---|---|
+| `M0` | 無条件単峰 $p_N(z)=\phi_d(z;\mu_1,\Sigma_1)$（$K=1$）。$c_t$ を参照しない | $r_t\equiv 0$。凍結 `NSADStreamingEngine` を直接実行 |
+| `M1` | 無条件混合 $p_N(z)=\sum_{k=1}^{K}\pi_k\phi_d(z;\mu_k,\Sigma_k)$（$K$ は BIC 自動選択）。$z_t$ から $k_t$ を推定 | $r_t=k_t\in\{0,\ldots,K-1\}$。凍結 `NSADStreamingEngine` を直接実行 |
+| `M2` | 条件付き単峰 $p_N(z\mid c_t)=\phi_d(z;\mu_{c_t},\Sigma_{c_t})$（タグごとに $K_c=1$）。外部 $c_t$ で参照を直接指定 | $c_t\in\mathcal C_{\mathrm{sup}}$ に一意の複合指数 $r_t=\mathrm{offset}(c_t)$ を割当。`ContextConditionedNSADEngine` |
+| `M3` | 条件付き混合 $p_N(z\mid c_t)=\sum_{k=1}^{K_{c_t}}\pi_{c_t,k}\phi_d(z;\mu_{c_t,k},\Sigma_{c_t,k})$（タグ内で BIC 選択） | $r_t=\mathrm{offset}(c_t)+k_t(c_t)\in\{0,\ldots,\sum_{c\in\mathcal C_{\mathrm{sup}}}K_c-1\}$。`ContextConditionedNSADEngine` |
+
+`M2`・`M3` では、各 $c\in\mathcal C_{\mathrm{sup}}$ 内の平均・尺度 $(\mu_c^{(z)},\tilde\sigma_c^{(z)})$（活性チャネルには全体尺度比の下限 $\sigma_{\mathrm{floor}}$ を付与）で文脈残差 $\varepsilon_t=(z_t-\mu_{c_t}^{(z)})\oslash\tilde\sigma_{c_t}^{(z)}$ を作り、凍結 `StatefulGate1Engine` の六観測器を $\varepsilon_t$ 上に連続適用して複合レジーム別の閾値 $(\theta_{r_t,j},\tau_{r_t})$ と比較する。未知判定は当該タグの対数尤度と下限 $\ell_{\min}(c_t)$ のみで $\mathrm{unknown}_t=\mathbf1[\log p_{N,\mathrm{floor}}(z_t\mid c_t)<\ell_{\min}(c_t)]$ を評価する。Gate 2 の `StatefulTwoStageCUSUM` と `SpatialMomentDiagnosis` は共有座標 $z_t^{(g2)}$ 上で複合モーメント列 $\{(\mu_r,\Sigma_r)\}$ と複合指数 $r_t$ を受け取る。なお $|\mathcal C_{\mathrm{sup}}|=1$ かつ未支持フレームがない単一文脈では $\mu_c^{(z)}=0,\tilde\sigma_c^{(z)}=\mathbf1$ となり、凍結 V5.2.1 と恒等的に一致する（`single_passthrough`）。
+
+**未知タグ・参照不足時の HOLD と状態継承。** $c_t\notin\mathcal C_{\mathrm{sup}}$（参照期間に未出現、または $n_{\mathrm{ref}}(c_t)<n_{\mathrm{ctx},\min}$）のフレームでは、別タグへ外挿せず `OP_CONTEXT_UNSEEN_OR_THIN_HOLD`（`hold_mask = True`、`observable_mask = False`）を返す。これは正常確認でも異常発火でもなく、観測器の内部有効時計を進めない保留である。一方、支持済みタグ間の切替 $c_{t-1}\ne c_t$ ではエンジンを初期化せず、Gate 1 の残差リング、Gate 2 の CUSUM・EWMA、監査トークン残高と優先度履歴、エピソード管理状態をそのまま継承して複合指数 $r_t$ のみを切り替える。第8.1節の固定参照累積逸脱台帳 $L_t$ もタグ切替でリセットせず単調性を保ち、`HOLD` フレーム上では直前の水位 $L_{t-1}$ を欠落なく引き継ぐ（また `pass_unknown_to_cusum=True` の既定では、$\mathrm{unknown}_t=1$ のフレームで第6章と同様に直前の支持内複合レジーム `_held_regime` を保持する）。実装：[`fit_context_conditioned_bundle` と `ContextConditionedNSADEngine`](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/engine.py#L767-L1560)。
+
+**正常参照の分離可能性と `Unfiltered-C5` 感度確認。** 異なる指令タグを付与しても、それらが統計的に分離した正常構造を形成するとは限らない（$c_1\ne c_2\not\Rightarrow p_N(\cdot\mid c_1)\ne p_N(\cdot\mid c_2)$）。連続的な計画リソース量を中央値 `p50` などの境界で離散化すると、境界近傍（`p50 ± ε`）の両側では実際の負荷水準も正常分布も連続的に重なる。実際、第12章で述べる反事実タグ置換実験 P1b（`Rate-5D`、256フレーム因果ウォームアップ、`M2`）において、計画バッチCPUに分離マージンを課さず評価区間先頭から抽出した `Unfiltered-C5` 条件（各99窓）では、高負荷タグ窓と低負荷タグ窓の実測平均 CPU 差が `34.26%` 対 `33.12%`（差 `1.14 pt`）にとどまり、`High → Low` 置換時の総合選択的発火率 $P(0,1)$ はフレーム単位で `2.61%`（持続窓 `4/99 = 4.04%`、台帳増分優越 `49/99 = 49.49%`）まで減衰した。対照的に、明確に離れた計画指令帯（`Distinct-Tier`：`plan_cpu >= p85_ref` 対 `<= 0.6 * p50_ref`、実測平均 CPU `64.46%` 対 `27.53%`）ではフレーム $P(0,1)=32.63\%$（持続窓 `39/99 = 39.39%`、台帳増分優越 `91/99 = 91.92%`）が得られた。したがって**条件付けの有効性はタグ名の細かさではなく、条件間の正常参照分布の分離可能性に支配される**。
+
 ## 4. Gate 1：六つの数学的観測器
 
 標準化後の特徴を $z_t\in\mathbb R^d$、チャネル平均を $a_t=d^{-1}\mathbf1^\top z_t$ とする。Jump・Gradual・Drift は $a_t$ の時間構造を三つの方法で見る。Reconstruction・Kernel・Structural はチャネルを平均せず、ベクトルの幾何を観測する。以下の窓幅は標準スコアラーの設定値であり、設備のサンプリング周期とは別である。
@@ -65,7 +88,7 @@ Gate 1のスコアラーの基準自体はクリーン参照全体で校正し�
 
 レジーム割当は $k_t=\arg\max_k[\log\pi_k+\log\phi_d(z_t;\mu_k,\Sigma_k)]$。一方、正常領域の判定には最大成分ではなく混合全体の対数尤度を使う。K 自動選択では $K'\le\min(K_{\max},\lfloor|\mathcal R|/n_{\min}\rfloor)$ を候補にし（最低1候補）、全共分散GMMを適合する。各成分に最低標本数を要求し、残った候補で
 $$
-\operatorname{BIC}(K')=-2\sum_{z\in\mathcal R}\log p_{K'}(z)+p_{K'}^{\rm dim}\log|\mathcal R|,
+\mathrm{BIC}(K')=-2\sum_{z\in\mathcal R}\log p_{K'}(z)+p_{K'}^{\rm dim}\log|\mathcal R|,
 \qquad
 p_{K'}^{\rm dim}=(K'-1)+K'd+K'd(d+1)/2
 $$
@@ -86,7 +109,7 @@ $q_w$ は正常時の正の $J$ の分位点。短い窓は急な段差、長い
 $$
 b_{t,w}=\tilde g_{t,w}^{\top}A_{t,w},\quad
 d_{t,w}=|b_{t,w}-b_{t-1,w}|,\quad
-s_{\rm gradual,t}=\max_w\operatorname{mean}\{d_{u,w}:\ u\text{ は直近の最大 }\max(2,\lfloor w/4\rfloor)\text{ 個}\}.
+s_{\rm gradual,t}=\max_w\mathrm{mean}\{d_{u,w}:\ u\text{ は直近の最大 }\max(2,\lfloor w/4\rfloor)\text{ 個}\}.
 $$
 ストリーミング経路では初回に傾向を初期化し、各幅の寄与は相対指数が $\lfloor w/2\rfloor$ に達してから採用する。平均を取る履歴は容量 $\max(2,\lfloor w/4\rfloor)$ のリングで、起動直後はそれより少ない件数の平均になる。標準の幅は50、200、500。傾向が滑らかに動き続けると、段差が小さくても寄与が続く。差分の絶対値なので上昇と下降を同じ尺度で見る。一定オフセットや、平均で相殺する変化はこの作用素では分からない。実装：[Gradual](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/streaming/gradual_streaming.py)。ストリーミングの増分経路は [`gate2/streaming_engine.py`](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/gate2/streaming_engine.py) の `StatefulGate1Engine._step_grad_incremental`。
 
@@ -104,7 +127,7 @@ $u_t=(z_{t-W+1}^{\top},\ldots,z_t^{\top})^{\top}\in\mathbb R^{Wd}$、標準幅 $
 $$
 \Pi_r=V_r^\top V_r,\qquad s_{\rm recon,t}=\|(I-\Pi_r)(u_t-\mu_u)\|_2
 $$
-を得る。標準は $r=5$ だが、実装は $r=\max(1,\min(5,\operatorname{rank}-1))$ と置き、部分空間が遅延空間を張り切って残差が恒等的に0になる事態を避ける。スペクトルの大きい正常方向を残すことで、チャネル間とラグ間の規則性を一緒に使う。厳密な盲点は $\operatorname{im}\Pi_r$ 内の変位。部分空間の中で大きく動いても、距離だけでは異常にならない。実装：[Reconstruction](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/streaming/reconstruction_streaming.py)。
+を得る。標準は $r=5$ だが、実装は $r=\max(1,\min(5,\mathrm{rank}-1))$ と置き、部分空間が遅延空間を張り切って残差が恒等的に0になる事態を避ける。スペクトルの大きい正常方向を残すことで、チャネル間とラグ間の規則性を一緒に使う。厳密な盲点は $\mathrm{im}\,\Pi_r$ 内の変位。部分空間の中で大きく動いても、距離だけでは異常にならない。実装：[Reconstruction](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/streaming/reconstruction_streaming.py)。
 
 ### 4.6 RKHSにおける正常重心距離（Kernel）
 
@@ -129,7 +152,7 @@ $\mu_D,\sigma_D$ は正常時の正のステップ長から求める（尺度に
 
 ### 4.8 レジーム別ロバスト校正と合成判定
 
-各観測器の参照をクリーン区間で適合し、成分 $k$ に割り当てられた正のスコアから $\theta_{k,j}$ を求める。上側トリム分位点は、上位 $\gamma$ を落とした集合上の $Q_p$。他に通常の分位点、$Q_{.75}+c\,\mathrm{IQR}$、$\operatorname{med}+c\,1.4826\,\mathrm{MAD}$、$\min(Q_p,cQ_{p_0})$ の選択肢がある。退化時や標本不足の扱いは [`compute_robust_threshold`](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/regime/regime_detector.py) を参照。無効な閾値の比は0とする。
+各観測器の参照をクリーン区間で適合し、成分 $k$ に割り当てられた正のスコアから $\theta_{k,j}$ を求める。上側トリム分位点は、上位 $\gamma$ を落とした集合上の $Q_p$。他に通常の分位点、$Q_{.75}+c\,\mathrm{IQR}$、$\mathrm{med}+c\,1.4826\,\mathrm{MAD}$、$\min(Q_p,cQ_{p_0})$ の選択肢がある。退化時や標本不足の扱いは [`compute_robust_threshold`](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/regime/regime_detector.py) を参照。無効な閾値の比は0とする。
 
 $$
 R_t=\max_j\frac{s_{j,t}}{\theta_{k_t,j}+\varepsilon},\qquad
@@ -161,18 +184,18 @@ $$
 |---|---|---|
 | 位置 | 参照中心からの平均変化、共通方向のエネルギー比 | 全体が同じ向きに動いたか、一部の成分が目立つか |
 | 分散 | センサごとの分散比の対数 | 平均の差だけでは見えない変動幅の違い |
-| 結合 | ZCA白色化後の共分散の非対角（参照は構成上 $I$）、センサ対の相関差（Fisher $z=\operatorname{atanh}\rho$） | 参照の相関を除いた座標での差と、物理チャネルの対としての差を併記 |
+| 結合 | ZCA白色化後の共分散の非対角（参照は構成上 $I$）、センサ対の相関差（Fisher $z=\mathrm{atanh}\,\rho$） | 参照の相関を除いた座標での差と、物理チャネルの対としての差を併記 |
 | 時間 | 有効な隣接組の二乗差分を分散で割った粗さ、ラグ1相関の反対称成分 | 揺れ方の速さと、片方向に偏った先行・遅行を区別 |
 
-ラグ1行列を $C_{1,ij}=\operatorname{corr}(z_{t,i},z_{t-1,j})$ と書くと、非対称性を見る量は $\tfrac12(Z_1-Z_1^\top)$、$Z_1$ は要素ごとに変換・クリップ等を施した行列である。単なる二乗差分は時系列を反転しても向きを表さないため、方向情報は別に残す。この符号が物理的な原因の向きを証明するわけではない。
+ラグ1行列を $C_{1,ij}=\mathrm{corr}(z_{t,i},z_{t-1,j})$ と書くと、非対称性を見る量は $\tfrac12(Z_1-Z_1^\top)$、$Z_1$ は要素ごとに変換・クリップ等を施した行列である。単なる二乗差分は時系列を反転しても向きを表さないため、方向情報は別に残す。この符号が物理的な原因の向きを証明するわけではない。
 
-短窓の標本共分散の階数は高々 $W-1$。高次元で短窓の逆行列や相関をそのまま信じないため、モードによって長窓や縮小推定を使う。例として $\hat\Sigma_\alpha=(1-\alpha)S+\alpha\,\operatorname{tr}(S)I/d$。参照側にも対応する補正を適用し、診断によっては `HOLD` や `UNCOMPUTABLE` を返す。GMMの成分、共分散に整合する成分、直前の安定成分は別々に記録し、元のGMM基準の逸脱を上書きしない。
+短窓の標本共分散の階数は高々 $W-1$。高次元で短窓の逆行列や相関をそのまま信じないため、モードによって長窓や縮小推定を使う。例として $\hat\Sigma_\alpha=(1-\alpha)S+\alpha\,\mathrm{tr}(S)I/d$。参照側にも対応する補正を適用し、診断によっては `HOLD` や `UNCOMPUTABLE` を返す。GMMの成分、共分散に整合する成分、直前の安定成分は別々に記録し、元のGMM基準の逸脱を上書きしない。
 
 ### 5.1 逆平方根作用素と二つの座標系
 
-参照共分散の対称部を $\tfrac12(\Sigma_k+\Sigma_k^\top)=U_k\operatorname{diag}(\lambda_i)U_k^\top$ とする。実装は $\tilde\lambda_i=\max(\lambda_i,0)+\epsilon_\Sigma$ とし、$\tilde\Sigma_k=U_k\operatorname{diag}(\tilde\lambda_i)U_k^\top$ を介して
+参照共分散の対称部を $\tfrac12(\Sigma_k+\Sigma_k^\top)=U_k\mathrm{diag}(\lambda_i)U_k^\top$ とする。実装は $\tilde\lambda_i=\max(\lambda_i,0)+\epsilon_\Sigma$ とし、$\tilde\Sigma_k=U_k\mathrm{diag}(\tilde\lambda_i)U_k^\top$ を介して
 $$
-W_k=\tilde\Sigma_k^{-1/2}=U_k\operatorname{diag}(\tilde\lambda_i^{-1/2})U_k^\top,
+W_k=\tilde\Sigma_k^{-1/2}=U_k\mathrm{diag}(\tilde\lambda_i^{-1/2})U_k^\top,
 \qquad y_t^A=W_k(z_t-\mu_k)
 $$
 を作る。ここからの $z_t$ は Gate 2 用の標準化座標で、第4章の Gate 1 標準化と同じ設定とは限らない。$W_k\tilde\Sigma_kW_k^\top=I$。校正分布や実測窓の共分散が有限標本でも厳密に $I$ になる、という意味ではない。A経路ではこれを使い、相関を含めた参照座標からの構造差を見る。B経路では元のセンサ軸を残して $y^B_{t,j}=(z_{t,j}-\mu_{k,j})/\sqrt{\max(\Sigma_{k,jj},0)+\epsilon_\Sigma}$。どのセンサ対の関係が外れたかを戻せる。両経路を持つ理由は、フル共分散での白色化が元のセンサ軸を混ぜるためである。
@@ -181,7 +204,7 @@ $$
 
 窓をその窓自身の平均で中心化し、標本共分散を $S=(X-\bar X)^\top(X-\bar X)/\max(W-1,1)$ とする。各レジームで
 $$
-L_k(S)=\log\det\tilde\Sigma_k+\operatorname{tr}(\tilde\Sigma_k^{-1}S),\qquad k_{\rm cov}=\arg\min_k L_k(S).
+L_k(S)=\log\det\tilde\Sigma_k+\mathrm{tr}(\tilde\Sigma_k^{-1}S),\qquad k_{\rm cov}=\arg\min_k L_k(S).
 $$
 正定値 $S$ の場合、これは $2D_{\rm KL}(\mathcal N(0,S)\parallel\mathcal N(0,\tilde\Sigma_k))$ から $k$ によらない $-\log\det S-d$ を外したもの。コードは $S^{-1}$ や $\log\det S$ を要さないので、短窓で $S$ が特異でも候補順位は計算できる。ただし順位が出ることと、窓が十分で診断できることは違う。窓への共通の平行移動で $S$ は変わらないため、位置の変化で GMM の割当が変わった場合にも、結合構造の整合を別に問える。
 
@@ -189,9 +212,9 @@ $$
 
 隣接マスクが真の組だけから
 $$
-\eta_j=\frac{\operatorname{mean}_{(i,i+1)\in E} (y_{i+1,j}-y_{i,j})^2}{\widehat{\operatorname{Var}}(y_{\cdot,j})},\qquad E=\{(i,i+1):k_{i+1}=k_i,\ t_{i+1}-t_i=1\}
+\eta_j=\frac{\mathrm{mean}_{(i,i+1)\in E} (y_{i+1,j}-y_{i,j})^2}{\widehat{\mathrm{Var}}(y_{\cdot,j})},\qquad E=\{(i,i+1):k_{i+1}=k_i,\ t_{i+1}-t_i=1\}
 $$
-を作り、有効な系列では下限を入れた $\log\eta_j$ を参照と比べる。分母は第5.4節の $\hat S_{jj}$、つまり縮小を掛ける前の中心化第二モーメントの対角で、$10^{-6}$ で下限を付ける。参照期間で分散が $10^{-6}$ 以下だった座標は $\eta_j=1$ と置くので $\log\eta_j=0$ となり、その座標から時間軸の逸脱は出ない。死んだチャネルの量子化段差を増幅しないための措置で、その座標を正常と確認したわけではない。隣接組が3組未満の窓では $\log\eta_j$ とラグ1行列をすべて0として返す。分散 $\sigma^2>0$ の弱定常系列なら、母集団では $E[(Y_{t+1}-Y_t)^2]=2\sigma^2-2\operatorname{Cov}(Y_{t+1},Y_t)$、したがって $\eta=2(1-\rho_1)$。正の自己相関で滑らかなら小さく、交互に振れる負の自己相関なら大きい。有限窓・間引き・非定常データでこの等式を標本の恒等式として使わない。ラグ1行列は、隣接組だけを取り出した現在側と直前側の切片をそれぞれ再度中心化してから相関を取る。縮小推定を使う設定では、参照側と同じ係数で $C_1$ を $(1-\alpha_b)C_1$ と縮める。参照期間で不活性だった座標を含む対は0に落とす。個別センサの粗さが同じでも、センサ間のラグ1の反対称成分は変わりうる。
+を作り、有効な系列では下限を入れた $\log\eta_j$ を参照と比べる。分母は第5.4節の $\hat S_{jj}$、つまり縮小を掛ける前の中心化第二モーメントの対角で、$10^{-6}$ で下限を付ける。参照期間で分散が $10^{-6}$ 以下だった座標は $\eta_j=1$ と置くので $\log\eta_j=0$ となり、その座標から時間軸の逸脱は出ない。死んだチャネルの量子化段差を増幅しないための措置で、その座標を正常と確認したわけではない。隣接組が3組未満の窓では $\log\eta_j$ とラグ1行列をすべて0として返す。分散 $\sigma^2>0$ の弱定常系列なら、母集団では $E[(Y_{t+1}-Y_t)^2]=2\sigma^2-2\mathrm{Cov}(Y_{t+1},Y_t)$、したがって $\eta=2(1-\rho_1)$。正の自己相関で滑らかなら小さく、交互に振れる負の自己相関なら大きい。有限窓・間引き・非定常データでこの等式を標本の恒等式として使わない。ラグ1行列は、隣接組だけを取り出した現在側と直前側の切片をそれぞれ再度中心化してから相関を取る。縮小推定を使う設定では、参照側と同じ係数で $C_1$ を $(1-\alpha_b)C_1$ と縮める。参照期間で不活性だった座標を含む対は0に落とす。個別センサの粗さが同じでも、センサ間のラグ1の反対称成分は変わりうる。
 
 ### 5.4 四診断軸の観測量とロバスト判定
 
@@ -206,10 +229,10 @@ $$
 |---|---|
 | 位置 | $\Delta\mu=\bar v=W^{-1}\sum_i v_i$。その RMS と最大絶対値を観測し、共通モードの比率 $(\mathbf1^\top\bar v)^2/[d(\lVert\bar v\rVert_2^2+\varepsilon)]$ を $[0,1]$ に切って別に保持する（判定量ではなく読み方の補助） |
 | 分散 | $\Delta V_j=\log\{\max(\hat S_{jj},\varepsilon)/\max((S_{\rm ref})_{jj},\varepsilon)\}$。窓の分散の増加と減少を符号で残す |
-| 結合 | 相関化した $\hat R,R_{\rm ref}$ から $\Delta F_{ij}=\operatorname{atanh}(\operatorname{clip}(\hat R_{ij}))-\operatorname{atanh}(\operatorname{clip}(R_{{\rm ref},ij}))$。対角は除き、クリップ幅は $\pm0.995$。縮小推定時は観測と参照の相関を同じ係数で単位行列へ縮めてから差を取る |
+| 結合 | 相関化した $\hat R,R_{\rm ref}$ から $\Delta F_{ij}=\mathrm{atanh}(\mathrm{clip}(\hat R_{ij}))-\mathrm{atanh}(\mathrm{clip}(R_{{\rm ref},ij}))$。対角は除き、クリップ幅は $\pm0.995$。縮小推定時は観測と参照の相関を同じ係数で単位行列へ縮めてから差を取る |
 | 時間 | 第5.3節の $\log\eta_j$ と、ラグ1の Fisher 変換行列の反対称成分。隣接組が3組未満なら、時間軸を陽性と判定するための量には使わない |
 
-**Path A の観測量。** 白色化座標 $u_i=y_i^A$ では参照共分散が構成上 $I$ になるので、参照行列を別に引かず、量そのものが逸脱になる。中心化は Path B と同じ規則で、$C_A=U_c^\top U_c/\max(W-n_3,1)$ とすれば、位置は窓平均の RMS $\lVert\bar u\rVert_2/\sqrt d$、分散は $\log\operatorname{diag}C_A$ の RMS と最大絶対値、結合は非対角成分の RMS $\lVert\operatorname{offdiag}C_A\rVert_F/\sqrt{d(d-1)}$ と最大絶対値、時間は第5.3節を白色化座標で評価した $\log\eta^A_j$ の RMS と最大絶対値である。縮小推定を使う設定では $C_A$ に等方縮小（Ledoit–Wolf）を掛ける。
+**Path A の観測量。** 白色化座標 $u_i=y_i^A$ では参照共分散が構成上 $I$ になるので、参照行列を別に引かず、量そのものが逸脱になる。中心化は Path B と同じ規則で、$C_A=U_c^\top U_c/\max(W-n_3,1)$ とすれば、位置は窓平均の RMS $\lVert\bar u\rVert_2/\sqrt d$、分散は $\log\mathrm{diag}\,C_A$ の RMS と最大絶対値、結合は非対角成分の RMS $\lVert\mathrm{offdiag}\,C_A\rVert_F/\sqrt{d(d-1)}$ と最大絶対値、時間は第5.3節を白色化座標で評価した $\log\eta^A_j$ の RMS と最大絶対値である。縮小推定を使う設定では $C_A$ に等方縮小（Ledoit–Wolf）を掛ける。
 
 Path A と Path B は対称ではない。Path A には最大絶対値による位置の観測量と共通モード比率がなく、成分別の再校正ピークもラグ1の反対称成分も持たない。これは意図した非対称で、Path A は参照の相関構造からのずれを低次元の集約で見る経路、Path B はセンサ名と対に戻せる根拠を残す経路である。白色化は元のセンサ軸を混ぜるので、Path A だけでは「どのセンサか」に戻せない。
 
@@ -217,8 +240,8 @@ Path A と Path B は対称ではない。Path A には最大絶対値による�
 
 **正常窓で校正する。** 参照窓 $b$ で観測量 $u_b$ を同じ計算経路で求め、
 $$
-m_u=\operatorname{median}_b u_b,\quad
-a_u=1.4826\,\operatorname{median}_b|u_b-m_u|,\quad
+m_u=\mathrm{median}_b\,u_b,\quad
+a_u=1.4826\,\mathrm{median}_b|u_b-m_u|,\quad
 Z(u)=\frac{u-m_u}{\max(a_u,s_{\min})}.
 $$
 ただし $a_u\le\max(10^{-9},0.1s_{\min})$ なら分母を作る前に $a_u$ と参照窓の標準偏差の大きい方を採る。成分の校正はセンサ・センサ対ごと、RMSなどの集約量の校正は量ごとに行う。下限 $s_{\min}$ も同一ではなく、例えば成分別の分散は $0.25\sqrt{2/\max(W_{\rm med}-1,3)}$、結合は $0.25/\sqrt{\max(W_{\rm med}-3,2)}$（$W_{\rm med}$ は参照窓長の中央値）。
@@ -266,11 +289,24 @@ $\kappa$ は小さな揺れを毎回蓄積しないための幅、$\lambda$ は�
 
 ### 6.1 射影後白色化の作用素
 
-Helmert基底の第 $m$ 列（$m=1,\ldots,d-1$）の先頭 $m$ 成分を $1/\sqrt{m(m+1)}$、第 $m+1$ 成分を $-m/\sqrt{m(m+1)}$、残りを0とする。各列の和は0、二乗和は1、異なる列の内積は0。これで $Q$ を行列として直接構成できる。$C_k=Q^\top\Sigma_k Q=V_k\operatorname{diag}(\nu_i)V_k^\top$、分散下限を $v_{\min}$ とすれば、
+Helmert基底の第 $m$ 列（$m=1,\ldots,d-1$）の先頭 $m$ 成分を $1/\sqrt{m(m+1)}$、第 $m+1$ 成分を $-m/\sqrt{m(m+1)}$、残りを0とする。各列の和は0、二乗和は1、異なる列の内積は0。これで $Q$ を行列として直接構成できる。$C_k=Q^\top\Sigma_k Q=V_k\mathrm{diag}(\nu_i)V_k^\top$、分散下限を $v_{\min}$ とすれば、
 $$
-A_k=Q V_k\operatorname{diag}\big(\max(\nu_i,v_{\min})^{-1/2}\big)V_k^\top Q^\top,\qquad e^{(2)}_t=A_k(z_t-\mu_k).
+A_k=Q V_k\mathrm{diag}\big(\max(\nu_i,v_{\min})^{-1/2}\big)V_k^\top Q^\top,\qquad e^{(2)}_t=A_k(z_t-\mu_k).
 $$
 この精密経路では $A_k\mathbf1=0$。$A_k$ は共通モードに不感で、補空間では分散尺度をそろえる。Stage 1 は代わりに $e^{(1)}_t=D_k^{-1}P(z_t-\mu_k)$ とし、$D_k$ は $P\Sigma_kP$ の対角成分に下限を入れた標準偏差行列。密な作用を省ける。先に正規化して最後に投影する別モード $PW_k$ とは一般に同じではない。
+
+### 6.2 指令不整合方向と観測経路の相補性
+
+第3.1節の外部条件付き構成（`M2`：タグごとに単峰参照 $K_c=1$）において、同一の連続観測波形に対し指令タグのみを反事実的に入れ替えると、不整合の向きによって主として反応する観測経路が入れ替わる。第12章で詳述する P1b 実証（`Rate-5D`・`Distinct-Tier`・256フレーム因果ウォームアップ、高負荷 `5,940` フレーム対・低負荷 `5,820` フレーム対）における、「整合タグで非発火かつ不整合タグで発火」したフレーム対の割合 $P(0,1)$ は次の通りである。
+
+| 不整合方向 | Gate 1 | Gate 2 |
+|---|---:|---:|
+| High → Low | 40.25% | 6.41% |
+| Low → High | 1.68% | 10.53% |
+
+**数値的に確認された事実。** 高負荷観測波形に低負荷タグを与えた `High → Low`（99窓）では、Gate 1 の二値発火が選択的捕捉の大半（`40.25%`、逆方向 $P(1,0)=0.66\%$）を担い、スコアラー別では `Gradual`（`315 → 1,979` フレーム）、`Reconstruction`（`87 → 573`）、`Structural`（`64 → 387`）、`Kernel`（`250 → 945`）が増大した一方、`Jump` は `152 → 180` とほぼ変わらなかった（未知判定 `Unknown` もフレーム $P(0,1)=7.53\%$、持続窓 `41.41%` で反応）。逆に、低負荷観測波形に高負荷タグを与えた `Low → High`（97窓）では、`Unknown` のフレーム $P(0,1)$ は `0.31%`（逆 `0.48%`）、Gate 1 は `1.68%`（逆 `0.60%`）にとどまり、補空間 $\mathbf1^\perp$ を監視する Gate 2 が `10.53%`（逆 `1.58%`）と主たる選択的反応経路になった。
+
+**機構的解釈と未検証事項の区別。** 上記の非対称性に対する機構的解釈は次の通りである。低負荷参照に対して高負荷波形を入力すると、文脈残差 $\varepsilon_t$ の水準・軌道エネルギー・カーネル距離が大きく外れるため Gate 1 と尤度下限が直接反応する。一方、高負荷参照は計画リソース帯の幅や背景変動を含むため活性チャネルの周辺分散が広くなりやすく、低負荷波形を高負荷参照で評価しても尤度や文脈残差の大きさだけでは99%校正境界の内側に留まりやすい。それでもサーバーではメモリ使用率が高水準を保ったまま CPU やディスク I/O だけが低い状態が生じるため、参照平均差 $z_t-\mu_{\mathrm{high}}$ が共通モード方向 $\mathbf1$ と平行にならず、射影 $P(z_t-\mu_{\mathrm{high}})$ を介して補空間 CUSUM（Gate 2）に符号付き偏差が蓄積しうる。ただし、確認対象全サーバーの $5\times 5$ 共分散行列について半正定値順序（Loewner順序 $\Sigma_{\mathrm{high}}\succeq\Sigma_{\mathrm{low}}$）が厳密に成り立つかまでは検証しておらず、ここでは断定しない。
 
 ## 7. 因果的レジーム別リングバッファ
 
@@ -295,6 +331,16 @@ $$
 L_t=L_{t-1}+\max\{0,\|e_t^{(1)}\|_\infty-(1+\kappa_0)\}
 $$
 と更新する。$\kappa_0$ はコードの `ts.slack_k`。増分は非負なので $L_t$ は単調。減衰する CUSUM は 直近の連続性を、台帳は固定参照に対してどれだけの超過を観測したかを保持する。EWMAが起動のために変動へ追従しても、台帳の過去分を消さない。
+
+なお $L_t$ 自体は連続値をとるが、1ステップごとの増分には既定の不感帯閾値 $1+\kappa_0$ が存在し、$\|e_t^{(1)}\|_\infty\le 1+\kappa_0$ の微小揺らぎは加算されない。それでも二値の瞬間発火判定（校正境界 $\theta,h$ を超えたか否かの0/1切断）や減衰係数 $\lambda<1$ を持つ CUSUM と異なり、不感帯を越えた超過分を忘却せず区間全体で積分する。そのため、個々のフレームでは二値警報境界に達しない中程度の持続的ずれでも、区間増分 $\Delta L=L_{t_1}-L_{t_0}$ には差が現れる。
+
+**実証例（P1b 反事実タグ置換における台帳増分比較）。** 同一の60フレーム連続観測波形と同一の分岐前内部状態に対し指令タグのみを入れ替えた P1b 実験（`Rate-5D`・`Distinct-Tier`・256フレーム因果ウォームアップ、`M2`）では、不整合タグ側の台帳増分が整合タグ側を上回った窓（$\Delta L_{\mathrm{mismatch}}>\Delta L_{\mathrm{match}}$）の割合は次の通りであった。
+
+- `High → Low`：91/99（91.92%、窓平均増分 `38.68 → 103.21`）
+- `High → Idle`：93/99（93.94%、窓平均増分 `38.68 → 92.30`）
+- `Low → High`：90/97（92.78%、窓平均増分 `18.37 → 36.93`）
+
+例えば `Low → High` では瞬間的な総合二値発火率は `6.94% → 16.68%`（持続窓での選択的発火率 $P(0,1)=14.43\%$）にとどまるが、補空間上の不感帯超過を積算した $\Delta L$ では9割超の窓で不整合側が大きくなった（無条件の `M0`・`M1` では全窓で $\Delta L_{\mathrm{mismatch}}=\Delta L_{\mathrm{match}}$）。この割合は同一観測に対する整合参照と不整合参照の相対的な超過蓄積量の比較であり、**異常検出率や故障確率と解釈してはならない**。
 
 ### 8.2 EモードのScout優先度
 
@@ -353,8 +399,14 @@ V5.2.1の過去再解析の確定は `RETRO_MATURATION_LAG = 56` を受理観測
 | 追加監査の接頭辞予算 | 第9章の残高式。全診断・CPUの予算ではない |
 | 時間窓の隣接性 | 同一レジームと内部指数の連続を確認。ソース時刻の連続は別 |
 | チャンク境界・復元 | 独立検証の固定条件で確認。すべての実機入力を網羅したわけではない |
+| 単一文脈の凍結コア帰着（Phase 2外部層） | $|\mathcal C_{\mathrm{sup}}|=1$ かつ未支持フレームがない `single_passthrough` 条件では、`ContextConditionedNSADEngine` の出力は凍結 `NSADStreamingEngine` と一致（第3.1節） |
+| 無条件方式の指令タグ不変性（Phase 2負の対照） | `M0`・`M1` は外部タグ列 $c_t$ を参照しないため、同一観測列と同一初期状態に対する任意のタグ置換で全スコア・判定・台帳が厳密に不変（`max |diff| = 0`） |
 
 [最終独立検証 PR #35](https://github.com/miosync-masa/NSAD/pull/35)では、過去再解析のチャンク依存 F10 と復元時のモデル同一性 F11 の修正を評価した。合成38分割条件、SMD24台×3分割条件（72ラン）、同一性不一致11条件、Gate 2テスト356件が報告され、対象のリアルタイム経路で非回帰を確認した。V5.2の105万フレーム試験は長時間運転と新規OSプロセスでの再開の証拠であり、全105万フレームを非中断実行とビット比較した証拠ではない。正式凍結版の実機PoC移行は運用条件付きで、新設備での検出性能を確定していない。
+
+**Phase 2 独立検証と P1b 反事実タグ置換実証の区別。** Phase 2 外部コンテキスト層に対しては、黒子による[独立検証 PR #41](https://github.com/miosync-masa/NSAD/pull/41)（事前登録 [`f25802c`](https://github.com/miosync-masa/NSAD/commit/f25802cc0cc3a0e28cf63081333239eaaaf7d329)、検証実装・報告 [`18c415c`](https://github.com/miosync-masa/NSAD/commit/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0)）が独立ハーネスを用いて合成接地真実下での中心仮説（12反復）およびオンライン因果不変条件を検証した（生データ再取得を要する層B再実行は環境の外部取得制限により未実施）。これとは区別される **Carbon による追加実証**として、実サーバー連続波形上の反事実的指令タグ置換実験 P1b（事前登録 [`3a72776`](https://github.com/miosync-masa/NSAD/commit/3a7277681809ba7672eb273e6312bb83dc8a089d)、評価実装ロック [`4c3d375`](https://github.com/miosync-masa/NSAD/commit/4c3d375fe444d5d3df8b55a8613033c185f82a84)、結果・報告 [`338cf6e`](https://github.com/miosync-masa/NSAD/commit/338cf6e0b5e70a61dbf9297294138753a9bd5842)）を実施した。
+
+P1b では、参照学習・分位点凍結区間（Days 1–3, `t < 259,200 s`）および Day 4 緩衝区間（`[259,200, 345,600)`）に一切未使用の Evaluation 区間（Days 5–8, `t >= 345,600 s`）から、確認対象36台のうち `256` ウォームアップ＋`60` 評価＝`316` 連続フレームの無欠損・無通信ギャップ条件を `Raw-5D`・`Rate-5D` 双方で満たした適格33台を抽出し、テレメトリ値を参照しない因果タグ規則で `Distinct-Tier` の高負荷99窓（`5,940` フレーム対）・低負荷97窓（`5,820` フレーム対）を決定的に選んだ。各窓対は**同一観測波形（ビット無改変）・同一時刻・256フレーム因果ウォームアップ直後の同一分岐前内部状態**を共有し、評価60フレームの指令タグのみを入れ替える。結果として、(1) 負の対照 `M0`・`M1` は全 `11,760` フレーム対・両空間でタグ変更に対し完全不変（`max |diff| = 0.0`、$P(0,1)=P(1,0)=0$）であったこと、(2) 生データ空間 `Raw-5D` では Days 5–8 の単調増加チャネルにより整合タグ時点で `M2` の総合発火率が `100.00%`（高負荷）・`99.60%`（低負荷）に飽和し、持続窓（`>=4/60`）での総合選択的発火率 $P(0,1)$ が `0.00%`（台帳優越率 `5.05%` / `3.09%`）に潰れたのに対し、`(net_in, net_out)` を因果後退差分レートへ変換した `Rate-5D` では整合タグ発火率が `26.13%` / `6.94%` に下がり、持続窓 $P(0,1)$ が `High → Low` で `39.39%`（`39/99`、逆 `0/99`）、`Low → High` で `14.43%`（`14/97`、逆 `1/97`）および第6.2節・第8.1節の相補的反応として顕在化したことが確認された。なお連続フレームおよび同一機から抽出した複数窓には強い系列相関と個体クラスタ依存があるため、報告書の二項 McNemar 検定・符号検定の $p$ 値は対の非対称性を表す記述指標にとどまり、**独立標本に基づく確証とは扱わない**。図表と全集計は [Fig. 5](https://github.com/miosync-masa/NSAD/blob/338cf6e0b5e70a61dbf9297294138753a9bd5842/doc/figures/alibaba_context/fig5_stage2_p1b_tag_swap.png) および [P1b詳細報告書](https://github.com/miosync-masa/NSAD/blob/338cf6e0b5e70a61dbf9297294138753a9bd5842/doc/explorations/alibaba_stage2_p1b_tag_swap_results.md) を参照。
 
 ## 13. 観測可能性と適用範囲
 
@@ -363,12 +415,19 @@ V5.2.1の過去再解析の確定は `RETRO_MATURATION_LAG = 56` を受理観測
 - **参照の適用域**：未経験の負荷や構成変更は未知として現れうる。未観測の運転を含むときは参照の適否から調べる。参照不足や受信途絶を正常の時間に足さない。
 - **診断の限界**：あるセンサ対の相関が変わったこと、ある成分が先行したこと、物理原因を同定したことはそれぞれ違う。保守記録・設備構成・介入は別の証拠として照合する。
 - **PoCの検証単位**：同じ設備で通常負荷の変動区間と調査済み事象を比較する。内部指数を採取時刻へ戻してから既存警報・保守記録と照合し、観測時点からの先行時間と通知返却・受信からの先行時間を別々に報告する。通知量は設備・シフト別、観測不能区間は別枠で集計する。
+- **指令タグの正確性と観測可能性への依存**：Phase 2 の条件付き正常参照 $p_N(z\mid c_t)$ は、指令タグ $c_t$ が時刻ずれ・欠落・事後情報の混入なくオンラインで得られることを前提とする。混載環境で未観測の要求量（外部オンラインサービスのトラフィック等）が支配的な場合や、終了イベント欠落を参照期間の因果リース上限で近似する場合、タグは実際の運転条件の部分的な代理変数にとどまる。
+- **累積カウンタと瞬時状態量の区別・因果レート変換の留意点**：単調増加する累積カウンタを瞬時状態量と同列に固定参照モデルへ入力すると、参照期間の値域を超えた後に恒常的な支持外逸脱を起こす。Alibaba v2018 の `net_in` / `net_out` が対象コホート48台の実測で単調非減少を示したことは**当該データセットにおける実測上の性質であり、公式スキーマ仕様で保証された意味とは区別する**。実データ導入時は列名の名目仕様だけで瞬時値と仮定せず、単調性・リセット・ラップアラウンドを事前監査し、累積量に対しては通信ギャップ（$\Delta t$ 超過）や負の差分を欠損（`OP_UNOBSERVABLE_MISSING`）へ落とす因果的レート変換 $\Delta x_t/\Delta t_t$ を前処理として分離する必要がある。
+- **整合指令タグ下での残存発火**：レート変換後の整合タグ（Matched）評価であっても、分位点校正の裾、タグ内の未観測負荷変動、遷移後の履歴により一定の発火は残る（P1b `Rate-5D`・`Distinct-Tier` の `M2` で高負荷フレーム `26.13%`・クリーン初期状態 `14.93%`、低負荷フレーム `6.94%`）。整合タグ＝無発火ではなく、エピソード整定や通知管理と切り離して単フレーム反応を解釈してはならない。
+- **指令条件付き正常性の識別と実障害検出性能の区別**：同一波形に対する指令整合・不整合の識別（P1b）は**条件付き正常性の記述能力**を示す命題であり、実障害に対する検出率向上や誤報率低減という優越性とは別の命題である（補助検証の Alibaba v2017 `softerror` では全方式が同一の障害機数を検出する一方、個体別校正なしのプール参照では条件細分化に伴いクリーン機での発火率が増加した）。
+- **独立確認の未完了範囲**：P1b は既存の事前登録確認コホート36台を用いた Carbon の追加実証であり、黒子による生データ層Bの独立再実行および**新たに別抽出した36台コホートによる独立確認は未完了**である。
 
 **例：負荷切替とその後の冷却系の変化。** 負荷の上昇だけで複数センサが同方向に動けば、Gate 1 が短く反応しても、切替先の正常参照との整合を確認できる。一方、切替後に一部のセンサが上がり、別のセンサが下がり続ければ、平均で相殺されても補空間の蓄積やセンサ対の相関差に根拠が残りうる。その場合も出力は「通常の切替だけでは説明しにくい観測」であり、ファン故障の確定ではない。これは経路を示す例で、実機での捕捉実績ではない。
 
 ## 14. 使用数学・参考文献・実装対応表
 
-| 章 | 数学・機構 | 凍結実装 |
+### 凍結数学コア（V5.2.1：`lambda3_detector/`）
+
+| 章 | 数学・機構 | 凍結実装（タグ `v5.2.1` / `24d47b3`） |
 |---|---|---|
 | 1–3 | 正常参照、GMM・BIC、個体導入校正 | [regime_detector.py](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/regime/regime_detector.py)、[commissioning.py](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/regime/commissioning.py) |
 | 4 | 移動統計、因果ガウス平滑、遅延埋込み・SVD、カーネル平均 | [streaming/](https://github.com/miosync-masa/NSAD/tree/v5.2.1/lambda3_detector/streaming)、`StatefulGate1Engine` |
@@ -377,11 +436,21 @@ V5.2.1の過去再解析の確定は `RETRO_MATURATION_LAG = 56` を受理観測
 | 10–11 | エピソード診断、通知時計、状態遷移・復元 | [episode_triage.py](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/gate2/episode_triage.py)、[streaming_engine.py](https://github.com/miosync-masa/NSAD/blob/v5.2.1/lambda3_detector/gate2/streaming_engine.py) |
 | 12–13 | 不変条件・独立回帰・適用範囲 | [正式凍結記録](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/releases/v5.2.1_release_record.md)、[V5.2.1独立検証](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/explorations/v521_release_qa.md) |
 
+### Phase 2 外部コンテキスト拡張・P1b実証（凍結コア外・固定コミット参照）
+
+| 節・章 | 機構・検証項目 | 外部拡張実装・記録（固定コミット） |
+|---|---|---|
+| 3.1 | 条件付き正常参照構築（`fit_context_conditioned_bundle`）、外部ストリーミング層（`ContextConditionedNSADEngine`）、未知タグ `HOLD` | [context_conditioned_nsad/engine.py](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/engine.py)（`5a09063`） |
+| 3.1、13 | 事後列排除スキーマ、オンライン因果タグ生成（`build_causal_machine_stream`）、因果レート変換（`to_causal_network_rate_stream`） | [causal_schema.py](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/causal_schema.py)、[alibaba_adapter.py](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/alibaba_adapter.py)、[run_rate_space_diagnostic.py](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/experiments/run_rate_space_diagnostic.py)（`5a09063`） |
+| 6.2、8.1、12 | P1b 事前登録、反事実タグ置換評価実装、結果報告書・図5 | 事前登録 [p1b_preregistered_protocol.md](https://github.com/miosync-masa/NSAD/blob/3a7277681809ba7672eb273e6312bb83dc8a089d/doc/explorations/p1b_preregistered_protocol.md)（`3a72776`）、実装ロック [run_stage2_p1b_tag_swap.py](https://github.com/miosync-masa/NSAD/blob/4c3d375fe444d5d3df8b55a8613033c185f82a84/context_conditioned_nsad/experiments/run_stage2_p1b_tag_swap.py)（`4c3d375`）／実行版 [`338cf6e`](https://github.com/miosync-masa/NSAD/blob/338cf6e0b5e70a61dbf9297294138753a9bd5842/context_conditioned_nsad/experiments/run_stage2_p1b_tag_swap.py)、報告書 [alibaba_stage2_p1b_tag_swap_results.md](https://github.com/miosync-masa/NSAD/blob/338cf6e0b5e70a61dbf9297294138753a9bd5842/doc/explorations/alibaba_stage2_p1b_tag_swap_results.md)（`338cf6e`） |
+| 12–13 | Phase 2 黒子独立検証（合成接地真実・因果不変条件・定義監査） | [独立検証事前登録](https://github.com/miosync-masa/NSAD/blob/f25802cc0cc3a0e28cf63081333239eaaaf7d329/doc/preregistrations/nsad_v521_phase2_independent_verification.md)（`f25802c`）、[Phase 2最終独立検証報告書](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md)（`18c415c` / [PR #41](https://github.com/miosync-masa/NSAD/pull/41)） |
+
 **参考文献と読む順序**
 
-1. リポジトリの[既存アーキテクチャ](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/architecture.md)。六観測器とレジーム校正の詳細。旧バッチ経路の計算量はV5.2.1の縮約実装とは区別する。
-2. Schwarz, G. (1978). [Estimating the Dimension of a Model](https://doi.org/10.1214/aos/1176344136). GMM成分候補の複雑さに罰則を与える考え方。
-3. Page, E. S. (1954). [Continuous Inspection Schemes](https://doi.org/10.1093/biomet/41.1-2.100). 逐次累積和の背景。NSADの両側・減衰・参照条件付きの仕様は実装を参照。
-4. Ledoit, O. & Wolf, M. (2004). [A well-conditioned estimator for large-dimensional covariance matrices](https://doi.org/10.1016/S0047-259X(03)00096-4). 標本共分散の縮小推定。
-5. Schäfer, J. & Strimmer, K. (2005). [A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics](https://pubmed.ncbi.nlm.nih.gov/16646851/). 短窓・高次元での相関構造推定の背景。
+1. 対になる正式技術文書 [日本語製品技術仕様書](./product_specification_ja.md)。V5.2.1凍結コアおよび Phase 2 外部拡張のAPI契約・導入条件・運用仕様・性能実測・PoC受入基準。
+2. リポジトリの[既存アーキテクチャ](https://github.com/miosync-masa/NSAD/blob/v5.2.1/doc/architecture.md)。六観測器とレジーム校正の詳細。旧バッチ経路の計算量はV5.2.1の縮約実装とは区別する。
+3. Schwarz, G. (1978). [Estimating the Dimension of a Model](https://doi.org/10.1214/aos/1176344136). GMM成分候補の複雑さに罰則を与える考え方。
+4. Page, E. S. (1954). [Continuous Inspection Schemes](https://doi.org/10.1093/biomet/41.1-2.100). 逐次累積和の背景。NSADの両側・減衰・参照条件付きの仕様は実装を参照。
+5. Ledoit, O. & Wolf, M. (2004). [A well-conditioned estimator for large-dimensional covariance matrices](https://doi.org/10.1016/S0047-259X(03)00096-4). 標本共分散の縮小推定。
+6. Schäfer, J. & Strimmer, K. (2005). [A Shrinkage Approach to Large-Scale Covariance Matrix Estimation and Implications for Functional Genomics](https://pubmed.ncbi.nlm.nih.gov/16646851/). 短窓・高次元での相関構造推定の背景。
 
