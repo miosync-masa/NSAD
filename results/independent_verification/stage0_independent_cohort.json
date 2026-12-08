@@ -16,8 +16,9 @@
       "bytes": 243321159
     },
     "batch_instance.tar.gz": {
-      "sha256": "2c68f2119e9de5521ba235a986d964554476fec991acda0115ad95c4d303b999",
-      "bytes": 2163503104
+      "sha256": "e73e5a9326669aa079ba20048ddd759383cabe1fe3e58620aa75bd034e2450c6",
+      "bytes": 21204654955,
+      "note": "Corrected after the full download completed: the value first written here was measured on a partially downloaded file. Matches the committed manifest's official_sha256."
     },
     "batch_task.tar.gz": {
       "sha256": "7c4b32361bd1ec2083647a8f52a6854a03bc125ca5c202652316c499fbf978c6",

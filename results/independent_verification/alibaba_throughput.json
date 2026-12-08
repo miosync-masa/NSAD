@@ -1,0 +1,437 @@
+{
+  "governance_label": "INDEPENDENT_ALIBABA_THROUGHPUT",
+  "note": "Streaming time only; reference fitting reported separately and never folded in.",
+  "committed_figure_under_audit_frames_per_s": 3380.9,
+  "machines": [
+    "m_1404",
+    "m_1473",
+    "m_1477"
+  ],
+  "pooled_frames_per_s": {
+    "M0_uncond_K1": {
+      "chunk_1": 1621.9,
+      "chunk_64": 9338.3,
+      "chunk_1024": 9549.6,
+      "chunk_4096": 10082.9
+    },
+    "M1_uncond_Kauto": {
+      "chunk_1": 1276.9,
+      "chunk_64": 12279.4,
+      "chunk_1024": 13798.3,
+      "chunk_4096": 12702.9
+    },
+    "M2_context_K1": {
+      "chunk_1": 3021.3,
+      "chunk_64": 11718.3,
+      "chunk_1024": 12208.4,
+      "chunk_4096": 10663.5
+    },
+    "M3_context_Kauto": {
+      "chunk_1": 3009.0,
+      "chunk_64": 11354.4,
+      "chunk_1024": 12024.3,
+      "chunk_4096": 12273.5
+    }
+  },
+  "per_machine": [
+    {
+      "machine_id": "m_1404",
+      "reference_frames": 18263,
+      "evaluation_frames": 34356,
+      "reference_fit_seconds": {
+        "M0": 8.65,
+        "M1": 21.241,
+        "M2": 10.951,
+        "M3": 54.249
+      },
+      "streaming": {
+        "M0_uncond_K1": {
+          "chunk_1": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 31.139,
+            "frames_per_s": 1103.3,
+            "observable_frames_per_s": 1103.3
+          },
+          "chunk_64": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 6.519,
+            "frames_per_s": 5269.8,
+            "observable_frames_per_s": 5269.8
+          },
+          "chunk_1024": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 6.673,
+            "frames_per_s": 5148.4,
+            "observable_frames_per_s": 5148.4
+          },
+          "chunk_4096": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 5.802,
+            "frames_per_s": 5921.7,
+            "observable_frames_per_s": 5921.7
+          }
+        },
+        "M1_uncond_Kauto": {
+          "chunk_1": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 47.425,
+            "frames_per_s": 724.4,
+            "observable_frames_per_s": 724.4
+          },
+          "chunk_64": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 4.485,
+            "frames_per_s": 7660.4,
+            "observable_frames_per_s": 7660.4
+          },
+          "chunk_1024": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 3.997,
+            "frames_per_s": 8595.1,
+            "observable_frames_per_s": 8595.1
+          },
+          "chunk_4096": {
+            "frames": 34356,
+            "observable_frames": 34356,
+            "wall_clock_s": 4.262,
+            "frames_per_s": 8061.2,
+            "observable_frames_per_s": 8061.2
+          }
+        },
+        "M2_context_K1": {
+          "chunk_1": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 19.462,
+            "frames_per_s": 1765.3,
+            "observable_frames_per_s": 1764.4
+          },
+          "chunk_64": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 4.437,
+            "frames_per_s": 7743.5,
+            "observable_frames_per_s": 7739.6
+          },
+          "chunk_1024": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 4.057,
+            "frames_per_s": 8468.7,
+            "observable_frames_per_s": 8464.5
+          },
+          "chunk_4096": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 5.744,
+            "frames_per_s": 5980.9,
+            "observable_frames_per_s": 5977.9
+          }
+        },
+        "M3_context_Kauto": {
+          "chunk_1": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 16.919,
+            "frames_per_s": 2030.6,
+            "observable_frames_per_s": 2029.6
+          },
+          "chunk_64": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 4.626,
+            "frames_per_s": 7426.3,
+            "observable_frames_per_s": 7422.7
+          },
+          "chunk_1024": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 3.725,
+            "frames_per_s": 9224.2,
+            "observable_frames_per_s": 9219.7
+          },
+          "chunk_4096": {
+            "frames": 34356,
+            "observable_frames": 34339,
+            "wall_clock_s": 4.058,
+            "frames_per_s": 8466.6,
+            "observable_frames_per_s": 8462.4
+          }
+        }
+      }
+    },
+    {
+      "machine_id": "m_1473",
+      "reference_frames": 18132,
+      "evaluation_frames": 34282,
+      "reference_fit_seconds": {
+        "M0": 3.335,
+        "M1": 9.59,
+        "M2": 5.047,
+        "M3": 24.643
+      },
+      "streaming": {
+        "M0_uncond_K1": {
+          "chunk_1": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 30.409,
+            "frames_per_s": 1127.4,
+            "observable_frames_per_s": 1127.0
+          },
+          "chunk_64": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 4.273,
+            "frames_per_s": 8023.1,
+            "observable_frames_per_s": 8020.3
+          },
+          "chunk_1024": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 3.893,
+            "frames_per_s": 8805.1,
+            "observable_frames_per_s": 8802.1
+          },
+          "chunk_4096": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 4.208,
+            "frames_per_s": 8146.3,
+            "observable_frames_per_s": 8143.4
+          }
+        },
+        "M1_uncond_Kauto": {
+          "chunk_1": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 31.022,
+            "frames_per_s": 1105.1,
+            "observable_frames_per_s": 1104.7
+          },
+          "chunk_64": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 3.691,
+            "frames_per_s": 9287.9,
+            "observable_frames_per_s": 9284.6
+          },
+          "chunk_1024": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 3.285,
+            "frames_per_s": 10436.7,
+            "observable_frames_per_s": 10433.0
+          },
+          "chunk_4096": {
+            "frames": 34282,
+            "observable_frames": 34270,
+            "wall_clock_s": 3.671,
+            "frames_per_s": 9338.1,
+            "observable_frames_per_s": 9334.8
+          }
+        },
+        "M2_context_K1": {
+          "chunk_1": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 13.124,
+            "frames_per_s": 2612.1,
+            "observable_frames_per_s": 2609.3
+          },
+          "chunk_64": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 4.166,
+            "frames_per_s": 8229.6,
+            "observable_frames_per_s": 8220.5
+          },
+          "chunk_1024": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 4.208,
+            "frames_per_s": 8146.2,
+            "observable_frames_per_s": 8137.2
+          },
+          "chunk_4096": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 3.723,
+            "frames_per_s": 9209.0,
+            "observable_frames_per_s": 9198.8
+          }
+        },
+        "M3_context_Kauto": {
+          "chunk_1": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 15.824,
+            "frames_per_s": 2166.4,
+            "observable_frames_per_s": 2164.0
+          },
+          "chunk_64": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 4.238,
+            "frames_per_s": 8088.9,
+            "observable_frames_per_s": 8079.9
+          },
+          "chunk_1024": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 4.652,
+            "frames_per_s": 7369.5,
+            "observable_frames_per_s": 7361.3
+          },
+          "chunk_4096": {
+            "frames": 34282,
+            "observable_frames": 34244,
+            "wall_clock_s": 4.154,
+            "frames_per_s": 8253.8,
+            "observable_frames_per_s": 8244.6
+          }
+        }
+      }
+    },
+    {
+      "machine_id": "m_1477",
+      "reference_frames": 17885,
+      "evaluation_frames": 32655,
+      "reference_fit_seconds": {
+        "M0": 3.441,
+        "M1": 5.705,
+        "M2": 3.568,
+        "M3": 5.915
+      },
+      "streaming": {
+        "M0_uncond_K1": {
+          "chunk_1": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.907,
+            "frames_per_s": 36002.2,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_64": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.055,
+            "frames_per_s": 597499.6,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_1024": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.041,
+            "frames_per_s": 805718.1,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_4096": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.036,
+            "frames_per_s": 902434.8,
+            "observable_frames_per_s": 0.0
+          }
+        },
+        "M1_uncond_Kauto": {
+          "chunk_1": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.883,
+            "frames_per_s": 36968.9,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_64": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.073,
+            "frames_per_s": 446362.6,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_1024": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.059,
+            "frames_per_s": 551904.4,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_4096": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.041,
+            "frames_per_s": 806112.3,
+            "observable_frames_per_s": 0.0
+          }
+        },
+        "M2_context_K1": {
+          "chunk_1": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.94,
+            "frames_per_s": 34721.8,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_64": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.041,
+            "frames_per_s": 798594.3,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_1024": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.032,
+            "frames_per_s": 1033465.5,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_4096": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.032,
+            "frames_per_s": 1005797.5,
+            "observable_frames_per_s": 0.0
+          }
+        },
+        "M3_context_Kauto": {
+          "chunk_1": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.92,
+            "frames_per_s": 35507.3,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_64": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.057,
+            "frames_per_s": 573117.6,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_1024": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.047,
+            "frames_per_s": 696332.9,
+            "observable_frames_per_s": 0.0
+          },
+          "chunk_4096": {
+            "frames": 32655,
+            "observable_frames": 0,
+            "wall_clock_s": 0.041,
+            "frames_per_s": 792164.1,
+            "observable_frames_per_s": 0.0
+          }
+        }
+      }
+    }
+  ]
+}
