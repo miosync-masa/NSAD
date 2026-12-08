@@ -605,7 +605,7 @@ that a restore never pairs a checkpoint with models from a different fit.
 |---|---|
 | NaN rows (3), `inf` row (1), single-NaN row (1) | all 5 marked unobservable; **no unobservable frame marked normal**; **no held frame marked normal** |
 | the same stream with those rows absent | state **equivalent** on `stage1_ratio`, `realtime_ratio`, `realtime_flagged`, `frozen_cumulative_ledger` — a rejected frame advances nothing |
-| timestamp gap of 200 intervals, then recovery | 1 comm-loss event recorded; observable fraction returns to 1.0; no unobservable frame marked normal |
+| a 201-interval timestamp jump, then recovery | 1 comm-loss event recorded; observable fraction returns to 1.0; no unobservable frame marked normal |
 | duplicate frame ids (32 frames re-sent) | 32 rejected as `REJECTED_DUPLICATE_INPUT`; none marked normal |
 | frame ids in reverse order (64 frames) | 63 rejected as `REJECTED_OUT_OF_ORDER`; none marked normal |
 | `notify_comm_loss()` for a whole missing chunk | returns `COMM_LOSS_GAP`, `is_observable=False`, `normal_confirmed=False`, outage duration 273 intervals; no frames fabricated; recovery clean |
