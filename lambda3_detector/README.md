@@ -114,8 +114,8 @@ flowchart TD
   - `1`: Inside known regime support (`ll >= ll_floor`), structural departure detected (`binary == 1`).
   - `2`: Outside known normal regime support (`ll < ll_floor`, `unknown_mask == True`), signaling that the frame lies beyond the empirical support boundary of calibrated normality (`unknown_ll_percentile = 0.5%`), accompanied by a non-saturating IQR-scaled `severity_margin = (ll_floor - ll) / ll_clean_iqr`.
 - **Six Causal Observers**:
-  1. `StreamingJumpScorer` (`jump`): Multi-window (`W \in \{10, 30, 100, 200\}`) causal z-score of abrupt shifts on the standardized channel-mean signal $\bar{x}_t = \frac{1}{d}\mathbf{1}^\top \tilde{\mathbf{x}}_t$.
-  2. `StreamingGradualScorer` (`gradual`): Multi-window (`W \in \{50, 200, 500\}`) causal half-Gaussian trend filter measuring sustained trend gradient magnitude over `W // 4` lookback rings.
+  1. `StreamingJumpScorer` (`jump`): Multi-window ($W \in \{10, 30, 100, 200\}$) causal z-score of abrupt shifts on the standardized channel-mean signal $\bar{x}_t = \frac{1}{d}\mathbf{1}^\top \tilde{\mathbf{x}}_t$.
+  2. `StreamingGradualScorer` (`gradual`): Multi-window ($W \in \{50, 200, 500\}$) causal half-Gaussian trend filter measuring sustained trend gradient magnitude over `W // 4` lookback rings.
   3. `StreamingStructuralDriftScorer` (`drift`): Causal local window (`W = 200`) mean displacement of $\bar{x}_t$ from the calibrated global reference mean.
   4. `StreamingReconstructionScorer` (`recon`): Delay-coordinate embedding ($W = 20$, dimension $W \cdot d$) projected onto the top-$k$ ($k = 5$) reference singular vectors; measures orthogonal reconstruction residual norm.
   5. `StreamingKernelScorer` (`kernel`): Feature-normalized degree-3 polynomial Reproducing Kernel Hilbert Space (RKHS) distance to the empirical normal distribution centroid.
@@ -132,13 +132,13 @@ Earlier Gram-matrix prototypes (`DirectStructuralDiagnosis` on $W \times W$ temp
   Preserves physical sensor coordinates $j \in \{0, \dots, d-1\}$:
   - Per-sensor standardized mean shift $z_{\text{loc}, j}$ (`top_location_sensors`).
   - Per-sensor log-variance shift $z_{\text{var}, j}$ (`top_variance_sensors`).
-  - Scale-decoupled pairwise correlation shift via Fisher $z$-transformation $\operatorname{atanh}(R_{ij}) - \operatorname{atanh}(R_{\text{ref}, k, ij})$, preventing single-sensor variance inflation from masquerading as a pairwise coupling fault (`top_coupling_pairs`).
+  - Scale-decoupled pairwise correlation shift via Fisher $z$-transformation $\mathrm{atanh}(R_{ij}) - \mathrm{atanh}(R_{\text{ref}, k, ij})$, preventing single-sensor variance inflation from masquerading as a pairwise coupling fault (`top_coupling_pairs`).
   - 1-lag autocovariance shift $\Gamma_1(j, j)$ and lead-lag asymmetry $\Gamma_1(i, j) - \Gamma_1(j, i)$ (`top_temporal_sensors`, `top_temporal_pairs`).
 - **Four-Channel Preservation & Multi-Reference Disagreement Ledger**:
   Location, variance, coupling, and 1-lag temporal z-scores are calibrated empirically against normal reference windows (median/MAD robust scaling against `z_threshold = 4.0`) and **never collapsed into a single scalar**. A `RegimeDisagreement` ledger evaluates the window simultaneously against the GMM-assigned regime, the translation-invariant Wishart-KL covariance-matched regime, and the prior stable regime `prev_stable_regime`. This prevents both *forward regime hijack* (a large common-mode shift misassigned to a neighboring regime, creating phantom covariance alarms) and *reverse covariance absorption* (a genuine covariance mutation absorbed by switching regime labels), while retaining the uncorrected GMM view intact.
 
 ### 2.4 Orthogonal Complement (`1^\perp`) & Adaptive Two-Stage CUSUM
-Gate 1's three signal scorers (`jump`, `gradual`, `drift`) project $\tilde{\mathbf{x}}_t \in \mathbb{R}^d$ onto the 1-D common-mode subspace $\operatorname{span}(\mathbf{1}_d)$. Any differential sensor drift satisfying $\sum_{j=1}^d \delta_j = 0$ lies in the $(d-1)$-dimensional orthogonal complement $\mathbf{1}^\perp$—the exact nullspace of those scorers.
+Gate 1's three signal scorers (`jump`, `gradual`, `drift`) project $\tilde{\mathbf{x}}_t \in \mathbb{R}^d$ onto the 1-D common-mode subspace $\mathrm{span}(\mathbf{1}_d)$. Any differential sensor drift satisfying $\sum_{j=1}^d \delta_j = 0$ lies in the $(d-1)$-dimensional orthogonal complement $\mathbf{1}^\perp$—the exact nullspace of those scorers.
 
 - **Projection-Before-Whitening Invariance**:
   Gate 1's nullspace is defined in Gate 1's standardized sensor coordinates, **not** in whitened coordinates. Because $\mathbf{\Sigma}_k^{-1/2} \mathbf{1}_d \neq c \mathbf{1}_d$ whenever sensors have heterogeneous correlations, whitening before projecting leaks common-mode operational shifts into the differential channel. `OrthogonalComplementCUSUM` therefore removes the common mode **first**:
@@ -173,7 +173,7 @@ Weak correlated drifts whose per-frame whitened magnitude lies below Stage 2's C
 | `TRANSITION_ECHO` | `'transition_echo'` | Clean operating-regime switch echo that settles into the post-switch regime without spatial/temporal structural deviation |
 | `TRANSITION_PLUS_DEVIATION` | `'transition_plus_deviation'` | Regime switch accompanied by confirmed post-saddle spatial/temporal moment deviation or sustained unknown departure |
 | `ISOLATED_SPIKE` | `'isolated_spike'` | $\le 2$-frame transient single-scorer impulse whose causal post-onset window remains structurally consistent |
-| `COMMON_MODE_LOCATION_SHIFT` | `'common_mode_location_shift'` | Coherent shift dominated by $\operatorname{span}(\mathbf{1}_d)$ common-mode energy ($\ge 0.65$) |
+| `COMMON_MODE_LOCATION_SHIFT` | `'common_mode_location_shift'` | Coherent shift dominated by $\mathrm{span}(\mathbf{1}_d)$ common-mode energy ($\ge 0.65$) |
 | `SENSOR_VARIANCE_OR_SHIFT` | `'sensor_variance_or_shift'` | Localized sensor mean shift or variance inflation in Path B without pairwise coupling breakdown |
 | `COUPLING_CHANGE` | `'coupling_change'` | Scale-decoupled pairwise correlation/covariance structure departure (`Fisher-z` / off-diagonal Frobenius) |
 | `TEMPORAL_DYNAMICS_CHANGE` | `'temporal_dynamics_change'` | 1-lag autocovariance or lead-lag directional asymmetry departure |
@@ -193,7 +193,7 @@ Under the `online_causal` lifecycle policy, each diagnosed episode receives an `
 ### 3.1 Core Mathematical Operators and Their Purpose
 
 1. **Regime Mixture Support & Unknown Floor (`RegimeAwareDetector`)**:
-   $$\ell(\tilde{\mathbf{x}}_t) = \log \sum_{k=1}^{K_{\text{eff}}} \pi_k \,\mathcal{N}\!\left(\tilde{\mathbf{x}}_t \;\middle|\; \boldsymbol{\mu}_k, \mathbf{\Sigma}_k\right), \qquad u_t = \mathbb{I}\!\left[\ell(\tilde{\mathbf{x}}_t) < \ell_{\text{floor}}\right], \qquad m_t = \frac{\ell_{\text{floor}} - \ell(\tilde{\mathbf{x}}_t)}{\operatorname{IQR}(\ell_{\text{clean}})}$$
+   $$\ell(\tilde{\mathbf{x}}_t) = \log \sum_{k=1}^{K_{\text{eff}}} \pi_k \,\mathcal{N}\!\left(\tilde{\mathbf{x}}_t \mid \boldsymbol{\mu}_k, \mathbf{\Sigma}_k\right), \qquad u_t = \mathbb{I}\!\left[\ell(\tilde{\mathbf{x}}_t) < \ell_{\text{floor}}\right], \qquad m_t = \frac{\ell_{\text{floor}} - \ell(\tilde{\mathbf{x}}_t)}{\mathrm{IQR}(\ell_{\text{clean}})}$$
    *Purpose*: Separates "abnormal within a known operating mode" from "operating in an unmodeled regime where per-regime thresholds have no statistical support."
 
 2. **Exact Constant-Memory Degree-3 Polynomial RKHS Reformulation (`StatefulGate1Engine`)**:
@@ -208,7 +208,7 @@ Under the `online_causal` lifecycle policy, each diagnosed episode receives an `
    *Purpose*: Inverts the covariance strictly *inside* $\mathbf{1}^\perp$ (avoiding rank deficiency from $\mathbf{P}_{\mathbf{1}^\perp}\mathbf{\Sigma}_k\mathbf{P}_{\mathbf{1}^\perp}$'s zero eigenvalue along $\mathbf{1}_d$) while mapping innovations back into sensor-aligned coordinates $\mathbb{R}^d$.
 
 4. **Oracle-Approximating Ledoit-Wolf Shrinkage & Scale-Decoupled Fisher-$z$ Coupling (`SpatialMomentDiagnosis`)**:
-   $$\hat{\mathbf{\Sigma}}_{\text{shrunk}} = (1 - \hat{\alpha})\,\hat{\mathbf{S}} + \hat{\alpha}\,\frac{\operatorname{tr}(\hat{\mathbf{S}})}{d}\mathbf{I}_d, \qquad \Delta Z_{ij}^{\text{corr}} = \operatorname{atanh}\!\left(\operatorname{clip}(\hat{R}_{ij}, \pm 0.999)\right) - \operatorname{atanh}\!\left(\operatorname{clip}(R_{k,ij}^{\text{ref}}, \pm 0.999)\right)$$
+   $$\hat{\mathbf{\Sigma}}_{\text{shrunk}} = (1 - \hat{\alpha})\,\hat{\mathbf{S}} + \hat{\alpha}\,\frac{\mathrm{tr}(\hat{\mathbf{S}})}{d}\mathbf{I}_d, \qquad \Delta Z_{ij}^{\text{corr}} = \mathrm{atanh}\!\left(\mathrm{clip}(\hat{R}_{ij}, \pm 0.999)\right) - \mathrm{atanh}\!\left(\mathrm{clip}(R_{k,ij}^{\text{ref}}, \pm 0.999)\right)$$
    *Purpose*: Stabilizes covariance conditioning when active visit counts are comparable to $d$, and mathematically orthogonalizes pairwise correlation changes from marginal sensor variance changes.
 
 ### 3.2 Mathematical Observation to Engineering Implementation Map
@@ -216,7 +216,7 @@ Under the `online_causal` lifecycle policy, each diagnosed episode receives an `
 | Mathematical Role | Mathematical Operator | Streaming Implementation Class / Module | Time Complexity (per frame) | Dynamic State Memory |
 |---|---|---|---|---|
 | Regime assignment & unknown support boundary | Full-covariance GMM Cholesky log-density $\ell(\tilde{\mathbf{x}}_t)$ vs $\ell_{\text{floor}}$ | `StatefulGate1Engine._eval_gmm_batch` (`gate2/streaming_engine.py`) wrapping `RegimeAwareDetector` (`regime/regime_detector.py`) | $O(K d^2)$ vectorized BLAS | Static Cholesky factors only |
-| Multi-scale acute / trend / drift on $\operatorname{span}(\mathbf{1}_d)$ | Multi-window z-score, incremental causal Gaussian filter, local window mean | `StatefulGate1Engine` (`1024`-slot double-mirror ring + `deque(W//4)` gradient rings) replicating `StreamingJump/Gradual/StructuralDriftScorer` | $O(\sum W)$ ($W \le 500$, independent of $T$) | Fixed `1024` scalar ring + `3` deques |
+| Multi-scale acute / trend / drift on $\mathrm{span}(\mathbf{1}_d)$ | Multi-window z-score, incremental causal Gaussian filter, local window mean | `StatefulGate1Engine` (`1024`-slot double-mirror ring + `deque(W//4)` gradient rings) replicating `StreamingJump/Gradual/StructuralDriftScorer` | $O(\sum W)$ ($W \le 500$, independent of $T$) | Fixed `1024` scalar ring + `3` deques |
 | Delay-subspace & trajectory smoothness | Delay-embedding $(W=20)$ SVD orthogonal residual & 1-step Frobenius norm | `StatefulGate1Engine` replicating `StreamingReconstructionScorer` & `StreamingStructuralScorer` | $O(k W d)$ ($k=5, W=20$) | Fixed `1024 x d` double-mirror ring |
 | Nonlinear distribution shape departure | Cubic polynomial RKHS MMD distance via $(\boldsymbol{\mu}_1, \mathbf{M}_2, \mathbf{M}_3)$ | `StatefulGate1Engine._eval_kernel_batch` replicating `StreamingKernelScorer` | $O(d^3)$ amortized BLAS (independent of $N_{\text{cal}}$) | Static $d^2 \times d$ tensor |
 | Continuous $\mathbf{1}^\perp$ monitoring & chronic ledger | Sensor-aligned $\mathbf{1}^\perp$ leaky CUSUM + monotone excess sum | `StatefulTwoStageCUSUM` Stage 1 (`gate2/streaming_engine.py`, `gate2/ortho_cusum.py`) | $O(d)$ | $2d$ floats + 1 scalar |
