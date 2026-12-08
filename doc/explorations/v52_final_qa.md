@@ -803,3 +803,180 @@ cross-check at a new scale, labelled as such.
 - Whether the retrospective channel needs to exist at all once the real-time
   channel is the operational one, or whether the V5.1 batch path should be the
   only retrospective implementation.
+
+## 15. Real-data equivalence — 24 SMD confirmation machines
+
+Harness `v52_smd_equivalence.py`, result `v52_smd_equivalence.json`,
+per-machine checkpoints under `results/v52_confirmation/per_machine/`
+(gitignored). All 24 confirmation machines; Carbon's exploratory four
+(`machine-1-4`, `2-3`, `2-8`, `3-4`) are blocked in code by the same governance
+guard as the V5 and V5.1 confirmations. 613 634 test frames, d = 38 throughout.
+
+**This is an implementation-equivalence check under the already-reported V5.1
+evaluation conditions, not a detection-performance evaluation on new data.** No
+threshold or parameter was adjusted. Nothing under
+`results/v5_confirmation/` or `results/v51_confirmation/` was written to, and
+the Gate 1 cache was not rewritten.
+
+### 15.1 Gate 1 refit determinism — pass
+
+The pre-registration made this a finding in its own right if it failed. For
+each machine the frozen Gate 1 was refit from the same entry point
+(`tests.smd.phase2a.block_nsad.BlockNSAD`) and compared against the
+SHA256-verified cache from the V5 confirmation.
+
+| quantity | measured |
+|---|---|
+| machines where the refit reproduces the verified cache **bit-for-bit** | **24 / 24** |
+| fields compared | `binary`, `unknown_mask`, `score`, `regimes`, `severity_margin`, every per-scorer output |
+| machines with any difference at any tolerance | **0** |
+| total refit CPU time | 6 868 s |
+
+Gate 1 is deterministic across runs and across months. The cache reuse in the
+V5 and V5.1 confirmations was therefore sound, and the streaming engine built
+on a fresh refit is comparable to the batch pipeline built on the cache.
+
+### 15.2 Observation arrays — pass
+
+72 runs (24 machines × 3 chunk schedules: `fixed64`, `fixed500`, and a random
+schedule with lengths 1–400). Every Gate 2 observation array — `stage1_ratio`,
+`realtime_ratio`, `realtime_stage2_ratio`, the three real-time flag masks,
+`frozen_cumulative_ledger`, `stabilized_regimes`, `dominant_sensor`,
+`dominant_sign` — compared against the V5.1 batch `score_series`.
+
+| quantity | measured |
+|---|---|
+| runs with any field outside the pre-registered tolerance | **0 / 72** |
+| absolute error: median | 3.64e-12 |
+| absolute error: p90 | 2.33e-10 |
+| absolute error: max | **4.66e-10** (machine-1-1, all three schedules) |
+
+The maxima are exactly 2⁻³² and 2⁻³¹, which located them: the error lives in
+`frozen_cumulative_ledger`, an unbounded accumulator that reaches **1.44e6** on
+machine-1-1 and **3.74e6** on machine-2-9 over 23 703 frames. One ULP of a
+double at those magnitudes is 2.33e-10 and 4.66e-10 — the observed numbers. In
+relative terms the agreement is ~3e-16, the same as the 1.42e-13 measured on the
+900-frame synthetic streams, where the ledger only reaches ~1.5e2.
+
+**A fifth correction to my own pre-registration.** §2 fixed an *absolute*
+tolerance (`atol = rtol = 1e-9`) for every float field. That is the wrong form
+for an unbounded accumulator: the same relative precision produces an absolute
+error that grows with the accumulated value, so a long enough stream would fail
+an absolute threshold while the arithmetic had not degraded at all. On these
+machines the absolute figure is only 2.1× inside the threshold, which looks like
+a narrow pass and is not one. The correct statement, and the one the technical
+specification should carry: **relative error ≤ ~3e-16 on every observation
+field, on synthetic and real data alike, with no growth in the relative term.**
+An absolute tolerance on `frozen_cumulative_ledger` must be scaled to the
+ledger's magnitude, or the field compared relatively.
+
+### 15.3 Retrospective triage channel — F10 reproduced on real data
+
+Same data, same models, only the chunk length changed:
+
+| chunk schedule | machines reproducing the V5.1 batch triage |
+|---|---|
+| `fixed64` | **24 / 24** |
+| `fixed500` | **6 / 24** |
+| random, lengths 1–400 | **6 / 24** |
+
+36 of 72 runs diverge. Six machines are equivalent on all three schedules
+(`machine-1-1`, `1-6`, `3-1`, `3-8`, `3-9`, `3-11`); 18 diverge on both of the
+long-chunk schedules. The divergence has the same shape as on synthetic data —
+episodes split and the actions attached to them change. Examples:
+
+| machine | schedule | episodes, batch | episodes, streaming |
+|---|---|---|---|
+| machine-1-2 | `fixed500` | 266 | 269 |
+| machine-1-2 | random | 266 | 272 |
+| machine-1-5 | `fixed500` | 128 | 133 |
+| machine-1-7 | `fixed500` | 93 | 100 |
+| machine-3-3 | `fixed500` | 153 | 158 |
+
+This is independent confirmation of F10 on real data, at 24 machines rather
+than one synthetic world, and it fixes the practical boundary precisely: at
+`fixed64` the retrospective channel reproduces the V5.1 batch result on every
+machine; at 500 it does so on a quarter of them. `RETRO_MATURATION_LAG = 56` is
+the reason 64 is safe and 500 is not.
+
+### 15.4 Real-time notification channel — chunk-invariant, and not the batch count
+
+| quantity | measured |
+|---|---|
+| machines where the real-time notification count depends on chunk length | **0 / 24** |
+| machines where the real-time count equals the batch `online_causal` count | 6 / 24 |
+| total real-time notifications, 24 machines | **2 780** |
+| total batch `online_causal` notifications | **2 590** |
+
+The real-time count is identical across all three chunk schedules on every
+machine — the operational channel is chunk-invariant on real data as well as
+synthetic. It is **not** equal to the batch count, and should not be: batch
+`diagnose_episodes` reads `ortho_res.flagged`, the retrospective channel, so the
+batch notifications are built on evidence matured up to `RETRO_MATURATION_LAG`,
+while the engine's real-time notifications are built on horizon-0 evidence.
+Different inputs, different decisions.
+
+**The measured price of horizon 0 on these 24 machines is +7.3 % notifications
+(2 780 against 2 590).** That is a specification figure, not a defect: it is
+what it costs to decide without waiting. It is an episode-level rate — 2 780
+notifications over 613 634 frames — and must not be compared against any
+frame-level misfire rate.
+
+### 15.5 Cost on real data
+
+| quantity | measured |
+|---|---|
+| streaming CPU per run, mean | 8.58 s for ~25 000 frames, d = 38 |
+| V5.1 batch CPU per machine, typical | ~3 s |
+| dynamic state memory, d = 38 | 2.53–4.38 MB |
+
+The streaming engine costs roughly 3× the batch pipeline in CPU on the same
+data, which buys horizon 0 and restart continuity. At d = 38 the dynamic state
+is 2.5–4.4 MB, against ~1.1 MB at d = 24 — consistent with the moment tensors
+and ring buffers scaling with d², and still bounded.
+
+## 16. Final verdict
+
+| deliverable | verdict |
+|---|---|
+| mathematical / implementation equivalence (observation arrays) | **pass** — 16 synthetic schedules and 72 real-data runs, relative error ≤ ~3e-16, no growth |
+| online causality (zero horizon) | **pass** — 4 counterfactual futures, 5 prefix truncations, bit-identical |
+| state-memory boundedness | **pass** — every slope statistically zero over 1.05M frames; RSS flat; 60 KB observer, 1.0–1.2 MB end-to-end at d = 24, 2.5–4.4 MB at d = 38 |
+| long-run continuous operation | **pass** — 1 050 000 frames, no full-history recompute, budget overrun 0.0 frames |
+| restart continuity | **pass** — real process relaunches at four distinct unaligned cut points, bit-identical, no notification duplicated or lost |
+| operational robustness | **pass**, with F11 and the integrity-vs-authenticity scope statement open; unobservable input never reported as normal in any case tested |
+| real-data equivalence, 24 SMD machines | **pass for observations and for the real-time channel; fail for the retrospective channel above a 64-frame chunk** (F10) |
+| **plant PoC transition** | **conditional pass** |
+
+### PoC transition — conditional pass, with the conditions named
+
+Equivalence of the observation layer and online causality both pass, so the
+transition is not a fail by the rule fixed in §8. It is conditional, on these
+and nothing else:
+
+1. **Fix the retrospective chunk length, or stay at 64.** F10 is open. The
+   retrospective channel reproduces the V5.1 batch result on all 24 machines at
+   a 64-frame chunk and on a quarter of them at 500. Either run retrospective
+   re-analysis at a fixed, recorded chunk length ≤ 64, or wait for the fix. The
+   real-time channel has no such condition.
+2. **Deploy checkpoint and model artefacts as one versioned unit.** F11 is
+   open: a mismatched restore is accepted silently.
+3. **Treat checkpoint storage as a trust boundary.** The SHA256 detects
+   corruption, not tampering, and `load_checkpoint` unpickles before checking.
+4. **Size hardware from the measured p99, not the mean.** 3.56 ms single-frame
+   p99, 6.72 ms max, at d = 24 on 4 cores with single-threaded BLAS. At d = 38
+   the streaming cost is ~0.34 ms/frame in chunked operation.
+5. **Size compute from the measured fraction, not the 0.40 target.** F8 is
+   open: 0.43–0.49 measured.
+6. **Measure the plant's own autocorrelation φ before assuming any weak-drift
+   sensitivity.** F9 is a measured operating boundary; the synthetic φ = 0.9 is
+   not a plant figure.
+7. **Measure the plant's own episode-level notification rate** in a silent
+   observation period before connecting notifications to an operator. The
+   +7.3 % horizon-0 premium (§15.4) and the 4 624-per-1.05M-frame synthetic rate
+   are not predictions for a specific plant.
+
+Nothing in this QA establishes detection performance on new plant data,
+physical fault diagnosis, causality, online normality acquisition, or
+production readiness, and none of those is claimed. Definitive fault diagnosis
+is out of scope.
