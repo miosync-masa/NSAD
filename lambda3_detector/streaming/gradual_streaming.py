@@ -5,11 +5,13 @@ batch 版 GradualTransitionScorer (scipy.ndimage.gaussian_filter1d を全期間�
 過去 W frame だけを参照する片側 (causal) Gaussian smoothing を使う。
 
 Algorithm (per scale w):
-  1. tail = events[max(0, t-w+1) : t+1]    # 最近 w フレーム
-  2. trend_t = causal Gaussian weighted mean of tail (sigma = w/3)
+  1. tail = events[max(0, t-w+1) : t+1]    # 最近 w フレーム (古い順)
+  2. trend_t = tail の Gaussian 重み付き平均 (sigma = w/3)。重みは
+     _causal_gaussian_weights の添字順のまま「古い順」の tail に掛かるため、
+     **窓内で最も古いフレームが最大の重み**を持つ (未来フレームは参照しない)。
   3. 速度 (gradient) は trend_t と trend_{t-1} の差で近似:
        grad_t = trend_t - trend_{t-1}
-  4. sustained_t = 過去 w/2 フレーム分の |grad| を平均
+  4. sustained_t = 直近 max(2, w//4) フレーム分の |grad| を平均
 
 calibration では同じ計算を全 calibration 区間で行い percentile threshold 取る。
 複数 scale (default [50, 200, 500] — 短め設定、prototype) の sustained_t の
@@ -30,10 +32,17 @@ def _to_1d(events: np.ndarray) -> np.ndarray:
 
 
 def _causal_gaussian_weights(window: int, sigma: float) -> np.ndarray:
-    """過去 window frame ぶんの Gaussian 重み (新しい frame ほど重い)。"""
-    # x = 0 が「現在」、x = -(window-1) が「最古」。
-    # 重み = exp(-x^2 / (2 sigma^2)) を x=-(w-1)..0 で評価、正規化。
-    x = np.arange(window, dtype=np.float64)  # 0..w-1 (現在から見て過去への距離)
+    """窓内の相対位置ごとの Gaussian 重み (添字 0 が最大)。
+
+    返り値は w[j] = exp(-j^2 / (2 sigma^2)) を正規化したもの。呼び出し側
+    (_trend_at および StatefulGate1Engine._step_grad_incremental) は
+    **古い順**に並んだ窓へ添字順のまま掛けるので、j=0 は窓内で最も古い
+    フレーム、j=window-1 が現在フレームに対応する。したがって最も古い
+    フレームが最大の重みを持つ。これが凍結実装の挙動であり、重みを
+    逆順にしてはならない。
+    """
+    # j = 0 が窓内の「最古」、j = window-1 が「現在」。
+    x = np.arange(window, dtype=np.float64)  # 0..w-1 (窓内の相対位置、0 = 最古)
     w = np.exp(-(x * x) / (2.0 * sigma * sigma))
     return w / w.sum()
 
@@ -56,7 +65,7 @@ class StreamingGradualScorer(StreamingScorer):
             return 0.0
         s = max(0, t - w + 1)
         seg = sig[s:t + 1]
-        wts = self._weights[w][-len(seg):]   # 後ろ寄せ (現在に近いほど重い)
+        wts = self._weights[w][-len(seg):]   # 短い初期窓では係数列の末尾を使い再正規化
         wts = wts / wts.sum()
         return float(np.dot(seg, wts))
 

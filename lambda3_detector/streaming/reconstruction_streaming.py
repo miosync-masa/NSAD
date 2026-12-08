@@ -35,7 +35,7 @@ class StreamingReconstructionScorer(StreamingScorer):
     Lambda³ の Λ paths は時間方向の構造を捉える設計。これを streaming で
     模倣するため、**delay-embedded window** を作って SVD する:
 
-        z_t = [ events[t], events[t-1], ..., events[t-W+1] ]  ∈ R^{W*d}
+        z_t = [ events[t-W+1], ..., events[t-1], events[t] ]  ∈ R^{W*d}
 
     calibration 区間の delay-embedded vectors を行列 Z_cal にして SVD、
     top-k 部分空間 V_cal ⊂ R^{W*d} を baseline とする。streaming で
