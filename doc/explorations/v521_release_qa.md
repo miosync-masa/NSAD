@@ -621,3 +621,123 @@ a throughput guarantee.
 `estimator_mode='E_regime_ring_multiresolution'`, `reg_lambda=1e-3`,
 `long_window_size=max(64, 2d)`. No threshold or parameter was adjusted in this
 QA, before or after any result was read.
+
+## 11. F10 on real data — the 24 SMD confirmation machines
+
+`tests/gate2/experiments/v521_smd_equivalence.py` → `v521_smd_equivalence.json`,
+per-machine checkpoints in `results/v521_confirmation/per_machine/`
+(gitignored). PR #33's `v52_smd_equivalence.json` and
+`results/v52_confirmation/` are untouched.
+
+24 confirmation machines, d=38, 613,634 test frames in total. Carbon's
+exploratory four (`machine-1-4`, `machine-2-3`, `machine-2-8`, `machine-3-4`)
+remain blocked in code and were not run. The Gate 1 cache was verified against
+its SHA256 manifest and then **refitted**, and the refit reproduced the
+verified cache bit-for-bit on **24 / 24** machines — so Gate 1 is not a
+confound in any row below.
+
+Three comparisons, kept distinct as pre-registered:
+
+| comparison | question | PR #33 (V5.2) | **V5.2.1** |
+|---|---|---|---|
+| fixed-vs-oracle (`fixed64`, `fixed500`) | does fixed chunking reproduce the V5.1 batch result | 24/24 at `fixed64`, **6/24 at `fixed500`** | **48 / 48** |
+| random-vs-oracle | does adversarial chunking reproduce it | **6 / 24** | **24 / 24** |
+| fixed-vs-random | is the streaming result chunk-invariant in its own right, no oracle | not established | **24 / 24**, episodes, decisions and real-time notifications all identical |
+
+| measurement | result |
+|---|---|
+| schedule runs | 72 (24 machines × 3 schedules) |
+| retrospective channel equivalent to the V5.1 oracle | **72 / 72** |
+| machines where it diverges | **none** (PR #33: 18 of 24) |
+| observation arrays equivalent | **72 / 72** |
+| max observation absolute error | 4.657e-10 (min 2.84e-14) |
+| released before maturation | **0** |
+| eviction guard raised | **0** |
+| real-time notifications, streaming | 2,780 |
+| real-time notifications, V5.1 batch | 2,590 |
+
+The 4.657e-10 maximum is one ULP of `frozen_cumulative_ledger` at its magnitude
+of 1.4–3.7e6 — relative error ≈ 3e-16 — exactly as characterised in PR #33, and
+it is a float-representation artefact rather than a behavioural difference.
+
+The **+7.3 % horizon-0 premium** (2,780 vs 2,590 notifications) is reproduced
+unchanged from PR #33. That it is identical is itself the real-data confirmation
+of §8: the real-time channel did not move. It is the streaming engine reporting
+at horizon 0 what the batch pipeline only reports after maturation; it is **not**
+a detection-performance improvement and must not be quoted as one.
+
+Timing, for context only (this container, single process, BLAS threads pinned
+to 1): streaming 3.88–16.69 s CPU per machine against V5.1 batch 1.30–7.25 s;
+streaming state 2.53–4.38 MB at d=38. Consistent with PR #33 (≈8.58 s per
+≈25k frames, 2.53–4.38 MB).
+
+## 12. Verdict
+
+### F10 — chunk independence of retrospective re-analysis: **CLOSED**
+
+Every pass condition of §2 is met.
+
+- 38 synthetic schedules, 38/38 equivalent to the V5.1 batch oracle, largest
+  chunk 900; all 7 PR #33 counter-examples cleared (§6.1).
+- 72/72 real-data runs across 24 machines equivalent, with fixed-vs-oracle,
+  random-vs-oracle and fixed-vs-random each clean; PR #33's 36 divergent runs
+  are gone (§11).
+- The lag is honoured directly on the valid clock: 0 early releases, release
+  timing chunk-independent against the 1-frame reference (§6.1, §11).
+- The silent-zero path is gone, and the `raise` that replaced it **never fired**
+  — 0 across 38 schedules, 16 fault cases, 3 cross-process restarts and 72
+  real-data runs (§6.1, §6.2, §11). This was the condition that could have
+  turned a fix into a release blocker.
+- Missing input, NaN/inf, declared communication loss, duplicate and
+  out-of-order ids, and cross-process restarts placed **inside** the maturation
+  window are all chunk-invariant (§6.2).
+
+### F11 — checkpoint and model identity: **CLOSED**
+
+Every pass condition of §3 is met: 11/11 region mutations rejected with
+`CheckpointIdentityError` including one-ULP calibration changes, honest restore
+accepted, no state change on rejection, cross-process restore identical,
+fingerprint deterministic, old-format and fingerprint-less checkpoints rejected
+(§7.1, §7.2).
+
+Closed **with the two scope limits of §7.3 stated in the specification, not
+designed away**: unkeyed SHA256 is corruption detection and operational
+mix-up prevention, not authenticity; and F11 says nothing about physical sensor
+wiring. Both are demonstrated in the harness and asserted in the test suite so
+they cannot be quietly lost. Cryptographic authenticity was out of scope by
+instruction and none was added.
+
+### Non-regression: **PASS**
+
+Real-time channel bit-identical to V5.2 on all 18 arrays across 5 schedules,
+and the real-data notification count reproduced exactly; zero-horizon
+causality holds; audit budget 0.0 overrun frames; maturation queue bounded at
+exactly 56; no detectable state growth; V5.1 mathematical core byte-identical
+(§8, §11).
+
+### New defects blocking the PoC: **none found**
+
+Three defects were found in **my own harnesses** and are recorded in §6.3 and
+§8 rather than quietly fixed. Two **pre-registered pass conditions** were wrong
+and are corrected in place in §2.3 with the reason. One **diagnostic-quality
+observation** about the over-inclusive region list is recorded as an operational
+constraint (§9.3), not as a defect.
+
+### Final decision: **GO for the physical-equipment PoC**
+
+Conditional only on the operational constraints of §9, each of which is a
+deployment condition rather than a defect:
+
+1. the checkpoint path must be writable only by the engine's service account;
+2. `feature_names` should be supplied, and wiring verified by other means;
+3. the operator runbook should treat an eviction-guard exception as
+   stop-and-escalate;
+4. the retrospective channel's 56-frame reporting delay, and the distinction
+   between a notification's attributed frame and its delivery moment, must be
+   stated in operator-facing material;
+5. F8 and F9 stand as previously settled applicability bounds.
+
+This GO is for a PoC on real equipment data under the evaluation conditions of
+§10.6. It is not a production-readiness certification, not a detection-performance
+claim on new data, not a physical fault diagnosis, not a causal claim, and no
+SOTA claim is made.
