@@ -19,7 +19,11 @@
       "phase2_embedded": "9ffbfbae024563b5f79e550e666dcca156b7ade2",
       "context_conditioned_nsad": "e5f204d3d39bb37857f9cb5c4ad55ac21e55478c"
     },
-    "identical_across": ["669699cd", "f33f2e9", "7443d615"],
+    "identical_across": [
+      "669699cd",
+      "f33f2e9",
+      "7443d615"
+    ],
     "product_diff_669699cd_to_f33f2e9": "empty",
     "product_code_changes_in_pr63": 0
   },
@@ -46,36 +50,111 @@
     "segment_frozen_carve_outs": "none (empty tuple) for both CORE_ENGINE and CONTEXT_ENGINE",
     "segments_definition_changed_by_pr63": false,
     "baseline_move_byte_neutral": true,
-    "byte_neutral_intervals_checked": ["489b4a53..7443d615", "6028673..669699cd", "669699cd..f33f2e9"],
-    "freeze_guards_local": {"passed": 63, "skipped": 3, "failed": 0, "seconds": 11.51},
+    "byte_neutral_intervals_checked": [
+      "489b4a53..7443d615",
+      "6028673..669699cd",
+      "669699cd..f33f2e9"
+    ],
+    "freeze_guards_local": {
+      "passed": 63,
+      "skipped": 3,
+      "failed": 0,
+      "seconds": 11.51
+    },
     "mutation_suite_local": {
       "detected": 8,
       "total": 8,
       "failed": 0,
-      "guards_green_on_unmutated_tree": ["freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline", "v52_digest_pin", "v521_digest_pin"],
+      "guards_green_on_unmutated_tree": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "legacy_p1b_baseline",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
       "guards_already_failing": [],
       "per_mutation": {
-        "M1": ["freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"],
-        "M2": ["freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"],
-        "M3": ["freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"],
-        "M4": ["freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline", "v52_digest_pin", "v521_digest_pin"],
-        "M5": ["freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline"],
-        "M6": ["freeze_guards"],
-        "M7": ["freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline", "v52_digest_pin", "v521_digest_pin"],
-        "M8": ["freeze_guards"]
+        "M1": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "M2": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "M3": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "M4": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "legacy_p1b_baseline",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "M5": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "legacy_p1b_baseline"
+        ],
+        "M6": [
+          "freeze_guards"
+        ],
+        "M7": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "legacy_p1b_baseline",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "M8": [
+          "freeze_guards"
+        ]
       }
     }
   },
   "historical_retention": {
-    "releases_rows_retained": ["v5.2", "v5.2.1", "v5.2.2-candidate", "v5.2.3-candidate", "pr57-candidate"],
+    "releases_rows_retained": [
+      "v5.2",
+      "v5.2.1",
+      "v5.2.2-candidate",
+      "v5.2.3-candidate",
+      "pr57-candidate"
+    ],
     "releases_rows_changed": 0,
     "v523_release_row_added": false,
     "v523_release_row_absence_is_intentional": "tag is applied after the independent approval and merge; avoids writing a future SHA into the preparation PR",
     "pinned_tags": {
-      "v5.2-frozen": {"manifest": "44ad3bfb4120e32b92b086f3521504468e12f8dc", "remote": "44ad3bfb4120e32b92b086f3521504468e12f8dc", "kind": "lightweight", "match": true},
-      "v5.2.1": {"manifest": "24d47b395d2add8e4791f4c248a885f44d0684e7", "remote_peeled": "24d47b395d2add8e4791f4c248a885f44d0684e7", "kind": "annotated", "match": true}
+      "v5.2-frozen": {
+        "manifest": "44ad3bfb4120e32b92b086f3521504468e12f8dc",
+        "remote": "44ad3bfb4120e32b92b086f3521504468e12f8dc",
+        "kind": "lightweight",
+        "match": true
+      },
+      "v5.2.1": {
+        "manifest": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+        "remote_peeled": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+        "kind": "annotated",
+        "match": true
+      }
     },
-    "other_historical_tags_still_present": ["v5.1-frozen", "v5.1-causal-sequential", "v5.2-stateful-streaming", "v5.2.1-preprod", "v5-cycle5-frozen", "v5-cycle5-candidate", "v4-cycle4-frozen", "v0.1.0"],
+    "other_historical_tags_still_present": [
+      "v5.1-frozen",
+      "v5.1-causal-sequential",
+      "v5.2-stateful-streaming",
+      "v5.2.1-preprod",
+      "v5-cycle5-frozen",
+      "v5-cycle5-candidate",
+      "v4-cycle4-frozen",
+      "v0.1.0"
+    ],
     "v523_tag_exists_on_remote": false,
     "doc_verification_and_results_diff": "empty",
     "product_spec_old_chapters": "re-scoped, not overwritten",
@@ -90,8 +169,15 @@
     "cold_child_requires_numba_uninitialized_before_and_after_restore": true,
     "cold_child_must_reproduce_parent_tail_hashes": true,
     "child_numerical_identity_must_match_parent": true,
-    "openmp_thread_counts_exercised": [1, 4, 8],
-    "ci_paths": ["Standard", "Optimized"],
+    "openmp_thread_counts_exercised": [
+      1,
+      4,
+      8
+    ],
+    "ci_paths": [
+      "Standard",
+      "Optimized"
+    ],
     "observation": "warm children restore the initial checkpoint rather than constructing a fresh engine after Numba init; that path is covered by openmp_order.py in the same job"
   },
   "post_merge_tag_procedure": {
@@ -116,7 +202,14 @@
     "failing_attempt": 1,
     "failing_job": 148197899765,
     "counts": "1 failed, 363 passed, 2 skipped in 411.94s",
-    "scipy_result": {"message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "success": false, "status": 1, "fun": 0.30099152279317165, "nfev": 252809, "njev": 1049},
+    "scipy_result": {
+      "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+      "success": false,
+      "status": 1,
+      "fun": 0.30099152279317165,
+      "nfev": 252809,
+      "njev": 1049
+    },
     "mechanism": "the test raises maxfun to 300000 but leaves maxiter at 1000, so on hosts whose BLAS yields a slightly different search trajectory the iteration limit binds before the function-evaluation budget",
     "evidence_pre_existing": [
       "attempt 2 of the same run passed",
@@ -126,11 +219,60 @@
       "54 observations in the PR 56/57 audits: 3/3 fail on AMD EPYC 7763, 3/3 pass on AMD EPYC 9V74, 3/3 pass on Intel Xeon 6973P-C, across main, PR 56 and PR 57"
     ],
     "action_taken": "recorded only; no change to the solver, thresholds or test conditions",
-    "acknowledged_by_pr63": "doc/technical/product_specification_ja.md section 11.3 records it as a known issue and keeps the test conditions"
+    "acknowledged_by_pr63": "doc/technical/product_specification_ja.md section 11.3 records it as a known issue and keeps the test conditions",
+    "host_dependence": {
+      "not_cpu_model_deterministic": true,
+      "identical_numeric_fingerprint_across_failures": {
+        "fun": 0.30099152279317165,
+        "nfev": 252809,
+        "njev": 1049
+      },
+      "observations": [
+        {
+          "commit": "144f659",
+          "cpu": "AMD EPYC 7763",
+          "result": "fail",
+          "job": 148128550803
+        },
+        {
+          "commit": "f33f2e9",
+          "cpu": "AMD EPYC 9V74",
+          "result": "fail",
+          "job": 148197899765,
+          "note": "attempt 1; contradicts the earlier 3/3 pass on 9V74, whose runs were thread-pinned"
+        },
+        {
+          "commit": "733bf375ae4cec6090cd4e24f3034dfb336955b6",
+          "cpu": "AMD EPYC 7763",
+          "result": "fail",
+          "job": 148221640410,
+          "note": "this approval report's own PR 64, docs-only"
+        },
+        {
+          "commit": "669699cd",
+          "cpu": "AMD EPYC 9V45",
+          "result": "pass",
+          "job": 148183121546,
+          "note": "approved main head"
+        },
+        {
+          "commit": "f33f2e9",
+          "cpu": "unrecorded",
+          "result": "pass",
+          "note": "attempt 2"
+        }
+      ],
+      "interpretation": "gate2-full does not pin BLAS threads while the Gate 1 qualification jobs set OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1; the search trajectory depends on effective BLAS threading as well as the CPU, so the same CPU model can both pass and fail. The identical fun/nfev/njev across all three failures shows the failure is deterministic once that trajectory is taken, not a flake.",
+      "pr64_is_docs_only": "2 added files under doc/verification and results/independent_verification; no product or test code, so the failure cannot originate in PR 64"
+    }
   },
   "acceptance_failures_classified_not_requested": {
     "run": 48273719777,
-    "failed_attempts": [1, 2, 3],
+    "failed_attempts": [
+      1,
+      2,
+      3
+    ],
     "succeeded_attempt": 4,
     "message": "AssertionError: No verified Optimized runner completed the contracts",
     "qualify_jobs_conclusion": "success in every attempt",
@@ -160,6 +302,9 @@
   "audit_artifact_retention": {
     "tag": "archive/qa-pr57-e12",
     "commit": "285c51671c2be4383292597d3ff44d5c0deacaf6",
-    "branches_removed": ["claude/reqa-57b", "claude/archive-qa-pr57-e12"]
+    "branches_removed": [
+      "claude/reqa-57b",
+      "claude/archive-qa-pr57-e12"
+    ]
   }
 }
