@@ -44,7 +44,6 @@ jobs:
           open(os.environ["GITHUB_OUTPUT"], "a").write(f"path={info['path']}\n")
           PY
       - name: Diagnose the cross-process path mismatch under a process-wide Optimized request
-        if: steps.route.outputs.path == 'Optimized'
         run: |
           cat > diagplug.py <<'PY'
           import json, os, sys
