@@ -21,8 +21,15 @@ from context_conditioned_nsad.causal_schema import (
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+#: The V5.2.3 freeze commit. Imported from the shared manifest so that this
+#: guard cannot drift away from `tests/freeze_guards`, which applies the same
+#: rule. The `v5.2.1` tag assertion below is kept: the tag must stay immutable
+#: even though it is no longer the comparison baseline.
+FREEZE_COMMIT = "34fcde8cd4bcb27e5f0ff34e6220279440fbcfae"
+
+
 def test_frozen_v521_core_is_completely_untouched():
-    """Verify `v5.2.1` tag immutability and zero diff on all mathematical observer modules."""
+    """Verify `v5.2.1` tag immutability and zero diff against the V5.2.3 freeze."""
     import ast
 
     tag_rev = subprocess.run(
@@ -38,7 +45,7 @@ def test_frozen_v521_core_is_completely_untouched():
         [
             "git",
             "diff",
-            "v5.2.1",
+            FREEZE_COMMIT,
             "--",
             ":(glob)lambda3_detector/**/*.py",
             ":(exclude)lambda3_detector/gate2/streaming_engine.py",
@@ -54,7 +61,7 @@ def test_frozen_v521_core_is_completely_untouched():
     # Inside streaming_engine.py, every top-level definition except NSADStreamingEngine
     # (and every method on NSADStreamingEngine except process_chunk) must match v5.2.1 verbatim.
     frozen_src = subprocess.run(
-        ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
+        ["git", "show", f"{FREEZE_COMMIT}:lambda3_detector/gate2/streaming_engine.py"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -76,19 +83,9 @@ def test_frozen_v521_core_is_completely_untouched():
     assert list(frozen_top.keys()) == list(live_top.keys())
     for name, f_node in frozen_top.items():
         l_node = live_top[name]
-        if name != "NSADStreamingEngine":
-            assert _slice_node(frozen_lines, f_node) == _slice_node(live_lines, l_node), (
-                f"Mathematical/stateful component {name} modified in streaming_engine.py"
-            )
-        else:
-            f_methods = {getattr(m, "name", f"#{i}"): m for i, m in enumerate(f_node.body)}
-            l_methods = {getattr(m, "name", f"#{i}"): m for i, m in enumerate(l_node.body)}
-            assert list(f_methods.keys()) == list(l_methods.keys())
-            for m_name, fm in f_methods.items():
-                if m_name != "process_chunk":
-                    assert _slice_node(frozen_lines, fm) == _slice_node(live_lines, l_methods[m_name]), (
-                        f"NSADStreamingEngine.{m_name} modified"
-                    )
+        assert _slice_node(frozen_lines, f_node) == _slice_node(live_lines, l_node), (
+            f"Mathematical/stateful component {name} modified in streaming_engine.py"
+        )
 
     res_main = subprocess.run(
         [

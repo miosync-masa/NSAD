@@ -33,6 +33,15 @@ RELEASES: Dict[str, Tuple[str, Dict[str, str]]] = {
         "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
         {CORE_ENGINE: "43c954344de063f6", CONTEXT_ENGINE: "67503ad32ead72f9"},
     ),
+    # The V5.2.3 freeze candidate: PR #56's canonical one-row Gate 1 arithmetic
+    # and PR #57's start-up execution-path resolution, merged onto main. V5.2.2
+    # deliberately changed `StatefulGate1Engine`, `PerContextNormalModel.eval_gmm`
+    # and the checkpoint format, so its own bytes cannot stay the baseline; the
+    # v5.2.2-candidate row above is retained as provenance only.
+    "v5.2.3-candidate": (
+        "34fcde8cd4bcb27e5f0ff34e6220279440fbcfae",
+        {CORE_ENGINE: "cf3473a1303ee842", CONTEXT_ENGINE: "669e257791bd93e2"},
+    ),
 }
 
 #: Tags that must keep pointing at the commit their release was cut from.
@@ -52,11 +61,13 @@ V51_FROZEN_MODULES: Dict[str, str] = {
 V51_FROZEN_COMMIT = "23565560c13d93a836f803e616cac51e12c644ab"  # v5.1-frozen
 
 # ------------------------------------------------------- frozen tree rules
-#: Working-tree byte-freeze baseline for the V5.2.2 freeze target.
+#: Working-tree byte-freeze baseline for the V5.2.3 freeze target.
 #: Compared over the file set that existed at the baseline: a baseline file may
 #: not be modified or deleted; a NEW module may be added and is reported.
-V522_TREE_BASELINE = "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288"
-V522_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
+#: This row is the ACTIVE baseline. `ae1edc16` (the V5.2.2 candidate) is kept in
+#: RELEASES for provenance and is no longer compared against the working tree.
+V523_TREE_BASELINE = "34fcde8cd4bcb27e5f0ff34e6220279440fbcfae"
+V523_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
 
 #: Working-tree byte-freeze baseline for the V5.2.1 lineage. Identical rules,
 #: with one declared carve-out: the core engine, whose V5.2.1 lineage is checked
@@ -73,16 +84,24 @@ V521_TREE_CARVE_OUTS: Tuple[str, ...] = (CORE_ENGINE,)
 #: Segments may be ADDED freely -- that is how a new feature lands without
 #: being mistaken for a change to a frozen target.
 SEGMENT_FROZEN: Dict[str, Tuple[str, Tuple[str, ...]]] = {
-    # V5.2.1 lineage of the core engine. PR #46 changed exactly one method.
+    # V5.2.3 lineage of the core engine, with NO carve-out: every segment must
+    # be byte-identical to the freeze commit. The V5.2.1 lineage rule that this
+    # replaces allowed `NSADStreamingEngine.process_chunk` to differ, which is
+    # why the outage predicate needed its own invariant; the V5.2.3 rule is
+    # strictly tighter going forward. What it gives up is the per-segment
+    # V5.2.1 comparison of this one file: V5.2.3 deliberately rewrote
+    # `StatefulGate1Engine`, so that comparison can only be kept by widening a
+    # carve-out, which is what this guard exists to refuse. The v5.2.1 lineage
+    # of every OTHER module is still byte-compared by V521_TREE_BASELINE.
     CORE_ENGINE: (
-        "24d47b395d2add8e4791f4c248a885f44d0684e7",
-        ("NSADStreamingEngine", "NSADStreamingEngine.process_chunk"),
+        "34fcde8cd4bcb27e5f0ff34e6220279440fbcfae",
+        (),
     ),
-    # The Phase 2 engine. Nothing is allowed to differ from the V5.2.2
-    # candidate: this file had no guard at all before, which is why a
-    # deliberate edit to its outage predicate went undetected.
+    # The Phase 2 engine, likewise with no carve-out. V5.2.3 changed
+    # `PerContextNormalModel.eval_gmm` and `ContextConditionedNSADEngine`, so
+    # the baseline moves from the V5.2.2 candidate to the freeze commit.
     CONTEXT_ENGINE: (
-        "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
+        "34fcde8cd4bcb27e5f0ff34e6220279440fbcfae",
         (),
     ),
 }
@@ -149,9 +168,9 @@ LEGACY_FIXTURE_PINS = (
     (
         "tests.gate2.experiments._v521_fixture",
         "V521_STREAMING_DIGEST",
-        "43c954344de063f6",
-        "core engine at the V5.2.2 candidate -- MISNAMED: despite the V521 "
-        "prefix this is the V5.2.2 byte pin, so assert_v521_pinned() certifies "
-        "V5.2.2 bytes. Use V522_STREAMING_DIGEST in new work.",
+        "cf3473a1303ee842",
+        "core engine at the V5.2.3 candidate -- MISNAMED: despite the V521 "
+        "prefix this is the V5.2.3 byte pin, so assert_v521_pinned() certifies "
+        "V5.2.3 bytes. Use V523_STREAMING_DIGEST in new work.",
     ),
 )
