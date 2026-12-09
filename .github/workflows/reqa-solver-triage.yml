@@ -1,0 +1,55 @@
+name: reqa-solver-triage
+
+# Audit only. One host, three commits: is the intermittent solver-budget
+# failure a property of main, of PR #56 or of PR #57? The runner CPU is
+# recorded because the failure looks CPU-dependent.
+
+on:
+  push:
+    branches: [claude/reqa-solver-triage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Same host, three commits
+        run: |
+          set +e
+          cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+          echo "CPU $cpu"
+          node=tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+          for sha in 2f9a6a0e318f51739bd704361aa5dcf4d543cebe 19a15d3 501a196; do
+            git checkout -q --detach "$sha" || { echo "RESULT sha=$sha checkout-failed"; continue; }
+            python -m pip install -q -e . pytest > /dev/null 2>&1
+            for attempt in 1 2 3; do
+              rc=0
+              python -m pytest "$node" -q > "log-$sha-$attempt.txt" 2>&1 || rc=$?
+              echo "RESULT cpu=$cpu sha=$(git rev-parse --short HEAD) attempt=$attempt rc=$rc :: $(tail -1 "log-$sha-$attempt.txt")"
+            done
+          done
+          echo "CPU $cpu"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solver-triage-${{ matrix.shard }}
+          path: log-*.txt
+          if-no-files-found: ignore
