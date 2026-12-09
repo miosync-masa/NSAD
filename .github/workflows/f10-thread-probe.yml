@@ -61,18 +61,16 @@ jobs:
           python -m pip install -e . pytest
 
       - name: Report numba's threading as the suite would see it
+        continue-on-error: true
         env:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
         working-directory: ../v522
         run: |
-          python - <<'PY'
-          import numba, numba.config as c
-          print("NUMBA_NUM_THREADS =", c.NUMBA_NUM_THREADS)
-          print("get_num_threads() =", numba.get_num_threads())
-          print("THREADING_LAYER   =", c.THREADING_LAYER)
-          PY
+          # numba.config is not an importable submodule in numba 0.68;
+          # the settings live in numba.core.config.
+          python -c "import numba; from numba.core import config as c; print('NUMBA_NUM_THREADS =', c.NUMBA_NUM_THREADS); print('get_num_threads() =', numba.get_num_threads()); print('THREADING_LAYER   =', c.THREADING_LAYER)"
 
       - name: Cross engine with numba thread count
         env:
