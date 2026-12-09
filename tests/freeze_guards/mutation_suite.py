@@ -24,6 +24,14 @@ from typing import Dict, List, Optional, Sequence, Tuple
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 GUARDS: Dict[str, Sequence[str]] = {
+    "cusum_block_nonregression": (
+        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "tests/public_api/test_model_builder.py::test_cusum_multiblock_nonregression",
+    ),
+    "poly3_default_nonregression": (
+        sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+        "tests/public_api/test_model_builder.py::test_poly3_default_percentile_nonregression",
+    ),
     # The repaired and new audit infrastructure.
     "freeze_guards": (
         sys.executable, "-m", "pytest", "tests/freeze_guards", "-q", "-p", "no:cacheprovider",
@@ -55,7 +63,7 @@ class Mutation:
     mid: str
     what: str
     path: str
-    kind: str                      # replace | delete | add
+    kind: str
     anchor: Optional[str] = None
     replacement: Optional[str] = None
     content: Optional[str] = None
@@ -152,6 +160,108 @@ MUTATIONS: Tuple[Mutation, ...] = (
         also_allowed=("legacy_frozen_core", "legacy_p1b_baseline",
                       "v52_digest_pin", "v521_digest_pin"),
     ),
+    Mutation(
+        mid='M9',
+        what='worktree executable bit',
+        path='lambda3_detector/gate2/ortho_cusum.py',
+        kind='chmod',
+        expect=('freeze_guards', 'legacy_frozen_core', 'legacy_p1b_baseline'),
+    ),
+    Mutation(
+        mid='M10',
+        what='same-content symlink replacement',
+        path='lambda3_detector/gate2/ortho_cusum.py',
+        kind='symlink',
+        expect=('freeze_guards', 'legacy_frozen_core', 'legacy_p1b_baseline'),
+    ),
+    Mutation(
+        mid='M11',
+        what='staged executable bit with unmodified worktree mode',
+        path='context_conditioned_nsad/engine.py',
+        kind='stage_chmod',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P1',
+        what='Phase 2 gap threshold comparison',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='if dt > self.comm_loss_dt_threshold or id_gap > max(',
+        replacement='if dt >= self.comm_loss_dt_threshold or id_gap > max(',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P2',
+        what='Phase 2 explicit notification event count',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='        self.n_comm_loss_events += 1\n        return {',
+        replacement='        self.n_comm_loss_events += 2\n        return {',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P3',
+        what='Phase 2 checkpoint version constant',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='CONTEXT_CHECKPOINT_FORMAT_VERSION = "nsad_phase2_context_streaming_v2"',
+        replacement='CONTEXT_CHECKPOINT_FORMAT_VERSION = "nsad_phase2_context_streaming_v3"',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P4',
+        what='Phase 2 lifecycle method rename',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='def state_memory_bytes(self) -> int:',
+        replacement='def renamed_state_memory_bytes(self) -> int:',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P5',
+        what='Phase 2 reference HOLD predicate',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='ctx_ok = len(bundle.supported_contexts) > 0 and all(',
+        replacement='ctx_ok = len(bundle.supported_contexts) >= 0 and all(',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P6',
+        what='Phase 2 feature-order fingerprint feed',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='_hash_feed(h_feat, "feature_names", self.feature_names)',
+        replacement='_hash_feed(h_feat, "feature_names", tuple(reversed(self.feature_names)))',
+        expect=('freeze_guards',),
+    ),
+    Mutation(
+        mid='P7',
+        what='core Gate 1 likelihood floor constant control',
+        path='lambda3_detector/gate2/streaming_engine.py',
+        kind='replace',
+        anchor='self.ll_clean_iqr = max(float(iqr), 1e-12)',
+        replacement='self.ll_clean_iqr = max(float(iqr), 1e-11)',
+        expect=('freeze_guards', 'legacy_frozen_core', 'v52_digest_pin', 'v521_digest_pin'),
+    ),
+    Mutation(
+        mid='F2',
+        what='public CUSUM block size 2000 to 1000',
+        path='lambda3_detector/model_builder.py',
+        kind='replace',
+        anchor='    cusum_blocks = [Z_ref_g2[i : i + 2000] for i in range(0, len(Z_ref_g2), 2000)]\n    regime_blocks = [\n        ref_regimes[i : i + 2000] for i in range(0, len(ref_regimes), 2000)\n    ]\n',
+        replacement='    cusum_blocks = [Z_ref_g2[i : i + 1000] for i in range(0, len(Z_ref_g2), 1000)]\n    regime_blocks = [\n        ref_regimes[i : i + 1000] for i in range(0, len(ref_regimes), 1000)\n    ]\n',
+        expect=('cusum_block_nonregression',),
+    ),
+    Mutation(
+        mid='O4',
+        what='direct factory default percentile 99.0 to 98.9',
+        path='context_conditioned_nsad/engine.py',
+        kind='replace',
+        anchor='def poly3_fast_scorer_factories(percentile: float = 99.0)',
+        replacement='def poly3_fast_scorer_factories(percentile: float = 98.9)',
+        expect=('poly3_default_nonregression',),
+    ),
 )
 
 
@@ -201,6 +311,21 @@ def _apply(worktree: pathlib.Path, mutation: Mutation) -> bool:
             return False
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(mutation.content, encoding="utf-8")
+        return True
+    if mutation.kind == "chmod":
+        target.chmod(target.stat().st_mode | 0o100)
+        return True
+    if mutation.kind == "stage_chmod":
+        subprocess.run(
+            ["git", "update-index", "--chmod=+x", "--", mutation.path],
+            cwd=worktree, check=True,
+        )
+        return True
+    if mutation.kind == "symlink":
+        same_bytes = worktree / "same-bytes.py"
+        same_bytes.write_bytes(target.read_bytes())
+        target.unlink()
+        target.symlink_to(same_bytes)
         return True
     raise ValueError(mutation.kind)
 
@@ -253,7 +378,12 @@ def run(scratch: pathlib.Path, *, mutations: Sequence[Mutation] = MUTATIONS) -> 
             try:
                 applied = _apply(worktree, mutation)
                 expected = tuple(g for g in mutation.expect if g in live)
-                guards = _run_guards(worktree, list(GUARDS)) if applied else []
+                names = (
+                    list(mutation.expect)
+                    if mutation.mid.startswith("P") or mutation.mid in {"F2", "O4"}
+                    else [name for name in GUARDS if not name.endswith("_nonregression")]
+                )
+                guards = _run_guards(worktree, names) if applied else []
                 detected = {g.name for g in guards if g.detected}
                 results.append(
                     MutationResult(

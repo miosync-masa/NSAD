@@ -148,3 +148,59 @@ def test_configuration_contract_and_rate_units():
         transformer().set_state(a.get_state())
     with pytest.raises(ValueError):
         CausalRateTransformer(feature_kinds={"a": "auto"}, expected_sampling_interval=1)
+
+
+@pytest.mark.parametrize("missing_time", [float("nan"), float("inf"), -float("inf")])
+def test_unknown_event_timestamps_are_strict_json_after_state_transfer(missing_time):
+    import json
+
+    rates = transformer()
+    rates.process_chunk(
+        [[10, 30, 20], [14, 31, 26]],
+        feature_names=NAMES,
+        timestamps=[0, 2],
+        frame_ids=[0, 1],
+    )
+    notification = rates.notify_comm_loss(3)
+    state = pickle.loads(pickle.dumps(rates.get_state()))
+    resumed = transformer()
+    resumed.set_state(state)
+
+    inputs = dict(
+        feature_names=NAMES,
+        timestamps=[missing_time] * 4 + [4, 6],
+        frame_ids=[10, 11, 12, 20, 21, 22],
+    )
+    rows = np.tile([20, 32, 36], (6, 1))
+    uninterrupted = rates.process_chunk(rows, **inputs)
+    out = resumed.process_chunk(rows, **inputs)
+    np.testing.assert_array_equal(out.values, uninterrupted.values)
+    assert out.observable_mask.tolist() == [False, False, False, False, False, True]
+    assert (
+        out.comm_loss_events
+        == uninterrupted.comm_loss_events
+        == [
+            dict(
+                status="COMM_LOSS_GAP",
+                frame_id=10,
+                timestamp=None,
+                previous_frame_id=1,
+                previous_timestamp=2.0,
+                reason="recovery_after_notification",
+                source="rate_preprocessor",
+            ),
+            dict(
+                status="COMM_LOSS_GAP",
+                frame_id=20,
+                timestamp=None,
+                previous_frame_id=12,
+                previous_timestamp=2.0,
+                reason="input_gap",
+                source="rate_preprocessor",
+            ),
+        ]
+    )
+    # Intermediate missing rows remain unobservable and do not create events.
+    # These are raw records, including the timeout and its recovery.
+    encoded = json.dumps([notification, *out.comm_loss_events], allow_nan=False)
+    assert [event["timestamp"] for event in json.loads(encoded)] == [3.0, None, None]

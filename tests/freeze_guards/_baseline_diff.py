@@ -3,7 +3,7 @@
 `survey(commit, paths)` answers three separate questions that a `git diff` runs
 together and cannot tell apart:
 
-  modified  a file that existed at the baseline no longer has its bytes
+  modified  a file that existed at the baseline has different bytes, Git mode or file type
   missing   a file that existed at the baseline is gone
   added     a file exists now that did not exist at the baseline
 
@@ -11,9 +11,14 @@ Only the first two are freeze violations. Treating the third as one is what
 makes a freeze guard fail on an unrelated feature branch, and a guard that
 fails for the wrong reason gets relaxed until it guards nothing.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import hashlib
+import os
+import stat
+from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
 
 from tests.freeze_guards import _git
@@ -46,16 +51,20 @@ class Survey:
         }
 
 
-def _baseline_blobs(commit: str, paths: Sequence[str]) -> Dict[str, str]:
-    """{path: digest} for every blob the baseline holds under `paths`.
+def worktree_mode(path: Path) -> str:
+    """Git mode for the checkout entry itself, without following symlinks."""
+    mode = path.lstat().st_mode
+    if stat.S_ISREG(mode):
+        return "100755" if mode & stat.S_IXUSR else "100644"
+    if stat.S_ISLNK(mode):
+        return "120000"
+    return ""
 
-    A path may name a directory or a single file; `git ls-tree -r` handles both.
-    """
-    blobs: Dict[str, str] = {}
-    for spec in paths:
-        for path in _git.list_tree(commit, spec):
-            blobs[path] = _git.blob_digest(commit, path)
-    return blobs
+
+def _digest(path: Path, mode: str) -> str:
+    if mode == "120000":
+        return hashlib.sha256(os.fsencode(os.readlink(path))).hexdigest()[:16]
+    return _git.worktree_digest(path.relative_to(_git.REPO_ROOT).as_posix())
 
 
 def _live_paths(paths: Sequence[str], suffixes: Tuple[str, ...]) -> Iterable[str]:
@@ -88,19 +97,29 @@ def survey(
     """Compare the working tree against `commit` over the baseline's file set."""
     _git.assert_reachable(commit, why=why)
     result = Survey(baseline_commit=commit)
-    baseline = _baseline_blobs(commit, paths)
+    baseline = {}
+    for spec in paths:
+        baseline.update(_git.tree_modes(commit, spec))
     if suffixes:
         baseline = {p: d for p, d in baseline.items() if p.endswith(suffixes)}
     result.baseline_files = len(baseline)
     carve = set(carve_outs)
+    index = _git.index_modes(tuple(paths))
     for path, want in sorted(baseline.items()):
         if path in carve:
             result.carved_out.append(path)
             continue
         full = _git.REPO_ROOT / path
-        if not full.exists():
+        try:
+            live_mode = worktree_mode(full)
+        except (FileNotFoundError, NotADirectoryError):
             result.missing.append(path)
-        elif _git.worktree_digest(path) != want:
+            continue
+        if (
+            live_mode != want
+            or index.get(path) != want
+            or _digest(full, live_mode) != _git.blob_digest(commit, path)
+        ):
             result.modified.append(path)
     for path in sorted(set(_live_paths(paths, suffixes))):
         if path not in baseline:

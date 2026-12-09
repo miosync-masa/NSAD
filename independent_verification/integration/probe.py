@@ -9,6 +9,7 @@ not provide is recorded as absent, never as verified.
 """
 from __future__ import annotations
 
+from importlib.metadata import version
 import json
 import os
 import pathlib
@@ -27,6 +28,17 @@ import numpy as np  # noqa: E402
 import _common as C  # noqa: E402
 
 CHECKS: List[Dict[str, Any]] = []
+EXPECTED_CHECKS = 30
+NUMERICAL_DEPENDENCIES = ("numpy", "scipy", "scikit-learn", "numba", "llvmlite")
+
+
+def require_route(engine):
+    expected = os.environ.get("NSAD_GATE1_PATH", "Standard")
+    info = engine.execution_info
+    if info["path"] != expected:
+        raise AssertionError(f"Expected {expected}, got {info}")
+    return engine
+
 
 
 def check(name: str, ok: bool, **detail: Any) -> bool:
@@ -64,6 +76,7 @@ def run_child(
         "OMP_NUM_THREADS": "1",
         "OPENBLAS_NUM_THREADS": "1",
         "MKL_NUM_THREADS": "1",
+        "NSAD_GATE1_PATH": os.environ.get("NSAD_GATE1_PATH", "Standard"),
         "PYTHONPATH": str(work) if sandbox else f"{work}{os.pathsep}{ROOT}",
     }
     cwd = str(work) if sandbox else str(ROOT)
@@ -174,6 +187,7 @@ def t1_public_reference(scratch: pathlib.Path) -> Dict[str, Any]:
             context, expected_sampling_interval=C.EXPECTED_DT,
             comm_loss_gap_multiplier=C.COMM_MULTIPLIER,
         )
+        require_route(engine)
         here = C.chunk_to_jsonable(
             engine.process_chunk(stream["X"], stream["tags"],
                                  frame_ids=stream["frame_ids"], timestamps=stream["timestamps"])
@@ -278,10 +292,10 @@ def t3_phase2_checkpoint(scratch: pathlib.Path) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
 
     def fresh():
-        return ContextConditionedNSADEngine(
+        return require_route(ContextConditionedNSADEngine(
             bundle, expected_sampling_interval=C.EXPECTED_DT,
             comm_loss_gap_multiplier=C.COMM_MULTIPLIER,
-        )
+        ))
 
     uninterrupted = fresh()
     reference_run = C.chunk_to_jsonable(uninterrupted.process_chunk(
@@ -383,8 +397,11 @@ def t4_wheel_only(scratch: pathlib.Path) -> Dict[str, Any]:
     # site-packages is refused on purpose -- this repository is installed there
     # in editable mode, so a path entry back to it would make a wheel-only
     # result read as true while being false.
+    # A checkpoint requires the same numerical dependency versions in the child.
+    constraints = scratch / "numerical-constraints.txt"
+    constraints.write_text("".join(f"{name}=={version(name)}\n" for name in NUMERICAL_DEPENDENCIES))
     install = subprocess.run(
-        [python, "-m", "pip", "install", str(wheel)],
+        [python, "-m", "pip", "install", "-c", str(constraints), str(wheel)],
         capture_output=True, text=True,
     )
     out["install_returncode"] = install.returncode
@@ -445,6 +462,7 @@ def t4_wheel_only(scratch: pathlib.Path) -> Dict[str, Any]:
         bundle, expected_sampling_interval=C.EXPECTED_DT,
         comm_loss_gap_multiplier=C.COMM_MULTIPLIER,
     )
+    require_route(engine)
     head = C.chunk_to_jsonable(engine.process_chunk(
         stream["X"][:cut], stream["tags"][:cut],
         frame_ids=stream["frame_ids"][:cut], timestamps=stream["timestamps"][:cut],
@@ -453,6 +471,7 @@ def t4_wheel_only(scratch: pathlib.Path) -> Dict[str, Any]:
         bundle, expected_sampling_interval=C.EXPECTED_DT,
         comm_loss_gap_multiplier=C.COMM_MULTIPLIER,
     )
+    require_route(uninterrupted)
     whole = C.chunk_to_jsonable(uninterrupted.process_chunk(
         stream["X"], stream["tags"],
         frame_ids=stream["frame_ids"], timestamps=stream["timestamps"],
@@ -501,6 +520,7 @@ if __name__ == "__main__":
         "environment": {
             "python": sys.version.split()[0],
             "numpy": np.__version__,
+            "expected_execution_path": os.environ.get("NSAD_GATE1_PATH", "Standard"),
         },
     }
     stages = (
@@ -518,10 +538,17 @@ if __name__ == "__main__":
     report["checks"] = CHECKS
     report["n_checks"] = len(CHECKS)
     report["n_failed"] = sum(1 for c in CHECKS if not c["pass"])
+    report["accepted"] = (
+        report["n_checks"] == EXPECTED_CHECKS
+        and len({c["check"] for c in CHECKS}) == EXPECTED_CHECKS
+        and report["n_failed"] == 0
+    )
     if len(sys.argv) > 2:
-        pathlib.Path(sys.argv[2]).write_text(json.dumps(report, indent=2), encoding="utf-8")
+        pathlib.Path(sys.argv[2]).write_text(
+            json.dumps(report, indent=2, allow_nan=False), encoding="utf-8"
+        )
     for c in CHECKS:
         print(("PASS " if c["pass"] else "FAIL ") + c["check"]
               + ("" if c["pass"] else f"   {str(c.get('first_difference') or c.get('stderr') or c.get('error'))[:200]}"))
     print(f"\nchecks={report['n_checks']} failed={report['n_failed']}")
-    sys.exit(0 if report["n_failed"] == 0 else 1)
+    sys.exit(0 if report["accepted"] else 1)
