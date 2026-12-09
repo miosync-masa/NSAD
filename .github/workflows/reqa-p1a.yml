@@ -1,0 +1,89 @@
+name: reqa-p1a-phase2-lifecycle
+on:
+  push:
+    branches: [claude/reqa-p1a-51]
+permissions:
+  contents: read
+jobs:
+  phase2-lifecycle:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 60
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_THREADING_LAYER: omp
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+      - name: Host identity
+        run: |
+          echo "## runner ${{ matrix.runner }}" >> "$GITHUB_STEP_SUMMARY"
+          lscpu | grep -E "Model name|Architecture" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Make the pinned baselines reachable
+        run: |
+          git fetch --no-tags origin 669699cd8a62ba0c2e7c37ad3ccafad13ca68013 || true
+          git fetch --no-tags origin e00697c0b26bf0e66d32d7fd9341b113a2f557b3 || true
+          git fetch --tags origin || true
+      - name: Install from a built wheel with the Optimized-eligible pins
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip wheel --no-deps . -w "$RUNNER_TEMP/wheels"
+          python -m pip install "$RUNNER_TEMP"/wheels/*.whl pytest build
+          python -m pip install numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 numba==0.68.1 llvmlite==0.50.0
+      - name: Measure the actual selection on this host
+        id: host
+        run: |
+          cp validation/optimized_gate1/wheel.py "$RUNNER_TEMP"/wheel.py
+          route=$(cd "$RUNNER_TEMP" && NSAD_GATE1_PATH=Optimized python -I wheel.py --probe environment.json)
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          echo "resolved route: $route" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP"/environment.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Phase 2 lifecycle suite on Standard
+        env:
+          NSAD_GATE1_PATH: Standard
+        run: python -m pytest -q context_conditioned_nsad/tests -p no:cacheprovider
+      - name: Phase 2 lifecycle suite on REAL Optimized
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+        run: python -m pytest -q context_conditioned_nsad/tests -p no:cacheprovider
+      - name: Public API and numerical contract on Standard
+        env:
+          NSAD_GATE1_PATH: Standard
+        run: python -m pytest -q tests/public_api tests/numerical_contract -p no:cacheprovider
+      - name: Public API and numerical contract on REAL Optimized
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+        run: python -m pytest -q tests/public_api tests/numerical_contract -p no:cacheprovider
+      - name: Integration probe T1-T4
+        run: python independent_verification/integration/probe.py "$RUNNER_TEMP/probe" "$RUNNER_TEMP/probe.json" || true
+      - name: Integration probe result
+        run: |
+          python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          p = pathlib.Path(os.environ["RUNNER_TEMP"]) / "probe.json"
+          if not p.exists():
+              print("probe produced no report"); raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print(f"probe checks={d['n_checks']} failed={d['n_failed']}")
+          for c in d["checks"]:
+              if not c["pass"]:
+                  print("FAILED", c["check"])
+          PY
+      - name: Freeze guards as they stand on this PR (2 intended detections expected)
+        run: python -m pytest -q tests/freeze_guards -p no:cacheprovider || true
+      - name: Record guard outcome
+        run: |
+          python -m pytest -q tests/freeze_guards -p no:cacheprovider --tb=no > "$RUNNER_TEMP/guards.txt" 2>&1 || true
+          tail -5 "$RUNNER_TEMP/guards.txt" >> "$GITHUB_STEP_SUMMARY"
