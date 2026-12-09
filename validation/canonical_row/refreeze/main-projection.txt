@@ -1,0 +1,26 @@
+.........F..                                                             [100%]
+=================================== FAILURES ===================================
+______________ test_the_latent_to_event_projection_discards_sign _______________
+
+    def test_the_latent_to_event_projection_discards_sign():
+        rng = np.random.default_rng(6)
+        k, n, dim = 4, 120, 5
+        L = rng.standard_normal((k, n))
+        ev = rng.standard_normal((n, dim))
+        ch = rng.standard_normal(k)
+        st = np.abs(rng.standard_normal(k))
+        flip = np.array([[1.0], [-1.0], [1.0], [-1.0]])
+        s0 = hybrid_scores(np.ascontiguousarray(L), ev, ch, st)
+        s1 = hybrid_scores(np.ascontiguousarray(L * flip), ev, ch, st)
+>       assert np.max(np.abs(s0 - s1)) == 0.0        # invariant under the diagonal +-1 gauge subgroup
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert np.float64(6.661338147750939e-16) == 0.0
+E        +  where np.float64(6.661338147750939e-16) = <function max at 0x7fd1ca3d7bb0>(array([3.33066907e-16, 3.33066907e-16, 4.44089210e-16, 3.33066907e-16,\n       3.19189120e-16, 4.44089210e-16, 4.440892...3.33066907e-16, 3.33066907e-16, 3.19189120e-16,\n       2.77555756e-16, 2.22044605e-16, 3.33066907e-16, 2.22044605e-16]))
+E        +    where <function max at 0x7fd1ca3d7bb0> = np.max
+E        +    and   array([3.33066907e-16, 3.33066907e-16, 4.44089210e-16, 3.33066907e-16,\n       3.19189120e-16, 4.44089210e-16, 4.440892...3.33066907e-16, 3.33066907e-16, 3.19189120e-16,\n       2.77555756e-16, 2.22044605e-16, 3.33066907e-16, 2.22044605e-16]) = <ufunc 'absolute'>((array([ 0.31422432,  0.32499969,  2.16136312, -0.72747521, -0.04383741,\n        2.64940767,  1.12992464,  0.32403152, ...850701, -0.97619548, -0.23881873, -0.83499643,\n       -0.03384197,  0.40862598,  1.3815635 , -0.76427919, -1.01295962]) - array([ 0.31422432,  0.32499969,  2.16136312, -0.72747521, -0.04383741,\n        2.64940767,  1.12992464,  0.32403152, ...850701, -0.97619548, -0.23881873, -0.83499643,\n       -0.03384197,  0.40862598,  1.3815635 , -0.76427919, -1.01295962])))
+E        +      where <ufunc 'absolute'> = np.abs
+
+tests/gate2/test_stage1_detector_and_projection.py:191: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_stage1_detector_and_projection.py::test_the_latent_to_event_projection_discards_sign
+1 failed, 11 passed in 20.15s
