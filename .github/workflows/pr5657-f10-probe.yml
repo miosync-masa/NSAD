@@ -1,0 +1,111 @@
+name: pr5657-f10-probe
+
+# One job measures F10/F11 on main 41c5e663, PR #56 5545a844 and PR #57 567ea556
+# on the SAME machine, so the comparison holds even though the outcome is known
+# to vary between jobs that share a CPU model.
+#
+# Exit status is read straight from pytest. The earlier probes read `code=$?`
+# after a pipeline ending in `tail`, so they recorded tail's status instead.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  f10:
+    strategy:
+      fail-fast: false
+      matrix:
+        rep: [1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Machine identity
+        run: |
+          lscpu | sed -n '1,30p'
+          echo "nproc=$(nproc)"
+
+      - name: Dependencies only, never the project itself
+        run: |
+          python -m pip install --upgrade pip
+          # Resolve the project's own declared dependencies, then remove the
+          # project itself so that no editable-install meta path finder can
+          # shadow the worktree we are measuring.
+          python -m pip install -e . pytest threadpoolctl
+          python -m pip uninstall -y lambda3-detector || true
+          rm -f "$(python -c 'import site;print(site.getsitepackages()[0])')"/__editable__*lambda3* || true
+
+      - name: Lay out the three trees
+        run: |
+          set -eux
+          git fetch --no-tags origin refs/pull/56/head refs/pull/57/head
+          git worktree add "$RUNNER_TEMP/main41" 41c5e6635b3c05011dc22dfd899c5335dafea67a
+          git worktree add "$RUNNER_TEMP/pr56" 5545a84421d65fa0941392f29daf81886683f1f0
+          git worktree add "$RUNNER_TEMP/pr57" 567ea556593c73620e2cece5ff52e9dff664c6f0
+
+      - name: Execution path actually resolved on this runner
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          cd "$RUNNER_TEMP/pr57"
+          for mode in Standard Optimized; do
+            NSAD_GATE1_PATH=$mode python - <<'PY'
+          import json, os
+          from lambda3_detector.gate2 import execution_path as ep
+          fn, info = ep.resolve(())
+          print('REQUESTED=' + os.environ['NSAD_GATE1_PATH'],
+                'SELECTED=' + info['path'],
+                'REASON=' + info['reason'])
+          print(json.dumps(info['environment'], sort_keys=True))
+          PY
+          done
+
+      - name: F10/F11 on all three trees, one machine
+        run: |
+          probe () {
+            label=$1; dir=$2; threads=$3
+            (
+              cd "$dir"
+              if [ "$threads" = pinned ]; then
+                export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+              else
+                unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS
+              fi
+              DIR="$dir" python - <<'PY'
+          import os, pathlib, lambda3_detector
+          here = pathlib.Path(os.environ['DIR']).resolve()
+          got = pathlib.Path(lambda3_detector.__file__).resolve()
+          assert here in got.parents, (str(got), str(here))
+          print('import check ok:', got)
+          PY
+              log="$RUNNER_TEMP/$label.$threads.log"
+              python -m pytest \
+                tests/gate2/test_v521_f10_f11_independent.py \
+                tests/gate2/test_v521_f10_f11_regressions.py \
+                -q -rf > "$log" 2>&1
+              rc=$?
+              echo "RESULT label=$label threads=$threads rc=$rc"
+              tail -4 "$log" | sed 's/^/    /'
+              grep -E '^FAILED' "$log" | sed 's/^/    /' || true
+            )
+          }
+          for threads in pinned default; do
+            probe main41 "$RUNNER_TEMP/main41" $threads
+            probe pr56 "$RUNNER_TEMP/pr56" $threads
+            probe pr57 "$RUNNER_TEMP/pr57" $threads
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr5657-f10-probe-${{ matrix.rep }}
+          path: ${{ runner.temp }}/*.log
+          if-no-files-found: ignore
