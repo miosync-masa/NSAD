@@ -1,0 +1,80 @@
+name: regression
+
+# The regression suites the freeze depends on. Split into one job per suite so
+# that a failure names which surface regressed instead of one red tick for
+# everything.
+#
+# `phase2_embedded` is listed with an explicit PYTHONPATH on purpose: its tests
+# import `phase2.*` as a top-level package, so without it collection fails with
+# ModuleNotFoundError. That is a pre-existing condition of the frozen tree, and
+# setting the variable here is the only fix that does not add a file under a
+# frozen prefix -- which would itself break the freeze guards.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gate2-full
+            command: python -m pytest tests/gate2 -q
+          - name: v52-streaming-regression
+            command: python -m pytest tests/gate2/test_v52_stateful_streaming.py -q
+          - name: v521-f10-f11
+            command: >-
+              python -m pytest -q
+              tests/gate2/test_v521_f10_f11_independent.py
+              tests/gate2/test_v521_f10_f11_regressions.py
+          - name: phase2-context
+            command: python -m pytest context_conditioned_nsad/tests -q
+          - name: phase2-embedded
+            command: python -m pytest phase2_embedded/tests -q
+            pythonpath: phase2_embedded
+          - name: causal-invariants
+            command: python -m pytest independent_verification/test_causal_invariants.py -q
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Make the pinned baselines reachable
+        run: |
+          git fetch --tags --force origin
+          git fetch --no-tags origin main:refs/remotes/origin/main || true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Install the project's own declared dependencies rather than a
+          # hand-written list: numba, pandas, PyWavelets and joblib are all
+          # import-time requirements of lambda3_detector, and a list written
+          # here drifts from pyproject.toml the moment either changes.
+          python -m pip install -e . pytest
+
+      - name: ${{ matrix.name }}
+        env:
+          PYTHONPATH: ${{ matrix.pythonpath }}
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: ${{ matrix.command }}
