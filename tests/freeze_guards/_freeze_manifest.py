@@ -61,12 +61,12 @@ V51_FROZEN_MODULES: Dict[str, str] = {
 V51_FROZEN_COMMIT = "23565560c13d93a836f803e616cac51e12c644ab"  # v5.1-frozen
 
 # ------------------------------------------------------- frozen tree rules
-#: Working-tree byte-freeze baseline for the updated PR #57 candidate.
+#: V5.2.3 product bytes on approved main after #57 and #62 (before the tag).
 #: Compared over the file set that existed at the baseline: a baseline file may
 #: not be modified or deleted; a NEW module may be added and is reported.
 #: This row is the ACTIVE baseline. `ae1edc16` (the V5.2.2 candidate) is kept in
 #: RELEASES for provenance and is no longer compared against the working tree.
-ACTIVE_TREE_BASELINE = "489b4a53d8e627774990b8153e8d40a733a25eea"
+ACTIVE_TREE_BASELINE = "669699cd8a62ba0c2e7c37ad3ccafad13ca68013"
 ACTIVE_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
 
 #: Working-tree byte-freeze baseline for the V5.2.1 lineage. Identical rules,
@@ -84,26 +84,8 @@ V521_TREE_CARVE_OUTS: Tuple[str, ...] = (CORE_ENGINE,)
 #: Segments may be ADDED freely -- that is how a new feature lands without
 #: being mistaken for a change to a frozen target.
 SEGMENT_FROZEN: Dict[str, Tuple[str, Tuple[str, ...]]] = {
-    # V5.2.3 lineage of the core engine, with NO carve-out: every segment must
-    # be byte-identical to the freeze commit. The V5.2.1 lineage rule that this
-    # replaces allowed `NSADStreamingEngine.process_chunk` to differ, which is
-    # why the outage predicate needed its own invariant; the V5.2.3 rule is
-    # strictly tighter going forward. What it gives up is the per-segment
-    # V5.2.1 comparison of this one file: V5.2.3 deliberately rewrote
-    # `StatefulGate1Engine`, so that comparison can only be kept by widening a
-    # carve-out, which is what this guard exists to refuse. The v5.2.1 lineage
-    # of every OTHER module is still byte-compared by V521_TREE_BASELINE.
-    CORE_ENGINE: (
-        "6028673beaa1eec74140e2e394386d83162519da",
-        (),
-    ),
-    # The Phase 2 engine, likewise with no carve-out. V5.2.3 changed
-    # `PerContextNormalModel.eval_gmm` and `ContextConditionedNSADEngine`, so
-    # the baseline moves from the V5.2.2 candidate to the freeze commit.
-    CONTEXT_ENGINE: (
-        "6028673beaa1eec74140e2e394386d83162519da",
-        (),
-    ),
+    CORE_ENGINE: (ACTIVE_TREE_BASELINE, ()),
+    CONTEXT_ENGINE: (ACTIVE_TREE_BASELINE, ()),
 }
 
 # ------------------------------------------- communication-outage invariants

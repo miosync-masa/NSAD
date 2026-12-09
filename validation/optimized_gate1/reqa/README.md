@@ -60,3 +60,9 @@ Python 3.13.18、検証対象CPU・BLAS各1スレッド、K=2。同じ適合済�
 |38|64|4|1145|1430|277.90|239.92|
 
 プロセス全体のピークRSSは 421.9 MiB。
+
+## E12 の最終確認と継続検証
+
+旧提出 `501a196` では、Numba がOpenMPプールを遅延初期化すると、以降の新規エンジンがStandardを選択し、冷間子がOptimizedを選択して復元を拒否した。#57の `489b4a53` で経路選択とチェックポイント照合のプール集合を統一した。`openmp_order` は実際の並列カーネルでOpenMPを起動し、前後の新規エンジンの経路、BLASの負対照、別プロセスF11を検査する。`7443d615` の適格性ジョブと#62の独立QAで解消を確認した。[修正後のCI](https://github.com/miosync-masa/NSAD/actions/runs/48253143241/job/148130232167)・[独立最終確認](../../../doc/verification/pr57_e12_final_independent_confirmation.md)
+
+R8の継続検証は `python -m validation.optimized_gate1.reqa.openmp_outputs`。同じ適合済みモデル・900行の入力を使い、97行刻みの全チャンク出力とflushを、保存・復元を経ない親エンジンと比較する。前半97行を処理してNumba初期化前に保存し、未初期化の別プロセスで復元して残りを照合する。さらに実OpenMPを1・4・8スレッドで起動した別プロセスで、同じ初期状態から全系列を照合する。CIはStandardと実選択されたOptimizedを別々に実行する。

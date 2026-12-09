@@ -17,7 +17,7 @@ print(info["path"], info["reason"], info["environment"]["libraries"])
 
 NSADStreamingEngine の形式は `nsad_stateful_streaming_v3`。モデル、校正、特徴順、設定の指紋に加え、保存時の実選択経路・Python版・数値ライブラリ版・CPU・OS・アーキテクチャ・array API・BLAS実装/版/アーキテクチャ/スレッド方式を照合する。保存環境の観測値全体は `execution_info.environment`、照合対象は `execution_info.numerical_identity` に入る。旧v3に後者がない場合は前者から導出する。構築時との照合は保存・復元の両方で行い、復元時は状態の更新に先立つ。
 
-StandardではBLASスレッド数の変化を許す。両経路で後からロードされ得るOpenMPランタイムの一覧は運用記録に残す。Optimizedでは起動時に各BLASプール1スレッドを要求し、稼働期間全体で同じBLAS構成・各1スレッドを維持する。保存・復元時に再検査し、不一致は例外を返す。入力行ごとの環境検査は行わない。稼働中のBLASプール再設定はOptimizedの保証外である。保証は同一数値環境内のチャンク不変性を対象とする。CPU間の一致は未認定。条件別GMMは公開フィッタで到達できる単行の `eval_gmm` を使用する。
+StandardではBLASスレッド数の変化を許す。両経路でOpenMPプールの有無とスレッド数は運用情報として記録し、経路選択とチェックポイントの数値同一性の照合から除く。NUMBA_NUM_THREADS の固定はOptimizedの適格条件に含まれない。OMP_NUM_THREADS=1 は検証環境を再現する起動例である。Optimizedでは起動時に各BLASプール1スレッドを要求し、稼働期間全体で同じBLAS構成・各1スレッドを維持する。保存・復元時に再検査し、不一致は例外を返す。入力行ごとの環境検査は行わない。稼働中のBLASプール再設定はOptimizedの保証外である。保証は同一数値環境内のチャンク不変性を対象とする。CPU間の一致は未認定。条件別GMMは公開フィッタで到達できる単行の `eval_gmm` を使用する。
 
 ### v2ストリームの移行と切り戻し
 
