@@ -18,7 +18,6 @@ import pytest
 
 from tests.freeze_guards import _git
 from tests.freeze_guards._freeze_manifest import (
-    ACTIVE_TREE_BASELINE,
     CORE_ENGINE,
     LEGACY_FIXTURE_PINS,
     PINNED_TAGS,
@@ -26,6 +25,7 @@ from tests.freeze_guards._freeze_manifest import (
     V51_FROZEN_COMMIT,
     V51_FROZEN_MODULES,
     V523_ANNOTATED_TAG,
+    V523_APPROVED_PRODUCT_COMMIT,
 )
 
 
@@ -76,10 +76,12 @@ def test_release_commits_are_ordered_and_reachable() -> None:
 def test_v523_promotes_approved_product_bytes() -> None:
     """The official release promotes the complete approved product tree."""
     commit, _ = RELEASES["v5.2.3"]
-    assert _git.is_ancestor(ACTIVE_TREE_BASELINE, commit)
+    assert _git.is_ancestor(V523_APPROVED_PRODUCT_COMMIT, commit)
     paths = ["lambda3_detector", "context_conditioned_nsad", "phase2_embedded", "pyproject.toml"]
     for path in paths:
-        assert _git.object_id(f"{commit}:{path}") == _git.object_id(f"{ACTIVE_TREE_BASELINE}:{path}")
+        assert _git.object_id(f"{commit}:{path}") == _git.object_id(
+            f"{V523_APPROVED_PRODUCT_COMMIT}:{path}"
+        )
     assert _git.object_id("refs/tags/v5.2.3^{tag}") == V523_ANNOTATED_TAG
 
 
