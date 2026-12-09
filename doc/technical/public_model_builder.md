@@ -66,7 +66,7 @@ warmup row; gap-containing/disjoint reference blocks need a separately defined
 block calibration contract. Reference sufficiency is also checked by the
 engine and is not a guarantee that normal operating modes are covered.
 
-The frozen builder reproduces the existing contiguous M0/M1
+The frozen builder reproduces the V5.2.3 contiguous M0/M1
 `build_frozen_unconditioned_engine` arithmetic, including holdout settings,
 dead-channel handling, 2,000-frame CUSUM blocks and 512/64-frame history limits.
 It does **not** substitute the distinct QA `BlockNSAD.fit_blocks` calibration.
@@ -128,13 +128,23 @@ shape/schema/order rejects the whole chunk without state mutation. Omitting IDs
 uses a continuous local sequence; original source IDs are needed to detect
 source-ID gaps. Empty chunks leave state unchanged. Transfer preprocessing state
 at the same committed input boundary as engine state and external audit logs;
-this API does not make those systems transactional.
+record the last frame ID and time alongside both snapshots and the audit-log
+position. A receiver timeout can be pending across the boundary. Persist its
+immediate event, restore the pending preprocessing state, and submit the
+recovery row once with the original ID and timestamp.
+
+The core uses checkpoint format `nsad_stateful_streaming_v3`. Select the same
+execution path and numerical environment for restore. An engine checkpoint can
+carry the fitted models, or `load_checkpoint(fitted_models=...)` can receive
+`(reference.gate1, reference.cusum_model, reference.spatial_diag)` again. The
+frozen fingerprint checks those models, configuration and feature order. See
+the [V5.2.3 operating contract](product_specification_ja.md#11-v523-の演算経路と保存契約).
 
 ## Distribution and acceptance
 
-Core dependencies are NumPy, Numba, SciPy and scikit-learn (including their
-transitive requirements). Dataset/legacy tooling is in `[benchmark]` (pandas,
-PyWavelets, joblib); plotting remains `[viz]`; GPU remains `[gpu]`. The wheel
+Runtime dependencies follow V5.2.3, including NumPy, Numba, SciPy, scikit-learn,
+pandas, PyWavelets, joblib and threadpoolctl. Plotting remains `[viz]`; GPU
+remains `[gpu]`. The wheel
 includes `context_conditioned_nsad` but excludes its tests and experiments.
 The repository URL is corrected; licensing and version declarations are unchanged.
 
@@ -150,7 +160,12 @@ an sdist, builds a wheel from that sdist, installs only that wheel and its core
 dependencies into a fresh virtual environment, then uses two isolated Python
 processes outside the checkout. It blocks QA/experiment imports, verifies static
 model serialization, frozen engine checkpoint continuation, feature mismatch
-rejection, conditional HOLD, and preservation of gap/unobservable states.
-Other tests compare all numeric result arrays against the existing builders,
-including dead-channel coordinates, and exercise name permutations, every
-chunk split, future-suffix perturbations, resets, missing data and time/ID gaps.
+rejection, conditional HOLD, and preservation of gap/unobservable states. The
+cold consumer restores both snapshots at the same frame ID and timestamp, then
+compares all continuation outputs and flush records with uninterrupted engines.
+Reference tests load the two engine sources independently from the official
+V5.2.3 commit and compare numerical calibration, fingerprints and live output
+bytes including dead-channel coordinates. The same tests exercise name
+permutations, every chunk split, future-suffix perturbations, resets, missing
+data and time/ID gaps. In a qualified environment, rerun the acceptance suite
+with `NSAD_GATE1_PATH=Optimized` and verify actual route selection.

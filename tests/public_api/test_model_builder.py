@@ -1,4 +1,6 @@
+import dataclasses
 import io
+import os
 import pickle
 import numpy as np
 import pytest
@@ -10,10 +12,9 @@ from lambda3_detector.model_builder import (
     load_reference,
 )
 from context_conditioned_nsad.engine import (
-    build_frozen_unconditioned_engine,
-    fit_context_conditioned_bundle,
     ContextConditionedNSADEngine,
 )
+from tests.numerical_contract import support
 
 
 @pytest.fixture(scope="module")
@@ -23,27 +24,24 @@ def reference():
     return x
 
 
+@pytest.fixture(scope="module")
+def frozen_source():
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(support, "BASE", "e00697c0b26bf0e66d32d7fd9341b113a2f557b3")
+        return support.baselines()[1]
+
+
 def compare_results(a, b):
-    for name in vars(a):
-        left, right = getattr(a, name), getattr(b, name)
-        if isinstance(left, np.ndarray):
-            if left.dtype.kind in "fciub":
-                np.testing.assert_allclose(
-                    left, right, rtol=0, atol=0, equal_nan=True, err_msg=name
-                )
-            else:
-                np.testing.assert_array_equal(left, right)
-        elif name == "operational_status":
-            assert left == right
+    assert support.canonical(a) == support.canonical(b)
 
 
-@pytest.mark.parametrize("K", [1, "auto"])
+@pytest.mark.parametrize("K", [1, 2, "auto"])
 @pytest.mark.parametrize("seed", [False, True])
-def test_frozen_path_exact_nonregression(reference, K, seed, tmp_path):
+def test_frozen_path_exact_nonregression(reference, frozen_source, K, seed, tmp_path):
     bundle = fit_frozen_reference(
         reference, feature_names=["a", "b", "dead"], config=ReferenceFitConfig(K=K)
     )
-    old, _ = build_frozen_unconditioned_engine(
+    old, _ = frozen_source.build_frozen_unconditioned_engine(
         reference,
         K=K,
         feature_names=bundle.feature_names,
@@ -51,6 +49,8 @@ def test_frozen_path_exact_nonregression(reference, K, seed, tmp_path):
         expected_sampling_interval=1,
     )
     new = bundle.create_engine(seed_lookback=seed)
+    assert new.execution_info["path"] == os.environ.get("NSAD_GATE1_PATH", "Standard")
+    assert new.get_identity_fingerprint() == old.get_identity_fingerprint()
     assert new.reference_sufficient
     assert bundle.gate2_sd[2] == 1.0
     assert bundle.gate1.det.clean_sd[2] == 1e-10
@@ -64,17 +64,22 @@ def test_frozen_path_exact_nonregression(reference, K, seed, tmp_path):
     live = reference[:70].copy()
     live[20:30, 0] += 5
     compare_results(new.process_chunk(live), old.process_chunk(live))
-    new.save_checkpoint(tmp_path / "state.pkl")
+    # The old committed code writes the v3 state, the new public bundle supplies
+    # all three models at restore, and the frozen fingerprint verifies them.
+    old.save_checkpoint(tmp_path / "state.pkl", include_fitted_models=False)
     restored = type(new).load_checkpoint(
-        tmp_path / "state.pkl", expected_feature_names=bundle.feature_names
+        tmp_path / "state.pkl",
+        fitted_models=(bundle.gate1, bundle.cusum_model, bundle.spatial_diag),
+        expected_feature_names=bundle.feature_names,
     )
+    assert restored.get_state_dict()["format_version"] == "nsad_stateful_streaming_v3"
     compare_results(new.process_chunk(live), restored.process_chunk(live))
 
 
-@pytest.mark.parametrize("K", [1, "auto"])
+@pytest.mark.parametrize("K", [1, 2, "auto"])
 @pytest.mark.parametrize("multi", [False, True])
 def test_context_path_exact_nonregression_and_public_pickle(
-    reference, multi, K, tmp_path
+    reference, frozen_source, multi, K, tmp_path
 ):
     tags = ["A"] * 300 + (["B"] * 300 if multi else ["A"] * 300)
     bundle = fit_context_reference(
@@ -83,22 +88,30 @@ def test_context_path_exact_nonregression_and_public_pickle(
         feature_names=["a", "b", "dead"],
         config=ReferenceFitConfig(K=K),
     )
-    old = fit_context_conditioned_bundle(
+    old = frozen_source.fit_context_conditioned_bundle(
         reference,
         tags,
-        arm_name="M2",
+        arm_name="M2" if K == 1 else "M3",
         K_per_context=K,
         feature_names=bundle.feature_names,
     )
-    np.testing.assert_array_equal(bundle.thr_matrix, old.thr_matrix)
-    np.testing.assert_array_equal(bundle.combined_tau, old.combined_tau)
+    for field in dataclasses.fields(old):
+        support.assert_numeric_tree(
+            getattr(old, field.name), getattr(bundle, field.name), field.name
+        )
     save_reference(bundle, tmp_path / "ref.pkl")
     bundle = load_reference(
         tmp_path / "ref.pkl", expected_feature_names=["a", "b", "dead"]
     )
     live_tags = ["A"] * 20 + ["unseen"] * 10 + ["B" if multi else "A"] * 40
-    a = ContextConditionedNSADEngine(bundle).process_chunk(reference[:70], live_tags)
-    b = ContextConditionedNSADEngine(old).process_chunk(reference[:70], live_tags)
+    engine = ContextConditionedNSADEngine(bundle)
+    assert engine.execution_info["path"] == os.environ.get(
+        "NSAD_GATE1_PATH", "Standard"
+    )
+    a = engine.process_chunk(reference[:70], live_tags)
+    b = frozen_source.ContextConditionedNSADEngine(old).process_chunk(
+        reference[:70], live_tags
+    )
     compare_results(a, b)
     assert a.hold_mask[20:30].all()
 
