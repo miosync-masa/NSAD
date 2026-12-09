@@ -61,6 +61,11 @@ def runtime_environment():
     )
 
 
+def _numerical_pools(environment):
+    # Numba can load its OpenMP runtime after the first Gate 1 engine is built.
+    return [p for p in environment["pools"] if p["internal_api"] != "openmp"]
+
+
 def numerical_identity(path, environment):
     """Checkpoint identity. Standard BLAS pool sizes are operational settings."""
     pools = [
@@ -69,8 +74,7 @@ def numerical_identity(path, environment):
             for key, value in pool.items()
             if key != "num_threads" or path == "Optimized"
         }
-        for pool in environment["pools"]
-        if pool["internal_api"] != "openmp"
+        for pool in _numerical_pools(environment)
     ]
     return {
         **environment,
@@ -84,8 +88,7 @@ def resolve(detectors):
     if requested not in {"standard", "optimized"}:
         raise ValueError("NSAD_GATE1_PATH must be Standard or Optimized")
     env = runtime_environment()
-    pools = env["pools"]
-    blas = [p for p in pools if p["internal_api"] != "openmp"]
+    blas = _numerical_pools(env)
     reason = "requested Standard"
     shared = None
     if requested == "optimized":
@@ -99,7 +102,7 @@ def resolve(detectors):
             and env["cpu"] == "AMD EPYC 9V74 80-Core Processor"
             and not env["array_api_dispatch"]
             and {p["version"] for p in blas} == BLAS
-            and all(p["num_threads"] == 1 for p in pools)
+            and all(p["num_threads"] == 1 for p in blas)
             and all(
                 p["internal_api"] == "openblas"
                 and p["architecture"] == "SkylakeX"
