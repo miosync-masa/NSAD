@@ -78,11 +78,17 @@ SEGMENT_FROZEN: Dict[str, Tuple[str, Tuple[str, ...]]] = {
         "24d47b395d2add8e4791f4c248a885f44d0684e7",
         ("NSADStreamingEngine", "NSADStreamingEngine.process_chunk"),
     ),
-    # The Phase 2 engine. Nothing is allowed to differ from the V5.2.2
-    # candidate: this file had no guard at all before, which is why a
-    # deliberate edit to its outage predicate went undetected.
+    # INTEGRATION BRANCH ONLY -- NOT FOR MERGE.
+    #
+    # On the V5.2.2 candidate this is pinned to ae1edc16d8b72386, which is the
+    # correct freeze baseline for the outage patch. P1-A (PR #51) deliberately
+    # edits three segments of this file, so on an integrated tree that pin is
+    # red for a declared reason -- and a guard that is red for a declared reason
+    # can no longer tell a declared edit from an undeclared one. Re-pinning to
+    # the integration merge restores that discrimination, and is the action the
+    # owning team must take explicitly when P1-A is accepted.
     CONTEXT_ENGINE: (
-        "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
+        "fd034cba7a5569badd2673801eb09da9c82b6a3d",
         (),
     ),
 }

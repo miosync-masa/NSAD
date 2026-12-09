@@ -7,6 +7,8 @@ drift away from the implementation it describes.
 """
 from __future__ import annotations
 
+import inspect
+
 import numpy as np
 import pytest
 
@@ -227,18 +229,61 @@ def test_event_counts_are_not_a_frame_denominator(make_engine, arm) -> None:
 
 # ------------------------------------------- clause 3: the Phase 2 API difference
 
-def test_phase2_has_no_explicit_notification_api(make_engine) -> None:
-    """Recorded so the contract cannot claim a Phase 2 capability that is absent."""
+def test_phase2_now_exposes_the_notification_api_the_contract_describes(
+    make_engine,
+) -> None:
+    """INTEGRATION BRANCH ONLY -- the post-P1-A form of the Phase 2 clause.
+
+    On the V5.2.2 candidate this test asserts the opposite: that Phase 2 has no
+    `notify_comm_loss`, so the contract cannot claim a capability that is
+    absent. P1-A (PR #51) adds it, which is exactly what that assertion was
+    built to catch. The replacement here is what the contract's section 5 has to
+    become -- the API is present, so the correlation rule must be shown to hold
+    for the events it returns, not merely declared inapplicable.
+    """
     phase2 = make_engine("phase2")
-    absent = [
+    missing = [
         name
         for name in ("notify_comm_loss", "operational_summary", "step_frame",
                      "save_checkpoint", "load_checkpoint", "get_state_dict",
                      "load_state_dict")
         if not hasattr(phase2, name)
     ]
-    assert "notify_comm_loss" in absent, (
-        "Phase 2 now exposes notify_comm_loss; the contract's Phase 2 clause and "
-        "this test must be updated together"
+    assert not missing, missing
+
+    # P1-A's port is signature-compatible with the core engine: the caller
+    # supplies only `current_timestamp` and the watermark is read from the
+    # engine, so a caller cannot invent one.
+    core = make_engine("core")
+    phase2_params = list(inspect.signature(phase2.notify_comm_loss).parameters)
+    core_params = list(inspect.signature(core.notify_comm_loss).parameters)
+    assert phase2_params == core_params, (phase2_params, core_params)
+
+    # The clause itself: a notification and the recovery row that follows it
+    # describe one incident, by the same watermark rule as the core engine.
+    _feed(phase2, [("ok", 0, 0.0), ("ok", 1, 10.0)], is_phase2=True)
+    watermark = 10.0
+    returned = phase2.notify_comm_loss(current_timestamp=watermark + 300.0)
+    assert returned["last_valid_timestamp"] == watermark, (
+        returned["last_valid_timestamp"], watermark,
     )
-    assert absent, absent
+    assert returned["outage_duration"] == 300.0
+
+    notification = acc.normalise_notification(returned)
+    row = acc.OutageEvent(
+        source=acc.RECOVERY_ROW, watermark=watermark,
+        resumed_at=watermark + 300.0, duration=300.0,
+        dropped_frames_estimate=29, reason=None,
+        before_frame_id=1,
+    )
+    incidents = acc.correlate([notification, row])
+    assert len(incidents) == 1, [i.watermark for i in incidents]
+    assert incidents[0].n_events == 2
+    assert incidents[0].confirmed_resumed is True
+
+    # And the notification is counted once, in both ledgers, exactly as the
+    # core engine counts it -- so the contract's arithmetic carries over.
+    summary = phase2.operational_summary()
+    assert summary["n_comm_loss_events"] == 1, summary["n_comm_loss_events"]
+    assert summary["operational_status_counts"].get("COMM_LOSS_GAP") == 1, \
+        summary["operational_status_counts"]

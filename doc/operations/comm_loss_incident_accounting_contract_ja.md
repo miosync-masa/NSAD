@@ -107,16 +107,36 @@
 
 ## 5. Phase 2（`ContextConditionedNSADEngine`）の適用範囲
 
-V5.2.2 凍結候補時点で、Phase 2 エンジンは `notify_comm_loss` / `operational_summary` /
-`step_frame` / `save_checkpoint` / `load_checkpoint` / `get_state_dict` / `load_state_dict`
-を**いずれも提供しない**。したがって Phase 2 では、
+> **この節は統合ブランチ（P1-A 統合時）の版である。** V5.2.2 凍結候補
+> `ae1edc16d8b72386` 時点の版は「Phase 2 は明示通知 API を提供しない」であり、
+> 正式凍結判定にはそちらを用いる。本節は P1-A（PR #51）を受け入れた場合に
+> 契約がどうなるかを確定させるためのものであり、`main` には統合判定が承認される
+> までマージしない。
 
-* 条項 2 の相関は**復旧行由来のイベントのみ**に適用される（明示通知が存在しないため、
-  二重計上もそもそも発生しない）。
-* R-1・R-3・R-4・R-5 は適用対象外である。
-* これらの API を追加する変更（P1-A 等）が入る場合、本節と
-  `test_phase2_has_no_explicit_notification_api` を**同時に**更新しなければならない。
-  同試験は API が追加された時点で失敗するよう書かれており、契約の更新漏れを検出する。
+P1-A は Phase 2 エンジンに `notify_comm_loss` / `operational_summary` /
+`step_frame` / `save_checkpoint` / `load_checkpoint` / `get_state_dict` /
+`load_state_dict` を追加する。したがって Phase 2 は本契約の**全条項の適用対象**と
+なる。独立確認の結果として、以下を契約として確定する。
+
+* **署名の同一性**：`notify_comm_loss(current_timestamp, reason='heartbeat_timeout')`
+  はコアエンジンと引数名・順序・既定値まで一致する。観測ウォーターマークは
+  呼び出し側が与えるのではなくエンジン内部の `_last_timestamp` から読まれるため、
+  導入側が母数を捏造する余地はない。
+* **台帳効果の同一性**：1 回の明示通知は `n_comm_loss_events` を 1、
+  `op_counts[COMM_LOSS_GAP]` を 1 だけ増やす。コアエンジンと同一であり、
+  §2 の相関規則と §3 の算術はそのまま Phase 2 に適用できる。
+* **戻り値の差分**：Phase 2 の戻り値はコアの 7 キーに
+  `last_context_tag` / `last_supported_context_tag` の 2 キーを**加えた** 9 キーである。
+  追加は情報提供のみで、相関キー（`last_valid_timestamp`）は共通である。
+  R-1 は「戻り値を保全すること」であり、この 2 キーも保全対象に含める。
+* **適用条項**：R-1〜R-6 のすべてが Phase 2 に適用される。V5.2.2 候補時点で
+  「適用対象外」としていた R-1・R-3・R-4・R-5 の除外は、P1-A 受け入れと同時に
+  失効する。
+* **試験の対応**：`test_phase2_has_no_explicit_notification_api` は
+  `test_phase2_now_exposes_the_notification_api_the_contract_describes` に置き換わり、
+  候補時点で `pytest.skip` となっていた 3 件の条項試験
+  （条項 1 の phase2 アーム 2 件、条項 2 の phase2 アーム 1 件）が実行される。
+  統合ツリーでの実測は 64 passed / 0 skipped（候補ツリーでは 61 passed / 3 skipped）。
 
 ---
 
