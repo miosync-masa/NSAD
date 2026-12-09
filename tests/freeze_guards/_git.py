@@ -33,6 +33,11 @@ def _run(args: List[str], *, binary: bool = False):
     return proc.stdout
 
 
+def object_id(rev: str) -> str:
+    """Full ID of an object without peeling it to a commit."""
+    return _run(["rev-parse", "--verify", rev]).strip()
+
+
 def rev_parse(rev: str) -> str:
     """Full 40-hex commit id of `rev`."""
     return _run(["rev-parse", f"{rev}^{{commit}}"]).strip()
