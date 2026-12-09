@@ -38,6 +38,10 @@ RELEASES: Dict[str, Tuple[str, Dict[str, str]]] = {
         "5545a84421d65fa0941392f29daf81886683f1f0",
         {CORE_ENGINE: "38c8179f589d1464", CONTEXT_ENGINE: "52d5c41e421c6b9b"},
     ),
+    "pr57-candidate": (
+        "6028673beaa1eec74140e2e394386d83162519da",
+        {CORE_ENGINE: "f4af106cecb02f4d", CONTEXT_ENGINE: "46049b6544f81b34"},
+    ),
 }
 
 #: Tags that must keep pointing at the commit their release was cut from.
@@ -57,13 +61,13 @@ V51_FROZEN_MODULES: Dict[str, str] = {
 V51_FROZEN_COMMIT = "23565560c13d93a836f803e616cac51e12c644ab"  # v5.1-frozen
 
 # ------------------------------------------------------- frozen tree rules
-#: Working-tree byte-freeze baseline for the V5.2.3 freeze target.
+#: Working-tree byte-freeze baseline for the updated PR #57 candidate.
 #: Compared over the file set that existed at the baseline: a baseline file may
 #: not be modified or deleted; a NEW module may be added and is reported.
 #: This row is the ACTIVE baseline. `ae1edc16` (the V5.2.2 candidate) is kept in
 #: RELEASES for provenance and is no longer compared against the working tree.
-V523_TREE_BASELINE = "5545a84421d65fa0941392f29daf81886683f1f0"
-V523_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
+ACTIVE_TREE_BASELINE = "489b4a53d8e627774990b8153e8d40a733a25eea"
+ACTIVE_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
 
 #: Working-tree byte-freeze baseline for the V5.2.1 lineage. Identical rules,
 #: with one declared carve-out: the core engine, whose V5.2.1 lineage is checked
@@ -90,14 +94,14 @@ SEGMENT_FROZEN: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     # carve-out, which is what this guard exists to refuse. The v5.2.1 lineage
     # of every OTHER module is still byte-compared by V521_TREE_BASELINE.
     CORE_ENGINE: (
-        "5545a84421d65fa0941392f29daf81886683f1f0",
+        "6028673beaa1eec74140e2e394386d83162519da",
         (),
     ),
     # The Phase 2 engine, likewise with no carve-out. V5.2.3 changed
     # `PerContextNormalModel.eval_gmm` and `ContextConditionedNSADEngine`, so
     # the baseline moves from the V5.2.2 candidate to the freeze commit.
     CONTEXT_ENGINE: (
-        "5545a84421d65fa0941392f29daf81886683f1f0",
+        "6028673beaa1eec74140e2e394386d83162519da",
         (),
     ),
 }
@@ -164,9 +168,9 @@ LEGACY_FIXTURE_PINS = (
     (
         "tests.gate2.experiments._v521_fixture",
         "V521_STREAMING_DIGEST",
-        "38c8179f589d1464",
-        "core engine at the V5.2.3 candidate -- MISNAMED: despite the V521 "
-        "prefix this is the V5.2.3 byte pin, so assert_v521_pinned() certifies "
-        "V5.2.3 bytes. See RELEASES for historical provenance.",
+        "f4af106cecb02f4d",
+        "core engine at the PR #57 candidate -- despite the V521 "
+        "prefix this is the active byte pin, so assert_v521_pinned() certifies "
+        "PR #57 bytes. See RELEASES for historical provenance.",
     ),
 )

@@ -122,7 +122,7 @@ UNOBSERVABLE_OR_HOLD_STATUSES = frozenset(
     }
 )
 
-CHECKPOINT_FORMAT_VERSION = 'nsad_v5.2.1_stateful_streaming_v2'
+CHECKPOINT_FORMAT_VERSION = 'nsad_stateful_streaming_v3'
 IDENTITY_SCHEMA_VERSION = 'nsad_v5.2.1_identity_v1'
 
 
@@ -394,6 +394,7 @@ class StatefulGate1Engine:
         ll_clean_iqr: Optional[float] = None,
         lookback_norm: Optional[np.ndarray] = None,
         lookback_limit: int = MAX_LOOKBACK,
+        context_detectors: tuple = (),
     ) -> None:
         if hasattr(g1_model_or_det, 'det') and getattr(g1_model_or_det, 'det') is not None:
             det: RegimeAwareDetector = g1_model_or_det.det
@@ -414,6 +415,8 @@ class StatefulGate1Engine:
                 'Expected fitted FrozenNSAD, BlockNSAD, or RegimeAwareDetector instance'
             )
 
+        from lambda3_detector.gate2.execution_path import resolve
+        self._shared_likelihood, self._execution_info = resolve((det, *context_detectors))
         self.det = det
         self.ll_clean_iqr = max(float(iqr), 1e-12)
         self.clean_mu = np.asarray(det.clean_mu, dtype=np.float64)
@@ -610,12 +613,19 @@ class StatefulGate1Engine:
                     best_g = sust
         return best_g
 
+    @property
+    def execution_info(self):
+        """Snapshot of the fixed numerical route and runtime identity."""
+        return copy.deepcopy(self._execution_info)
+
     def _eval_gmm_batch(self, X_z: np.ndarray):
         """Canonical one-row arithmetic, independent of caller chunk length.
 
         Keep the historical one-row BLAS shape and reduction tree. This is a
         within-environment guarantee, not a cross-CPU floating-point contract.
         """
+        if self._shared_likelihood is not None and not self._fast_gmm_ok and len(X_z):
+            return self._shared_likelihood(self, X_z, 0)
         if len(X_z) <= 1:
             return self._eval_gmm_reference_batch(X_z)
         rows = [self._eval_gmm_reference_batch(X_z[i:i + 1])
@@ -624,6 +634,9 @@ class StatefulGate1Engine:
 
     def _eval_kernel_batch(self, X_z: np.ndarray) -> np.ndarray:
         """Preserve the original single-row polynomial contraction exactly."""
+        if self._shared_likelihood is not None and self._poly3_fast and len(X_z) > 1:
+            from lambda3_detector.gate2._optimized_gate1 import kernel
+            return kernel(self, X_z)
         if len(X_z) <= 1:
             return self._eval_kernel_reference_batch(X_z)
         return np.concatenate([
@@ -4195,9 +4208,24 @@ class NSADStreamingEngine:
                 f'Checkpoint identity mismatch in {mismatches}: ' + '; '.join(details)
             )
 
+    @property
+    def execution_info(self):
+        return self.gate1.execution_info
+
+    def _checkpoint_execution_info(self):
+        from lambda3_detector.gate2.execution_path import numerical_identity, runtime_environment
+
+        info = self.execution_info
+        current = runtime_environment()
+        identity = numerical_identity(info["path"], current)
+        if identity != numerical_identity(info["path"], info["environment"]):
+            raise CheckpointIdentityError("Numerical environment changed since engine construction")
+        return dict(info, environment=current, numerical_identity=identity)
+
     def get_state_dict(self) -> Dict[str, object]:
         return {
             'format_version': CHECKPOINT_FORMAT_VERSION,
+            'execution_info': self._checkpoint_execution_info(),
             'identity_fingerprint': self.get_identity_fingerprint(),
             'feature_names': self.feature_names,
             'init_kwargs': dict(self._init_kwargs),
@@ -4225,6 +4253,19 @@ class NSADStreamingEngine:
                 f"Incompatible checkpoint version {state.get('format_version')!r}; "
                 f'expected {CHECKPOINT_FORMAT_VERSION!r}'
             )
+        saved = state.get("execution_info")
+        current = self._checkpoint_execution_info()
+        from lambda3_detector.gate2.execution_path import numerical_identity
+        # Earlier v3 checkpoints carried the environment but no derived identity.
+        if not isinstance(saved, dict) or saved.get("path") != current["path"]:
+            raise CheckpointIdentityError("Checkpoint numerical path mismatch or missing identity")
+        try:
+            saved_identity = numerical_identity(saved["path"], saved["environment"])
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise CheckpointIdentityError("Invalid checkpoint environment") from exc
+        if (saved_identity != current["numerical_identity"]
+                or saved.get("numerical_identity", saved_identity) != saved_identity):
+            raise CheckpointIdentityError("Checkpoint numerical path/environment mismatch or missing identity")
         # Verify model, calibration, observation config, and feature-order identity BEFORE mutating state
         self._verify_identity_fingerprint(state.get('identity_fingerprint'))
 

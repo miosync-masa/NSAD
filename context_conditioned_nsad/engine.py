@@ -1088,6 +1088,10 @@ class ContextConditionedNSADEngine:
 
     RETRO_MATURATION_LAG = NSADStreamingEngine.RETRO_MATURATION_LAG
 
+    @property
+    def execution_info(self):
+        return self.gate1_scorers.execution_info
+
     def __init__(
         self,
         bundle: ContextConditionedFitBundle,
@@ -1115,6 +1119,7 @@ class ContextConditionedNSADEngine:
         self.gate1_scorers = StatefulGate1Engine(
             bundle.scorer_carrier_g1_ref,
             lookback_norm=bundle.gate1_lookback_eps,
+            context_detectors=tuple(m.det for m in bundle.supported_contexts.values()),
         )
         self.scorer_names = self.gate1_scorers.scorer_names
 

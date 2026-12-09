@@ -21,7 +21,7 @@ from context_conditioned_nsad.causal_schema import (
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
-from tests.freeze_guards._freeze_manifest import V523_TREE_BASELINE as FREEZE_COMMIT
+from tests.freeze_guards._freeze_manifest import ACTIVE_TREE_BASELINE as FREEZE_COMMIT
 
 
 def test_frozen_v521_core_is_completely_untouched():

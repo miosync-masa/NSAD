@@ -1,0 +1,97 @@
+name: Gate 1 numerical qualification
+on:
+  push:
+    branches: [feat/optimized-gate1]
+    paths:
+      - '.github/workflows/gate1-qualification.yml'
+      - 'lambda3_detector/**'
+      - 'context_conditioned_nsad/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'validation/optimized_gate1/**/*.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+      - name: Install qualification wheel
+        run: |
+          python -m pip wheel --no-deps . -w "$RUNNER_TEMP/wheels"
+          python -m pip install "$RUNNER_TEMP"/wheels/*.whl pytest numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 numba==0.68.1 llvmlite==0.50.0
+          python .github/scripts/numerical_environment.py
+      - name: Measure the actual selection on this host
+        id: host
+        working-directory: ${{ runner.temp }}
+        run: |
+          cp "$GITHUB_WORKSPACE/validation/optimized_gate1/wheel.py" .
+          route=$(NSAD_GATE1_PATH=Optimized python -I wheel.py --probe environment.json)
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          cat environment.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare Standard wheel and PR 56
+        env:
+          NSAD_GATE1_PATH: Standard
+        run: |
+          (cd "$RUNNER_TEMP" && python -I wheel.py Standard Standard.json)
+          python -m validation.optimized_gate1.contracts
+      - name: Qualify real Optimized inference and checkpoint continuation
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: 4
+        run: |
+          (cd "$RUNNER_TEMP" && python -I wheel.py Optimized Optimized.json)
+          python -m validation.optimized_gate1.contracts
+          python -m validation.optimized_gate1.events
+          python -m validation.optimized_gate1.thread_control
+          python -m validation.optimized_gate1.reqa.openmp_order
+          python -m validation.optimized_gate1.reqa.regression tests/gate2
+          touch "$RUNNER_TEMP/qualified"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate1-host-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/environment.json
+            ${{ runner.temp }}/Standard.json
+            ${{ runner.temp }}/Optimized.json
+            ${{ runner.temp }}/qualified
+  acceptance:
+    needs: qualify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gate1-host-*
+          path: hosts
+      - name: Require a qualified host and identical wheel output
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import json
+          hosts = list(Path("hosts").glob("*/qualified"))
+          assert hosts, "No verified Optimized runner completed the contracts"
+          for marker in hosts:
+              std, opt = (json.loads((marker.parent / f"{mode}.json").read_text())
+                          for mode in ("Standard", "Optimized"))
+              assert opt["info"]["path"] == "Optimized"
+              assert std["digest"] == opt["digest"]
+              print(marker.parent, opt["digest"])
+          PYTHON

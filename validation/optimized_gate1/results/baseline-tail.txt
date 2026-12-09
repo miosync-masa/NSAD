@@ -1,0 +1,92 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+____________________________ test_paths_equivalence ____________________________
+
+events = array([[ 3.04717080e-01, -1.03998411e+00,  7.50451196e-01,
+         9.40564716e-01, -1.95103519e+00, -1.30217951e+00,
+...-3.10483976e-01,
+        -2.86222950e-01, -1.89923841e-01, -1.11338804e+00,
+         5.79561142e-01,  5.24507375e-01]])
+
+    def test_paths_equivalence(events):
+        """同一seed下で paths（構造テンソル）が数値一致することを確認"""
+        _reload_modules_with_fresh_globals()
+>       from lambda3_detector_v2 import Lambda3ZeroShotDetector as OldDetector
+E       ModuleNotFoundError: No module named 'lambda3_detector_v2'
+
+tests/legacy/test_split_equivalence.py:72: ModuleNotFoundError
+___________________ test_topological_quantities_equivalence ____________________
+
+events = array([[ 3.04717080e-01, -1.03998411e+00,  7.50451196e-01,
+         9.40564716e-01, -1.95103519e+00, -1.30217951e+00,
+...-3.10483976e-01,
+        -2.86222950e-01, -1.89923841e-01, -1.11338804e+00,
+         5.79561142e-01,  5.24507375e-01]])
+
+    def test_topological_quantities_equivalence(events):
+        """topological charges / stabilities / energies の同値性"""
+        _reload_modules_with_fresh_globals()
+>       from lambda3_detector_v2 import Lambda3ZeroShotDetector as OldDetector
+E       ModuleNotFoundError: No module named 'lambda3_detector_v2'
+
+tests/legacy/test_split_equivalence.py:90: ModuleNotFoundError
+_______________________ test_anomaly_scores_equivalence ________________________
+
+events = array([[ 3.04717080e-01, -1.03998411e+00,  7.50451196e-01,
+         9.40564716e-01, -1.95103519e+00, -1.30217951e+00,
+...-3.10483976e-01,
+        -2.86222950e-01, -1.89923841e-01, -1.11338804e+00,
+         5.79561142e-01,  5.24507375e-01]])
+
+    def test_anomaly_scores_equivalence(events):
+        """detect_anomalies の最終スコアが数値一致することを確認"""
+        _reload_modules_with_fresh_globals()
+>       from lambda3_detector_v2 import Lambda3ZeroShotDetector as OldDetector
+E       ModuleNotFoundError: No module named 'lambda3_detector_v2'
+
+tests/legacy/test_split_equivalence.py:113: ModuleNotFoundError
+__ test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run __
+
+    @cache_only
+    def test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run():
+        """§7: a block never crosses a gap, a non-candidate frame or a period boundary."""
+        D = dp.load_all()
+        for kind in ('all', 'compact'):
+>           sel = C.budget(D, kind)
+                  ^^^^^^^^^^^^^^^^^
+
+tests/m100/phase2/test_phase2.py:83:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+D = {}, kind = 'compact', nodes = []
+
+    def budget(D: dict, kind: str, nodes=None) -> dict:
+        """kind: 'all' (P2-I / matched-per-node) or 'compact' (equal quota, total ~ median N_i)."""
+        nodes = list(nodes or dp.NODES)
+        bl = blocks_per_node(D, nodes)
+        if kind == 'all':
+            return bl
+        if kind != 'compact':
+            raise ValueError(kind)
+        n_i = {n: sum(b - a for a, b in bl[n]) for n in nodes}
+>       quota = int(np.median(list(n_i.values())) / len(nodes))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: cannot convert float NaN to integer
+
+tests/m100/phase2/conditions_p2.py:64: ValueError
+=============================== warnings summary ===============================
+tests/m100/phase2/test_phase2.py::test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run
+  /workspace/venvs/nsad/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+    return _methods._mean(a, axis=axis, dtype=dtype,
+
+tests/m100/phase2/test_phase2.py::test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run
+  /workspace/venvs/nsad/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+    ret = ret.dtype.type(ret / rcount)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/legacy/test_split_equivalence.py::test_paths_equivalence - Modul...
+FAILED tests/legacy/test_split_equivalence.py::test_topological_quantities_equivalence
+FAILED tests/legacy/test_split_equivalence.py::test_anomaly_scores_equivalence
+FAILED tests/m100/phase2/test_phase2.py::test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run
+4 failed, 2 warnings in 1.80s

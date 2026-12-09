@@ -42,7 +42,7 @@ from tests.gate2.experiments._v52_fixture import (  # noqa: E402,F401
 
 V521_TAG, V521_COMMIT = 'v5.2.1-preprod', '5870e9f'
 V521_FROZEN_STREAMING_DIGEST = 'bb128468f909ccb8'
-V521_STREAMING_DIGEST = '38c8179f589d1464'
+V521_STREAMING_DIGEST = 'f4af106cecb02f4d'
 
 # modules that must be byte-identical to v5.1-frozen for the oracle to be valid
 V51_FROZEN_MODULES = {

@@ -1,0 +1,1 @@
+ff5f9873ff39fda508da8d1657b312703f9af168c16ab6440879b2b59c13bd6a  lambda3_detector-0.1.1-py3-none-any.whl
