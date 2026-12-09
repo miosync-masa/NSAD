@@ -58,6 +58,7 @@ nab = [
 ]
 # Tests / linting
 dev = [
+    "build>=1.0.0",
     "pytest>=6.2.0",
     "pytest-cov>=3.0.0",
     "black>=22.0.0",
@@ -69,8 +70,8 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/miosync-masa/Lambda_inverse_problem"
-Repository = "https://github.com/miosync-masa/Lambda_inverse_problem"
+Homepage = "https://github.com/miosync-masa/NSAD"
+Repository = "https://github.com/miosync-masa/NSAD"
 
 [tool.setuptools.packages.find]
 where = ["."]
