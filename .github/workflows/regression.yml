@@ -65,7 +65,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'numpy>=2.0' 'scipy>=1.11' 'scikit-learn>=1.4' pandas pytest
+          # Install the project's own declared dependencies rather than a
+          # hand-written list: numba, pandas, PyWavelets and joblib are all
+          # import-time requirements of lambda3_detector, and a list written
+          # here drifts from pyproject.toml the moment either changes.
+          python -m pip install -e . pytest
 
       - name: ${{ matrix.name }}
         env:
