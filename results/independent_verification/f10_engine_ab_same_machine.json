@@ -1,0 +1,43 @@
+{
+  "question": "Does F10's bit-exact chunk invariance fail on the V5.2.1 engine as well as on the V5.2.2 candidate, on the same machine?",
+  "answer": "Yes. In all 24 runs the two engines behaved identically.",
+  "method": {
+    "workflow": ".github/workflows/f10-ab-probe.yml on branch claude/ci-baseline-probe",
+    "probe_commit": "acccd81",
+    "test": "tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant",
+    "test_blob_identical_at_both_commits": "6b013b323667c1baac35e3d81902e00dc63e086a",
+    "v521_commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "v521_engine_blob": "d09ce23182ee6e37c0439cb670ec706d0d338f70",
+    "v522_commit": "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
+    "v522_engine_blob": "3b0b968b62ef1ea5414388b91ef9c1dc2b888f67",
+    "why_one_job": "On commit 642cfed the pull_request run was all green while the push run of the same commit failed F10, on a different runner. Comparing runs compares machines, so both engines are measured inside one job, alternating, three rounds each.",
+    "dependencies": "installed once from the V5.2.2 tree; each round runs with that tree's own package first on sys.path",
+    "env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
+  },
+  "measurement_defect_and_recovery": {
+    "defect": "The workflow took code=$? after a pipeline ending in `tail`, so it read tail's status, not pytest's. Every round was therefore labelled PASS, and the run was first reported here as 24/24 PASS. That label was wrong.",
+    "recovery": "pytest's own summary line was printed to the job log for every round, so the real outcome was recovered from the logs. The table below is read from those lines, not from the workflow's verdict.",
+    "status": "The reported verdict column of acccd81 must not be used. Later probes take the exit status of pytest itself."
+  },
+  "results": [
+    {"job": "ab-1", "cpu": "AMD EPYC 9V74 80-Core", "avx512": true,
+     "v521": ["1 failed", "1 failed", "1 failed"], "v522": ["1 failed", "1 failed", "1 failed"]},
+    {"job": "ab-2", "cpu": "Intel Xeon 6975P-C", "avx512": true,
+     "v521": ["1 passed", "1 passed", "1 passed"], "v522": ["1 passed", "1 passed", "1 passed"]},
+    {"job": "ab-3", "cpu": "AMD EPYC 7763 64-Core", "avx512": false,
+     "v521": ["1 passed", "1 passed", "1 passed"], "v522": ["1 passed", "1 passed", "1 passed"]},
+    {"job": "ab-4", "cpu": "AMD EPYC 9V74 80-Core", "avx512": true,
+     "v521": ["1 failed", "1 failed", "1 failed"], "v522": ["1 failed", "1 failed", "1 failed"]}
+  ],
+  "findings": [
+    "Within one machine the outcome is perfectly reproducible: 3/3 identical in every job. The failure is not flaky.",
+    "Across machines it differs: both AMD EPYC 9V74 jobs fail; Intel Xeon 6975P-C and AMD EPYC 7763 pass.",
+    "AVX-512 presence does not separate the two groups: 6975P-C has it and passes, 9V74 has it and fails. The discriminator is the CPU model, i.e. the BLAS kernel selected for it, which is consistent with the DGEMV/DGEMM dispatch difference reported in PR #55.",
+    "The V5.2.1 engine and the V5.2.2 candidate agree in all 24 runs, so the outage patch neither introduced nor removed the difference. PR #55 reached the same conclusion from a local reproduction; this adds the runner side.",
+    "The failing CI environment is identified: AMD EPYC 9V74. PR #55 recorded the exact CPU of the failing runner as unknown to it."
+  ],
+  "not_claimed": [
+    "That the BLAS dispatch difference is the only cause of every CI failure. PR #55's harness has not yet been run on a failing runner; that is the next step.",
+    "That numba threading is irrelevant -- the thread-count probe measuring it was still running when this was written."
+  ]
+}

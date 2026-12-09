@@ -1,0 +1,457 @@
+{
+  "guards_green_on_the_unmutated_tree": [
+    "freeze_guards",
+    "legacy_p1b_baseline",
+    "v52_digest_pin",
+    "v521_digest_pin"
+  ],
+  "guards_already_failing_before_any_mutation": [
+    "legacy_frozen_core"
+  ],
+  "baseline": [
+    {
+      "name": "freeze_guards",
+      "returncode": 0,
+      "detected": false,
+      "tail": "................................................................         [100%] | 64 passed in 5.46s"
+    },
+    {
+      "name": "legacy_frozen_core",
+      "returncode": 1,
+      "detected": true,
+      "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.34s"
+    },
+    {
+      "name": "legacy_p1b_baseline",
+      "returncode": 0,
+      "detected": false,
+      "tail": ".                                                                        [100%] | 1 passed in 1.64s"
+    },
+    {
+      "name": "v52_digest_pin",
+      "returncode": 0,
+      "detected": false,
+      "tail": ""
+    },
+    {
+      "name": "v521_digest_pin",
+      "returncode": 0,
+      "detected": false,
+      "tail": ""
+    }
+  ],
+  "mutations": [
+    {
+      "id": "M1",
+      "what": "numeric constant inside a frozen mathematical class (StatefulGate1Engine)",
+      "path": "lambda3_detector/gate2/streaming_engine.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_frozen_segments.py::test_no_frozen_segment_was_modified[lambda3_detector/gate2/streaming_engine.py] | FAILED tests/freeze_guards/test_frozen_tree.py::test_no_frozen_file_was_modified_or_deleted[v5.2.2-candidate] | 2 failed, 62 passed in 5.87s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.42s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%] | 1 passed in 1.55s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M1/tests/gate2/experiments/_v52_fixture.py\", line 82, in assert_pinned |     raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}') | RuntimeError: lambda3_detector/gate2/streaming_engine.py: digest f1a6853caf4b5828 != pinned 43c954344de063f6"
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "        f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to ' |         f'label this result V5.2.1.') | RuntimeError: lambda3_detector/gate2/streaming_engine.py digest f1a6853caf4b5828 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1."
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "what": "a method of the core engine other than process_chunk (operational_summary)",
+      "path": "lambda3_detector/gate2/streaming_engine.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_frozen_segments.py::test_no_frozen_segment_was_modified[lambda3_detector/gate2/streaming_engine.py] | FAILED tests/freeze_guards/test_frozen_tree.py::test_no_frozen_file_was_modified_or_deleted[v5.2.2-candidate] | 2 failed, 62 passed in 5.92s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.40s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%] | 1 passed in 1.53s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M2/tests/gate2/experiments/_v52_fixture.py\", line 82, in assert_pinned |     raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}') | RuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 122ef6a40f75d23c != pinned 43c954344de063f6"
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "        f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to ' |         f'label this result V5.2.1.') | RuntimeError: lambda3_detector/gate2/streaming_engine.py digest 122ef6a40f75d23c is not the pinned 43c954344de063f6; refusing to label this result V5.2.1."
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "what": "the outage predicate inside the carved-out core process_chunk",
+      "path": "lambda3_detector/gate2/streaming_engine.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_comm_loss_invariants.py::test_threshold_comparison_stays_strict[exactly_at-core] | FAILED tests/freeze_guards/test_frozen_tree.py::test_no_frozen_file_was_modified_or_deleted[v5.2.2-candidate] | 3 failed, 61 passed in 5.64s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.50s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%] | 1 passed in 1.54s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M3/tests/gate2/experiments/_v52_fixture.py\", line 82, in assert_pinned |     raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}') | RuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 88cfc6177a9a9486 != pinned 43c954344de063f6"
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "        f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to ' |         f'label this result V5.2.1.') | RuntimeError: lambda3_detector/gate2/streaming_engine.py digest 88cfc6177a9a9486 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1."
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "what": "a frozen Gate 2 module other than the engine (ortho_cusum subslack_k)",
+      "path": "lambda3_detector/gate2/ortho_cusum.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "legacy_p1b_baseline",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "legacy_p1b_baseline",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_p1b_baseline.py::test_existing_p1_code_and_results_are_unchanged | FAILED tests/freeze_guards/test_release_provenance.py::test_v51_oracle_modules_are_unchanged_since_v51_frozen[lambda3_detector/gate2/ortho_cusum.py-73502639a52be83b] | 4 failed, 60 passed in 5.84s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.41s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched | 1 failed in 1.62s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M4/tests/gate2/experiments/_v52_fixture.py\", line 82, in assert_pinned |     raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}') | RuntimeError: lambda3_detector/gate2/ortho_cusum.py: digest 4bc3070f9322763d != pinned 73502639a52be83b"
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "        f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to ' |         f'label this result V5.2.1.') | RuntimeError: lambda3_detector/gate2/ortho_cusum.py digest 4bc3070f9322763d is not the pinned 73502639a52be83b; refusing to label this result V5.2.1."
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "what": "a frozen phase2_embedded constant (SCALE_FLOOR_RATIO)",
+      "path": "phase2_embedded/phase2/baseline.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "legacy_p1b_baseline"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "legacy_p1b_baseline"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_frozen_tree.py::test_no_frozen_file_was_modified_or_deleted[v5.2.2-candidate] | FAILED tests/freeze_guards/test_p1b_baseline.py::test_existing_p1_code_and_results_are_unchanged | 3 failed, 61 passed in 5.75s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.35s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched | 1 failed in 1.56s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "what": "the outage predicate in the Phase 2 engine -- caught by nothing before this PR",
+      "path": "context_conditioned_nsad/engine.py",
+      "kind": "replace",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "FAILED tests/freeze_guards/test_comm_loss_invariants.py::test_threshold_comparison_stays_strict[exactly_at-phase2] | FAILED tests/freeze_guards/test_frozen_segments.py::test_no_frozen_segment_was_modified[context_conditioned_nsad/engine.py] | 3 failed, 61 passed in 5.88s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.35s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%] | 1 passed in 1.64s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        }
+      ]
+    },
+    {
+      "id": "M7",
+      "what": "deletion of a frozen mathematical module (spatial_moment)",
+      "path": "lambda3_detector/gate2/spatial_moment.py",
+      "kind": "delete",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards",
+        "legacy_p1b_baseline",
+        "v521_digest_pin"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core",
+        "legacy_p1b_baseline",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 2,
+          "detected": true,
+          "tail": "ERROR tests/freeze_guards/test_comm_loss_invariants.py | !!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!! | 2 errors in 1.69s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 4,
+          "detected": true,
+          "tail": "ERROR context_conditioned_nsad/tests/test_stage0_causal_schema.py | 1 error in 1.38s | ERROR: found no collectors for /tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M7/context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 4,
+          "detected": true,
+          "tail": "ERROR context_conditioned_nsad/tests/test_p1b_tag_swap.py | 1 error in 1.38s | ERROR: found no collectors for /tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M7/context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M7/lambda3_detector/gate2/ortho_cusum.py\", line 46, in <module> |     from .spatial_moment import RegimeMoments, _robust_loc_scale_array | ModuleNotFoundError: No module named 'lambda3_detector.gate2.spatial_moment'"
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 1,
+          "detected": true,
+          "tail": "  File \"/tmp/claude-0/s/951302699919/scratchpad/mut_integ2/mut_M7/lambda3_detector/gate2/ortho_cusum.py\", line 46, in <module> |     from .spatial_moment import RegimeMoments, _robust_loc_scale_array | ModuleNotFoundError: No module named 'lambda3_detector.gate2.spatial_moment'"
+        }
+      ]
+    },
+    {
+      "id": "M8",
+      "what": "a new module that shadows a frozen module's import name",
+      "path": "lambda3_detector/core/ortho_cusum.py",
+      "kind": "add",
+      "applied": true,
+      "expected_to_detect": [
+        "freeze_guards"
+      ],
+      "detected_by": [
+        "freeze_guards",
+        "legacy_frozen_core"
+      ],
+      "missed_by_expected": [],
+      "ok": true,
+      "guards": [
+        {
+          "name": "freeze_guards",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED tests/freeze_guards/test_frozen_tree.py::test_frozen_tree_rejects_a_shadowing_addition | 1 failed, 63 passed in 5.75s"
+        },
+        {
+          "name": "legacy_frozen_core",
+          "returncode": 1,
+          "detected": true,
+          "tail": "=========================== short test summary info ============================ | FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched | 1 failed in 1.33s"
+        },
+        {
+          "name": "legacy_p1b_baseline",
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%] | 1 passed in 1.59s"
+        },
+        {
+          "name": "v52_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        },
+        {
+          "name": "v521_digest_pin",
+          "returncode": 0,
+          "detected": false,
+          "tail": ""
+        }
+      ]
+    }
+  ],
+  "n_mutations": 8,
+  "n_failed": 0,
+  "all_detected": true
+}

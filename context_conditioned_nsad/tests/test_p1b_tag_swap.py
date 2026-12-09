@@ -21,45 +21,39 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def test_verification_targets_and_existing_p1_are_completely_untouched():
-    """Ensure `main`, `exp/carbon-context-conditioned-nsad` (`5a09063`), and existing P1 are unchanged."""
-    # 1. Verify `exp/carbon-context-conditioned-nsad` still points to `5a09063`
-    rev_branch = subprocess.run(
-        ["git", "rev-parse", "--short=7", "exp/carbon-context-conditioned-nsad"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    assert rev_branch == "5a09063", (
-        f"Verification branch exp/carbon-context-conditioned-nsad moved: {rev_branch}"
+    """Ensure existing P1 code, P1 results and the frozen core are unchanged since `5a09063`.
+
+    Repaired: this guard used to begin with
+    `git rev-parse --short=7 exp/carbon-context-conditioned-nsad` under
+    `check=True`. That branch was deleted from the remote, so the call exited 128
+    and the test raised before any assertion ran -- it had been failing on every
+    commit, which also meant the exclusion PR #46 added to its diff never
+    executed. The baseline is now pinned by commit id, and the comparison is
+    delegated to the shared baseline-file-set rule so that adding a NEW module
+    is not reported as modifying a frozen one.
+    """
+    from tests.freeze_guards import _baseline_diff
+    from tests.freeze_guards._freeze_manifest import (
+        P1B_BASELINE_COMMIT,
+        P1B_BASELINE_PATHS,
+        P1B_BASELINE_SHORT,
+        P1B_CARVE_OUTS,
     )
 
-    # 2. Verify zero modification to existing P1 code, existing P1 results, and frozen core vs 5a09063
-    diff_existing = subprocess.run(
-        [
-            "git",
-            "diff",
-            "5a09063",
-            "--",
-            "lambda3_detector",
-            ":(exclude)lambda3_detector/gate2/streaming_engine.py",
-            "phase2_embedded",
-            "context_conditioned_nsad/experiments/run_stage2_response_sensitivity.py",
-            "results/alibaba_context/stage2_response_probes.json",
-            "results/alibaba_context/v2018_confirmation_summary.json",
-            "results/alibaba_context/v2018_exploratory_pilot.json",
-            "results/alibaba_context/v2017_fault_evaluation.json",
-            "results/alibaba_context/v2018_rate_space_diagnostic.json",
-            "doc/explorations/alibaba_context_conditioned_nsad_results.md",
-            "doc/explorations/alibaba_stage0_data_qualification.md",
-        ],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
+    survey = _baseline_diff.survey(
+        P1B_BASELINE_COMMIT,
+        P1B_BASELINE_PATHS,
+        carve_outs=P1B_CARVE_OUTS,
+        why="P1b verification baseline",
     )
-    assert diff_existing.stdout == "", (
-        f"Existing verification artifacts modified relative to 5a09063:\n{diff_existing.stdout}"
+    assert survey.baseline_files > 0, "P1b baseline file set is empty; the guard would be vacuous"
+    assert not survey.modified, (
+        f"Existing verification artifacts modified relative to {P1B_BASELINE_SHORT}:\n"
+        f"{survey.modified}"
+    )
+    assert not survey.missing, (
+        f"Existing verification artifacts deleted relative to {P1B_BASELINE_SHORT}:\n"
+        f"{survey.missing}"
     )
 
 
