@@ -1,0 +1,38 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_f10_realtime_channel_is_chunk_invariant _________________
+
+world = ({'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7f73ccb932c0>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='C_ewm...6331,
+         1.61611782,  0.63218765]], shape=(900, 12)), [(192, 231), (319, 342), (449, 472), (10, 17), (544, 703)])
+
+    def test_f10_realtime_channel_is_chunk_invariant(world):
+        """The horizon-0 channel was already chunk-invariant in V5.2 and must stay so."""
+        M, te, _ = world
+        ref = None
+        for k in (1, 16, 64, 333):
+            outs = []
+            eng = new_engine(M, extra=EXTRA_BUDGET, wakeup=WAKEUP)
+            s = 0
+            while s < len(te):
+                kk = min(k, len(te) - s)
+                outs.append(eng.process_chunk(te[s:s + kk]))
+                s += kk
+            eng.flush()
+            fp = {f: cat(outs, f).tobytes() for f in RT_FIELDS_ALL
+                  if f != 'gate1_severity_margin'}
+            if ref is None:
+                ref = fp
+            else:
+>               assert fp == ref, f'real-time channel moved at chunk {k}'
+E               AssertionError: real-time channel moved at chunk 16
+E               assert {'stage1_rati...x00\x00', ...} == {'stage1_rati...x00\x00', ...}
+E                 
+E                 Omitting 16 identical items, use -vv to show
+E                 Differing items:
+E                 {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'} != {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'}
+E                 Use -v to get more diff
+
+tests/gate2/test_v521_f10_f11_independent.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant
+1 failed, 1 passed, 31 deselected in 9.58s

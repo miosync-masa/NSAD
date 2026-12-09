@@ -1,0 +1,51 @@
+{
+  "run_url": "https://github.com/miosync-masa/NSAD/actions/runs/48216229556",
+  "branch_head": "acccd81",
+  "jobs": [
+    {
+      "job_id": 148004651987,
+      "round_annotations": [
+        "round 3 v522 -> PASS",
+        "round 3 v521 -> PASS",
+        "round 2 v522 -> PASS",
+        "round 2 v521 -> PASS",
+        "round 1 v522 -> PASS",
+        "round 1 v521 -> PASS"
+      ]
+    },
+    {
+      "job_id": 148004652341,
+      "round_annotations": [
+        "round 3 v522 -> PASS",
+        "round 3 v521 -> PASS",
+        "round 2 v522 -> PASS",
+        "round 2 v521 -> PASS",
+        "round 1 v522 -> PASS",
+        "round 1 v521 -> PASS"
+      ]
+    },
+    {
+      "job_id": 148004652464,
+      "round_annotations": [
+        "round 3 v522 -> PASS",
+        "round 3 v521 -> PASS",
+        "round 2 v522 -> PASS",
+        "round 2 v521 -> PASS",
+        "round 1 v522 -> PASS",
+        "round 1 v521 -> PASS"
+      ]
+    },
+    {
+      "job_id": 148004652727,
+      "round_annotations": [
+        "round 3 v522 -> PASS",
+        "round 3 v521 -> PASS",
+        "round 2 v522 -> PASS",
+        "round 2 v521 -> PASS",
+        "round 1 v522 -> PASS",
+        "round 1 v521 -> PASS"
+      ]
+    }
+  ],
+  "raw_logs_access": "denied by results download endpoints; no runner CPU/version metadata available through annotations"
+}

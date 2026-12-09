@@ -1,0 +1,4283 @@
+{
+  "candidate": {
+    "environment": {
+      "python": "3.12.14",
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "llvmlite": "0.50.0",
+      "scipy": "1.18.1",
+      "sklearn": "1.9.1",
+      "blas": [
+        {
+          "user_api": "openmp",
+          "internal_api": "openmp",
+          "num_threads": 1,
+          "prefix": "libgomp",
+          "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+          "version": null
+        },
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+          "version": "0.3.31.dev",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        },
+        {
+          "user_api": "blas",
+          "internal_api": "openblas",
+          "num_threads": 1,
+          "prefix": "libscipy_openblas",
+          "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+          "version": "0.3.34.237.2",
+          "threading_layer": "pthreads",
+          "architecture": "SkylakeX"
+        }
+      ],
+      "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.26\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+      "controls": {
+        "NUMBA_DISABLE_JIT": null,
+        "NUMBA_CPU_NAME": null,
+        "OPENBLAS_CORETYPE": null,
+        "NPY_DISABLE_CPU_FEATURES": null,
+        "OPENBLAS_NUM_THREADS": "1"
+      }
+    },
+    "engine_commit": "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
+    "runs": {
+      "original": {
+        "1": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.32494136199966306
+        },
+        "16": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.1653424059995814
+        },
+        "64": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.15440600799956883
+        },
+        "333": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.22625828399941383
+        }
+      },
+      "row_kernel": {
+        "1": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.3304850760005138
+        },
+        "16": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.19228394299989304
+        },
+        "64": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.1796919419994083
+        },
+        "333": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "event_diff": {
+            "diagnosed_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=224",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -4287,7 +4287,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ],
+            "retrospective_v51_episodes": [
+              "--- \n",
+              "+++ \n",
+              "@@ -1262,7 +1262,7 @@\n",
+              " n_ortho_cusum_frames=225",
+              " primary_channel_origin='binary_and_unknown'",
+              " peak_gate1_score=2.3624276279763303",
+              "-peak_unknown_margin=3.903680905435252",
+              "+peak_unknown_margin=3.90368090543525",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingGradualScorer'",
+              " 'StreamingStructuralDriftScorer'",
+              "@@ -2448,7 +2448,7 @@\n",
+              " n_ortho_cusum_frames=0",
+              " primary_channel_origin='binary_only'",
+              " peak_gate1_score=1.271702873974518",
+              "-peak_unknown_margin=-1.3823266606576692",
+              "+peak_unknown_margin=-1.3823266606576703",
+              " active_gate1_scorers=['StreamingJumpScorer'",
+              " 'StreamingStructuralDriftScorer']",
+              " regime_pre=0"
+            ]
+          },
+          "seconds": 0.17143474000022252
+        }
+      },
+      "row_both": {
+        "1": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.3332306410002275
+        },
+        "16": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.20082112700038124
+        },
+        "64": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.18881521200000861
+        },
+        "333": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.19191088200022932
+        }
+      },
+      "deterministic": {
+        "1": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.32042386200009787
+        },
+        "16": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.181363811000665
+        },
+        "64": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.16740883599959488
+        },
+        "333": {
+          "digests": {
+            "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+            "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+            "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+            "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+            "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+            "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+            "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+            "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+            "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+            "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+            "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+            "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+            "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+            "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+            "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+            "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+            "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+          },
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "event_diff": {},
+          "seconds": 0.16472791799969855
+        }
+      }
+    },
+    "intermediates": {
+      "16": {
+        "normalized": {
+          "count": 0
+        },
+        "kxx": {
+          "count": 0
+        },
+        "t1": {
+          "count": 598,
+          "first": [
+            1
+          ],
+          "max_abs": 9.860761315262648e-32,
+          "max_ulp": 157,
+          "first_values": [
+            3.62904109944459e-17,
+            3.629041099444591e-17
+          ]
+        },
+        "M2_product": {
+          "count": 5334,
+          "first": [
+            0,
+            1
+          ],
+          "max_abs": 1.7763568394002505e-15,
+          "max_ulp": 903,
+          "first_values": [
+            1.017977467420878,
+            1.0179774674208777
+          ]
+        },
+        "t2": {
+          "count": 299,
+          "first": [
+            1
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 3,
+          "first_values": [
+            10.088387058829257,
+            10.088387058829259
+          ]
+        },
+        "t3": {
+          "count": 751,
+          "first": [
+            0
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 4221,
+          "first_values": [
+            2.564415174638455,
+            2.5644151746384556
+          ]
+        },
+        "cross": {
+          "count": 290,
+          "first": [
+            1
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 3,
+          "first_values": [
+            30.684274054139255,
+            30.68427405413926
+          ]
+        },
+        "d2": {
+          "count": 20,
+          "first": [
+            47
+          ],
+          "max_abs": 3.637978807091713e-12,
+          "max_ulp": 2,
+          "first_values": [
+            2351.793258039493,
+            2351.7932580394927
+          ]
+        },
+        "distance": {
+          "count": 9,
+          "first": [
+            47
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 1,
+          "first_values": [
+            48.49529109139869,
+            48.495291091398684
+          ]
+        }
+      },
+      "64": {
+        "normalized": {
+          "count": 0
+        },
+        "kxx": {
+          "count": 0
+        },
+        "t1": {
+          "count": 598,
+          "first": [
+            1
+          ],
+          "max_abs": 9.860761315262648e-32,
+          "max_ulp": 157,
+          "first_values": [
+            3.62904109944459e-17,
+            3.629041099444591e-17
+          ]
+        },
+        "M2_product": {
+          "count": 5334,
+          "first": [
+            0,
+            1
+          ],
+          "max_abs": 1.7763568394002505e-15,
+          "max_ulp": 903,
+          "first_values": [
+            1.017977467420878,
+            1.0179774674208777
+          ]
+        },
+        "t2": {
+          "count": 299,
+          "first": [
+            1
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 3,
+          "first_values": [
+            10.088387058829257,
+            10.088387058829259
+          ]
+        },
+        "t3": {
+          "count": 751,
+          "first": [
+            0
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 4221,
+          "first_values": [
+            2.564415174638455,
+            2.5644151746384556
+          ]
+        },
+        "cross": {
+          "count": 290,
+          "first": [
+            1
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 3,
+          "first_values": [
+            30.684274054139255,
+            30.68427405413926
+          ]
+        },
+        "d2": {
+          "count": 20,
+          "first": [
+            47
+          ],
+          "max_abs": 3.637978807091713e-12,
+          "max_ulp": 2,
+          "first_values": [
+            2351.793258039493,
+            2351.7932580394927
+          ]
+        },
+        "distance": {
+          "count": 9,
+          "first": [
+            47
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 1,
+          "first_values": [
+            48.49529109139869,
+            48.495291091398684
+          ]
+        }
+      },
+      "333": {
+        "normalized": {
+          "count": 0
+        },
+        "kxx": {
+          "count": 0
+        },
+        "t1": {
+          "count": 600,
+          "first": [
+            1
+          ],
+          "max_abs": 9.860761315262648e-32,
+          "max_ulp": 157,
+          "first_values": [
+            3.62904109944459e-17,
+            3.629041099444591e-17
+          ]
+        },
+        "M2_product": {
+          "count": 5334,
+          "first": [
+            0,
+            1
+          ],
+          "max_abs": 1.7763568394002505e-15,
+          "max_ulp": 903,
+          "first_values": [
+            1.017977467420878,
+            1.0179774674208777
+          ]
+        },
+        "t2": {
+          "count": 299,
+          "first": [
+            1
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 3,
+          "first_values": [
+            10.088387058829257,
+            10.088387058829259
+          ]
+        },
+        "t3": {
+          "count": 751,
+          "first": [
+            0
+          ],
+          "max_abs": 7.105427357601002e-15,
+          "max_ulp": 4221,
+          "first_values": [
+            2.564415174638455,
+            2.5644151746384556
+          ]
+        },
+        "cross": {
+          "count": 290,
+          "first": [
+            1
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 3,
+          "first_values": [
+            30.684274054139255,
+            30.68427405413926
+          ]
+        },
+        "d2": {
+          "count": 20,
+          "first": [
+            47
+          ],
+          "max_abs": 3.637978807091713e-12,
+          "max_ulp": 2,
+          "first_values": [
+            2351.793258039493,
+            2351.7932580394927
+          ]
+        },
+        "distance": {
+          "count": 9,
+          "first": [
+            47
+          ],
+          "max_abs": 2.842170943040401e-14,
+          "max_ulp": 1,
+          "first_values": [
+            48.49529109139869,
+            48.495291091398684
+          ]
+        }
+      }
+    },
+    "alignment": [
+      {
+        "address_mod64": 48,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 8,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 0,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 24,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 16,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 40,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 32,
+        "difference": {
+          "count": 0
+        }
+      },
+      {
+        "address_mod64": 56,
+        "difference": {
+          "count": 0
+        }
+      }
+    ],
+    "gmm_first_product": {
+      "count": 2468,
+      "first": [
+        0,
+        4
+      ],
+      "max_abs": 8.881784197001252e-16,
+      "max_ulp": 132,
+      "first_values": [
+        0.7357027557053387,
+        0.7357027557053386
+      ]
+    },
+    "frame209_terms": {
+      "normalized": [
+        [
+          -1.9686882371525283,
+          0.3563151256943383,
+          1.126732431580929,
+          3.345835387816891,
+          -0.004478919889463987,
+          -0.1667812112450838,
+          0.35916919672747266,
+          -2.1856322147791514,
+          2.353948844719911,
+          0.8744193256441809,
+          -0.043333410531655715,
+          0.8138844526400397
+        ],
+        [
+          -1.9686882371525283,
+          0.3563151256943383,
+          1.126732431580929,
+          3.345835387816891,
+          -0.004478919889463987,
+          -0.1667812112450838,
+          0.35916919672747266,
+          -2.1856322147791514,
+          2.353948844719911,
+          0.8744193256441809,
+          -0.043333410531655715,
+          0.8138844526400397
+        ]
+      ],
+      "kxx": [
+        25336.103856290047,
+        25336.103856290047
+      ],
+      "t1": [
+        -2.62081830582571e-16,
+        -2.6208183058257104e-16
+      ],
+      "M2_product": [
+        [
+          -1.9306244025613764,
+          0.41987281746377636,
+          1.1743354664926693,
+          3.3802766349608024,
+          0.007956288578445728,
+          -0.14638612907261667,
+          0.32005520901890355,
+          -2.207400530820623,
+          2.465976648452069,
+          0.8284414515771776,
+          -0.09619256003218324,
+          0.9460084946825982
+        ],
+        [
+          -1.9306244025613761,
+          0.41987281746377647,
+          1.1743354664926695,
+          3.3802766349608024,
+          0.007956288578445731,
+          -0.14638612907261667,
+          0.32005520901890366,
+          -2.2074005308206237,
+          2.4659766484520684,
+          0.8284414515771776,
+          -0.09619256003218325,
+          0.9460084946825982
+        ]
+      ],
+      "t2": [
+        28.850612188414242,
+        28.850612188414246
+      ],
+      "t3": [
+        -6.7724615967539075,
+        -6.772461596753907
+      ],
+      "cross": [
+        80.77937496848881,
+        80.77937496848884
+      ],
+      "d2": [
+        25212.491749361034,
+        25212.49174936103
+      ],
+      "distance": [
+        158.7844191013748,
+        158.78441910137477
+      ]
+    },
+    "versus_original_single": {
+      "row_both": {
+        "stage1_ratio": {
+          "count": 0
+        },
+        "realtime_ratio": {
+          "count": 0
+        },
+        "realtime_stage2_ratio": {
+          "count": 0
+        },
+        "realtime_flagged": {
+          "count": 0
+        },
+        "realtime_stage2_flagged": {
+          "count": 0
+        },
+        "realtime_audit_flagged": {
+          "count": 0
+        },
+        "frozen_cumulative_ledger": {
+          "count": 0
+        },
+        "stabilized_regimes": {
+          "count": 0
+        },
+        "dominant_sensor": {
+          "count": 0
+        },
+        "dominant_sign": {
+          "count": 0
+        },
+        "gate1_score": {
+          "count": 0
+        },
+        "gate1_binary": {
+          "count": 0
+        },
+        "gate1_unknown_mask": {
+          "count": 0
+        },
+        "gate1_regimes": {
+          "count": 0
+        },
+        "gate1_severity_margin": {
+          "count": 0
+        },
+        "normal_confirmed_mask": {
+          "count": 0
+        },
+        "observable_mask": {
+          "count": 0
+        },
+        "hold_mask": {
+          "count": 0
+        }
+      },
+      "deterministic": {
+        "stage1_ratio": {
+          "count": 0
+        },
+        "realtime_ratio": {
+          "count": 0
+        },
+        "realtime_stage2_ratio": {
+          "count": 0
+        },
+        "realtime_flagged": {
+          "count": 0
+        },
+        "realtime_stage2_flagged": {
+          "count": 0
+        },
+        "realtime_audit_flagged": {
+          "count": 0
+        },
+        "frozen_cumulative_ledger": {
+          "count": 0
+        },
+        "stabilized_regimes": {
+          "count": 0
+        },
+        "dominant_sensor": {
+          "count": 0
+        },
+        "dominant_sign": {
+          "count": 0
+        },
+        "gate1_score": {
+          "count": 15,
+          "first": [
+            14
+          ],
+          "max_abs": 4.440892098500626e-16,
+          "max_ulp": 3,
+          "first_values": [
+            0.9897885319569697,
+            0.9897885319569696
+          ]
+        },
+        "gate1_binary": {
+          "count": 0
+        },
+        "gate1_unknown_mask": {
+          "count": 0
+        },
+        "gate1_regimes": {
+          "count": 0
+        },
+        "gate1_severity_margin": {
+          "count": 0
+        },
+        "normal_confirmed_mask": {
+          "count": 0
+        },
+        "observable_mask": {
+          "count": 0
+        },
+        "hold_mask": {
+          "count": 0
+        }
+      }
+    },
+    "B_assembly_has_fma": false
+  },
+  "v521_output_digests_equal_for_every_variant_and_schedule": true,
+  "v521_source": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+  "controls": {
+    "reverse": {
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.5",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "blas": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "version": "0.3.34.237.2",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          },
+          {
+            "user_api": "openmp",
+            "internal_api": "openmp",
+            "num_threads": 1,
+            "prefix": "libgomp",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+            "version": null
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+            "version": "0.3.31.dev",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          }
+        ],
+        "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.26\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+        "controls": {
+          "NUMBA_DISABLE_JIT": null,
+          "NUMBA_CPU_NAME": null,
+          "OPENBLAS_CORETYPE": null,
+          "NPY_DISABLE_CPU_FEATURES": null,
+          "OPENBLAS_NUM_THREADS": "1"
+        }
+      },
+      "runs": {
+        "333": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.21977026900003693
+        },
+        "64": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.1648086159993909
+        },
+        "16": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.1838951879999513
+        },
+        "1": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "seconds": 0.5094067870004437
+        }
+      }
+    },
+    "control0": {
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.5",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "blas": [
+          {
+            "user_api": "openmp",
+            "internal_api": "openmp",
+            "num_threads": 1,
+            "prefix": "libgomp",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+            "version": null
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "version": "0.3.34.237.2",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+            "version": "0.3.31.dev",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          }
+        ],
+        "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.26\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+        "controls": {
+          "NUMBA_DISABLE_JIT": "1",
+          "NUMBA_CPU_NAME": null,
+          "OPENBLAS_CORETYPE": null,
+          "NPY_DISABLE_CPU_FEATURES": null,
+          "OPENBLAS_NUM_THREADS": "1"
+        }
+      },
+      "runs": {
+        "1": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "seconds": 0.3944579139997586
+        },
+        "16": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.16898458000014216
+        },
+        "64": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.1607799769999474
+        },
+        "333": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.1705317340001784
+        }
+      }
+    },
+    "control1": {
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.5",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "blas": [
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+            "version": "0.3.31.dev",
+            "threading_layer": "pthreads",
+            "architecture": "Nehalem"
+          },
+          {
+            "user_api": "openmp",
+            "internal_api": "openmp",
+            "num_threads": 1,
+            "prefix": "libgomp",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+            "version": null
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "version": "0.3.34.237.2",
+            "threading_layer": "pthreads",
+            "architecture": "Nehalem"
+          }
+        ],
+        "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.26\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+        "controls": {
+          "NUMBA_DISABLE_JIT": null,
+          "NUMBA_CPU_NAME": null,
+          "OPENBLAS_CORETYPE": "Nehalem",
+          "NPY_DISABLE_CPU_FEATURES": null,
+          "OPENBLAS_NUM_THREADS": "1"
+        }
+      },
+      "runs": {
+        "1": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "seconds": 0.3307974330000434
+        },
+        "16": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 67,
+              "first": [
+                14
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 5181,
+              "first_values": [
+                0.0026479854760809627,
+                0.0026479854760832096
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.1720213339995098
+        },
+        "64": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 67,
+              "first": [
+                14
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 5181,
+              "first_values": [
+                0.0026479854760809627,
+                0.0026479854760832096
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.16331558099955146
+        },
+        "333": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 66,
+              "first": [
+                14
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 5181,
+              "first_values": [
+                0.0026479854760809627,
+                0.0026479854760832096
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.23659454200060281
+        }
+      }
+    },
+    "numpy_simd_off": {
+      "environment": {
+        "python": "3.12.14",
+        "numpy": "2.5.5",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0",
+        "scipy": "1.18.1",
+        "sklearn": "1.9.1",
+        "blas": [
+          {
+            "user_api": "openmp",
+            "internal_api": "openmp",
+            "num_threads": 1,
+            "prefix": "libgomp",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+            "version": null
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+            "version": "0.3.34.237.2",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          },
+          {
+            "user_api": "blas",
+            "internal_api": "openblas",
+            "num_threads": 1,
+            "prefix": "libscipy_openblas",
+            "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+            "version": "0.3.31.dev",
+            "threading_layer": "pthreads",
+            "architecture": "SkylakeX"
+          }
+        ],
+        "cpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               AuthenticAMD\nModel name:                              AMD EPYC 9V74 80-Core Processor\nCPU family:                              25\nModel:                                   17\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                1\nBogoMIPS:                                5192.26\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext cpuid_fault vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512_bf16 clzero xsaveerptr arat npt nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid fsrm arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               96 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                3 MiB (3 instances)\nL3 cache:                                32 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Vulnerable\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Vulnerable\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n",
+        "controls": {
+          "NUMBA_DISABLE_JIT": null,
+          "NUMBA_CPU_NAME": null,
+          "OPENBLAS_CORETYPE": null,
+          "NPY_DISABLE_CPU_FEATURES": "AVX512F,AVX2,FMA3",
+          "OPENBLAS_NUM_THREADS": "1"
+        }
+      },
+      "runs": {
+        "1": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 0
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 0
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": true,
+          "event_fields_changed": [],
+          "seconds": 0.36492409099992074
+        },
+        "16": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.20742748399970878
+        },
+        "64": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.15065758400032792
+        },
+        "333": {
+          "fields": {
+            "stage1_ratio": {
+              "count": 0
+            },
+            "realtime_ratio": {
+              "count": 0
+            },
+            "realtime_stage2_ratio": {
+              "count": 0
+            },
+            "realtime_flagged": {
+              "count": 0
+            },
+            "realtime_stage2_flagged": {
+              "count": 0
+            },
+            "realtime_audit_flagged": {
+              "count": 0
+            },
+            "frozen_cumulative_ledger": {
+              "count": 0
+            },
+            "stabilized_regimes": {
+              "count": 0
+            },
+            "dominant_sensor": {
+              "count": 0
+            },
+            "dominant_sign": {
+              "count": 0
+            },
+            "gate1_score": {
+              "count": 1,
+              "first": [
+                209
+              ],
+              "max_abs": 1.1102230246251565e-16,
+              "max_ulp": 1,
+              "first_values": [
+                0.9846922028877356,
+                0.9846922028877355
+              ]
+            },
+            "gate1_binary": {
+              "count": 0
+            },
+            "gate1_unknown_mask": {
+              "count": 0
+            },
+            "gate1_regimes": {
+              "count": 0
+            },
+            "gate1_severity_margin": {
+              "count": 110,
+              "first": [
+                11
+              ],
+              "max_abs": 2.3314683517128287e-15,
+              "max_ulp": 162,
+              "first_values": [
+                -0.9156059369883905,
+                -0.9156059369883893
+              ]
+            },
+            "normal_confirmed_mask": {
+              "count": 0
+            },
+            "observable_mask": {
+              "count": 0
+            },
+            "hold_mask": {
+              "count": 0
+            }
+          },
+          "events_equal": false,
+          "event_fields_changed": [
+            "diagnosed_episodes",
+            "retrospective_v51_episodes"
+          ],
+          "seconds": 0.2619540499999857
+        }
+      }
+    }
+  },
+  "failed_control": {
+    "control": "OPENBLAS_CORETYPE=Haswell",
+    "exit_status": 139,
+    "finding": "segmentation fault; no numeric result, not a pass"
+  },
+  "boundary": {
+    "found": true,
+    "tested_directions": 2828,
+    "example": {
+      "trial": 2827,
+      "factor": 2.6521063141606325,
+      "kernel_scores": [
+        0.9999999999999998,
+        1.0
+      ],
+      "threshold": 125.04943260942107,
+      "tau": 1.2895128076196627,
+      "input_hex": [
+        "-0x1.d4fd4b183f2eep+0",
+        "0x1.ab9a21bf7230ep-1",
+        "-0x1.b7fff9e073102p-2",
+        "-0x1.6fbd56b0356ecp-4",
+        "0x1.fdaeae44ea808p+0",
+        "0x1.b80a489435460p-2",
+        "-0x1.3656bd5e49ce8p-1",
+        "0x1.47efefbda80f2p+0",
+        "-0x1.e10a3d49ce36fp-2",
+        "-0x1.4c4e3c13983fep+1",
+        "-0x1.6e20114533309p+1",
+        "0x1.de69d85f4a8cap+0"
+      ],
+      "engine_scores": [
+        0.9999999999999998,
+        1.0
+      ],
+      "engine_binary": [
+        0,
+        1
+      ],
+      "unknown": [
+        true,
+        true
+      ]
+    }
+  },
+  "boundary_replay": {
+    "fields": {
+      "stage1_ratio": {
+        "count": 0
+      },
+      "realtime_ratio": {
+        "count": 0
+      },
+      "realtime_stage2_ratio": {
+        "count": 0
+      },
+      "realtime_flagged": {
+        "count": 0
+      },
+      "realtime_stage2_flagged": {
+        "count": 0
+      },
+      "realtime_audit_flagged": {
+        "count": 0
+      },
+      "frozen_cumulative_ledger": {
+        "count": 0
+      },
+      "stabilized_regimes": {
+        "count": 0
+      },
+      "dominant_sensor": {
+        "count": 0
+      },
+      "dominant_sign": {
+        "count": 0
+      },
+      "gate1_score": {
+        "count": 8,
+        "first": [
+          0
+        ],
+        "max_abs": 2.220446049250313e-16,
+        "max_ulp": 2,
+        "first_values": [
+          0.9999999999999998,
+          1.0
+        ]
+      },
+      "gate1_binary": {
+        "count": 8,
+        "first": [
+          0
+        ]
+      },
+      "gate1_unknown_mask": {
+        "count": 0
+      },
+      "gate1_regimes": {
+        "count": 0
+      },
+      "gate1_severity_margin": {
+        "count": 0
+      },
+      "normal_confirmed_mask": {
+        "count": 0
+      },
+      "observable_mask": {
+        "count": 0
+      },
+      "hold_mask": {
+        "count": 0
+      }
+    },
+    "events_equal": false,
+    "event_fields_changed": [
+      "flush"
+    ],
+    "event_diff": {
+      "flush": [
+        "--- \n",
+        "+++ \n",
+        "@@ -3,9 +3,9 @@\n",
+        " start_frame=0",
+        " end_frame=15",
+        " duration=16",
+        "-n_binary_frames=8",
+        "+n_binary_frames=16",
+        " n_unknown_frames=16",
+        "-n_both_binary_and_unknown=8",
+        "+n_both_binary_and_unknown=16",
+        " n_ortho_cusum_frames=14",
+        " primary_channel_origin='binary_and_unknown'",
+        " peak_gate1_score=2.5545407020627233",
+        "@@ -513,9 +513,9 @@\n",
+        " 'temporal_dynamics_change'",
+        " 'sensor_variance_or_shift'",
+        " 'differential_drift']",
+        "-diagnostic_grounds={'origin_channels': {'binary_frames': 8",
+        "+diagnostic_grounds={'origin_channels': {'binary_frames': 16",
+        " 'unknown_frames': 16",
+        "-'both_frames': 8",
+        "+'both_frames': 16",
+        " 'ortho_cusum_frames': 14}",
+        " 'gate1_active_scorers': ['StreamingReconstructionScorer'",
+        " 'StreamingKernelScorer'",
+        "@@ -645,9 +645,9 @@\n",
+        " start_frame=0",
+        " end_frame=15",
+        " duration=16",
+        "-n_binary_frames=8",
+        "+n_binary_frames=16",
+        " n_unknown_frames=16",
+        "-n_both_binary_and_unknown=8",
+        "+n_both_binary_and_unknown=16",
+        " n_ortho_cusum_frames=16",
+        " primary_channel_origin='binary_and_unknown'",
+        " peak_gate1_score=2.5545407020627233",
+        "@@ -1155,9 +1155,9 @@\n",
+        " 'temporal_dynamics_change'",
+        " 'sensor_variance_or_shift'",
+        " 'differential_drift']",
+        "-diagnostic_grounds={'origin_channels': {'binary_frames': 8",
+        "+diagnostic_grounds={'origin_channels': {'binary_frames': 16",
+        " 'unknown_frames': 16",
+        "-'both_frames': 8",
+        "+'both_frames': 16",
+        " 'ortho_cusum_frames': 16}",
+        " 'gate1_active_scorers': ['StreamingReconstructionScorer'",
+        " 'StreamingKernelScorer'"
+      ]
+    }
+  },
+  "substitution": {
+    "[]": {
+      "raw_distance": 158.78441910137477,
+      "equals_single": false
+    },
+    "['t1']": {
+      "raw_distance": 158.78441910137477,
+      "equals_single": false
+    },
+    "['t2']": {
+      "raw_distance": 158.7844191013748,
+      "equals_single": true
+    },
+    "['t3']": {
+      "raw_distance": 158.78441910137477,
+      "equals_single": false
+    },
+    "['t1', 't2', 't3']": {
+      "raw_distance": 158.7844191013748,
+      "equals_single": true
+    }
+  },
+  "benchmark": {
+    "original": {
+      "median_seconds": 0.16671968100035883,
+      "min_seconds": 0.15249176399993303,
+      "max_seconds": 0.17654547000074672,
+      "python_peak_bytes_including_engine_creation": 3038422
+    },
+    "row_both": {
+      "median_seconds": 0.20347265800046443,
+      "min_seconds": 0.18611677600074472,
+      "max_seconds": 0.2946589419998418,
+      "python_peak_bytes_including_engine_creation": 3038422
+    },
+    "deterministic": {
+      "median_seconds": 0.1815541320002012,
+      "min_seconds": 0.16632270499940205,
+      "max_seconds": 0.1970446670002275,
+      "python_peak_bytes_including_engine_creation": 3038422
+    }
+  },
+  "blas_minimal": {
+    "M2_changed": 119,
+    "M2_max_abs": 1.7763568394002505e-15,
+    "M3_changed": 14,
+    "M3_max_abs": 4.618527782440651e-14
+  },
+  "v521_digests": {
+    "original": {
+      "1": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "16": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "64": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "333": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "1bcb0ae422204fdb39e5888fc78ccbfb82ba989cb15a1c9ccbaa5bfe28cc3729",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      }
+    },
+    "row_kernel": {
+      "1": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "16": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "64": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "333": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "bfa9f04d9d321ccb4259d5ff9e24ce2eb29b896001d8f32d0c4d7da5d3adac1b",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      }
+    },
+    "row_both": {
+      "1": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "16": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "64": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "333": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "d58aeff7fe9d22a76ee914221cc0bcf8d59b4837043b5255eec6dd7d4b0d7f4c",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      }
+    },
+    "deterministic": {
+      "1": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "16": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "64": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      },
+      "333": {
+        "stage1_ratio": "7925b3ce0b0fdac8e79bdd3e1a507875eb5e2f1f43f80d1407627d10e1c1ced2",
+        "realtime_ratio": "944e66d31032b6f8ef90875029e47cb5c37d334f99e70d54d6c8b257675eaa0f",
+        "realtime_stage2_ratio": "f008946765c3c9a6ca6f5bdc13c52350a78b9d54a306417c849dc927066d52c1",
+        "realtime_flagged": "11029946142a477683d96bb2d18c003e1ac8413400d6bb1ceee130f6576ac6a7",
+        "realtime_stage2_flagged": "1a5b769c753ee59f537dd424094486c7c5df498d14be1aed316c32c6009ed017",
+        "realtime_audit_flagged": "069de4ab89f55040d746b4237649f2f721799c3b2e256787f19535300cb40ac1",
+        "frozen_cumulative_ledger": "924c29bb7b8002ecde1e5ad70d15512eccf70ee88776ea552a185075aac435ac",
+        "stabilized_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "dominant_sensor": "962b4a077ded7948820681d94d5a01d1e7fa4796d39da086961dfc4fad86bc15",
+        "dominant_sign": "dc855867cc674103d4cfcc26b654703d94eb36961af424b78bf89cfea7f23444",
+        "gate1_score": "e42c4ed4a97041f5b42a3ded35167cc1d79798913b2ef692b57f58b9cfd40997",
+        "gate1_binary": "ba723a980d059cae53d4c5e82b0efa043486aa2b49de5e5c3bafc6ddbc572c41",
+        "gate1_unknown_mask": "22a6c46642884766136ecbd1041f65c5ff7cf6f314ef168b95715ad358a50dbe",
+        "gate1_regimes": "967eedb2dc77a95e6270119ece23d9f47ca97c3b18ffa7d391d34e461b284f4c",
+        "gate1_severity_margin": "58650d30cfd0a0cbeb9c3901af3004abf4db43670b3449bc7f041612fb405801",
+        "normal_confirmed_mask": "638ad749aa35609866d7b0f8419b089659a8234009dc6349b22de37d92eb2bb8",
+        "observable_mask": "2d13b239b4ee0963dca956fd1580ff27701acba4c90f4415262011b2e5f4f20d",
+        "hold_mask": "fa807c957eafe34b850cb453a096df2e5899f0902a837fccd59f9aafa869fb44"
+      }
+    }
+  }
+}
