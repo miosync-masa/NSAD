@@ -1,0 +1,98 @@
+name: reqa-optdiag
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
+      MKL_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+      - name: Install
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q -e . pytest
+      - name: CPU
+        run: |
+          echo "CPU $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs)"
+      - name: Resolve the route with no injection
+        id: route
+        run: |
+          python - <<'PY'
+          import os
+          os.environ["NSAD_GATE1_PATH"] = "Optimized"
+          import numpy as np
+          from context_conditioned_nsad.engine import build_frozen_unconditioned_engine
+          rng = np.random.default_rng(3)
+          tr = rng.normal(size=(1200, 12)); tr[600:] += 3.0
+          eng, _ = build_frozen_unconditioned_engine(
+              tr, K=2, feature_names=[f"x{i}" for i in range(12)],
+              expected_sampling_interval=1)
+          info = eng.execution_info
+          print("ROUTE", info["path"], "|", info["reason"])
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"path={info['path']}\n")
+          PY
+      - name: Diagnose the cross-process path mismatch under a process-wide Optimized request
+        if: steps.route.outputs.path == 'Optimized'
+        run: |
+          cat > diagplug.py <<'PY'
+          import json, os, sys
+          NODE = "test_f11_cross_process_hashseed_determinism_and_trust_boundary"
+
+          def _snap(tag):
+              import sklearn
+              from threadpoolctl import threadpool_info
+              pools = sorted(
+                  {(p.get("internal_api"), p.get("version"), p.get("num_threads"),
+                    p.get("architecture"), p.get("threading_layer")) for p in threadpool_info()})
+              print(f"DIAG[{tag}] NSAD_GATE1_PATH={os.environ.get('NSAD_GATE1_PATH')!r} "
+                    f"array_api={sklearn.get_config().get('array_api_dispatch')} "
+                    f"pools={json.dumps(pools)}", flush=True)
+
+          def pytest_sessionstart(session):
+              _snap("session-start")
+
+          def pytest_runtest_setup(item):
+              if NODE in item.nodeid:
+                  _snap("before-" + NODE)
+                  # resolve the route in-process, exactly as the engine would
+                  import numpy as np
+                  from lambda3_detector.gate2.execution_path import resolve, runtime_environment
+                  from context_conditioned_nsad.engine import build_frozen_unconditioned_engine
+                  rng = np.random.default_rng(11)
+                  tr = rng.normal(size=(1200, 8)); tr[600:] += 3.0
+                  eng, _ = build_frozen_unconditioned_engine(
+                      tr, K=2, feature_names=[f"c_{i}" for i in range(8)],
+                      expected_sampling_interval=1)
+                  print("DIAG[in-process-resolve]", eng.execution_info["path"],
+                        "|", eng.execution_info["reason"], flush=True)
+                  import subprocess
+                  code = ("import os,sys;sys.path.insert(0,%r);"
+                          "from lambda3_detector.gate2.execution_path import resolve;"
+                          "print('DIAG[child-env-only]', resolve(())[1]['path'], '|', resolve(())[1]['reason'])"
+                          % os.getcwd())
+                  cp = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+                  print(cp.stdout.strip() or cp.stderr.strip()[-400:], flush=True)
+          PY
+          set +e
+          NSAD_GATE1_PATH=Optimized python -m pytest tests/gate2 -q -rf -p diagplug \
+            > opt-full.txt 2>&1
+          echo "FULL_SUITE_RC=$?"
+          grep -E "^DIAG|^FAILED|failed,|passed," opt-full.txt
+          echo "---- failing node detail ----"
+          sed -n '/_____ test_f11_cross_process/,/^====/p' opt-full.txt | tail -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optdiag-${{ matrix.shard }}
+          path: opt-full.txt
+          if-no-files-found: ignore
