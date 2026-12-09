@@ -2,7 +2,6 @@
 
 import dataclasses
 import importlib.abc
-import json
 from pathlib import Path
 import pickle
 import sys
@@ -162,7 +161,7 @@ def run(action, root, route):
 
         expected = consume(uninterrupted, continuous_rates, *tail, tail=True)
         expected.append(encode(uninterrupted.flush()))
-        (root / "expected.json").write_text(json.dumps(expected))
+        (root / "expected.pkl").write_bytes(pickle.dumps(expected))
         context = ContextConditionedNSADEngine(ctx)
         result = context.process_chunk(
             x[:30], ["A"] * 10 + ["UNSEEN"] * 10 + ["B"] * 10
@@ -171,7 +170,7 @@ def run(action, root, route):
             result.hold_mask[10:20].all()
             and not result.normal_confirmed_mask[10:20].any()
         )
-        (root / "context.json").write_text(json.dumps(encode(result)))
+        (root / "context-expected.pkl").write_bytes(pickle.dumps(encode(result)))
     else:
         for key in ("core", "context"):
             with (root / f"{key}.pkl").open("rb") as f:
@@ -205,12 +204,14 @@ def run(action, root, route):
             rates.set_state(state)
             actual = consume(engine, rates, *tail, tail=True)
             actual.append(encode(engine.flush()))
-            assert actual == json.loads((root / "expected.json").read_text())
+            with (root / "expected.pkl").open("rb") as f:
+                assert actual == PublicOnly(f).load()
 
         result = ContextConditionedNSADEngine(ctx).process_chunk(
             x[:30], ["A"] * 10 + ["UNSEEN"] * 10 + ["B"] * 10
         )
-        assert encode(result) == json.loads((root / "context.json").read_text())
+        with (root / "context-expected.pkl").open("rb") as f:
+            assert encode(result) == PublicOnly(f).load()
         try:
             load_reference(root / "core.pkl", expected_feature_names=NAMES[::-1])
         except ValueError:

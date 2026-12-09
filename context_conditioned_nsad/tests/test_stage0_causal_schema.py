@@ -21,11 +21,12 @@ from context_conditioned_nsad.causal_schema import (
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
+from tests.freeze_guards import _baseline_diff
 from tests.freeze_guards._freeze_manifest import ACTIVE_TREE_BASELINE as FREEZE_COMMIT
 
 
 def test_frozen_v521_core_is_completely_untouched():
-    """Verify `v5.2.1` tag immutability and zero diff against the V5.2.3 freeze."""
+    """Verify the tag and compare the frozen files with the V5.2.3 baseline."""
     import ast
 
     tag_rev = subprocess.run(
@@ -37,22 +38,25 @@ def test_frozen_v521_core_is_completely_untouched():
     )
     assert tag_rev.stdout.strip() == "24d47b395d2add8e4791f4c248a885f44d0684e7"
 
-    res_py = subprocess.run(
-        [
-            "git",
-            "diff",
-            FREEZE_COMMIT,
-            "--",
-            ":(glob)lambda3_detector/**/*.py",
-            ":(exclude)lambda3_detector/gate2/streaming_engine.py",
-            "phase2_embedded",
-        ],
+    # The public API adds modules. Existing files are protected by the same
+    # baseline-file-set rule used by the active tree guard.
+    survey = _baseline_diff.survey(
+        FREEZE_COMMIT,
+        ("lambda3_detector",),
+        carve_outs=("lambda3_detector/gate2/streaming_engine.py",),
+        suffixes=(".py",),
+        why="legacy frozen core",
+    )
+    assert not survey.modified, survey.modified
+    assert not survey.missing, survey.missing
+    embedded_diff = subprocess.run(
+        ["git", "diff", FREEZE_COMMIT, "--", "phase2_embedded"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=True,
     )
-    assert res_py.stdout == "", f"Frozen v5.2.1 mathematical core modified:\n{res_py.stdout}"
+    assert embedded_diff.stdout == "", embedded_diff.stdout
 
     # Compare every top-level definition, including process_chunk.
     frozen_src = subprocess.run(
