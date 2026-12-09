@@ -1,0 +1,478 @@
+{
+  "record": "pr51_p1a_independent_qa",
+  "schema": "nsad_independent_qa_record_v1",
+  "date": "2026-12-09",
+  "subject": {
+    "pull_request": 51,
+    "label": "P1-A",
+    "head": "7488de579fedbf010197177f6051329190a045d0",
+    "baseline_main": "2bffc2461311a6d3118e29f1924e83c05e9267a5",
+    "merge_base_equals_baseline_main": true,
+    "commits_ahead": 1,
+    "frozen_release": "v5.2.3",
+    "v523_annotated_tag": "128758fcd738018c5a89aa7782f26a946f0109ac",
+    "v523_commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+    "v523_approved_product_commit": "669699cd8a62ba0c2e7c37ad3ccafad13ca68013"
+  },
+  "verdict": {
+    "A_mathematical_non_regression_and_change_boundary": "GO",
+    "B_phase2_operational_contract": "GO",
+    "C_p1a_p1b_integration": "GO",
+    "D_freeze_baseline_update_proposal": "APPROVED_MINIMAL",
+    "E_residual_issue_classification": "COMPLETE",
+    "overall": "CONDITIONAL_GO",
+    "conditions": [
+      "G1"
+    ],
+    "strongly_recommended_before_merge": [
+      "G2"
+    ]
+  },
+  "A": {
+    "tree_sha": {
+      "phase2_embedded": {
+        "669699cd": "9ffbfbae0245",
+        "e00697c0": "9ffbfbae0245",
+        "2bffc246": "9ffbfbae0245",
+        "7488de57": "9ffbfbae0245",
+        "identical_across_all_four": true
+      },
+      "lambda3_detector": {
+        "669699cd": "d91c1001e6a4",
+        "e00697c0": "d91c1001e6a4",
+        "2bffc246": "582ca2380853",
+        "7488de57": "582ca2380853",
+        "unchanged_from_baseline_main": true
+      }
+    },
+    "core_engine": {
+      "path": "lambda3_detector/gate2/streaming_engine.py",
+      "sha256_16": "f4af106cecb02f4d",
+      "matches_v523": true,
+      "segments_total": 153,
+      "segments_unchanged": 153,
+      "segments_modified": 0
+    },
+    "phase2_engine": {
+      "path": "context_conditioned_nsad/engine.py",
+      "sha256_16_head": "b942354ab664bdd8",
+      "sha256_full_head": "b942354ab664bdd86b4d9fc669b413c79d897b96c4cff62b4f8dfc844bb28c01",
+      "sha256_16_baseline_main": "46049b6544f81b34",
+      "sha256_16_v523": "46049b6544f81b34",
+      "segments_frozen": 102,
+      "segments_unchanged": 99,
+      "segments_modified": [
+        "ContextConditionedNSADEngine",
+        "ContextConditionedNSADEngine.__init__",
+        "ContextConditionedNSADEngine.process_chunk"
+      ],
+      "segments_removed": [],
+      "module_level_statements_lost": [],
+      "segments_added": 21,
+      "class_slice_modification_is_mechanical_consequence_of_added_methods": true
+    },
+    "process_chunk_diff": {
+      "lines_added": 2,
+      "lines_removed": 0,
+      "added": [
+        "self._last_supported_context_tag = str(valid_tags[-1])",
+        "self._last_composite_regime = int(comp_regimes[-1])"
+      ],
+      "position": "after all Pass 1-4 arithmetic, immediately before return",
+      "empty_sequence_impossible_due_to_upstream_early_return": true
+    },
+    "init_diff": {
+      "lines_added": 60,
+      "lines_removed": 3,
+      "categories": [
+        "entry validation",
+        "init_kwargs capture",
+        "ctx_ok folded into reference_sufficient",
+        "reference_hold_reason",
+        "two new state fields"
+      ],
+      "thresholds_changed": 0,
+      "constants_changed": 0,
+      "canonical_row_arithmetic_changed": 0,
+      "calibration_changed": 0,
+      "new_thresholds_introduced": 0
+    },
+    "public_api": {
+      "init_py_change": "purely additive",
+      "symbols_removed": 0,
+      "symbols_renamed": 0,
+      "reexports_added": 9
+    },
+    "numerical_contract": {
+      "passed": 42,
+      "skipped": 1,
+      "failed": 0,
+      "skip_reason": "Exploratory SMD machine-1-4 dataset not present locally (raw data untracked)",
+      "arms": [
+        "M2 (K=1)",
+        "M3 (K=auto)",
+        "single tag ALL"
+      ],
+      "chunk_schedules": [
+        "[1]*n",
+        "16",
+        "128",
+        "whole",
+        "[0,n,0]",
+        "random x2"
+      ],
+      "non_regression_oracle_equals_v523_today": true
+    }
+  },
+  "B": {
+    "identity_regions": [
+      "context_schema_sha256",
+      "context_models_sha256",
+      "gate1_model_sha256",
+      "cusum_model_sha256",
+      "spatial_model_sha256",
+      "calibration_state_sha256",
+      "observation_config_sha256",
+      "feature_order_sha256"
+    ],
+    "composite": "composite_sha256",
+    "identity_schema_version": "nsad_phase2_context_identity_v1",
+    "checkpoint_format_version": "nsad_phase2_context_streaming_v2",
+    "core_checkpoint_format_version": "nsad_stateful_streaming_v3",
+    "state_exhaustiveness": {
+      "n_attributes": 30,
+      "n_changed": 14,
+      "changed_attribute_mismatches": [],
+      "all_attribute_mismatches": [],
+      "continued_output_first_difference": null,
+      "continued_rows": 160,
+      "retro_queue_len_at_cut": 56,
+      "ledger_bits_equal": true,
+      "coverage_gaps": 0
+    },
+    "rejection_matrix": {
+      "cases": 19,
+      "correct": 19,
+      "state_unchanged_on_every_rejection": true,
+      "honest_reload_accepted": true,
+      "tolerated_by_design": [
+        "execution_info.numerical_identity removal (recomputed from environment)"
+      ]
+    },
+    "e1_e3_e12": {
+      "checks": 10,
+      "passed": 10,
+      "openmp_excluded_both_routes": true,
+      "standard_drops_blas_num_threads": true,
+      "optimized_keeps_blas_num_threads": true,
+      "route_mismatch_rejected": true,
+      "cold_child_process_restore_accepted": true,
+      "cross_environment_numpy_mismatch_rejected": true
+    },
+    "ci_matrix": {
+      "hosts": 6,
+      "standard_hosts": 6,
+      "real_optimized_hosts": 1,
+      "optimized_runner": 5,
+      "lifecycle_passed_per_host": 57,
+      "public_api_plus_numerical_contract_passed_per_host": 53,
+      "acceptance_green_on_audit_branch": true,
+      "acceptance_digest": "86267cd49caa2f8d7d1cddc60004e96de574bd309abd6af4e338afaedc0ed439",
+      "standard_digest_equals_optimized_digest": true
+    },
+    "bit_equality_sweeps": {
+      "comm_loss_stream": {
+        "rows": 120,
+        "cuts": 119,
+        "output_mismatches": 0,
+        "event_mismatches": 0,
+        "incident_mismatches": 0
+      },
+      "hold_stream": {
+        "rows": 150,
+        "cuts": 149,
+        "arms": 2,
+        "mismatches": 0,
+        "statuses_observed": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_ALARM",
+          "CONTEXT_UNSEEN_OR_THIN_HOLD",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "REFERENCE_INSUFFICIENT_HOLD"
+        ],
+        "counters_restored": [
+          "op_counts",
+          "unseen_tag_counts",
+          "n_context_switches",
+          "n_comm_loss_events"
+        ]
+      }
+    },
+    "endurance": {
+      "frames": 1050000,
+      "chunk": 500,
+      "dimensions": 4,
+      "seconds": 727.4,
+      "frames_per_second": 1443.5,
+      "save_restore_cycles": 100,
+      "bit_identical_restores": 100,
+      "state_bytes_start": 307420,
+      "state_bytes_end": 309655,
+      "state_slope_bytes_per_frame": -0.0041,
+      "rss_kb_start": 257052,
+      "rss_kb_end": 259228,
+      "retro_queue_depth_constant": 56,
+      "comm_loss": 190,
+      "context_switches": 5249,
+      "alarms": 240137,
+      "unseen_regime": 3520,
+      "order_violations_rejected": 2755,
+      "duplicates_rejected": 95,
+      "unobservable": 61,
+      "scope_limits": [
+        "synthetic stream, d=4",
+        "single process with 100 restores",
+        "not a replication of the V5.2 PR #33 1.05M-frame run",
+        "no claim about real equipment"
+      ]
+    }
+  },
+  "C": {
+    "integration_probe": {
+      "ci_hosts": 6,
+      "checks_per_host": 30,
+      "failed_per_host": 0,
+      "local_checks": 30,
+      "local_failed": 1,
+      "local_failure": "T4.cross_process_restore_from_the_wheel_alone_is_bit_identical",
+      "local_failure_cause": "wheel venv resolved NumPy 2.5.5 vs parent 2.5.3 -> correct CheckpointIdentityError",
+      "local_failure_is_product_defect": false
+    },
+    "probe_breakdown": {
+      "T1": 6,
+      "T2": 8,
+      "T3": 7,
+      "T4": 9
+    },
+    "wheel_only_restore": {
+      "child_returncode": 0,
+      "child_sees_repository": [],
+      "tail_first_difference": null,
+      "rejoined_vs_uninterrupted_first_difference": null,
+      "head_rows": 201,
+      "child_rows": 399,
+      "uninterrupted_rows": 600,
+      "ledger_last_local": "0x1.2c7ffb9958e13p+5",
+      "ledger_last_child": "0x1.2c7ffb9958e13p+5",
+      "head_comm_loss_events": 1,
+      "tail_comm_loss_events": 1,
+      "resolved_from": "venv/lib/python3.13/site-packages/context_conditioned_nsad/engine.py"
+    },
+    "comm_loss_dedup_across_checkpoint": [
+      {
+        "recovery_row": "finite",
+        "raw_events": 2,
+        "incidents": 1,
+        "double_counted": 1,
+        "restored_counter": 2,
+        "sources": [
+          "notify",
+          "recovery_row"
+        ]
+      },
+      {
+        "recovery_row": "non_finite",
+        "raw_events": 2,
+        "incidents": 1,
+        "double_counted": 1,
+        "restored_counter": 2,
+        "sources": [
+          "notify",
+          "recovery_row"
+        ]
+      }
+    ]
+  },
+  "D": {
+    "new_digest_verified": "b942354ab664bdd8",
+    "approved_changes": [
+      "tests/freeze_guards/_freeze_manifest.py: add PHASE2_LIFECYCLE_APPROVED_COMMIT = 7488de57...; SEGMENT_FROZEN[CONTEXT_ENGINE] -> (PHASE2_LIFECYCLE_APPROVED_COMMIT, ())",
+      "tests/freeze_guards/test_comm_loss_accounting.py: test_phase2_has_no_explicit_notification_api -> test_phase2_exposes_the_whole_lifecycle_api (mirror sentinel over 7 APIs); parametrize R-1 heartbeat test over arm in {core, phase2}",
+      "doc/operations/comm_loss_incident_accounting_contract_ja.md: rewrite section 5"
+    ],
+    "core_baseline_moved": false,
+    "carve_outs_widened": false,
+    "carve_outs": {
+      "CORE_ENGINE": [],
+      "CONTEXT_ENGINE": []
+    },
+    "frozen_segment_count_before": 102,
+    "frozen_segment_count_after": 123,
+    "unchanged_manifest_items": [
+      "ACTIVE_TREE_BASELINE",
+      "SEGMENT_FROZEN[CORE_ENGINE]",
+      "ACTIVE_TREE_PREFIXES",
+      "PINNED_TAGS",
+      "RELEASES",
+      "V523_ANNOTATED_TAG",
+      "V51_FROZEN_MODULES",
+      "V51_FROZEN_COMMIT",
+      "V521_TREE_*",
+      "P1B_*",
+      "COMM_LOSS_PREDICATE",
+      "LEGACY_FIXTURE_PINS"
+    ],
+    "v523_historical_tags_ledger_core_baseline_preserved": true,
+    "provisional_integrated_tree": {
+      "freeze_guards_passed": 70,
+      "freeze_guards_failed": 0,
+      "freeze_guards_skipped": 0,
+      "freeze_guards_before_update": {
+        "passed": 67,
+        "failed": 2
+      },
+      "mutation_M1_M8_detected": 8,
+      "mutation_failed": 0,
+      "guards_already_failing_before_any_mutation": [],
+      "auditor_mutations": {
+        "total": 7,
+        "detected": 7,
+        "cases": {
+          "P1": "phase2 comm-loss predicate > to >=",
+          "P2": "notify_comm_loss counting logic",
+          "P3": "CONTEXT_CHECKPOINT_FORMAT_VERSION constant",
+          "P4": "rename (delete) newly frozen method state_memory_bytes",
+          "P5": "new ctx_ok HOLD predicate",
+          "P6": "feature_order identity-fingerprint feed",
+          "P7": "core engine constant (control)"
+        }
+      }
+    },
+    "patch_pushed": false,
+    "patch_location": "local-only commit a5d99a5 in scratch worktree (never pushed)"
+  },
+  "E": {
+    "ci_failures": [
+      {
+        "job": "gate2-full",
+        "test": "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective",
+        "classification": "known_defect",
+        "cause": "maxfun raised to 300000 but maxiter left at 1000; BLAS trajectory hits the iteration cap first (status=1, njev=1049)",
+        "reproduces_on_identical_tree_off_pr": true,
+        "caused_by_pr51": false
+      },
+      {
+        "job": "guards",
+        "test": "test_frozen_segments[context_conditioned_nsad/engine.py]",
+        "classification": "intended_guard_detection"
+      },
+      {
+        "job": "guards",
+        "test": "test_comm_loss_accounting::test_phase2_has_no_explicit_notification_api",
+        "classification": "intended_guard_detection",
+        "note": "contract section 5 itself requires simultaneous update of this test"
+      },
+      {
+        "job": "mutation",
+        "classification": "derivative_of_intended_guard_detection",
+        "detail": "M1-M8 all 8 detected; exit 1 from precondition guards already failing: ['freeze_guards']"
+      },
+      {
+        "job": "phase2-context",
+        "test": "test_wheel_only_separate_process_context_engine_restore",
+        "classification": "new_defect",
+        "finding": "G1"
+      },
+      {
+        "job": "acceptance",
+        "classification": "environment",
+        "detail": "no Optimized-eligible runner drawn; same product tree passes acceptance on the audit branch"
+      }
+    ],
+    "new_findings": {
+      "G1": {
+        "severity": "blocking_condition",
+        "kind": "test_harness_defect",
+        "file": "context_conditioned_nsad/tests/test_context_engine_lifecycle.py",
+        "line": 1916,
+        "detail": "pip wheel does not accept --outdir (python -m build does); pip offers only -w/--wheel-dir. CI log: 'no such option: --outdir', exit 2. regression.yml installs only '-e . pytest', never 'build', so the fallback path always runs and always fails.",
+        "product_defect": false,
+        "impact": "the wheel-only separate-process restore claim is unverified in CI",
+        "independently_demonstrated_by_this_qa": true,
+        "evidence": [
+          "57 passed in audit workflow with build installed",
+          "57 passed in audit container with build installed"
+        ],
+        "returned_to_rd": true,
+        "test_modified_by_qa": false
+      },
+      "G2": {
+        "severity": "strongly_recommended_before_merge",
+        "test": "test_mathematical_non_regression_against_origin_main",
+        "detail": "oracle is `git show origin/main:context_conditioned_nsad/engine.py`, a moving reference. Correct today (origin/main Phase 2 digest 46049b6544f81b34 == v5.2.3), but the moment PR #51 merges the oracle becomes the subject itself and the test is permanently vacuous.",
+        "recommendation": "pin to e00697c0 or refs/tags/v5.2.3"
+      },
+      "G3": {
+        "severity": "handoff",
+        "inherits": "F1",
+        "detail": "tests/public_api (41 tests) and independent_verification/integration/probe.py (T1-T4, 30 checks) are in no product workflow"
+      }
+    },
+    "observations": {
+      "O1": "execution_info['numerical_identity'] removal is accepted; the compared value is recomputed from the stored environment, so this is by design, not a hole",
+      "O2": "pre-existing, unchanged by P1-A: CONTEXT_UNSEEN_OR_THIN_HOLD rows carry the ledger watermark, while REFERENCE_INSUFFICIENT_HOLD and UNOBSERVABLE_MISSING_VALUE rows leave NaN. Fully consistent across save/restore; consumers of frozen_cumulative_ledger must expect NaN rows.",
+      "O3": "the only external automated review of PR #51 (Codex, no findings) targeted ee807e3, which is not an ancestor of the current head 7488de57"
+    },
+    "f_findings_handoff": {
+      "F1": {
+        "status": "open",
+        "detail": "tests/public_api in no CI workflow; PR #51 changed no workflow",
+        "extended_as": "G3"
+      },
+      "F2": {
+        "status": "open",
+        "detail": "600-row reference leaves the CUSUM block constant (2000) unexercised; fixtures unchanged by PR #51"
+      },
+      "F3": {
+        "status": "open",
+        "detail": "file-mode changes to frozen .py are not detected; _baseline_diff.py unchanged by PR #51"
+      },
+      "F4": {
+        "status": "open_rate_layer_only",
+        "detail": "non-finite-timestamp rows on Phase 2 yield UNOBSERVABLE_MISSING_VALUE with no event; the next finite row's event carries prev_timestamp=10.0 / resumed_timestamp=500.0 / gap_duration=490.0 and passes json.dumps(allow_nan=False). P1-A adds no new F4 instance.",
+        "worsened_by_p1a": false
+      }
+    },
+    "all_four_handed_to_p1_final_qa": true,
+    "carbon_endurance_gap": "closed by measurement in this QA with explicitly limited scope (see B.endurance)"
+  },
+  "prohibitions_observed": {
+    "product_code_modified": false,
+    "existing_tests_relaxed": false,
+    "official_tags_changed": false,
+    "merged_to_main": false,
+    "thresholds_or_parameters_tuned_after_the_fact": false
+  },
+  "audit_artifacts": {
+    "audit_branch": "claude/reqa-p1a-51",
+    "audit_branch_head": "5eb5a66",
+    "audit_pr": 68,
+    "audit_pr_label": "[AUDIT ONLY - DO NOT MERGE]",
+    "audit_workflow_added": ".github/workflows/reqa-p1a.yml",
+    "audit_workflow_is_only_file_added_to_product_tree": true
+  },
+  "auditor_environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "numba": "0.68.1",
+    "llvmlite": "0.50.0",
+    "pandas": "3.0.5",
+    "PyWavelets": "1.8.0",
+    "joblib": "1.6.0",
+    "threadpoolctl": "3.8.0",
+    "cpu": "Intel Xeon @2.10GHz, 4 cores",
+    "optimized_eligible": false
+  }
+}
