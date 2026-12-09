@@ -254,9 +254,11 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 | `fit_context_conditioned_bundle(X_ref, tags_ref, *, arm_name, K_per_context, feature_names, min_context_ref_frames=200, scale_floor_ratio=0.05, floor_holdout_fraction=0.25, percentile=99.0, unknown_ll_percentile=0.5, min_frames_per_regime=50, random_state=0)` | 個体の正常参照列 `(N, d)` と対応タグ列（長さ `N`）から `ContextConditionedFitBundle` を構築。実運用推奨は `K_per_context=1`（方式 `M2`） |
 | `ContextConditionedNSADEngine(bundle, *, wakeup_mode='E_adaptive_allocator', extra_silent_audit_budget=0.02, target_total_budget=None, nonfire_exclude_gate1_binary=True, pass_unknown_to_cusum=True, enable_retrospective_v51_triage=True, expected_sampling_interval=10.0, comm_loss_gap_multiplier=3.5, saddle_frames=3, spike_hold_frames=2, echo_hold_frames=8)` | 構築済み `bundle` からストリーミングエンジンを初期化。**`expected_sampling_interval` の既定値は `10.0`**（第3章の `1.0` と異なるため設備周期を必ず明示指定する） |
 | `process_chunk(X_raw, context_tags, *, frame_ids=None, timestamps=None)` | `(m, d)`（または1行 `(d,)`）と長さ `m` の `context_tags` を処理し、第5章と同型の `StreamingEngineChunkResult` を返す。長さ不一致は `ValueError` |
-| `flush()` | 有限リプレイ終端の未確定エピソード排出。第4.1節と同様に連続運用のチャンク境界や再起動には用いない |
-| `dynamic_state_memory_bytes()`、`bundle.model_footprint_bytes()` | 動的状態サイズと静的参照バンドルのバイト数見積り |
-| `reference_sufficient`、`op_counts`、`unseen_tag_counts`、`n_context_switches`、`n_comm_loss_events` | 起動点検フラグと状態別累積カウンタ辞書。第4.1節の `operational_summary()`・`step_frame()`・`notify_comm_loss()` は現版では未提供（1フレーム入力は長さ1で `process_chunk` を呼ぶ） |
+| `step_frame(x_raw, context_tag, *, frame_id=None, timestamp=None)` | 1行 `(d,)` と同時刻の指令タグ `context_tag` を処理し、長さ1の `StreamingEngineChunkResult` を返す（`process_chunk` の長さ1呼出しと厳密等価） |
+| `notify_comm_loss(current_timestamp, reason='heartbeat_timeout')` | 受信監視側から呼ぶ明示的な通信途絶記録。正常行を捏造せず `COMM_LOSS_GAP` カウンタを更新し、直前の指令タグを含むイベント辞書を返す |
+| `flush()` | 有限リプレイ終端の未確定エピソード排出。第4.1節と同様に連続運用のチャンク境界や通常の再起動には用いない |
+| `operational_summary()`、`state_memory_bytes()`、`dynamic_state_memory_bytes()`、`bundle.model_footprint_bytes()` | 参照充足判定・有効観測数・最新タグ／複合レジーム・タグ切替数・`HOLD`／未知タグ内訳・台帳値・監査率・動的状態および静的バンドル容量の集計辞書 |
+| `save_checkpoint(path, *, include_fitted_models=True)`、`load_checkpoint(path, *, bundle=None, expected_config=None, expected_feature_names=None, expected_supported_contexts=None)`、`get_identity_fingerprint()` | Phase 2 専用形式（`nsad_v5.2.1_phase2_context_streaming_v1`）による全動的状態の原子的保存・復元および8領域SHA-256同一性指紋照合（第10.7節） |
 
 ### 10.2 指令コンテキストの入力契約・タグ生成・参照選択
 
@@ -267,7 +269,7 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 ### 10.3 個体別・タグ別の正常参照構築
 
 1. **個体別コミッショニングの原則**：同構成の設備・サーバーであっても個体間の定常負荷やベースラインが異なるため、原則として**設備個体ごとに参照期間を取得して `ContextConditionedFitBundle` を構築**する。別個体群を束ねたプール参照は、新設直後で単一機の正常履歴が最低点数（100フレーム）に満たない場合の暫定措置にとどめ、個体履歴が蓄積し次第個体別参照へ切り替える。
-2. **タグ別最小標本数**：有限値行のうち `min_context_ref_frames`（既定 `200` フレーム）以上を満たすタグのみが `bundle.supported_contexts` に登録される。1つも `200` フレームに達するタグがない場合、または全体の有限参照行が `max(min_context_ref_frames, 120)` 未満の場合は適合時に `ValueError` となる。起動時は `eng.reference_sufficient` が `True` であることを確認する。
+2. **タグ別最小標本数**：有限値行のうち `min_context_ref_frames`（既定 `200` フレーム）以上を満たすタグのみが `bundle.supported_contexts` に登録される。1つも `200` フレームに達するタグがない場合、または全体の有限参照行が `max(min_context_ref_frames, 120)` 未満の場合は適合時に `ValueError` となる。起動時は `eng.operational_summary()` の `reference_sufficient` が `True`（`reference_hold_reason == ""`）であることを確認する。
 3. **タグ設計の分離可能性確認**：連続的な指令量を中央値などの境界で機械的に細分化しても、境界近傍で実際の正常分布が重なっていれば条件付けの効果は得られない（[数学的アーキテクチャ解説書 第3.1節 `Unfiltered-C5` 感度確認](./mathematical_architecture_ja.md#31-指令条件付き正常参照phase-2外部拡張)）。タグスキーマは探索用データまたは事前コミッショニング期間で固定し、評価開始後に閾値やタグ定義を調整してはならない。
 
 ### 10.4 未知タグ・参照不足時のHOLD
@@ -292,21 +294,24 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 1. **導入前のチャネル性質監査**：公式ドキュメントや列名の名目仕様だけで瞬時値と仮定せず、実測データ上で**非減少ステップ率（$\Delta x_t \ge 0$）と厳密正ステップ率（$\Delta x_t > 0$、定数・死活チャネルとの区別）を両方算出**して累積カウンタ型チャネルを特定する。
 2. **名前指定による因果レート変換**：累積カウンタと判定された列は、列番号のハードコードではなく**特徴量名の明示照合**により、厳密に因果的な後退差分レート $\Delta x_t / (\Delta t_t / \Delta t_{\mathrm{unit}})$ へ変換してから参照適合および `process_chunk` に渡す。
 3. **境界・異常差分の欠損化**：ストリーム先頭行（$t_0$）、通信途絶閾値を超える時刻ギャップ（$\Delta t_t > \text{comm\_loss\_gap\_multiplier} \times \text{expected\_sampling\_interval}$）、および負の差分（カウンタリセット・ラップアラウンド $\Delta x_t < 0$）は `0` で埋めず必ず `NaN` に変換し、エンジンの `UNOBSERVABLE_MISSING_VALUE` 経路で処理させる。
-4. **通信途絶復帰行を `NaN` 化する際のギャップイベント保全**：基準コミット（`5a09063`、および凍結コア `v5.2.1`）の `process_chunk` では、非有限特徴量行（`UNOBSERVABLE_MISSING_VALUE`）の分岐が `COMM_LOSS_GAP` 判定より先に `_last_timestamp` と `_last_frame_id` を更新して次行へ進む実装となっており、加えて `ContextConditionedNSADEngine` には `notify_comm_loss()` API がない。そのため、例えば10秒周期で `0s → 100s（途絶復帰のためレートを NaN 化）→ 110s（有限値）` と入力すると、100秒行で内部時刻が更新されて110秒行との差が10秒となり、エンジンからは `COMM_LOSS_GAP` が生成されない。したがって取込アダプターは、**復帰行を `NaN` に変換して `process_chunk` へ渡す前に、直前処理行との時刻差（$\Delta t_t > \text{comm\_loss\_gap\_multiplier} \times \text{expected\_sampling\_interval}$）または `frame_id` 欠番を自ら検知し、独立した通信途絶イベントを外部監査ログへ必ず永続化**しなければならない（運用イベント順序の修正パッチ適用環境では同一行で `COMM_LOSS_GAP` と `UNOBSERVABLE_MISSING_VALUE` の双方が記録されうるため、第4.2節と同様にアダプター側イベントとの重複集計を避ける）。
+4. **通信途絶復帰行を `NaN` 化する際のギャップイベント記録**：現行実装（PR #46 以降）の `process_chunk` はタイムスタンプ有限性および重複・逆順検証の直後、非有限特徴量行（`UNOBSERVABLE_MISSING_VALUE`）の分岐より前に `COMM_LOSS_GAP` を評価するため、途絶復帰行を `NaN` 化しても同一行で `COMM_LOSS_GAP` と `UNOBSERVABLE_MISSING_VALUE` の双方が記録される。また無入力期間中は受信監視側から `notify_comm_loss()` を呼んで明示記録することもできる（第4.2節と同様に、明示イベントと復旧行イベントが同一物理途絶を指す場合の重複集計を避けること。なお、初期実験コミット `5a09063` 相当の旧版を参照再生する場合は、非有限行分岐が先に処理位置を進めるためアダプター側で途絶イベントを事前永続化する必要がある）。
 
 ### 10.7 Phase 2固有の保存・復元契約と検証状況
 
-- **現行実装の到達範囲（重要制約）**：第6.1節で規定した `NSADStreamingEngine` のチェックポイント保存・復元および F11 同一性指紋照合（`save_checkpoint` / `load_checkpoint` / `get_identity_fingerprint`）は、**現時点の `ContextConditionedNSADEngine` および `ContextConditionedFitBundle` には未実装**である。実行中の可変エンジンインスタンスを無検証の独自 pickle で保存・復元してはならず、再起動時は信頼済み配備領域に固定した参照データまたはマニフェスト（設備ID・特徴量名順序・タグスキーマ定義・レート変換対象列名）から同一バンドルを再構築する。また、新規生成されたエンジンでは `StatefulTwoStageCUSUM._init_dynamic_state` により累積逸脱台帳（`_frozen_cum_ledger`）と内部有効観測連番（`_next_valid_t`）がともに `0` に初期化され、台帳は有限窓ではなくストリーム全体の累積量を保持する。したがって、現版での再起動運用は以下の**方式A（完全リプレイ）**と**方式B（部分リプレイによる新規エポック開始）**を明確に区別して適用する。
-- **方式A：完全リプレイによる状態復元（同一エポック継続）**
-  - 現在エポックの先頭から停止直前までの永続入力ログ（`X_raw`、`context_tags`、`frame_ids`、`timestamps`）を同一順序で全件再生する方式。これにより `frozen_cumulative_ledger` の累積値および第5章の `(stream_id, epoch_id, internal_valid_index) -> (frame_id, timestamp)` 対応表が破綻なく復元され、同一エポックとして継続できる。
-  - 既処理区間（停止前の最終確定 `frame_id` 以下）の再処理中に生成される `emitted_notifications` やエピソード出力は、取込アダプター側で外部配送のみを抑止し、未処理フレームから通常配送へ復帰する。
-- **方式B：部分リプレイによる新規エポック開始（明示的リセット境界）**
-  - 全履歴再生を行わず、永続入力ログの直近ウォームアップ窓（目安として `256〜512` 受理フレーム）のみを再生して Gate 1 リングや CUSUM/EWMA 等の短期状態を立ち上げるコールドスタート方式。再生窓より前の台帳増分や旧内部連番は保持されないため、**既存エポックの透過的継続として扱わず、必ず `epoch_id`（ストリーム世代識別子）を更新して新規エポックを開始**し、以下を区別して管理する。
-  1. **内部連番の名前空間分離**：新インスタンスではエピソードの `start_frame` / `end_frame` / `notification_frame` および `retrospective_updates` の `*_valid_index` が `0` から再採番される。対応表と監査記録の主キーを `(stream_id, epoch_id, internal_valid_index)` とし、旧エポックの内部連番と結合・衝突させない。
-  2. **累積逸脱台帳の分離と旧台帳値の外部監査保全**：新エポックの `frozen_cumulative_ledger` はウォームアップ開始時点から新規に `0.0` 起点で積算される。**旧エポック終了時点の最終台帳値は外部監査記録として確定・保全し、数学エンジン内部状態への強制的な引き継ぎや書き戻しは行わない**（部分再生窓での二重計上や非公開属性の直接改変を防ぐため、長期推移の評価はエポック別の確定台帳記録を並置して行う）。
-  3. **ウォームアップ再生中の通知配送・重複記録の抑止**：部分再生に投入する既処理フレーム区間（旧エポックで確定済みの `frame_id` 以下）は内部状態の立ち上げ専用とし、その区間で出力される通知の外部配送および旧エポック監査ログの上書きを抑止する。新規未処理フレームから新 `epoch_id` の本番記録・通知配送を開始する。
-  4. **境界上の未確定エピソード**：停止直前に未終了だった候補エピソードや過去再解析の熟成待ち（最大56受理フレーム）はエポック境界で区切られるため、監査ログにエポック切替時刻と理由を記録する。
-- 第6.1節と同等の指紋付き状態保存・不一致拒否の実装は、製品配布前の残課題（第10.12節）として扱う。
+`ContextConditionedNSADEngine` は、凍結コア（第6.1節）とは独立した **Phase 2 専用のチェックポイント形式および8領域同一性指紋スキーマ**を実装しており、凍結コア（`NSADStreamingEngine`）の保存ファイルとの相互読込は明示的に拒否（`ValueError`）する。
+
+| API・識別情報 | Phase 2 仕様 |
+|---|---|
+| `save_checkpoint(path, *, include_fitted_models=True)` | 全動的状態、8領域同一性指紋、および設定に応じて lambda 除去済みの `ContextConditionedFitBundle` スナップショットを隣接一時ファイル経由で原子的に保存し、外周 SHA-256 を返す |
+| `load_checkpoint(path, *, bundle=None, expected_config=None, expected_feature_names=None, expected_supported_contexts=None)` | 外周 SHA-256・形式版・8領域指紋・次元・列順・支持タグ集合・設定を検査してから状態を復元。`include_fitted_models=False` 保存時は `bundle` の指定が必須 |
+| `get_identity_fingerprint()` | `context_schema`（支持タグ集合・複合レジーム対応・最小参照標本数・非支持タグ標本数・方式）、`context_models`（タグ別GMM／文脈残差位置・尺度）、`gate1_model`、`cusum_model`、`spatial_model`、`calibration_state`（タグ別 `ll_floor`／複合レジーム閾値行列含む）、`observation_config`、`feature_order` の8領域と `composite_sha256` |
+| 専用識別子 | 保存形式 `nsad_v5.2.1_phase2_context_streaming_v1`、指紋スキーマ `nsad_v5.2.1_phase2_context_identity_v1`（凍結コア `v2` / `identity_v1` とは非互換） |
+
+- **保全される全動的状態**：入力ウォーターマーク（`last_frame_id`、`last_timestamp`、`auto_seq_counter`）、指令コンテキスト選択状態（`last_context_tag`、`last_supported_context_tag`、`last_composite_regime`、`n_context_switches`、`unseen_tag_counts`、`op_counts`、`n_comm_loss_events`）、Gate 1 の1024フレーム残差リングと `Gradual` 傾向履歴、Gate 2 の2段階CUSUM/EWMA・未完スカウトブロック・監査トークンバケットと優先度履歴・128スロット過去再解析リング・内部有効連番（`_next_valid_t`）・累積逸脱台帳（`_frozen_cum_ledger`、IEEE-754 `float64` ビット完全一致）、リアルタイムおよび56フレーム熟成待ちキュー（`_retro_maturation_queue`）を含むエピソード・通知管理状態。
+- **配備マニフェストからの独立照合と信頼境界**：第6.1節と同様に保存形式は Python の `pickle` であり、**信頼できない外部ファイルの読込機能ではない**。実運用では保存ファイルと独立した配備マニフェストから `bundle`、`expected_config`、`expected_feature_names`、`expected_supported_contexts` を与えて別個体・別タグ定義・別設定の誤復元を拒否する。`load_state_dict` は指紋照合を全項目通過するまで既存インスタンスの内部状態を変更しない。
+- **チェックポイントを用いない再起動（版更新・状態破棄時）のエポック境界規約**：版の更新や保存状態喪失により `load_checkpoint` を使わずバンドルから新規起動する場合は、以下の2方式を明確に区別する。
+  - **方式A（完全リプレイによる同一エポック復元）**：現エポック先頭からの永続入力ログ（`X_raw`、`context_tags`、`frame_ids`、`timestamps`）を全件同一順序で再生し、台帳と内部連番を連続復元する（既処理区間の通知再配送のみアダプター側で抑止）。
+  - **方式B（部分リプレイ `256〜512` 受理フレームによる新規エポック開始）**：直近窓のみを再生して短期状態を立ち上げる場合は、必ず `epoch_id` を更新し、(1) `(stream_id, epoch_id, internal_valid_index)` による内部連番の名前空間分離、(2) 旧エポック最終台帳値の外部監査記録としての確定保全（数学エンジン内部への強制引き継ぎ禁止）、(3) ウォームアップ再生区間の通知配送・監査上書き抑止、(4) 境界での未確定・未熟成エピソード切断の記録を徹底する。
 
 ### 10.8 P1bによる指令条件付き正常性の実証
 
@@ -319,7 +324,7 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 | `Rate-5D` における `M2` 累積逸脱台帳の不整合側優越率 | `High → Low`：**`91.92%`（`91/99`）**、`High → Idle`：**`93.94%`（`93/99`）**、`Low → High`：**`92.78%`（`90/97`）** |
 | `Raw-5D`（生累積カウンタ入力）での退化 | 整合タグ時点で `M2` 総合発火率が `100.00%`（高負荷）・`99.60%`（低負荷）に飽和し、持続窓 $P(0,1)$ は **`0.00%`** に消失 |
 
-本結果は「同一観測に対する正常性判定が指令条件とレート前処理によって適切に切り替わる」という正常性記述能力の実証であり、実障害検出率や誤報率の優越性を保証するものではない。また、P1b は既存確認コホート36台に対する Carbon の追加実証であり、黒子が [PR #41](https://github.com/miosync-masa/NSAD/pull/41)・[PR #43](https://github.com/miosync-masa/NSAD/pull/43)（コミット [`b34a08f`](https://github.com/miosync-masa/NSAD/commit/b34a08f485441c36a4f54955379945cb803db606)）で抽出規則を固定した**新規36台コホート（各層順位 `[12:21]`）での独立確認評価は現時点で未完了**である（完了後に追補する）。
+本結果は「同一観測に対する正常性判定が指令条件とレート前処理によって適切に切り替わる」という正常性記述能力の実証であり、実障害検出率や誤報率の優越性を保証するものではない。また、P1b は既存確認コホート36台に対する Carbon の追加実証であり、黒子が [PR #41](https://github.com/miosync-masa/NSAD/pull/41)・[PR #43](https://github.com/miosync-masa/NSAD/pull/43)（コミット [`b34a08f`](https://github.com/miosync-masa/NSAD/commit/b34a08f485441c36a4f54955379945cb803db606)）で抽出規則を固定した新規36台コホート（各層順位 `[12:21]`）の独立検証結果（[PR #47](https://github.com/miosync-masa/NSAD/pull/47) / [`9be3bfc`](https://github.com/miosync-masa/NSAD/commit/9be3bfc0515f9235517fa22a016e9ba890bdd049)）とは評価目的・対象を区別して扱う。
 
 ### 10.9 複数設備同時保持時の独立性能測定
 
@@ -341,8 +346,8 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 | 追加受入項目 | 合格の見方 |
 |---|---|
 | 指令タグのオンライン因果性・時刻同期 | タグ生成経路に事後列が含まれないこと、指令イベント時刻とセンサ採取時刻の時計ずれ・順序逆転がないことを実ログで確認 |
-| カウンタ監査・レート前処理と途絶記録保全 | 全入力列について非減少率（$\Delta x\ge 0$）と厳密正ステップ率（$\Delta x>0$）を監査し、累積量が名前照合で因果レート変換され、途絶復帰行の `NaN` 化で `UNOBSERVABLE_MISSING_VALUE` と通信途絶イベントの双方（基準版ではアダプター事前記録）が欠落なく残ることを確認 |
-| 再起動境界と `epoch_id` 管理 | 完全リプレイ（方式A）または部分リプレイ＋新規 `epoch_id`（方式B）のいずれを採用するかを固定し、方式Bでは `(stream_id, epoch_id, internal_valid_index)` 分離、旧台帳値の外部監査保全、ウォームアップ再生中の通知抑止が機能することを確認 |
+| カウンタ監査・レート前処理と途絶記録保全 | 全入力列について非減少率（$\Delta x\ge 0$）と厳密正ステップ率（$\Delta x>0$）を監査し、累積量が名前照合で因果レート変換され、途絶復帰行の `NaN` 化で `UNOBSERVABLE_MISSING_VALUE` と `COMM_LOSS_GAP` の双方が欠落なく残ることを確認 |
+| 別プロセス保存復元・8領域指紋照合とエポック管理 | タグ切替前後・`HOLD` 中・`NaN` 途絶復帰行・未熟成56フレーム窓での `save_checkpoint` / `load_checkpoint` が別OSプロセスで連続実行と一致し（台帳はビット完全一致）、タグ・参照・列順・設定・凍結コア形式の不一致を拒否することを確認。チェックポイント非使用の部分リプレイ時は新規 `epoch_id` 分離を確認 |
 | 個体別・タグ別参照支持と `HOLD` 分離 | 主要運転タグが個体ごとに `>= 200` 参照フレームを満たすこと。評価レポートで `CONTEXT_UNSEEN_OR_THIN_HOLD` 率と `unseen_tag_counts` を正常率から分離して集計 |
 | タグ切替境界の過渡反応監視 | 現実装にはデバウンスがないため、タグ切替直後（例：30〜60秒以内）の発火・通知を定常区間と分けて集計し、切替過渡が運用許容内かを確認（アダプター側で滞留フィルタを入れる場合はその有無を対照比較） |
 | 正常確認率・未知率・誤報許容枠の同時監視 | 通知件数の減少だけで合格とせず、`normal_confirmed_rate` と `unknown_regime_rate` を必ず併記する（`Unknown` 飽和による通知0件退化の排除）。条件付けに伴う発火率増加の許容上限を事前に合意する |
@@ -352,23 +357,23 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 
 | 区分 | 項目と現状の扱い |
 |---|---|
-| **未実装機能** | 1. `ContextConditionedNSADEngine` のチェックポイント保存・復元・F11同一性指紋API（`save_checkpoint` / `load_checkpoint` / `get_identity_fingerprint`）、および `step_frame` / `notify_comm_loss` / `operational_summary`。<br>2. 指令タグ切替時のデバウンス・最小滞留時間フィルタ（30〜60秒デバウンスは設計提案でありコード未実装。`process_chunk` は次フレームから新タグを即時適用し、独立検証では切替直後に約 `3.13倍` の発火上昇が測定されている）。<br>3. オンラインサービス混載機向けの `QPS` 指令コンテキストタグ（設計提案のみ、実装・実測ともになし）。 |
-| **未検証項目** | 1. **新規36台独立確認コホート（`b34a08f` で固定済みの各層順位 `[12:21]`）におけるレート空間 `M0`〜`M3` 独立評価（未完了・完了後追補）**。<br>2. 実設備フィールドデータにおいてタグあたり `200` フレームの参照履歴で十分な校正精度が得られるかの実機検証（`200` は8日間トレース再生での支持下限）。 |
-| **運用・評価上の制約** | 1. 条件細分化は誤報コストを伴い（v2017 別個体クリーン機で `M0: 21.1% → M2: 27.9% → M3: 44.6%`）、`M3` は不採用とする。<br>2. `HOLD` 区間は内部有効時計を進めないため、復帰直後のスライディング窓が実時間上の空白をまたぐ。<br>3. 基準コミット（`v5.2.1` / `5a09063`）では非有限特徴量行の処理が `COMM_LOSS_GAP` 判定より先に位置するため、途絶復帰行を `NaN` 化する構成では第10.6節第4項の通りアダプター側での途絶イベント永続化（または運用イベント順序修正パッチの適用）が必要となる。<br>4. 実験評価スクリプト群に残る既知の技術負債（[PR #41 独立検証 §9.1](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md#L461-L473)：分散指標集計時のマスク非統一、診断スクリプト側の列番号固定レート変換、実験ランナー内の絶対パス記述）は実験ハーネス側の課題であり、本番アダプターへ流用してはならない。 |
+| **未実装機能** | 1. 指令タグ切替時のデバウンス・最小滞留時間フィルタ（30〜60秒デバウンスは設計提案でありコード未実装。`process_chunk` は次フレームから新タグを即時適用し、独立検証では切替直後に約 `3.13倍` の発火上昇が測定されている）。<br>2. オンラインサービス混載機向けの `QPS` 指令コンテキストタグ（設計提案のみ、実装・実測ともになし）。 |
+| **未検証項目** | 1. 実設備フィールドデータにおいてタグあたり `200` フレームの参照履歴で十分な校正精度が得られるかの実機検証（`200` は8日間トレース再生での支持下限）。<br>2. チェックアウト外のクリーン配布環境（wheel / sdist のみ）における公開参照構築から Phase 2 チェックポイント復元までの一気通貫パッケージ試験（第10.12節）。 |
+| **運用・評価上の制約** | 1. 条件細分化は通知・発火増加コストを伴い（v2017 別個体クリーン機で `M0: 21.1% → M2: 27.9% → M3: 44.6%`、v2018 新規36台レート空間独立検証でも通知件数 `M0: 12,624 → M2: 13,526`）、検出優越性のKPI化は行わず、`M3` は不採用とする。<br>2. `HOLD` 区間は内部有効時計を進めないため、復帰直後のスライディング窓が実時間上の空白をまたぐ。<br>3. 実験評価スクリプト群に残る既知の技術負債（[PR #41 独立検証 §9.1](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md#L461-L473)：分散指標集計時のマスク非統一、診断スクリプト側の列番号固定レート変換、実験ランナー内の絶対パス記述）は実験ハーネス側の課題であり、本番アダプターへ流用してはならない。 |
 
 ### 10.12 製品配布・パッケージングに向けた残課題
 
-本仕様書（文書更新のみ）の次工程として、チェックアウト外の本番環境へパッケージ配布する際に対処すべき課題を以下に整理する。
+Phase 2 エンジンの運用ライフサイクル・8領域指紋付きチェックポイント機能（`save_checkpoint` / `load_checkpoint` / `get_identity_fingerprint` / `step_frame` / `notify_comm_loss` / `operational_summary`）は整備済みである。チェックアウト外の本番環境へパッケージ配布する際の残課題を以下に整理する。
 
-1. **公開参照構築APIの正式提供**：第3章の凍結コア用3モデル一括適合（標準化位置・尺度の整合を含む）および第10章の `fit_context_conditioned_bundle`＋名前指定カウンタ→因果レート前処理を、`tests/` や実験スクリプトから独立した公式の公開構築APIとして整備すること。あわせて `ContextConditionedNSADEngine` に第6.1節と同等の指紋付きチェックポイント保存・復元APIを実装すること。
-2. **QA用・実験用モジュールへの依存排除**：第6.2節で確認された `ModuleNotFoundError: No module named 'tests.smd'` のように、`tests/` や `experiments/` 配下のヘルパークラスを参照モデルや保存状態に混入させないこと。公開パッケージ名前空間のクラスのみで適合・保存・別プロセス復元・F11同一性検証が完結する構造に統一する。
+1. **公開参照構築APIと因果レート前処理の正式パッケージ化**：第3章の凍結コア用3モデル一括適合および第10章の `fit_context_conditioned_bundle`＋名前指定カウンタ→因果レート前処理を、`tests/` や実験スクリプトから独立した公式の公開構築APIとして整備すること。
+2. **QA用・実験用モジュールへの依存排除**：第6.2節で確認された `ModuleNotFoundError: No module named 'tests.smd'` のように、`tests/` や `experiments/` 配下のヘルパークラスを参照モデルや保存状態に混入させないこと。公開パッケージ名前空間のクラスのみで適合・保存・別プロセス復元・同一性検証が完結する構造に統一する。
 3. **`pyproject.toml` と配布構成の更新**：現行の `pyproject.toml` は `version = "0.1.1"`、旧リポジトリURL（`Lambda_inverse_problem`）、`include = ["lambda3_detector*"]`（`context_conditioned_nsad` 未包含）のまま凍結されている。製品配布版ではパッケージ版識別・正規URL・同梱パッケージ範囲を更新し、コア推論の最小依存と可視化・ベンチマーク用オプション依存を整理する。
 4. **配布物のクリーン環境受入試験**：リポジトリのチェックアウトが存在しないクリーン環境（別ディレクトリ・別OSプロセス）に wheel / sdist のみをインストールし、公開APIだけを用いた参照適合、チャンク／単フレーム推論、`HOLD`・通信途絶処理、チェックポイント保存・別プロセス復元・不一致拒否を一気通貫で検証する自動試験を配布ゲートとすること。
 
 ### 10.13 Phase 2 接続骨格と出典
 
 ~~~python
-from context_conditioned_nsad.engine import (
+from context_conditioned_nsad import (
     ContextConditionedNSADEngine,
     fit_context_conditioned_bundle,
 )
@@ -387,8 +392,9 @@ def build_and_start_context_engine(X_ref_rate, tags_ref, feature_names, interval
         bundle,
         expected_sampling_interval=interval_sec,
     )
-    if not eng.reference_sufficient:
-        raise RuntimeError("Insufficient reference support for ContextConditionedNSADEngine")
+    summary = eng.operational_summary()
+    if not summary["reference_sufficient"]:
+        raise RuntimeError(summary["reference_hold_reason"])
     return eng
 
 def ingest_with_context(eng, X_rate_chunk, causal_tags, source_ids, source_times):
@@ -407,6 +413,17 @@ def ingest_with_context(eng, X_rate_chunk, causal_tags, source_ids, source_times
         result.operational_status,
         result.comm_loss_events,
         result.emitted_notifications,
+    )
+
+def restore_context_engine(
+    path, bundle, expected_config, feature_names, supported_contexts
+):
+    return ContextConditionedNSADEngine.load_checkpoint(
+        path,
+        bundle=bundle,
+        expected_config=expected_config,
+        expected_feature_names=feature_names,
+        expected_supported_contexts=supported_contexts,
     )
 ~~~
 
