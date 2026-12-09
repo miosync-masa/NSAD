@@ -1,0 +1,100 @@
+name: f10-thread-probe
+
+# The follow-up question. The first A/B probe ran F10 alone in a fresh process
+# and it passed 24 times out of 24, on three CPU models including one with no
+# AVX-512 at all, on both engines. So the instruction set is not the variable.
+#
+# What the failing CI jobs do differently is run the whole file in one process,
+# and they disagree with each other run to run on identical content. The
+# regression workflow pins OMP/OPENBLAS/MKL to one thread, but numba's own
+# thread count comes from NUMBA_NUM_THREADS, which defaults to the core count
+# and is therefore unpinned -- 80 cores on one runner model, 64 on another.
+# A parallel reduction partitions its partial sums by thread count, so two
+# chunkings can sum in a different order.
+#
+# This probe crosses engine (V5.2.1 / V5.2.2 candidate) with numba thread count
+# (default / 1), running the FULL F10-F11 file each time so the failure can
+# actually arise, inside one job so the machine is held fixed.
+#
+# The job always succeeds: the table is the result.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/ci-baseline-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  threads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2, 3, 4]
+    name: threads-${{ matrix.replicate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Record the machine
+        run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)|Thread|Core'
+          nproc
+
+      - name: Lay out both engines
+        run: |
+          git worktree add --detach ../v521 24d47b395d2add8e4791f4c248a885f44d0684e7
+          git worktree add --detach ../v522 ae1edc16d8b7238677fcf6f7ea28aaeb8de83288
+
+      - name: Install dependencies once, from the V5.2.2 tree
+        working-directory: ../v522
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest
+
+      - name: Report numba's threading as the suite would see it
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        working-directory: ../v522
+        run: |
+          python - <<'PY'
+          import numba, numba.config as c
+          print("NUMBA_NUM_THREADS =", c.NUMBA_NUM_THREADS)
+          print("get_num_threads() =", numba.get_num_threads())
+          print("THREADING_LAYER   =", c.THREADING_LAYER)
+          PY
+
+      - name: Cross engine with numba thread count
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          summary=""
+          for version in v521 v522; do
+            for threads in default one; do
+              if [ "$threads" = one ]; then export NUMBA_NUM_THREADS=1; else unset NUMBA_NUM_THREADS; fi
+              out=$( cd "../$version" && python -m pytest \
+                       tests/gate2/test_v521_f10_f11_independent.py -q 2>&1 | tail -4 )
+              code=$?
+              echo "---- $version numba_threads=$threads ----"
+              printf '%s\n' "$out"
+              if [ "$code" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
+              echo "::notice::$version numba_threads=$threads -> $verdict"
+              summary="${summary}${version} numba_threads=${threads} ${verdict}"$'\n'
+            done
+          done
+          echo "================ RESULT TABLE ================"
+          printf '%s' "$summary"
+          echo "=============================================="
