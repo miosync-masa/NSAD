@@ -1,0 +1,92 @@
+name: f10-ab-probe
+
+# Decide one question and nothing else: does F10's bit-exact chunk invariance
+# fail on the V5.2.1 engine as well as on the V5.2.2 candidate, ON THE SAME
+# MACHINE, in the same interpreter, with the same installed wheels?
+#
+# Why it has to be one job: on commit 642cfed the pull_request-side run was
+# all green while the push-side run of the SAME commit failed F10, on a
+# different runner. Comparing two runs therefore compares two machines, not
+# two engines. Here both engines are measured inside one job, alternating, so
+# the machine is held fixed and only the engine changes.
+#
+# tests/gate2/test_v521_f10_f11_independent.py is byte-identical at both
+# commits (blob 6b013b32), so the assertion itself is not a variable.
+#
+# The job always succeeds: it is an experiment, and its output is the result.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/ci-baseline-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Several replicates, to land on more than one runner model.
+        replicate: [1, 2, 3, 4]
+    name: ab-${{ matrix.replicate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Record the machine
+        run: |
+          echo "== lscpu =="
+          lscpu | sed -n '1,25p'
+          echo "== flags of interest =="
+          grep -o -m1 -E 'avx512[a-z0-9_]*|avx2|avx|fma' /proc/cpuinfo | sort -u | tr '\n' ' '; echo
+
+      - name: Lay out both engines
+        run: |
+          git worktree add --detach ../v521 24d47b395d2add8e4791f4c248a885f44d0684e7
+          git worktree add --detach ../v522 ae1edc16d8b7238677fcf6f7ea28aaeb8de83288
+          echo "v5.2.1 engine blob: $(git rev-parse 24d47b395d2add8e4791f4c248a885f44d0684e7:lambda3_detector/gate2/streaming_engine.py)"
+          echo "v5.2.2 engine blob: $(git rev-parse ae1edc16d8b7238677fcf6f7ea28aaeb8de83288:lambda3_detector/gate2/streaming_engine.py)"
+          echo "F10 test blob v5.2.1: $(git rev-parse 24d47b395d2add8e4791f4c248a885f44d0684e7:tests/gate2/test_v521_f10_f11_independent.py)"
+          echo "F10 test blob v5.2.2: $(git rev-parse ae1edc16d8b7238677fcf6f7ea28aaeb8de83288:tests/gate2/test_v521_f10_f11_independent.py)"
+
+      - name: Install dependencies once, from the V5.2.2 tree
+        working-directory: ../v522
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest
+          python -m pip list | grep -Ei 'numpy|numba|llvmlite|scipy|scikit|pandas'
+
+      - name: Alternate the two engines on this one machine
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          # The tree's own package precedes site-packages on sys.path, so the
+          # engine under test is the one in the working directory.
+          summary=""
+          for round in 1 2 3; do
+            for version in v521 v522; do
+              ( cd "../$version" \
+                && python -c "import lambda3_detector,sys;print('engine from',lambda3_detector.__file__)" \
+                && python -m pytest tests/gate2/test_v521_f10_f11_independent.py \
+                     -q -k f10_realtime_channel_is_chunk_invariant 2>&1 | tail -20 )
+              code=$?
+              if [ "$code" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
+              echo "::notice::round $round $version -> $verdict"
+              summary="${summary}round ${round} ${version} ${verdict}"$'\n'
+            done
+          done
+          echo "================ RESULT TABLE ================"
+          printf '%s' "$summary"
+          echo "=============================================="
