@@ -1,0 +1,234 @@
+name: reqa-gate1-probe
+
+# Independent re-QA probe for PR #57 (audit only; not part of the product).
+# Purpose: find a hosted runner that actually qualifies for the Optimized
+# Gate 1 route, prove the route is selected by the product code with no forced
+# injection, and compare Optimized output byte-for-byte against the immutable
+# pre-#56 single-row basis.
+
+on:
+  push:
+    branches: [claude/reqa-57]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+
+      - name: Install the validated dependency set
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest threadpoolctl
+          python -m pip install numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 numba==0.68.1 llvmlite==0.50.0
+
+      - name: Record the numerical environment
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          python .github/scripts/numerical_environment.py
+
+      - name: Resolve the route with no forced injection
+        id: route
+        env:
+          NSAD_GATE1_PATH: Optimized
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          python - <<'PY' > route.txt 2>&1
+          import json
+          import numpy as np
+          from context_conditioned_nsad.engine import build_frozen_unconditioned_engine
+          rng = np.random.default_rng(681)
+          X = rng.normal(size=(1200, 12))
+          X[600:] += 3.0
+          eng, _ = build_frozen_unconditioned_engine(
+              X, K=2, feature_names=[f"x{i}" for i in range(12)],
+              expected_sampling_interval=1,
+          )
+          info = eng.execution_info
+          print("ROUTE", info["path"], "|", info["reason"])
+          print("CPU", info["environment"]["cpu"])
+          print("PY", info["environment"]["python"])
+          print("LIBS", json.dumps(info["environment"]["libraries"], sort_keys=True))
+          print("POOLS", json.dumps(info["environment"]["pools"], sort_keys=True))
+          PY
+          cat route.txt
+          route=$(awk '/^ROUTE /{print $2}' route.txt)
+          echo "route=${route:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "resolved route: ${route:-unknown}"
+
+      - name: Standard numerical contract (always)
+        env:
+          NSAD_GATE1_PATH: Standard
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          rc=0
+          python -m pytest tests/numerical_contract -q -rf > std-contract.txt 2>&1 || rc=$?
+          tail -5 std-contract.txt
+          echo "RESULT standard-numerical-contract rc=$rc"
+          exit $rc
+
+      - name: F10/F11 with the thread variables unset (E1 regression check)
+        run: |
+          set +e
+          unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS
+          rc=0
+          python -m pytest tests/gate2/test_v521_f10_f11_independent.py \
+                           tests/gate2/test_v521_f10_f11_regressions.py -q -rf > unset-f10f11.txt 2>&1 || rc=$?
+          tail -6 unset-f10f11.txt
+          echo "RESULT unset-threads-f10f11 rc=$rc"
+
+      - name: Whole gate2 suite with the thread variables unset
+        run: |
+          set +e
+          unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS
+          rc=0
+          python -m pytest tests/gate2 -q -rf > unset-gate2.txt 2>&1 || rc=$?
+          tail -8 unset-gate2.txt
+          echo "RESULT unset-threads-gate2 rc=$rc"
+
+      - name: Optimized is really executed, and matches the old single-row basis
+        if: steps.route.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          rc=0
+          python - <<'PY' > opt-calls.txt 2>&1
+          import numpy as np
+          from lambda3_detector.gate2 import _optimized_gate1
+          calls = {"likelihood": 0, "kernel": 0}
+          real_l, real_k = _optimized_gate1.likelihood, _optimized_gate1.kernel
+
+          def l(*a, **k):
+              calls["likelihood"] += 1
+              return real_l(*a, **k)
+
+          def ker(*a, **k):
+              calls["kernel"] += 1
+              return real_k(*a, **k)
+
+          _optimized_gate1.likelihood = l
+          _optimized_gate1.kernel = ker
+          from context_conditioned_nsad.engine import build_frozen_unconditioned_engine
+          rng = np.random.default_rng(681)
+          X = rng.normal(size=(1200, 12))
+          X[600:] += 3.0
+          eng, meta = build_frozen_unconditioned_engine(
+              X, K=2, feature_names=[f"x{i}" for i in range(12)],
+              expected_sampling_interval=1,
+          )
+          assert eng.execution_info["path"] == "Optimized", eng.execution_info
+          assert eng.execution_info["reason"] == "validated", eng.execution_info
+          # The engine holds its own reference, taken at construction.
+          shared = eng.gate1._shared_likelihood
+          assert shared is not None
+          wrapped = {"n": 0}
+
+          def counting(self, x, offset):
+              wrapped["n"] += 1
+              return shared(self, x, offset)
+
+          eng.gate1._shared_likelihood = counting
+          live = rng.normal(size=(300, 12))
+          live[120:200] += 4.0
+          eng.process_chunk(live)
+          print("SHARED_LIKELIHOOD_CALLS", wrapped["n"])
+          assert wrapped["n"] > 0, "the Optimized likelihood was never entered"
+          print("OPTIMIZED_EXECUTED ok")
+          PY
+          cat opt-calls.txt
+          python -m pytest tests/numerical_contract -q -rf > opt-contract.txt 2>&1 || rc=$?
+          tail -5 opt-contract.txt
+          echo "RESULT optimized-numerical-contract rc=$rc"
+
+      - name: Optimized full regression
+        if: steps.route.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          for target in "tests/gate2" "context_conditioned_nsad/tests" "tests/gate2/test_v521_f10_f11_independent.py tests/gate2/test_v521_f10_f11_regressions.py"; do
+            rc=0
+            name=$(echo "$target" | tr ' /' '__')
+            python -m pytest $target -q -rf > "opt-$name.txt" 2>&1 || rc=$?
+            tail -6 "opt-$name.txt"
+            echo "RESULT optimized $target rc=$rc"
+          done
+
+      - name: Independent Standard-vs-Optimized timing
+        if: steps.route.outputs.route == 'Optimized'
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: |
+          set +e
+          python - <<'PY'
+          import os, statistics, time
+          import numpy as np
+
+          def run(path, chunk):
+              os.environ["NSAD_GATE1_PATH"] = path
+              from context_conditioned_nsad.engine import build_frozen_unconditioned_engine
+              rng = np.random.default_rng(99)
+              X = rng.normal(size=(1500, 12)); X[750:] += 3.0
+              eng, _ = build_frozen_unconditioned_engine(
+                  X, K=2, feature_names=[f"x{i}" for i in range(12)],
+                  expected_sampling_interval=1)
+              assert eng.execution_info["path"] == path, eng.execution_info
+              live = rng.normal(size=(1024, 12))
+              # warm up
+              eng.process_chunk(live[:chunk])
+              times = []
+              for _ in range(7):
+                  t0 = time.perf_counter()
+                  for i in range(chunk, len(live), chunk):
+                      eng.process_chunk(live[i:i + chunk])
+                  times.append((time.perf_counter() - t0) * 1000.0)
+              return statistics.median(times)
+
+          for chunk in (1, 64):
+              s = run("Standard", chunk)
+              o = run("Optimized", chunk)
+              print(f"TIMING chunk={chunk} standard_ms={s:.1f} optimized_ms={o:.1f} delta={(o-s)/s*100:+.1f}%")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reqa-probe-${{ matrix.shard }}
+          path: |
+            route.txt
+            std-contract.txt
+            unset-f10f11.txt
+            unset-gate2.txt
+            opt-calls.txt
+            opt-contract.txt
+          if-no-files-found: ignore
