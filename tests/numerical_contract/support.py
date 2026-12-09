@@ -92,7 +92,7 @@ def canonical(value):
     return value
 
 
-def snapshot(engine, X, lengths, tags=None):
+def snapshot(engine, X, lengths, tags=None, *, timestamps=None):
     arrays = {f: [] for f in FIELDS}
     records = {f: [] for f in RECORDS}
     statuses = []
@@ -101,7 +101,7 @@ def snapshot(engine, X, lengths, tags=None):
     for n in lengths:
         kw = {
             "frame_ids": np.arange(pos, pos + n),
-            "timestamps": np.arange(pos, pos + n, dtype=float),
+            "timestamps": (np.arange(pos, pos + n, dtype=float) if timestamps is None else timestamps[pos : pos + n]),
         }
         args = () if tags is None else (tags[pos : pos + n],)
         out = engine.process_chunk(X[pos : pos + n], *args, **kw)

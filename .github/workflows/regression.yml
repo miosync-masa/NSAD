@@ -40,6 +40,8 @@ jobs:
               python -m pytest -q
               tests/gate2/test_v521_f10_f11_independent.py
               tests/gate2/test_v521_f10_f11_regressions.py
+          - name: canonical-single-row
+            command: python -m pytest tests/numerical_contract -q
           - name: phase2-context
             command: python -m pytest context_conditioned_nsad/tests -q
           - name: phase2-embedded
@@ -77,4 +79,6 @@ jobs:
           OMP_NUM_THREADS: '1'
           OPENBLAS_NUM_THREADS: '1'
           MKL_NUM_THREADS: '1'
-        run: ${{ matrix.command }}
+        run: |
+          python .github/scripts/numerical_environment.py
+          ${{ matrix.command }}

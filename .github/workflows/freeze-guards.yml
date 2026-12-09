@@ -55,6 +55,9 @@ jobs:
           # here drifts from pyproject.toml the moment either changes.
           python -m pip install -e . pytest
 
+      - name: Record numerical environment
+        run: python .github/scripts/numerical_environment.py
+
       - name: Freeze guards (provenance, frozen tree, frozen segments, outage invariants, accounting)
         run: python -m pytest tests/freeze_guards -q
 
@@ -74,7 +77,7 @@ jobs:
           from tests.gate2.experiments._v52_fixture import assert_pinned;
           print(assert_pinned())"
 
-      - name: V5.2.2-candidate whole-file digest pin (legacy name assert_v521_pinned)
+      - name: V5.2.3-candidate whole-file digest pin (legacy name assert_v521_pinned)
         run: >-
           python -c "import sys; sys.path.insert(0, '.');
           from tests.gate2.experiments._v521_fixture import assert_v521_pinned;
