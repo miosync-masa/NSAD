@@ -1,0 +1,386 @@
+{
+  "audit": "PR #70 independent QA and P1 integrated final approval",
+  "audited_on": "2026-12-09",
+  "target_head": "7e7c348e6cb472805a2c36357d826082cae0de4a",
+  "baseline_main": "e4f5b886343c7470541af25e6fd8e889bd54ecae",
+  "verdict": "FORMAL_GO",
+  "constraints_observed": {
+    "product_code_modified_by_auditor": false,
+    "tests_relaxed": false,
+    "thresholds_or_parameters_retuned_post_hoc": false,
+    "official_tags_changed": false,
+    "merged_to_main": false
+  },
+  "condition_A_residual_findings": {
+    "G3_F1_product_ci": {
+      "verdict": "RESOLVED",
+      "acceptance_script": ".github/scripts/p1-acceptance.sh",
+      "route_proof": "probe.py require_route() asserts engine.execution_info['path'] == NSAD_GATE1_PATH; _child_runner asserts the same in reference_stream and checkpoint_tail",
+      "artifacts": [
+        "public-api-*.xml",
+        "p1-integration-*.json"
+      ],
+      "non_vacuity_assertions": [
+        "expected_execution_path == mode",
+        "accepted",
+        "n_checks == 30",
+        "n_failed == 0",
+        "junit xml is a file",
+        "assert hosts -> acceptance fails if no Optimized runner completed"
+      ],
+      "probe_accepted_requires": "n_checks == 30 AND distinct check names == 30 AND n_failed == 0, with json.dumps(allow_nan=False)",
+      "independent_run_standard": {
+        "public_api": {
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 33.716
+        },
+        "probe": {
+          "n_checks": 30,
+          "distinct_names": 30,
+          "n_failed": 0,
+          "accepted": true
+        },
+        "environment": {
+          "python": "3.13.18",
+          "numpy": "2.5.5",
+          "expected_execution_path": "Standard"
+        }
+      },
+      "ci_trigger_uncovered_product_files": 0
+    },
+    "F2_cusum_block": {
+      "verdict": "RESOLVED",
+      "boundary_constant": 2000,
+      "unreachable_below_rows": 2001,
+      "observed_at_2500_rows": {
+        "blocks": [
+          2000,
+          500
+        ],
+        "reference_regimes": [
+          2000,
+          500
+        ],
+        "observations": 2
+      },
+      "negative_control": "2000 -> 2001 makes test_cusum_multiblock_nonregression FAIL"
+    },
+    "O4_poly3_percentile": {
+      "verdict": "RESOLVED",
+      "default_percentile": 99.0,
+      "fitted_threshold": 69.33118322531126,
+      "threshold_is_finite": true,
+      "negative_control": "99.0 -> 99.0001 makes test_poly3_default_percentile_nonregression FAIL"
+    },
+    "F3_freeze_guard_protection": {
+      "verdict": "RESOLVED",
+      "axes": [
+        "content",
+        "worktree file mode",
+        "file kind (symlink)",
+        "git index mode"
+      ],
+      "cases": 11,
+      "detected": 11,
+      "new_guard": "tests/freeze_guards/test_frozen_segments.py::test_frozen_segment_file_mode",
+      "guard_count_before": 70,
+      "guard_count_after": 72,
+      "harness_note": "first run leaked the exec bit between cases because git checkout -- . does not undo chmod; reset() rewritten with git read-tree --reset -u HEAD + git checkout -f -- . + explicit chmod, and guards asserted green before each case; the reported 11/11 is the corrected measurement"
+    },
+    "F4_strict_json": {
+      "verdict": "RESOLVED",
+      "product_change": {
+        "file": "lambda3_detector/preprocessing.py",
+        "line": 189,
+        "from": "timestamp=float(ts)",
+        "to": "timestamp=float(ts) if np.isfinite(ts) else None"
+      },
+      "configurations_tested": 177,
+      "arms": [
+        "nan",
+        "+inf",
+        "-inf"
+      ],
+      "null_timestamps_observed": 6,
+      "strict_json_ok": true,
+      "events_conserved": true,
+      "restore_bit_identical": true,
+      "finite_timestamp_nonregression_arm": "PASS",
+      "negative_control": {
+        "strict_json_failures": 180,
+        "product_test_failures": 3
+      },
+      "harness_artifact_note": "preprocessing.py lines 219-220 already held the same np.isfinite idiom before the PR, which made an early harness flag read has_f4_fix: True on a reverted tree; the substantive negative-control result is unaffected"
+    }
+  },
+  "condition_B_product_identity": {
+    "verdict": "SATISFIED",
+    "product_diff": {
+      "files_changed": 1,
+      "insertions": 1,
+      "deletions": 1,
+      "file": "lambda3_detector/preprocessing.py"
+    },
+    "scanned_product_paths": [
+      "lambda3_detector",
+      "context_conditioned_nsad",
+      "phase2_embedded",
+      "validation",
+      "pyproject.toml"
+    ],
+    "all_changed_files": 15,
+    "changed_file_breakdown": {
+      "product": 1,
+      "ci": 3,
+      "independent_verification": 3,
+      "tests": 6,
+      "docs": 1
+    },
+    "digests": {
+      "lambda3_detector/gate2/streaming_engine.py": {
+        "expected": "f4af106cecb02f4d",
+        "observed": "f4af106cecb02f4d",
+        "match": true
+      },
+      "context_conditioned_nsad/engine.py": {
+        "expected": "b942354ab664bdd8",
+        "observed": "b942354ab664bdd8",
+        "match": true
+      },
+      "lambda3_detector/preprocessing.py": {
+        "observed": "3d16888fdb127680"
+      }
+    },
+    "freeze_manifest_diff": "empty",
+    "frozen_mathematics_untouched_because": "lambda3_detector/preprocessing.py post-dates every frozen baseline commit (669699cd, 7488de57, 23565560, 5a09063b) and belongs to no frozen set",
+    "guard_semantics_relaxed": false,
+    "mutation_detection": {
+      "n_mutations": 20,
+      "n_failed": 0,
+      "all_detected": true,
+      "guards_green_on_unmutated_tree": [
+        "cusum_block_nonregression",
+        "poly3_default_nonregression",
+        "freeze_guards",
+        "legacy_frozen_core",
+        "legacy_p1b_baseline",
+        "v52_digest_pin",
+        "v521_digest_pin"
+      ],
+      "guards_already_failing_before_any_mutation": [],
+      "ids": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9",
+        "M10",
+        "M11",
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "F2",
+        "O4"
+      ]
+    }
+  },
+  "condition_C_p1_integration": {
+    "verdict": "SATISFIED",
+    "public_api_and_probe": {
+      "ci_host": "gate1-host-1 (AMD EPYC 9V74 80-Core)",
+      "Standard": {
+        "public_api_passed": 46,
+        "probe_checks": 30,
+        "probe_failed": 0,
+        "accepted": true
+      },
+      "Optimized_real": {
+        "public_api_passed": 46,
+        "probe_checks": 30,
+        "probe_failed": 0,
+        "accepted": true
+      },
+      "standard_equals_optimized_digest": "86267cd49caa2f8d7d1cddc60004e96de574bd309abd6af4e338afaedc0ed439",
+      "ci_on_head": {
+        "total": 21,
+        "success": 21,
+        "failure": 0
+      }
+    },
+    "operational_contract_walk": {
+      "modules": {
+        "lambda3_detector": "4e7e287acaaae2ad",
+        "context_conditioned_nsad": "1454f32da01236ae"
+      },
+      "engine_digest16": "b942354ab664bdd8",
+      "preprocessing_digest16": "3d16888fdb127680",
+      "stage1_reference": {
+        "reference_rows": 2600,
+        "supported_contexts": [
+          "DAY",
+          "NIGHT"
+        ],
+        "disk_round_trip_fingerprint_equal": true
+      },
+      "stage2_preprocessing": {
+        "rows": 240,
+        "rate_events": [
+          {
+            "status": "COMM_LOSS_GAP",
+            "frame_id": 112,
+            "timestamp": null,
+            "previous_frame_id": 99,
+            "previous_timestamp": 495.0,
+            "reason": "input_gap",
+            "source": "rate_preprocessor"
+          },
+          {
+            "status": "COMM_LOSS_GAP",
+            "frame_id": 113,
+            "timestamp": 905.0,
+            "previous_frame_id": 112,
+            "previous_timestamp": 495.0,
+            "reason": "input_gap",
+            "source": "rate_preprocessor"
+          },
+          {
+            "status": "COMM_LOSS_GAP",
+            "frame_id": 198,
+            "timestamp": 1480.0,
+            "previous_frame_id": 191,
+            "previous_timestamp": 1295.0,
+            "reason": "input_gap",
+            "source": "rate_preprocessor"
+          }
+        ],
+        "strict_json": true,
+        "unobservable_rows": 5,
+        "split_restore_values_bit_identical": true,
+        "split_restore_events_conserved": true
+      },
+      "stage3_inference": {
+        "operational_statuses_seen": [
+          "CONTEXT_UNSEEN_OR_THIN_HOLD",
+          "OBSERVED_ALARM",
+          "UNOBSERVABLE_MISSING_VALUE"
+        ],
+        "hold_present": true,
+        "unobservable_present": true,
+        "alarm_present": true,
+        "comm_loss_events": 2,
+        "engine_events_strict_json": true,
+        "ledger_is_monotonic_where_finite": true,
+        "diagnosed_episodes_in_chunk": 0,
+        "emitted_notifications_in_chunk": 0,
+        "lifecycle_decisions_in_chunk": 0
+      },
+      "stage5_diagnosis": {
+        "episodes": 1,
+        "decisions": 1,
+        "notifications": 1,
+        "retro_episodes": 1,
+        "episode_records_well_formed": true,
+        "primary_causes": [
+          "regime_disagreement_chimera"
+        ],
+        "summary_realtime_episodes": 1
+      },
+      "stage4_save_restore": {
+        "cuts_tested": 239,
+        "field_mismatches": [],
+        "n_field_mismatches": 0,
+        "event_conservation_failures": [],
+        "n_event_failures": 0,
+        "diagnosis_chain_conservation_failures": [],
+        "n_diagnosis_chain_failures": 0
+      },
+      "verdict": "PASS"
+    },
+    "flush_triage": "the first walk reported diagnosed_episodes=0 because it never called the product's documented stream-end API flush(); calling it per contract yielded 1 episode. No threshold or parameter was adjusted.",
+    "inherited_evidence": {
+      "real_optimized_independent_verification": {
+        "source": "#69",
+        "inheritable": true,
+        "basis": "core and Phase 2 digests byte-identical; also re-measured here"
+      },
+      "endurance_1_050_000_frames": {
+        "source": "#66",
+        "inheritable": true,
+        "basis": "target engines byte-identical; preprocessing layer is out of scope",
+        "rerun_required": false
+      },
+      "100_save_restore_cycles": {
+        "source": "#69",
+        "inheritable": true,
+        "basis": "re-measured independently here at 239 cut points with 0 mismatches"
+      },
+      "phase2_123_segment_refreeze": {
+        "source": "#51/#69",
+        "inheritable": true,
+        "basis": "freeze manifest diff empty"
+      }
+    }
+  },
+  "poc_items_not_product_acceptance_conditions": [
+    {
+      "id": "D1",
+      "item": "flush() operational cadence",
+      "why_not_acceptance": "documented product behaviour, not a defect",
+      "poc_question": "how often the operator calls flush(); without it diagnosis and notification are deferred"
+    },
+    {
+      "id": "D2",
+      "item": "real sampling interval and comm-loss gap multiplier",
+      "why_not_acceptance": "both are injectable; the value is a plant-side design choice",
+      "poc_question": "a multiplier that neither over-detects nor misses against the real gap distribution"
+    },
+    {
+      "id": "D3",
+      "item": "context reference coverage",
+      "why_not_acceptance": "CONTEXT_UNSEEN_OR_THIN_HOLD is correct behaviour for a thin context",
+      "poc_question": "whether the reference covers every operating context of the real plant"
+    },
+    {
+      "id": "D4",
+      "item": "semantic validity of diagnosis cause tags",
+      "why_not_acceptance": "synthetic data cannot evaluate semantic validity",
+      "poc_question": "whether the tags help real root-cause analysis"
+    },
+    {
+      "id": "D5",
+      "item": "Optimized route on the plant CPU",
+      "why_not_acceptance": "measured on CI hardware; plant hardware differs",
+      "poc_question": "whether numba is selected and real-time constraints hold on the plant CPU"
+    },
+    {
+      "id": "D6",
+      "item": "endurance behaviour in the real environment",
+      "why_not_acceptance": "the 1.05M-frame result is synthetic",
+      "poc_question": "state memory growth and ledger behaviour under long continuous operation"
+    }
+  ],
+  "observations": {
+    "O6": {
+      "kind": "observation_not_defect",
+      "statement": "context_conditioned_nsad/engine.py is in no ACTIVE_TREE_PREFIX, so it is segment(AST)+mode frozen rather than byte-pinned; module-level comments or blank lines can change its published digest without any guard firing. No executable change can pass. Returned to R&D as a recorded note."
+    },
+    "O5": {
+      "kind": "pre_existing",
+      "statement": "a retired test name remains in the historical V5.2.2 audit record; left as written per the retain-historical-records policy"
+    }
+  },
+  "out_of_scope": {
+    "solver_budget_defect": "maxiter=1000 vs the raised maxfun; excluded by the owner's instruction, untouched in this audit"
+  }
+}
