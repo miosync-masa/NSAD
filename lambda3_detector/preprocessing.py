@@ -186,7 +186,7 @@ class CausalRateTransformer:
                     dict(
                         status="COMM_LOSS_GAP",
                         frame_id=int(fid),
-                        timestamp=float(ts),
+                        timestamp=float(ts) if np.isfinite(ts) else None,
                         previous_frame_id=self._last_id,
                         previous_timestamp=self._last_finite_time,
                         reason=(

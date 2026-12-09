@@ -122,6 +122,15 @@ baseline. `notify_comm_loss(timestamp, reason=...)` returns an immediate event
 for a receiver timeout and invalidates the next received row; a recovery event
 may describe the same incident. Deduplicate incident counts in the audit layer.
 Keep preprocessing events even on engine versions that also emit gap events.
+In a preprocessing event, `timestamp` is a finite number when the row time is
+known or `None` (JSON `null`) when an ID gap or a pending timeout produces an
+event on a row with NaN, +Inf or −Inf time. `previous_timestamp` retains the last
+finite row time, or `None` if no finite time has arrived. The transformer
+preserves the row ID, event order and reason. Use
+`json.dumps(chunk.comm_loss_events, allow_nan=False)` for the event records.
+Ordinary missing rows remain unobservable. Count communication-loss incidents
+using the event correlation rules, which pair immediate timeout and recovery
+records for the same incident.
 
 Finite timestamps and integer nonnegative IDs must increase strictly. Invalid
 shape/schema/order rejects the whole chunk without state mutation. Omitting IDs
