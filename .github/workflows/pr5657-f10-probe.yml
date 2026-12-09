@@ -72,6 +72,7 @@ jobs:
 
       - name: F10/F11 on all three trees, one machine
         run: |
+          set +e
           probe () {
             label=$1; dir=$2; threads=$3
             (
@@ -89,11 +90,14 @@ jobs:
           print('import check ok:', got)
           PY
               log="$RUNNER_TEMP/$label.$threads.log"
+              # GitHub runs the step under `bash -e`, so a red pytest would end
+              # the step before the next tree is measured. Take the status from
+              # pytest itself, never after a pipe, and keep going.
+              rc=0
               python -m pytest \
                 tests/gate2/test_v521_f10_f11_independent.py \
                 tests/gate2/test_v521_f10_f11_regressions.py \
-                -q -rf > "$log" 2>&1
-              rc=$?
+                -q -rf > "$log" 2>&1 || rc=$?
               echo "RESULT label=$label threads=$threads rc=$rc"
               tail -4 "$log" | sed 's/^/    /'
               grep -E '^FAILED' "$log" | sed 's/^/    /' || true
