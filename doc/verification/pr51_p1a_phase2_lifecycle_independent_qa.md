@@ -423,3 +423,304 @@ python independent_verification/integration/probe.py <scratch> out.json   # 30/3
 pytest tests/freeze_guards -q                               # 70 passed
 python tests/freeze_guards/mutation_suite.py <scratch> out.json   # M1-M8 8/8
 ```
+
+---
+
+# 追記: 最終提出 HEAD `f9dd2dad` の差分限定独立再QA — 正式 GO
+
+- **前回承認対象**: `7488de579fedbf010197177f6051329190a045d0`
+- **最終提出 HEAD**: `f9dd2dad27f8f2be40e5c17197e4bf133f3f6adb`（`7488de57` の直系子孫、追加コミット 1 本）
+- **再QA日**: 2026-12-09
+- **方針**: 製品コードがバイト同一であることを確認したうえで、前回の実 Optimized 独立検証・105 万フレーム耐久試験・100 回保存復元の証拠を継承する。全面再監査は行わない。
+
+## A0. 判定
+
+| 承認条件 | 判定 |
+|---|---|
+| 1. 製品コード差分ゼロ／Phase 2 ダイジェスト維持 | **充足** |
+| 2. G1：`build` 未導入環境での wheel 単独復元試験の成功 | **充足** |
+| 3. G2：`e00697c0` へのオラクル固定と非回帰試験の非空虚性 | **充足** |
+| 4. Phase 2 の 123 セグメント再凍結／carve-out なし／コア基準・歴史的タグ・台帳の維持 | **充足** |
+| 5. 通信途絶契約 §5 と番兵試験の整合性 | **充足** |
+| 6. 全ガード 70/70、M1〜M8 8/8、P1〜P7 7/7 | **充足** |
+| 7. 最新 CI の失敗が適格 CPU 割当問題または既知欠陥に限定 | **充足** |
+| **総合** | **正式 GO** |
+
+## A1. 条件 1 — 製品コード差分ゼロ
+
+追加コミットは 1 本、変更は **4 ファイル・74 行追加 40 行削除**のみで、その全てが試験または文書である。
+
+```
+M  context_conditioned_nsad/tests/test_context_engine_lifecycle.py   (G1, G2)
+M  tests/freeze_guards/_freeze_manifest.py                           (凍結基準)
+M  tests/freeze_guards/test_comm_loss_accounting.py                  (番兵試験)
+M  doc/operations/comm_loss_incident_accounting_contract_ja.md        (契約 §5)
+```
+
+製品ツリーの blob SHA をパッケージ単位・ファイル単位で照合した。
+
+| 対象 | `7488de57` | `f9dd2dad` | 判定 |
+|---|---|---|---|
+| `lambda3_detector/` | `582ca2380853` | `582ca2380853` | **同一** |
+| `phase2_embedded/` | `9ffbfbae0245` | `9ffbfbae0245` | **同一** |
+| `validation/` | `1c1339e34856` | `1c1339e34856` | **同一** |
+| `pyproject.toml` | `e41e2242edce` | `e41e2242edce` | **同一** |
+| `context_conditioned_nsad/engine.py` | `327ddedbe727` | `327ddedbe727` | **同一** |
+| `context_conditioned_nsad/__init__.py` | `1619923a83dc` | `1619923a83dc` | **同一** |
+| `alibaba_adapter.py` / `causal_schema.py` / `metrics.py` / `response_analysis.py` / `experiments/` / `README.md` | — | — | **全て同一** |
+| `context_conditioned_nsad/tests/` | `3efc84cefb2c` | `28abbb2178d1` | 差分あり（試験のみ） |
+
+`context_conditioned_nsad/` 配下で差分があるのは `tests/` だけであり、**製品モジュールは 1 バイトも変わっていない**。
+
+```
+Phase 2 engine digest : b942354ab664bdd86b4d9fc669b413c79d897b96c4cff62b4f8dfc844bb28c01
+                        = b942354ab664bdd8  (申告どおり維持)
+Core  engine digest   : f4af106cecb02f4d   (v5.2.3 凍結値を維持)
+```
+
+したがって、前回の **実 Optimized 独立検証（ランナー 5、Standard／Optimized 両経路で 57 passed・53 passed、ダイジェスト一致）**、**105 万フレーム耐久試験（1443.5 f/s、状態傾き −0.0041 B/frame）**、**100 回保存復元の全ビット一致**は、同一製品バイト列に対する測定として**そのまま継承する**。
+
+## A2. 条件 2 — G1 の解消（`build` 未導入環境での実証）
+
+修正内容は `--outdir` → `-w`（`pip wheel` が解釈する正しいオプション）に加え、`pip wheel` が残す `build/` ディレクトリの後片付けが `try/finally` で追加されている。
+
+本QAは**製品 CI の `phase2-context` 環境を再現して実証した**。すなわち `python -m venv` に `python -m pip install -e . pytest` のみを導入し、`build` を**入れない**。
+
+```
+python             : 3.13.18 x86_64
+find_spec('build') : None          <- フォールバック経路を強制
+numpy / scipy      : 2.5.5 / 1.18.1
+scikit-learn       : 1.9.1
+numba / llvmlite   : 0.68.1 / 0.50.0
+
+test_wheel_only_separate_process_context_engine_restore
+  -> 1 passed in 23.90s        (G1_TEST_RC=0)
+
+build/ ディレクトリ : 実行前 absent -> 実行後 absent   (後片付け機能を確認)
+```
+
+`build` が存在しない環境で当該試験が**成功**することを独立に確認した。G1 は解消である。
+
+## A3. 条件 3 — G2 の解消とオラクルの非空虚性
+
+### 固定の正しさ
+
+```
+pinned oracle commit        : e00697c0b26bf0e66d32d7fd9341b113a2f557b3
+v5.2.3 タグの解決先          : e00697c0b26bf0e66d32d7fd9341b113a2f557b3   (一致)
+oracle engine digest16      : 46049b6544f81b34   (69,188 bytes)
+subject engine digest16     : b942354ab664bdd8   (119,063 bytes)
+```
+
+さらに試験自体が `V523_FROZEN_CONTEXT_ENGINE_DIGEST16` を**assert している**ため、固定先が将来差し替えられた場合は試験が失敗する。固定の改竄を独立に試行した：
+
+```
+V523_FROZEN_ORACLE_COMMIT を被検 HEAD に差し替え -> 3 arms FAILED   (digest assertion が発火)
+```
+
+### 非空虚性（旧実装との対比）
+
+旧オラクル `git show origin/main:...` が生き残った場合に何が起きたかを実測した。
+
+| オラクル | マージ後に返すダイジェスト | 被検対象 | 結果 |
+|---|---|---|---|
+| 旧 `origin/main` | `b942354ab664bdd8` | `b942354ab664bdd8` | **自分自身との比較＝空虚** |
+| 新 `e00697c0` 固定 | `46049b6544f81b34` | `b942354ab664bdd8` | **実質的な比較** |
+
+### 能動的な非空虚性証明
+
+被検エンジンにミューテーションを注入し、試験が実際に差を捉えることを確認した。
+
+| ID | 注入内容 | 相対変化 | 結果 |
+|---|---|---|---|
+| D0 | なし（基準） | — | 3 passed |
+| **D1** | 行内スコアラ除数 `/ sd` → `/ (sd * 1.000001)` | 1e-6 | **3 arms 全て FAILED** |
+| **D2** | GMM 対数尤度定数 `0.5` → `0.5000001` | 1e-7 | **3 arms 全て FAILED** |
+| D3 | `poly3_fast_scorer_factories` の既定 `percentile` 99.0 → 98.9 | — | 検知せず（下記 O4） |
+| D5 | 復元（基準） | — | 3 passed |
+
+**浮動小数点ビット一致比較が 1e-7 相対の算術ドリフトを 3 アーム全てで捉える**ことを実証した。試験は空虚ではない。D3 は当該既定値が `fit_context_conditioned_bundle` 経由では到達不能（死んだ既定値）であることを示すもので、試験の欠陥ではない（観察 O4）。
+
+## A4. 条件 4 — 123 セグメント再凍結と据え置き項目
+
+```python
+PHASE2_LIFECYCLE_APPROVED_COMMIT = "7488de579fedbf010197177f6051329190a045d0"
+
+SEGMENT_FROZEN = {
+    CORE_ENGINE:    (ACTIVE_TREE_BASELINE,             ()),   # 据え置き
+    CONTEXT_ENGINE: (PHASE2_LIFECYCLE_APPROVED_COMMIT, ()),   # 再凍結
+}
+```
+
+凍結基準は**承認が下りた製品コミット `7488de57` を指しており**、再QA 対象 `f9dd2dad` ではない。両コミットで engine.py のバイト列が同一であるため照合は成立し、かつ「承認の所在」が基準として明示される点でより厳密である。
+
+| 対象 | 凍結セグメント数 | modified | removed | module-level 喪失 | added | ライブ digest16 |
+|---|---|---|---|---|---|---|
+| コアエンジン | 153 | 0 | 0 | 0 | 0 | `f4af106cecb02f4d` |
+| **Phase 2 エンジン** | **123** | **0** | **0** | **0** | **0** | **`b942354ab664bdd8`** |
+
+**carve-out は両ファイルで `()`**。102 → 123 セグメントへの増加は、新しいバイト列で全体を凍結し直したことの帰結である。
+
+据え置きを独立確認した項目：
+
+```
+ACTIVE_TREE_BASELINE         = 669699cd8a62ba0c2e7c37ad3ccafad13ca68013   (= V523_APPROVED_PRODUCT_COMMIT)
+V523_ANNOTATED_TAG           = 128758fcd738018c5a89aa7782f26a946f0109ac
+PINNED_TAGS                  = {'v5.2-frozen': '44ad3bfb…', 'v5.2.1': '24d47b39…', 'v5.2.3': 'e00697c0…'}
+ACTIVE_TREE_PREFIXES         = ('lambda3_detector', 'phase2_embedded')
+V51_FROZEN_COMMIT            = 23565560c13d93a836f803e616cac51e12c644ab
+V521_TREE_CARVE_OUTS         = ('lambda3_detector/gate2/streaming_engine.py',)   (従来どおり)
+P1B_BASELINE_COMMIT          = 5a09063bd9e329dfe5decdfc31455202e160e850
+COMM_LOSS_PREDICATE          = 無変更
+```
+
+**V5.2.3 の歴史的タグ・台帳・コア凍結基準はすべて維持されている。**
+
+## A5. 条件 5 — 契約 §5 と番兵試験の整合性
+
+| 検査 | 結果 |
+|---|---|
+| 番兵試験 `PHASE2_LIFECYCLE_APIS` の API 数 | 7 |
+| 契約 §5 が列挙する API | 同一の 7 件（差分なし） |
+| 契約 §4 の試験一覧表が参照する試験名 | 新名称 `test_phase2_exposes_the_whole_lifecycle_api` |
+| 契約中に旧試験名が残存 | **なし** |
+| §5 の「いずれも提供しない」記述 | **削除済み** |
+| §5 の「R-1・R-3・R-4・R-5 は適用対象外」記述 | **削除済み**、`R-1〜R-6` のコア同等適用に差し替え |
+
+番兵が実際に発火することを独立に実証した。
+
+| 注入内容 | 結果 |
+|---|---|
+| 7 API を 1 件ずつ改名（削除相当）× 7 | **7/7 発火**、失敗メッセージが欠落 API 名を明示 |
+| `notify_comm_loss` を非呼び出し可能な整数で遮蔽 | **発火** |
+| **合計** | **8/8** |
+
+`hasattr` から `callable(getattr(...))` への強化により、**メソッドが非呼び出し可能な属性に差し替えられた場合も検知される**。旧実装では見逃していた事例である。
+
+## A6. 条件 6 — ガードとミューテーション検知
+
+```
+pytest tests/freeze_guards        ->  70 passed / 0 failed / 0 skipped
+```
+
+**製品ミューテーションスイート**
+
+```
+OK  M1  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin
+OK  M2  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin
+OK  M3  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin
+OK  M4  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline,v52_digest_pin,v521_digest_pin
+OK  M5  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline
+OK  M6  detected_by=freeze_guards
+OK  M7  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline,v52_digest_pin,v521_digest_pin
+OK  M8  detected_by=freeze_guards
+
+guards green on unmutated tree: ['freeze_guards','legacy_frozen_core','legacy_p1b_baseline','v52_digest_pin','v521_digest_pin']
+guards already failing:         []
+mutations: 8  failed: 0   all_detected: True
+```
+
+**監査独自ミューテーション（更新後の基準に対して）**
+
+| ID | 注入内容 | 検知 | 発火したガード |
+|---|---|---|---|
+| P1 | Phase 2 途絶述語 `>` → `>=` | ✓ | `test_no_frozen_segment_was_modified`、`test_outage_predicate_is_the_frozen_decision`、**`test_threshold_comparison_stays_strict[exactly_at-phase2]`** |
+| P2 | `notify_comm_loss` の計数 | ✓ | `test_no_frozen_segment_was_modified`、**`test_event_counts_are_not_a_frame_denominator[phase2]`** |
+| P3 | `CONTEXT_CHECKPOINT_FORMAT_VERSION` 定数 | ✓ | `test_no_module_level_statement_was_lost` |
+| P4 | 新規凍結メソッド `state_memory_bytes` の改名 | ✓ | `test_no_frozen_segment_was_removed_or_renamed` 他 2 件 |
+| P5 | 本PRが追加した `ctx_ok` HOLD 述語 | ✓ | `test_no_frozen_segment_was_modified` |
+| P6 | 同一性指紋 `feature_order` の feed | ✓ | `test_no_frozen_segment_was_modified` |
+| P7 | コアエンジン定数（対照） | ✓ | `test_no_frozen_file_was_modified_or_deleted[v5.2.3-product]` 他 3 件 |
+
+**7 / 7 検知。** P1 と P2 が `[phase2]` アームでも捕まる点が重要である — 契約 §5 更新で追加されたパラメータ化は名称変更にとどまらず、**実際に検知能力を増やしている**。
+
+## A7. 条件 7 — 最新 CI の失敗分類
+
+`f9dd2dad` 上の 21 チェック中 **19 成功 / 2 失敗**。前回失敗していた 5 ジョブのうち **4 ジョブが成功に転じた**。
+
+| ジョブ | `7488de57` | `f9dd2dad` |
+|---|---|---|
+| `guards` ×2 | failure ×2 | **success ×2** |
+| `mutation` | failure | **success** |
+| `phase2-context` ×2 | failure ×2 | **success ×2** |
+| `gate2-full` | 1 failure / 1 success | 1 failure / 1 success |
+| `acceptance` | failure | failure |
+
+**残る 2 失敗の分類**
+
+1. **`gate2-full` = 既知欠陥**（修正対象外）
+
+```
+FAILED tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+message: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+status: 1   njev: 1049   nfev: 252809
+```
+
+同一 HEAD 上のもう一方の `gate2-full` は **364 passed** で成功している。試験が `maxfun` を 20 倍にしながら `maxiter: 1000` を据え置いたまま `success is True` を要求するため、どちらの上限が先に拘束するかがホストの BLAS 軌道で決まる（ここでは `njev: 1049`）。製品側の非決定性ではない。
+
+2. **`acceptance` = 適格 CPU 割当問題**
+
+```
+AssertionError: No verified Optimized runner completed the contracts
+```
+
+`qualify` ジョブは **3/3 すべて成功**し成果物を提出したが、引かれた 3 ホストはいずれも `NSAD_GATE1_PATH: Standard` に解決した。
+
+| ランナー | CPU | 経路解決 |
+|---|---|---|
+| gate1-host-1 | Intel Xeon 6975P-C | Standard |
+| gate1-host-2 | Intel Xeon 6973P-C | Standard |
+| gate1-host-3 | AMD EPYC 7763 | Standard |
+
+適格ホストが 1 台も引かれなかったことによる失敗であり、製品コードは関与しない。同一製品バイト列に対して本QAの監査ブランチでは適格ホストが引かれ、`acceptance` が**成功**し Standard／Optimized ダイジェスト一致（`86267cd49caa2f8d…`）が確認されている。
+
+**失敗 2 件はいずれも既知欠陥または適格 CPU 割当問題に限定される。新規回帰は 0 件。**
+
+## A8. 観察（欠陥ではない／記録のみ）
+
+- **O4（新規）**: `poly3_fast_scorer_factories(percentile: float = 99.0)` の既定値は `fit_context_conditioned_bundle` 経由では到達せず、非回帰試験のデータでは行使されない（D3 が検知されない理由）。F2（CUSUM ブロック定数 2000 の未行使）と同種の到達不能パラメータであり、P1 最終QAの整備項目に加えることを推奨する。
+- **O5（新規）**: 旧試験名 `test_phase2_has_no_explicit_notification_api` が `doc/verification/v522_audit_basis_repair_and_integration_audit.md` の 2 箇所に残る。これは V5.2.2 当時の状態を記述した**過去の監査記録**であり、当時の事実として正しい。書き換えは履歴の改変になるため、**そのまま維持すべき**と判断する。ライブの契約文書・試験一覧表には旧名称は残っていない。
+- **O1〜O3** は前段の報告のまま有効。
+
+## A9. 引継ぎ事項（P1 最終QA前の整備案件として維持）
+
+| 所見 | 状態 |
+|---|---|
+| **G3** | 未解消。`tests/public_api`（41 件）と T1〜T4 統合プローブ（30 件）はどの製品ワークフローにも含まれていない。本PRはワークフローを変更していない |
+| **F1** | 未解消（G3 に包含） |
+| **F2** | 未解消。`tests/numerical_contract/support.py` とフィクスチャは本PRで無変更。**O4 を同種事例として追加** |
+| **F3** | 未解消。`tests/freeze_guards/_baseline_diff.py` は本PRで無変更 |
+| **F4** | 未解消（レート層のみ）。Phase 2 では新規事例が増えないことを前段で実測済み |
+
+## A10. 結論
+
+**正式 GO。**
+
+承認条件 1〜7 のすべてを独立に確認した。製品コードは前回承認対象とバイト同一であり、Phase 2 ダイジェスト `b942354ab664bdd8` とコアダイジェスト `f4af106cecb02f4d` が維持されている。G1 は `build` 未導入環境での実証をもって解消、G2 は `v5.2.3` タグ対象コミットへの固定・ダイジェスト assert・1e-7 相対のミューテーション検知をもって解消。凍結基準は Phase 2 を 123 セグメントで carve-out なしに再凍結し、コア基準・歴史的タグ・台帳を一切動かしていない。契約 §5 と番兵試験は 7 API で整合し、番兵は 8/8 発火する。ガード 70/70、M1〜M8 8/8、P1〜P7 7/7。最新 CI の失敗 2 件は既知欠陥と適格 CPU 割当問題に限定され、新規回帰はない。
+
+G3 および F1〜F4（O4 を F2 の同種事例として追加）は P1 最終QA前の整備案件として維持する。
+
+**本独立監査をここで終了する。** 最終承認は人間の判断に委ねる。製品コードの修正、既存試験の緩和、正式タグの変更、`main` へのマージはいずれも行っていない。
+
+### 再現手順（追記分）
+
+```bash
+# 条件 1
+git diff --name-status 7488de57 f9dd2dad
+for p in lambda3_detector phase2_embedded validation pyproject.toml; do
+  echo "$p $(git rev-parse 7488de57:$p) $(git rev-parse f9dd2dad:$p)"; done
+git show f9dd2dad:context_conditioned_nsad/engine.py | sha256sum   # b942354ab664bdd8...
+
+# 条件 2 (build を入れない venv で)
+python3 -m venv v && v/bin/pip install -e . pytest      # `build` は入れない
+v/bin/python -c "import importlib.util;assert importlib.util.find_spec('build') is None"
+v/bin/python -m pytest \
+ context_conditioned_nsad/tests/test_context_engine_lifecycle.py::test_wheel_only_separate_process_context_engine_restore -q
+
+# 条件 3
+pytest context_conditioned_nsad/tests/test_context_engine_lifecycle.py::test_mathematical_non_regression_against_v523_frozen_commit -q
+
+# 条件 4・6
+pytest tests/freeze_guards -q                                   # 70 passed
+python tests/freeze_guards/mutation_suite.py <scratch> out.json  # M1-M8 8/8
+```

@@ -20,7 +20,7 @@
     "C_p1a_p1b_integration": "GO",
     "D_freeze_baseline_update_proposal": "APPROVED_MINIMAL",
     "E_residual_issue_classification": "COMPLETE",
-    "overall": "CONDITIONAL_GO",
+    "overall": "CONDITIONAL_GO -> FORMAL_GO at f9dd2dad (see differential_requalification)",
     "conditions": [
       "G1"
     ],
@@ -474,5 +474,282 @@
     "threadpoolctl": "3.8.0",
     "cpu": "Intel Xeon @2.10GHz, 4 cores",
     "optimized_eligible": false
+  },
+  "differential_requalification": {
+    "date": "2026-12-09",
+    "scope": "differential only; product bytes proven identical, prior evidence inherited",
+    "previously_approved_head": "7488de579fedbf010197177f6051329190a045d0",
+    "final_submitted_head": "f9dd2dad27f8f2be40e5c17197e4bf133f3f6adb",
+    "descendant_of_previously_approved_head": true,
+    "commits_added": 1,
+    "files_changed": 4,
+    "insertions": 74,
+    "deletions": 40,
+    "changed_paths": [
+      "context_conditioned_nsad/tests/test_context_engine_lifecycle.py",
+      "tests/freeze_guards/_freeze_manifest.py",
+      "tests/freeze_guards/test_comm_loss_accounting.py",
+      "doc/operations/comm_loss_incident_accounting_contract_ja.md"
+    ],
+    "verdict": {
+      "condition_1_zero_product_diff": "MET",
+      "condition_2_g1_wheel_restore_without_build": "MET",
+      "condition_3_g2_oracle_pin_and_non_vacuity": "MET",
+      "condition_4_123_segment_refreeze_no_carveout": "MET",
+      "condition_5_contract_s5_sentinel_consistency": "MET",
+      "condition_6_guards_and_mutations": "MET",
+      "condition_7_ci_failures_classified": "MET",
+      "overall": "FORMAL_GO",
+      "audit_closed": true
+    },
+    "condition_1": {
+      "blob_sha_identical": {
+        "lambda3_detector": "582ca2380853",
+        "phase2_embedded": "9ffbfbae0245",
+        "validation": "1c1339e34856",
+        "pyproject.toml": "e41e2242edce",
+        "context_conditioned_nsad/engine.py": "327ddedbe727",
+        "context_conditioned_nsad/__init__.py": "1619923a83dc"
+      },
+      "context_package_only_tests_differ": true,
+      "phase2_engine_digest": "b942354ab664bdd86b4d9fc669b413c79d897b96c4cff62b4f8dfc844bb28c01",
+      "phase2_engine_digest16": "b942354ab664bdd8",
+      "core_engine_digest16": "f4af106cecb02f4d",
+      "inherited_evidence": [
+        "real Optimized on CI runner 5 (57 and 53 passed on both routes, equal digests)",
+        "1,050,000-frame endurance at 1443.5 f/s, state slope -0.0041 B/frame",
+        "100 bit-identical save/restore cycles"
+      ]
+    },
+    "condition_2_g1": {
+      "fix": "pip wheel --outdir -> -w, plus try/finally removal of the build/ directory",
+      "verification_environment": {
+        "recreates": "product CI phase2-context job",
+        "install_line": "python -m pip install -e . pytest",
+        "build_installed": false,
+        "find_spec_build": null,
+        "python": "3.13.18",
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0"
+      },
+      "result": "1 passed in 23.90s",
+      "return_code": 0,
+      "build_dir_before": "absent",
+      "build_dir_after": "absent",
+      "cleanup_works": true
+    },
+    "condition_3_g2": {
+      "pinned_oracle_commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+      "v523_tag_resolves_to": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+      "pin_equals_official_frozen_commit": true,
+      "oracle_digest16": "46049b6544f81b34",
+      "oracle_bytes": 69188,
+      "subject_digest16": "b942354ab664bdd8",
+      "subject_bytes": 119063,
+      "digest_asserted_in_test": true,
+      "oracle_pin_tamper_detected": true,
+      "retired_oracle_would_have_been_vacuous": {
+        "old_oracle_digest_after_merge": "b942354ab664bdd8",
+        "equals_subject": true,
+        "vacuous": true
+      },
+      "active_non_vacuity_mutations": [
+        {
+          "id": "D1",
+          "injection": "per-row scorer divisor / sd -> / (sd * 1.000001)",
+          "relative_change": 1e-06,
+          "detected": true,
+          "arms_failed": 3
+        },
+        {
+          "id": "D2",
+          "injection": "GMM log-likelihood constant 0.5 -> 0.5000001",
+          "relative_change": 1e-07,
+          "detected": true,
+          "arms_failed": 3
+        },
+        {
+          "id": "D3",
+          "injection": "poly3_fast_scorer_factories default percentile 99.0 -> 98.9",
+          "detected": false,
+          "reason": "default unreachable via fit_context_conditioned_bundle; recorded as O4"
+        }
+      ],
+      "three_arms_pass_unmutated": true
+    },
+    "condition_4": {
+      "new_constant": "PHASE2_LIFECYCLE_APPROVED_COMMIT = 7488de579fedbf010197177f6051329190a045d0",
+      "baseline_names_the_approved_commit_not_the_requalified_head": true,
+      "segment_frozen": {
+        "lambda3_detector/gate2/streaming_engine.py": {
+          "baseline": "669699cd8a62ba0c2e7c37ad3ccafad13ca68013",
+          "allowed": []
+        },
+        "context_conditioned_nsad/engine.py": {
+          "baseline": "7488de579fedbf010197177f6051329190a045d0",
+          "allowed": []
+        }
+      },
+      "carve_outs_present": false,
+      "core": {
+        "n_frozen_segments": 153,
+        "modified": 0,
+        "removed": 0,
+        "module_level_lost": 0,
+        "added": 0,
+        "live_digest16": "f4af106cecb02f4d"
+      },
+      "phase2": {
+        "n_frozen_segments": 123,
+        "modified": 0,
+        "removed": 0,
+        "module_level_lost": 0,
+        "added": 0,
+        "live_digest16": "b942354ab664bdd8"
+      },
+      "segment_count_before_after": [
+        102,
+        123
+      ],
+      "preserved": {
+        "ACTIVE_TREE_BASELINE": "669699cd8a62ba0c2e7c37ad3ccafad13ca68013",
+        "V523_ANNOTATED_TAG": "128758fcd738018c5a89aa7782f26a946f0109ac",
+        "PINNED_TAGS": {
+          "v5.2-frozen": "44ad3bfb4120e32b92b086f3521504468e12f8dc",
+          "v5.2.1": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+          "v5.2.3": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3"
+        },
+        "ACTIVE_TREE_PREFIXES": [
+          "lambda3_detector",
+          "phase2_embedded"
+        ],
+        "V51_FROZEN_COMMIT": "23565560c13d93a836f803e616cac51e12c644ab",
+        "V521_TREE_CARVE_OUTS": [
+          "lambda3_detector/gate2/streaming_engine.py"
+        ],
+        "P1B_BASELINE_COMMIT": "5a09063bd9e329dfe5decdfc31455202e160e850",
+        "COMM_LOSS_PREDICATE": "unchanged"
+      },
+      "v523_historical_tags_ledger_core_baseline_preserved": true
+    },
+    "condition_5": {
+      "sentinel_test": "test_phase2_exposes_the_whole_lifecycle_api",
+      "retired_test": "test_phase2_has_no_explicit_notification_api",
+      "api_count_in_sentinel": 7,
+      "contract_s5_lists_same_7_apis": true,
+      "contract_s4_table_updated": true,
+      "stale_name_in_live_contract": false,
+      "s5_claims_absence_removed": true,
+      "s5_states_r1_to_r6_parity": true,
+      "hasattr_upgraded_to_callable": true,
+      "sentinel_fire_test": {
+        "api_removals_tested": 7,
+        "fired": 7,
+        "non_callable_shadow_tested": 1,
+        "non_callable_fired": 1,
+        "total": "8/8",
+        "failure_message_names_missing_api": true
+      }
+    },
+    "condition_6": {
+      "freeze_guards": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0
+      },
+      "product_mutation_suite": {
+        "n_mutations": 8,
+        "n_failed": 0,
+        "all_detected": true,
+        "guards_green_on_the_unmutated_tree": [
+          "freeze_guards",
+          "legacy_frozen_core",
+          "legacy_p1b_baseline",
+          "v52_digest_pin",
+          "v521_digest_pin"
+        ],
+        "guards_already_failing_before_any_mutation": []
+      },
+      "auditor_mutations": {
+        "total": 7,
+        "detected": 7,
+        "notable": {
+          "P1": "also caught by test_threshold_comparison_stays_strict[exactly_at-phase2]",
+          "P2": "also caught by test_event_counts_are_not_a_frame_denominator[phase2]"
+        },
+        "conclusion": "the contract section 5 update added real detection power, not just a rename"
+      }
+    },
+    "condition_7": {
+      "checks_total": 21,
+      "success": 19,
+      "failure": 2,
+      "turned_green_since_7488de57": [
+        "guards x2",
+        "mutation",
+        "phase2-context x2"
+      ],
+      "failures": [
+        {
+          "job": "gate2-full",
+          "classification": "known_defect",
+          "test": "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective",
+          "signature": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT, status 1, njev 1049, nfev 252809",
+          "same_head_other_run": "364 passed (success)",
+          "caused_by_pr": false
+        },
+        {
+          "job": "acceptance",
+          "classification": "eligible_cpu_allocation",
+          "message": "No verified Optimized runner completed the contracts",
+          "qualify_jobs": {
+            "total": 3,
+            "succeeded": 3,
+            "optimized_eligible": 0
+          },
+          "drawn_hosts": [
+            {
+              "runner": "gate1-host-1",
+              "cpu": "Intel Xeon 6975P-C",
+              "route": "Standard"
+            },
+            {
+              "runner": "gate1-host-2",
+              "cpu": "Intel Xeon 6973P-C",
+              "route": "Standard"
+            },
+            {
+              "runner": "gate1-host-3",
+              "cpu": "AMD EPYC 7763",
+              "route": "Standard"
+            }
+          ],
+          "product_involved": false,
+          "counter_evidence": "the same product bytes passed acceptance on the audit branch with equal Standard/Optimized digests 86267cd49caa2f8d..."
+        }
+      ],
+      "new_regressions": 0
+    },
+    "new_observations": {
+      "O4": "poly3_fast_scorer_factories default percentile 99.0 is unreachable via fit_context_conditioned_bundle and unexercised by the non-regression data (why D3 is not detected). Same class as F2; recommend adding to the P1 final-QA tidy-up list.",
+      "O5": "the retired test name survives in 2 places in doc/verification/v522_audit_basis_repair_and_integration_audit.md, a historical audit record that correctly describes the V5.2.2 era. Rewriting it would falsify history, so it should stay. No stale name remains in the live contract or its test table."
+    },
+    "handoff_to_p1_final_qa": {
+      "G3": "open — tests/public_api (41) and the T1-T4 probe (30) are in no product workflow; this PR changed no workflow",
+      "F1": "open (subsumed by G3)",
+      "F2": "open — fixtures unchanged; O4 added as a same-class case",
+      "F3": "open — _baseline_diff.py unchanged",
+      "F4": "open, rate layer only — Phase 2 adds no new instance (measured earlier)"
+    },
+    "prohibitions_observed": {
+      "product_code_modified": false,
+      "existing_tests_relaxed": false,
+      "official_tags_changed": false,
+      "merged_to_main": false,
+      "thresholds_or_parameters_tuned_after_the_fact": false
+    }
   }
 }
