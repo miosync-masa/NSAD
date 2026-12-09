@@ -7,3 +7,28 @@ Isolated experimental package (`exp/carbon-context-conditioned-nsad`):
     implementing the Phase 2 (`phase2_embedded/`) conditioning principle `p_N(x_t | c_t)`
     for production server clusters (Alibaba Cluster Trace v2018 primary, v2017 auxiliary).
 """
+
+from context_conditioned_nsad.engine import (
+    CONTEXT_CHECKPOINT_FORMAT_VERSION,
+    CONTEXT_IDENTITY_SCHEMA_VERSION,
+    CONTEXT_OPERATIONAL_STATUSES,
+    OP_CONTEXT_UNSEEN_OR_THIN_HOLD,
+    CheckpointIdentityError,
+    ContextConditionedFitBundle,
+    ContextConditionedNSADEngine,
+    PerContextNormalModel,
+    fit_context_conditioned_bundle,
+)
+
+__all__ = [
+    "CONTEXT_CHECKPOINT_FORMAT_VERSION",
+    "CONTEXT_IDENTITY_SCHEMA_VERSION",
+    "CONTEXT_OPERATIONAL_STATUSES",
+    "OP_CONTEXT_UNSEEN_OR_THIN_HOLD",
+    "CheckpointIdentityError",
+    "ContextConditionedFitBundle",
+    "ContextConditionedNSADEngine",
+    "PerContextNormalModel",
+    "fit_context_conditioned_bundle",
+]
+

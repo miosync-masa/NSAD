@@ -147,10 +147,13 @@ def test_independent_outages_stay_separate_incidents(make_engine, arm) -> None:
     assert all(i["confirmed_resumed"] for i in summary["incidents"])
 
 
-def test_repeated_heartbeat_notifications_during_one_outage_are_one_incident(make_engine) -> None:
+@pytest.mark.parametrize("arm", ["core", "phase2"])
+def test_repeated_heartbeat_notifications_during_one_outage_are_one_incident(
+    make_engine, arm
+) -> None:
     """Three heartbeat timeouts in one outage must not read as three incidents."""
-    engine = make_engine("core")
-    _feed(engine, [("ok", 0, 0.0)])
+    engine = make_engine(arm)
+    _feed(engine, [("ok", 0, 0.0)], is_phase2=(arm == "phase2"))
     notifications = [engine.notify_comm_loss(t) for t in (50.0, 90.0, 130.0)]
     summary = acc.account([], notifications, expected_dt=EXPECTED_DT)
     assert summary["raw_event_count"] == 3
@@ -225,20 +228,29 @@ def test_event_counts_are_not_a_frame_denominator(make_engine, arm) -> None:
     assert view["n_comm_loss_events"] == view["comm_loss_events_is_not_a_denominator"]
 
 
-# ------------------------------------------- clause 3: the Phase 2 API difference
+# ------------------------------------------- clause 3: Phase 2 lifecycle API parity
 
-def test_phase2_has_no_explicit_notification_api(make_engine) -> None:
-    """Recorded so the contract cannot claim a Phase 2 capability that is absent."""
+PHASE2_LIFECYCLE_APIS = (
+    "notify_comm_loss",
+    "operational_summary",
+    "step_frame",
+    "save_checkpoint",
+    "load_checkpoint",
+    "get_state_dict",
+    "load_state_dict",
+)
+
+
+def test_phase2_exposes_the_whole_lifecycle_api(make_engine) -> None:
+    """Mirror sentinel for contract §5: fails if any of the 7 Phase 2 lifecycle APIs is removed or renamed."""
     phase2 = make_engine("phase2")
-    absent = [
+    missing = [
         name
-        for name in ("notify_comm_loss", "operational_summary", "step_frame",
-                     "save_checkpoint", "load_checkpoint", "get_state_dict",
-                     "load_state_dict")
-        if not hasattr(phase2, name)
+        for name in PHASE2_LIFECYCLE_APIS
+        if not callable(getattr(phase2, name, None))
     ]
-    assert "notify_comm_loss" in absent, (
-        "Phase 2 now exposes notify_comm_loss; the contract's Phase 2 clause and "
-        "this test must be updated together"
+    assert not missing, (
+        f"Phase 2 lifecycle APIs missing or non-callable ({missing}); "
+        "contract §5 requires full 7-API parity with core"
     )
-    assert absent, absent
+

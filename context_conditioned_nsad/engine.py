@@ -88,6 +88,25 @@ OP_CONTEXT_UNSEEN_OR_THIN_HOLD = "CONTEXT_UNSEEN_OR_THIN_HOLD"
 
 CONTEXT_OPERATIONAL_STATUSES = OPERATIONAL_STATUSES + (OP_CONTEXT_UNSEEN_OR_THIN_HOLD,)
 
+import copy
+import hashlib
+import os
+import pathlib
+import pickle
+import tempfile
+
+from lambda3_detector.gate2.streaming_engine import (
+    CheckpointIdentityError,
+    _feed_regime_moments,
+    _feed_spatial_calibration,
+    _feed_spatial_model,
+    _hash_feed,
+)
+
+# Dedicated Phase 2 checkpoint & identity schemas (distinct from core nsad_stateful_streaming_v3)
+CONTEXT_CHECKPOINT_FORMAT_VERSION = "nsad_phase2_context_streaming_v2"
+CONTEXT_IDENTITY_SCHEMA_VERSION = "nsad_phase2_context_identity_v1"
+
 
 def _to_1d_fast(events: np.ndarray) -> np.ndarray:
     arr = np.asarray(events, dtype=np.float64)
@@ -1083,6 +1102,152 @@ def fit_context_conditioned_bundle(
     )
 
 
+@dataclass
+class _SerializedCarrierGate1Ref:
+    """Picklable lambda-free inference snapshot of `bundle.scorer_carrier_g1_ref`."""
+
+    det: RegimeAwareDetector
+    ll_clean_iqr: float
+    train_norm: Optional[np.ndarray] = None
+    feature_names: Optional[Tuple[str, ...]] = None
+
+
+def _snapshot_detector_without_factories(det: RegimeAwareDetector) -> RegimeAwareDetector:
+    """Return a shallow copy of `det` stripped of unpicklable lambda factories and transient score caches."""
+    det_snap = copy.copy(det)
+    det_snap.scorer_factories = []
+    clean_scorers = []
+    for sc in getattr(det, "scorers", ()):
+        sc_snap = copy.copy(sc)
+        if hasattr(sc_snap, "_cache_arr"):
+            sc_snap._cache_arr = None
+        if hasattr(sc_snap, "_cache_vec"):
+            sc_snap._cache_vec = None
+        clean_scorers.append(sc_snap)
+    det_snap.scorers = clean_scorers
+    return det_snap
+
+
+def _make_picklable_bundle_snapshot(
+    bundle: ContextConditionedFitBundle,
+) -> ContextConditionedFitBundle:
+    """Create a lambda-free picklable snapshot of `bundle` without mutating the live instance."""
+    sup_snap: Dict[str, PerContextNormalModel] = {}
+    det_memo: Dict[int, RegimeAwareDetector] = {}
+    for tg, cmod in bundle.supported_contexts.items():
+        did = id(cmod.det)
+        if did not in det_memo:
+            det_memo[did] = _snapshot_detector_without_factories(cmod.det)
+        cm_snap = copy.copy(cmod)
+        cm_snap.det = det_memo[did]
+        sup_snap[str(tg)] = cm_snap
+
+    carrier_raw = bundle.scorer_carrier_g1_ref
+    carrier_det = getattr(carrier_raw, "det", carrier_raw)
+    cd_id = id(carrier_det)
+    if cd_id not in det_memo:
+        det_memo[cd_id] = _snapshot_detector_without_factories(carrier_det)
+    carrier_snap = _SerializedCarrierGate1Ref(
+        det=det_memo[cd_id],
+        ll_clean_iqr=float(getattr(carrier_raw, "ll_clean_iqr", 1.0)),
+        train_norm=None,
+        feature_names=tuple(bundle.feature_names),
+    )
+
+    b_snap = copy.copy(bundle)
+    b_snap.supported_contexts = sup_snap
+    b_snap.scorer_carrier_g1_ref = carrier_snap
+    return b_snap
+
+
+def _feed_detector_structure(
+    h: "hashlib._Hash",
+    prefix: str,
+    det: RegimeAwareDetector,
+    *,
+    include_scorers: bool,
+) -> None:
+    """Feed deterministic SHA256 structural representation of a `RegimeAwareDetector`."""
+    _hash_feed(h, f"{prefix}.K_eff", int(det.K_eff))
+    _hash_feed(h, f"{prefix}.min_frames_per_regime", getattr(det, "min_frames_per_regime", None))
+    gmm = det.gmm
+    _hash_feed(h, f"{prefix}.gmm.cov_type", getattr(gmm, "covariance_type", None))
+    _hash_feed(h, f"{prefix}.gmm.weights", getattr(gmm, "weights_", None))
+    _hash_feed(h, f"{prefix}.gmm.means", getattr(gmm, "means_", None))
+    _hash_feed(h, f"{prefix}.gmm.covs", getattr(gmm, "covariances_", None))
+    _hash_feed(h, f"{prefix}.gmm.prec_chol", getattr(gmm, "precisions_cholesky_", None))
+    fpca = getattr(det, "floor_pca", None)
+    _hash_feed(h, f"{prefix}.floor_pca.present", fpca is not None)
+    if fpca is not None:
+        _hash_feed(h, f"{prefix}.floor_pca.components", getattr(fpca, "components_", None))
+        _hash_feed(h, f"{prefix}.floor_pca.mean", getattr(fpca, "mean_", None))
+        _hash_feed(h, f"{prefix}.floor_pca.var", getattr(fpca, "explained_variance_", None))
+    fgmm = getattr(det, "floor_gmm", None)
+    _hash_feed(h, f"{prefix}.floor_gmm.is_gmm", fgmm is gmm)
+    if fgmm is not None and fgmm is not gmm:
+        _hash_feed(h, f"{prefix}.floor_gmm.weights", getattr(fgmm, "weights_", None))
+        _hash_feed(h, f"{prefix}.floor_gmm.means", getattr(fgmm, "means_", None))
+        _hash_feed(h, f"{prefix}.floor_gmm.covs", getattr(fgmm, "covariances_", None))
+        _hash_feed(h, f"{prefix}.floor_gmm.prec_chol", getattr(fgmm, "precisions_cholesky_", None))
+
+    if not include_scorers:
+        return
+
+    _hash_feed(h, f"{prefix}.n_scorers", len(det.scorers))
+    for idx_s, sc in enumerate(det.scorers):
+        p_sc = f"{prefix}.sc[{idx_s}]"
+        _hash_feed(h, f"{p_sc}.cls", type(sc).__qualname__)
+        _hash_feed(h, f"{p_sc}.name", sc.name)
+        if isinstance(sc, StreamingJumpScorer):
+            _hash_feed(h, f"{p_sc}.win", list(sc._window_sizes))
+        elif isinstance(sc, StreamingGradualScorer):
+            _hash_feed(h, f"{p_sc}.win", list(sc._window_sizes))
+            _hash_feed(
+                h,
+                f"{p_sc}.wts",
+                {int(w): np.asarray(sc._weights[w], dtype=np.float64) for w in sc._window_sizes},
+            )
+        elif isinstance(sc, StreamingStructuralDriftScorer):
+            _hash_feed(h, f"{p_sc}.W", int(sc._W))
+            _hash_feed(h, f"{p_sc}.min_W", int(sc._min_window))
+            _hash_feed(h, f"{p_sc}.ref_mean", float(sc._ref_mean))
+        elif isinstance(sc, StreamingReconstructionScorer):
+            _hash_feed(h, f"{p_sc}.W", int(sc._W))
+            _hash_feed(h, f"{p_sc}.n_comp", int(sc._n_components))
+            _hash_feed(h, f"{p_sc}.cal_done", bool(sc._cal_done))
+            _hash_feed(h, f"{p_sc}.mean", getattr(sc, "_mean", None))
+            _hash_feed(h, f"{p_sc}.V", getattr(sc, "_V", None))
+        elif isinstance(sc, StreamingKernelScorer):
+            _hash_feed(h, f"{p_sc}.cal_done", bool(sc._cal_done))
+            _hash_feed(h, f"{p_sc}.kernel", str(sc._kernel))
+            _hash_feed(h, f"{p_sc}.degree", int(sc._degree))
+            _hash_feed(h, f"{p_sc}.coef0", float(sc._coef0))
+            _hash_feed(h, f"{p_sc}.gamma", getattr(sc, "_gamma", None))
+            _hash_feed(h, f"{p_sc}.mean_feat", getattr(sc, "_mean_feat", None))
+            _hash_feed(h, f"{p_sc}.std_feat", getattr(sc, "_std_feat", None))
+            _hash_feed(h, f"{p_sc}.mean_term", float(getattr(sc, "_mean_term", 0.0)))
+            _hash_feed(h, f"{p_sc}.events_cal", getattr(sc, "_events_cal", None))
+            if hasattr(sc, "_p3_M3"):
+                _hash_feed(h, f"{p_sc}.p3_mu1", getattr(sc, "_p3_mu1", None))
+                _hash_feed(h, f"{p_sc}.p3_M2", getattr(sc, "_p3_M2", None))
+                _hash_feed(h, f"{p_sc}.p3_M3", getattr(sc, "_p3_M3", None))
+        elif isinstance(sc, StreamingStructuralScorer):
+            _hash_feed(h, f"{p_sc}.W", int(sc._W))
+            _hash_feed(h, f"{p_sc}.cal_done", bool(sc._cal_done))
+            _hash_feed(h, f"{p_sc}.cal_mean", float(getattr(sc, "_cal_mean", 0.0)))
+            _hash_feed(h, f"{p_sc}.cal_std", float(getattr(sc, "_cal_std", 1.0)))
+        else:
+            _hash_feed(
+                h,
+                f"{p_sc}.vars",
+                {
+                    k: v
+                    for k, v in vars(sc).items()
+                    if not callable(v) and k not in {"_cache_arr", "_cache_vec"}
+                },
+            )
+
+
 class ContextConditionedNSADEngine:
     """External command-context-conditioned streaming orchestrator wrapping frozen V5.2.1 subsystems."""
 
@@ -1108,9 +1273,69 @@ class ContextConditionedNSADEngine:
         spike_hold_frames: int = 2,
         echo_hold_frames: int = 8,
     ) -> None:
+        if not (0 <= int(self.RETRO_MATURATION_LAG) < int(StatefulTwoStageCUSUM.RETRO_CAP)):
+            raise ValueError(
+                f"RETRO_MATURATION_LAG ({self.RETRO_MATURATION_LAG}) must satisfy "
+                f"0 <= lag < RETRO_CAP ({StatefulTwoStageCUSUM.RETRO_CAP})"
+            )
+
+        self._init_kwargs: Dict[str, object] = {
+            "wakeup_mode": str(wakeup_mode),
+            "extra_silent_audit_budget": float(extra_silent_audit_budget),
+            "target_total_budget": (
+                None if target_total_budget is None else float(target_total_budget)
+            ),
+            "nonfire_exclude_gate1_binary": bool(nonfire_exclude_gate1_binary),
+            "pass_unknown_to_cusum": bool(pass_unknown_to_cusum),
+            "enable_retrospective_v51_triage": bool(enable_retrospective_v51_triage),
+            "expected_sampling_interval": float(expected_sampling_interval),
+            "comm_loss_gap_multiplier": float(comm_loss_gap_multiplier),
+            "saddle_frames": int(saddle_frames),
+            "spike_hold_frames": int(spike_hold_frames),
+            "echo_hold_frames": int(echo_hold_frames),
+        }
+
         self.bundle = bundle
-        self.n_features = len(bundle.clean_mu)
-        self.feature_names = bundle.feature_names
+        self.n_features = int(len(bundle.clean_mu))
+        fn_tuple = tuple(str(x) for x in bundle.feature_names)
+        if len(fn_tuple) != self.n_features:
+            raise CheckpointIdentityError(
+                f"bundle.feature_names length ({len(fn_tuple)}) != n_features ({self.n_features})"
+            )
+        if len(set(fn_tuple)) != len(fn_tuple):
+            raise ValueError("feature_names must contain distinct sensor/feature identifiers")
+        self.feature_names: Tuple[str, ...] = fn_tuple
+
+        if (
+            np.asarray(bundle.g1_clean_sd).shape != (self.n_features,)
+            or np.asarray(bundle.g2_safe_sd).shape != (self.n_features,)
+        ):
+            raise CheckpointIdentityError(
+                f"bundle g1_clean_sd/g2_safe_sd shapes mismatch n_features ({self.n_features},)"
+            )
+
+        ts_d = (
+            int(bundle.cusum_model.stage1_aligned.moments.n_features)
+            if getattr(bundle.cusum_model, "stage1_aligned", None) is not None
+            and getattr(bundle.cusum_model.stage1_aligned, "moments", None) is not None
+            else self.n_features
+        )
+        sp_d = (
+            int(bundle.spatial_diag.moments.n_features)
+            if getattr(bundle.spatial_diag, "moments", None) is not None
+            else self.n_features
+        )
+        if ts_d != self.n_features or sp_d != self.n_features:
+            raise CheckpointIdentityError(
+                f"Model feature_count mismatch: bundle has {self.n_features} features, "
+                f"CUSUM has {ts_d}, SpatialMomentDiagnosis has {sp_d}"
+            )
+        for tg_k, cm_v in bundle.supported_contexts.items():
+            if len(cm_v.mu_in_z) != self.n_features or len(cm_v.sd_in_z_floored) != self.n_features:
+                raise CheckpointIdentityError(
+                    f"PerContextNormalModel({tg_k!r}) dimension mismatch against n_features={self.n_features}"
+                )
+
         self.clean_mu = bundle.clean_mu.copy()
         self.inv_g1_sd = 1.0 / bundle.g1_clean_sd
         self.inv_g2_sd = 1.0 / np.where(np.abs(bundle.g2_safe_sd) <= 1e-12, 1.0, bundle.g2_safe_sd)
@@ -1138,7 +1363,28 @@ class ContextConditionedNSADEngine:
         sp_ok = (getattr(bundle.spatial_diag, "moments", None) is not None) and (
             sp_n_ref >= sp_min_ref
         )
-        self.reference_sufficient = bool(self.gate1_scorers.reference_sufficient and sp_ok)
+        ctx_ok = len(bundle.supported_contexts) > 0 and all(
+            int(cm.n_ref_frames) >= int(bundle.min_context_ref_frames)
+            and np.isfinite(float(cm.ll_floor))
+            and float(cm.ll_clean_iqr) > 0.0
+            for cm in bundle.supported_contexts.values()
+        )
+        self.reference_sufficient = bool(
+            self.gate1_scorers.reference_sufficient and sp_ok and ctx_ok
+        )
+        if self.reference_sufficient:
+            self.reference_hold_reason = ""
+        elif not ctx_ok:
+            self.reference_hold_reason = (
+                "Context bundle has no sufficiently supported normal context reference (HOLD)"
+            )
+        elif not self.gate1_scorers.reference_sufficient:
+            self.reference_hold_reason = "Gate 1 scorer carrier reference insufficient (HOLD)"
+        else:
+            self.reference_hold_reason = (
+                f"SpatialMomentDiagnosis reference windows ({sp_n_ref}) below "
+                f"min_reference_windows ({sp_min_ref}) (HOLD)"
+            )
 
         thr_per_reg: Dict[int, Dict[str, float]] = {}
         for r in range(bundle.total_composite_regimes):
@@ -1182,6 +1428,8 @@ class ContextConditionedNSADEngine:
         self._last_timestamp: Optional[float] = None
         self._auto_seq_counter: int = 0
         self._last_context_tag: Optional[str] = None
+        self._last_supported_context_tag: Optional[str] = None
+        self._last_composite_regime: Optional[int] = None
         self.n_context_switches: int = 0
         self.n_comm_loss_events: int = 0
         self.op_counts: Dict[str, int] = {st: 0 for st in CONTEXT_OPERATIONAL_STATUSES}
@@ -1587,6 +1835,9 @@ class ContextConditionedNSADEngine:
                 all_decs.extend(decs_now)
                 emit_decs.extend(d for d in decs_now if d.emits_notification)
 
+        self._last_supported_context_tag = str(valid_tags[-1])
+        self._last_composite_regime = int(comp_regimes[-1])
+
         return StreamingEngineChunkResult(
             frame_ids=f_ids,
             timestamps=t_stamps,
@@ -1657,3 +1908,776 @@ class ContextConditionedNSADEngine:
             total += self.lifecycle_retro_v51.state_memory_bytes()
             total += _nbytes_nested(list(self._retro_maturation_queue))
         return int(total)
+
+    def state_memory_bytes(self) -> int:
+        """Total dynamic state memory footprint in bytes (alias matching `NSADStreamingEngine`)."""
+        return self.dynamic_state_memory_bytes()
+
+    def notify_comm_loss(
+        self, current_timestamp: float, reason: str = "heartbeat_timeout"
+    ) -> Dict[str, object]:
+        """Explicitly record a communication outage event without fabricating normal frames."""
+        dt = (
+            float(current_timestamp - self._last_timestamp)
+            if self._last_timestamp is not None
+            else float("nan")
+        )
+        self.op_counts[OP_COMM_LOSS_GAP] += 1
+        self.n_comm_loss_events += 1
+        return {
+            "operational_status": OP_COMM_LOSS_GAP,
+            "is_observable": False,
+            "normal_confirmed": False,
+            "last_valid_timestamp": self._last_timestamp,
+            "current_timestamp": float(current_timestamp),
+            "outage_duration": dt,
+            "reason": str(reason),
+            "last_context_tag": self._last_context_tag,
+            "last_supported_context_tag": self._last_supported_context_tag,
+        }
+
+    def step_frame(
+        self,
+        x_raw: np.ndarray,
+        context_tag: str,
+        *,
+        frame_id: Optional[int] = None,
+        timestamp: Optional[float] = None,
+    ) -> StreamingEngineChunkResult:
+        """Process a single raw sensor frame `(d,)` and its simultaneous causal command tag."""
+        x_arr = np.asarray(x_raw, dtype=np.float64)
+        if x_arr.ndim == 0:
+            x_2d = x_arr.reshape(1, 1)
+        elif x_arr.ndim == 1:
+            x_2d = x_arr[None, :]
+        elif x_arr.ndim == 2 and x_arr.shape[0] == 1:
+            x_2d = x_arr
+        else:
+            raise ValueError(
+                f"step_frame expects a single-frame vector `(d,)` (or `(1, d)`), got shape {x_arr.shape}"
+            )
+        f_arr = None if frame_id is None else [int(frame_id)]
+        t_arr = None if timestamp is None else [float(timestamp)]
+        return self.process_chunk(
+            x_2d,
+            [str(context_tag)],
+            frame_ids=f_arr,
+            timestamps=t_arr,
+        )
+
+    def operational_summary(self) -> Dict[str, object]:
+        """Return operational health, execution path, context-selection counters, audit rates, and dynamic memory."""
+        exec_info = self.execution_info
+        return {
+            "reference_sufficient": bool(self.reference_sufficient),
+            "reference_hold_reason": str(self.reference_hold_reason),
+            "execution_path": str(exec_info["path"]),
+            "execution_reason": str(exec_info["reason"]),
+            "arm_name": str(self.bundle.arm_name),
+            "supported_context_tags": tuple(sorted(self.bundle.supported_contexts.keys())),
+            "min_context_ref_frames": int(self.bundle.min_context_ref_frames),
+            "total_composite_regimes": int(self.bundle.total_composite_regimes),
+            "cumulative_valid_frames": int(self.cusum.cumulative_valid_frames),
+            "last_frame_id": self._last_frame_id,
+            "last_timestamp": self._last_timestamp,
+            "last_context_tag": self._last_context_tag,
+            "last_supported_context_tag": self._last_supported_context_tag,
+            "last_composite_regime": self._last_composite_regime,
+            "n_context_switches": int(self.n_context_switches),
+            "n_context_hold_frames": int(self.op_counts.get(OP_CONTEXT_UNSEEN_OR_THIN_HOLD, 0)),
+            "unseen_tag_counts": {str(k): int(v) for k, v in self.unseen_tag_counts.items()},
+            "operational_status_counts": {str(k): int(v) for st in CONTEXT_OPERATIONAL_STATUSES for k, v in ((st, self.op_counts.get(st, 0)),)},
+            "n_comm_loss_events": int(self.n_comm_loss_events),
+            "frozen_cumulative_ledger": float(self.cusum._frozen_cum_ledger),
+            "retrospective_queue_depth": int(len(self._retro_maturation_queue)),
+            "cumulative_stage2_active_fraction": round(
+                self.cusum.cumulative_stage2_active_fraction, 6
+            ),
+            "cumulative_equivalent_od2_fraction": round(
+                self.cusum.cumulative_equivalent_od2_fraction, 6
+            ),
+            "cumulative_extra_audit_fraction": round(
+                self.cusum.cumulative_extra_audit_fraction, 6
+            ),
+            "realtime_diagnosed_episodes": int(
+                self.lifecycle_realtime.total_diagnosed_episodes
+            ),
+            "realtime_emitted_notifications": int(
+                self.lifecycle_realtime.total_emitted_notifications
+            ),
+            "state_memory_bytes": self.state_memory_bytes(),
+            "model_footprint_bytes": int(self.bundle.model_footprint_bytes()),
+        }
+
+    def get_identity_fingerprint(self) -> Dict[str, object]:
+        """Compute canonical Phase 2 SHA256 fingerprints across frozen subsystems and context references.
+
+        Covers 8 structural/calibration/configuration regions:
+          1. `context_schema_sha256`: supported tag set, tag-to-composite-regime correspondence,
+             support threshold (`min_context_ref_frames`), unsupported tag reference counts, `arm_name`, `k_mode`.
+          2. `context_models_sha256`: per-tag GMM / floor-GMM / floor-PCA density models and context
+             location/scale (`mu_in_z`, `sd_in_z_floored`, `inv_sd_in_z`).
+          3. `gate1_model_sha256`: shared 6-scorer bank structure & parameters.
+          4. `cusum_model_sha256`: Gate 2 `TwoStageOrthoCUSUM` structure & orthogonal subspace operators.
+          5. `spatial_model_sha256`: `SpatialMomentDiagnosis` structure & composite `RegimeMoments`.
+          6. `calibration_state_sha256`: global & per-tag `ll_floor`/`ll_clean_iqr`, composite-regime
+             Gate 1 thresholds (`thr_matrix`, `thr_valid`, `combined_tau`), CUSUM/scout/wakeup thresholds,
+             and spatial z-score calibration moments.
+          7. `observation_config_sha256`: runtime observation, sampling/gap, and episode lifecycle settings.
+          8. `feature_order_sha256`: feature count, ordered sensor identifiers, and coordinate alignment.
+        """
+        b = self.bundle
+        carrier_det = self.gate1_scorers.det
+        ts = self.cusum.ts
+        s1 = self.cusum.s1
+        s2 = self.cusum.s2
+        sp = b.spatial_diag
+        sorted_tags = tuple(sorted(b.supported_contexts.keys()))
+
+        # 1. Context schema, tag-to-reference mapping, and sample support conditions
+        h_ctx_schema = hashlib.sha256()
+        _hash_feed(h_ctx_schema, "arm_name", str(b.arm_name))
+        _hash_feed(h_ctx_schema, "k_mode_type", type(b.k_mode).__name__)
+        _hash_feed(h_ctx_schema, "k_mode", b.k_mode)
+        _hash_feed(h_ctx_schema, "min_context_ref_frames", int(b.min_context_ref_frames))
+        _hash_feed(h_ctx_schema, "single_passthrough", bool(b.single_passthrough))
+        _hash_feed(h_ctx_schema, "supported_context_tags", sorted_tags)
+        _hash_feed(
+            h_ctx_schema,
+            "unsupported_ref_counts",
+            {str(k): int(v) for k, v in b.unsupported_ref_counts.items()},
+        )
+        _hash_feed(h_ctx_schema, "total_composite_regimes", int(b.total_composite_regimes))
+        _hash_feed(
+            h_ctx_schema,
+            "composite_regime_to_tag",
+            {int(r): str(tg) for r, tg in b.composite_regime_to_tag.items()},
+        )
+        for tg in sorted_tags:
+            cmod = b.supported_contexts[tg]
+            _hash_feed(h_ctx_schema, f"ctx[{tg}].tag", str(cmod.tag))
+            _hash_feed(h_ctx_schema, f"ctx[{tg}].n_ref_frames", int(cmod.n_ref_frames))
+            _hash_feed(h_ctx_schema, f"ctx[{tg}].regime_offset", int(cmod.regime_offset))
+            _hash_feed(h_ctx_schema, f"ctx[{tg}].k_eff", int(cmod.k_eff))
+        ctx_schema_sha = h_ctx_schema.hexdigest()
+
+        # 2. Per-context conditional normal distribution & residual transformation models
+        h_ctx_models = hashlib.sha256()
+        _hash_feed(h_ctx_models, "n_features", int(self.n_features))
+        _hash_feed(h_ctx_models, "n_supported_contexts", len(sorted_tags))
+        for tg in sorted_tags:
+            cmod = b.supported_contexts[tg]
+            p_ctx = f"ctx_model[{tg}]"
+            _hash_feed(h_ctx_models, f"{p_ctx}.regime_offset", int(cmod.regime_offset))
+            _hash_feed(h_ctx_models, f"{p_ctx}.k_eff", int(cmod.k_eff))
+            _hash_feed(h_ctx_models, f"{p_ctx}.mu_in_z", cmod.mu_in_z)
+            _hash_feed(h_ctx_models, f"{p_ctx}.sd_in_z_floored", cmod.sd_in_z_floored)
+            _hash_feed(h_ctx_models, f"{p_ctx}.inv_sd_in_z", cmod.inv_sd_in_z)
+            _feed_detector_structure(h_ctx_models, f"{p_ctx}.det", cmod.det, include_scorers=False)
+        ctx_models_sha = h_ctx_models.hexdigest()
+
+        # 3. Shared Gate 1 6-scorer carrier model structure
+        h_g1 = hashlib.sha256()
+        _hash_feed(h_g1, "n_features", int(self.n_features))
+        _feed_detector_structure(h_g1, "carrier_det", carrier_det, include_scorers=True)
+        g1_sha = h_g1.hexdigest()
+
+        # 4. Gate 2 TwoStageOrthoCUSUM model structure & orthogonal subspace operators
+        h_cu = hashlib.sha256()
+        for attr in (
+            "wakeup_mode",
+            "wakeup_percentile",
+            "wakeup_ratio",
+            "min_wakeup_run",
+            "warmup_frames",
+            "cooldown_frames",
+            "ewma_alpha",
+            "ewma_clip_sigma",
+            "wakeup_decay",
+            "severe_z_force",
+            "onset_burst_frames",
+            "sustained_floor_ratio",
+            "sustained_recheck_stride",
+            "extra_silent_audit_budget",
+            "target_total_budget",
+            "audit_window_frames",
+            "scout_block_frames",
+            "subslack_k",
+            "subslack_decay",
+            "allocator_base_stage2_budget",
+            "slack_k",
+            "decay",
+            "percentile",
+            "trim_fraction",
+            "reg_lambda",
+            "min_channel_var",
+            "min_frames_per_regime",
+        ):
+            _hash_feed(h_cu, f"ts.{attr}", getattr(ts, attr, None))
+        _hash_feed(h_cu, "s1.mode", getattr(s1, "mode", None))
+        _hash_feed(h_cu, "s1.slack_k", float(s1.slack_k))
+        _hash_feed(h_cu, "s1.decay", float(s1.decay))
+        _hash_feed(h_cu, "s1.mu_perp", getattr(s1, "_mu_perp", None))
+        _hash_feed(h_cu, "s1.inv_tau", getattr(s1, "_inv_tau", None))
+        _feed_regime_moments(h_cu, "s1.moments", getattr(s1, "moments", None))
+        _hash_feed(h_cu, "s2.mode", getattr(s2, "mode", None))
+        _hash_feed(h_cu, "s2.slack_k", float(s2.slack_k))
+        _hash_feed(h_cu, "s2.decay", float(s2.decay))
+        _hash_feed(h_cu, "s2.sub_op", getattr(s2, "_sub_op", None))
+        _feed_regime_moments(h_cu, "s2.moments", getattr(s2, "moments", None))
+        cu_sha = h_cu.hexdigest()
+
+        # 5. SpatialMomentDiagnosis model structure & composite RegimeMoments
+        h_sp = hashlib.sha256()
+        _feed_spatial_model(h_sp, "sp", sp)
+        sp_sha = h_sp.hexdigest()
+
+        # 6. Empirical calibration state across per-context support floors, Gate 1, CUSUM, and Spatial
+        h_cal = hashlib.sha256()
+        _hash_feed(h_cal, "bundle.clean_mu", b.clean_mu)
+        _hash_feed(h_cal, "bundle.g1_clean_sd", b.g1_clean_sd)
+        _hash_feed(h_cal, "bundle.g2_safe_sd", b.g2_safe_sd)
+        _hash_feed(h_cal, "bundle.dead_channels", b.dead_channels)
+        _hash_feed(h_cal, "bundle.thr_matrix", b.thr_matrix)
+        _hash_feed(h_cal, "bundle.thr_valid", b.thr_valid)
+        _hash_feed(h_cal, "bundle.combined_tau", b.combined_tau)
+        for tg in sorted_tags:
+            cmod = b.supported_contexts[tg]
+            _hash_feed(h_cal, f"ctx_cal[{tg}].ll_floor", float(cmod.ll_floor))
+            _hash_feed(h_cal, f"ctx_cal[{tg}].ll_clean_iqr", float(cmod.ll_clean_iqr))
+            _hash_feed(
+                h_cal,
+                f"ctx_cal[{tg}].cal_clean_frames",
+                getattr(cmod.det, "cal_clean_frames", None),
+            )
+            _hash_feed(
+                h_cal,
+                f"ctx_cal[{tg}].unknown_ll_percentile",
+                getattr(cmod.det, "unknown_ll_percentile", None),
+            )
+            _hash_feed(
+                h_cal,
+                f"ctx_cal[{tg}].percentile",
+                getattr(cmod.det, "percentile", None),
+            )
+        _hash_feed(h_cal, "carrier.clean_mu", self.gate1_scorers.clean_mu)
+        _hash_feed(h_cal, "carrier.clean_sd", self.gate1_scorers.clean_sd)
+        _hash_feed(h_cal, "carrier.ll_floor", float(self.gate1_scorers.ll_floor))
+        _hash_feed(h_cal, "carrier.ll_clean_iqr", float(self.gate1_scorers.ll_clean_iqr))
+        _hash_feed(h_cal, "carrier.cal_clean_frames", getattr(carrier_det, "cal_clean_frames", None))
+        for idx_s, sc in enumerate(carrier_det.scorers):
+            _hash_feed(h_cal, f"carrier.sc[{idx_s}].thr", getattr(sc, "_threshold", None))
+            _hash_feed(h_cal, f"carrier.sc[{idx_s}].thrs", getattr(sc, "_thresholds", None))
+        _hash_feed(h_cal, "s1.global_threshold", float(s1.global_threshold))
+        _hash_feed(h_cal, "s1.thresholds_per_regime", dict(s1.thresholds_per_regime))
+        _hash_feed(h_cal, "s2.global_threshold", float(s2.global_threshold))
+        _hash_feed(h_cal, "s2.thresholds_per_regime", dict(s2.thresholds_per_regime))
+        _hash_feed(h_cal, "ts.global_wakeup_threshold", float(ts.global_wakeup_threshold))
+        _hash_feed(h_cal, "ts.wakeup_thresholds_per_regime", dict(ts.wakeup_thresholds_per_regime))
+        _hash_feed(
+            h_cal, "ts.global_ewma_wakeup_threshold", float(ts.global_ewma_wakeup_threshold)
+        )
+        _hash_feed(
+            h_cal, "ts.ewma_wakeup_thresholds_per_regime", dict(ts.ewma_wakeup_thresholds_per_regime)
+        )
+        _hash_feed(h_cal, "ts.global_scout_block_scale", ts.global_scout_block_scale)
+        _hash_feed(h_cal, "ts.scout_block_scale_per_regime", dict(ts.scout_block_scale_per_regime))
+        _hash_feed(h_cal, "ts.global_subslack_threshold", float(ts.global_subslack_threshold))
+        _hash_feed(
+            h_cal, "ts.subslack_thresholds_per_regime", dict(ts.subslack_thresholds_per_regime)
+        )
+        _hash_feed(
+            h_cal, "ts.global_scout_evidence_threshold", float(ts.global_scout_evidence_threshold)
+        )
+        _hash_feed(
+            h_cal,
+            "ts.scout_evidence_thresholds_per_regime",
+            dict(ts.scout_evidence_thresholds_per_regime),
+        )
+        _hash_feed(h_cal, "ts.ref_d_sketch", getattr(ts, "_ref_d_suspicion_sketch", None))
+        _hash_feed(h_cal, "ts.ref_e_sketch", getattr(ts, "_ref_e_priority_sketch", None))
+        _feed_spatial_calibration(h_cal, "sp_cal", sp)
+        _feed_spatial_calibration(
+            h_cal, "sp_cal.long_diag", getattr(sp, "_long_coupling_diag", None)
+        )
+        cal_sha = h_cal.hexdigest()
+
+        # 7. Runtime observation & episode lifecycle configuration
+        h_cfg = hashlib.sha256()
+        _hash_feed(h_cfg, "init_kwargs", dict(self._init_kwargs))
+        _hash_feed(h_cfg, "retro_maturation_lag", int(self.RETRO_MATURATION_LAG))
+        _hash_feed(h_cfg, "scorer_names", list(self.scorer_names))
+        _hash_feed(h_cfg, "min_context_ref_frames", int(b.min_context_ref_frames))
+        cfg_sha = h_cfg.hexdigest()
+
+        # 8. Feature count & ordered sensor coordinate schema
+        h_feat = hashlib.sha256()
+        _hash_feed(h_feat, "n_features", int(self.n_features))
+        _hash_feed(h_feat, "feature_names", self.feature_names)
+        _hash_feed(h_feat, "clean_mu_order", b.clean_mu)
+        _hash_feed(h_feat, "g1_clean_sd_order", b.g1_clean_sd)
+        _hash_feed(h_feat, "g2_safe_sd_order", b.g2_safe_sd)
+        _hash_feed(h_feat, "dead_channels_order", b.dead_channels)
+        for tg in sorted_tags:
+            cmod = b.supported_contexts[tg]
+            _hash_feed(h_feat, f"ctx[{tg}].mu_in_z_order", cmod.mu_in_z)
+            _hash_feed(h_feat, f"ctx[{tg}].sd_in_z_order", cmod.sd_in_z_floored)
+        _hash_feed(h_feat, "s1_mu_perp_order", getattr(s1, "_mu_perp", None))
+        _hash_feed(h_feat, "s1_inv_tau_order", getattr(s1, "_inv_tau", None))
+        _hash_feed(h_feat, "s2_means_order", s2.moments.means if s2.moments is not None else None)
+        _hash_feed(
+            h_feat,
+            "sp_means_order",
+            sp.moments.means if getattr(sp, "moments", None) is not None else None,
+        )
+        _hash_feed(h_feat, "sp_vmean_scale_order", getattr(sp, "_vmean_scale", None))
+        _hash_feed(h_feat, "sp_var_scale_order", getattr(sp, "_var_scale", None))
+        feat_sha = h_feat.hexdigest()
+
+        h_comp = hashlib.sha256()
+        _hash_feed(h_comp, "schema_version", CONTEXT_IDENTITY_SCHEMA_VERSION)
+        _hash_feed(h_comp, "n_features", int(self.n_features))
+        _hash_feed(h_comp, "feature_names", self.feature_names)
+        _hash_feed(h_comp, "supported_context_tags", sorted_tags)
+        _hash_feed(h_comp, "min_context_ref_frames", int(b.min_context_ref_frames))
+        _hash_feed(h_comp, "total_composite_regimes", int(b.total_composite_regimes))
+        _hash_feed(h_comp, "context_schema_sha256", ctx_schema_sha)
+        _hash_feed(h_comp, "context_models_sha256", ctx_models_sha)
+        _hash_feed(h_comp, "gate1_model_sha256", g1_sha)
+        _hash_feed(h_comp, "cusum_model_sha256", cu_sha)
+        _hash_feed(h_comp, "spatial_model_sha256", sp_sha)
+        _hash_feed(h_comp, "calibration_state_sha256", cal_sha)
+        _hash_feed(h_comp, "observation_config_sha256", cfg_sha)
+        _hash_feed(h_comp, "feature_order_sha256", feat_sha)
+
+        return {
+            "schema_version": CONTEXT_IDENTITY_SCHEMA_VERSION,
+            "n_features": int(self.n_features),
+            "feature_names": self.feature_names,
+            "supported_context_tags": sorted_tags,
+            "min_context_ref_frames": int(b.min_context_ref_frames),
+            "total_composite_regimes": int(b.total_composite_regimes),
+            "context_schema_sha256": ctx_schema_sha,
+            "context_models_sha256": ctx_models_sha,
+            "gate1_model_sha256": g1_sha,
+            "cusum_model_sha256": cu_sha,
+            "spatial_model_sha256": sp_sha,
+            "calibration_state_sha256": cal_sha,
+            "observation_config_sha256": cfg_sha,
+            "feature_order_sha256": feat_sha,
+            "composite_sha256": h_comp.hexdigest(),
+        }
+
+    def _verify_identity_fingerprint(self, saved_fp: object) -> None:
+        """Reject state restoration if any context, model, calibration, config, or feature-order digest mismatches."""
+        if (
+            not isinstance(saved_fp, dict)
+            or saved_fp.get("schema_version") != CONTEXT_IDENTITY_SCHEMA_VERSION
+        ):
+            raise CheckpointIdentityError(
+                "Missing or incompatible Phase 2 checkpoint identity_fingerprint; "
+                f"expected schema_version={CONTEXT_IDENTITY_SCHEMA_VERSION!r}, "
+                f"got {saved_fp.get('schema_version') if isinstance(saved_fp, dict) else type(saved_fp).__name__!r}"
+            )
+        live_fp = self.get_identity_fingerprint()
+        mismatches: List[str] = []
+        details: List[str] = []
+
+        if int(live_fp["n_features"]) != int(saved_fp.get("n_features", -1)):
+            mismatches.append("feature_count")
+            details.append(
+                f"n_features expected {saved_fp.get('n_features')}, got {live_fp['n_features']}"
+            )
+        if (
+            tuple(live_fp["feature_names"]) != tuple(saved_fp.get("feature_names", ()))
+            or live_fp["feature_order_sha256"] != saved_fp.get("feature_order_sha256")
+        ):
+            mismatches.append("feature_order")
+            details.append(
+                f"feature_order_sha256 expected {str(saved_fp.get('feature_order_sha256'))[:16]}, "
+                f"got {str(live_fp['feature_order_sha256'])[:16]} "
+                f"(saved_names={saved_fp.get('feature_names')!r}, live_names={live_fp['feature_names']!r})"
+            )
+        if (
+            tuple(live_fp["supported_context_tags"])
+            != tuple(saved_fp.get("supported_context_tags", ()))
+            or int(live_fp["min_context_ref_frames"])
+            != int(saved_fp.get("min_context_ref_frames", -1))
+            or int(live_fp["total_composite_regimes"])
+            != int(saved_fp.get("total_composite_regimes", -1))
+            or live_fp["context_schema_sha256"] != saved_fp.get("context_schema_sha256")
+        ):
+            mismatches.append("context_schema")
+            details.append(
+                f"context_schema_sha256 expected {str(saved_fp.get('context_schema_sha256'))[:16]}, "
+                f"got {str(live_fp['context_schema_sha256'])[:16]} "
+                f"(saved_tags={saved_fp.get('supported_context_tags')!r}, "
+                f"live_tags={live_fp['supported_context_tags']!r})"
+            )
+
+        for label, key in (
+            ("context_models", "context_models_sha256"),
+            ("gate1_model", "gate1_model_sha256"),
+            ("cusum_model", "cusum_model_sha256"),
+            ("spatial_model", "spatial_model_sha256"),
+            ("calibration_state", "calibration_state_sha256"),
+            ("observation_config", "observation_config_sha256"),
+        ):
+            if live_fp[key] != saved_fp.get(key):
+                mismatches.append(label)
+                details.append(
+                    f"{key} expected {str(saved_fp.get(key))[:16]}, got {str(live_fp[key])[:16]}"
+                )
+
+        if not mismatches and live_fp["composite_sha256"] != saved_fp.get("composite_sha256"):
+            mismatches.append("composite_identity")
+            details.append(
+                f"composite_sha256 expected {str(saved_fp.get('composite_sha256'))[:16]}, "
+                f"got {str(live_fp['composite_sha256'])[:16]}"
+            )
+
+        if mismatches:
+            raise CheckpointIdentityError(
+                f"Checkpoint identity mismatch in {mismatches}: " + "; ".join(details)
+            )
+
+    def _checkpoint_execution_info(self) -> Dict[str, object]:
+        """Snapshot live runtime environment and verify numerical_identity stability since construction.
+
+        Operational runtime telemetry (including OpenMP thread pools and Standard-mode BLAS
+        thread counts) is recorded in `environment`, whereas `numerical_identity` captures
+        only arithmetic-determining invariants (`Standard` vs `Optimized`, Python/NumPy/SciPy/
+        scikit-learn/Numba/llvmlite versions, OS/CPU/architecture, array API dispatch, and
+        BLAS implementation/version/architecture/threading_layer, plus single-thread BLAS
+        enforcement when `path == 'Optimized'`).
+        """
+        from lambda3_detector.gate2.execution_path import (
+            numerical_identity,
+            runtime_environment,
+        )
+
+        info = self.execution_info
+        current = runtime_environment()
+        identity = numerical_identity(info["path"], current)
+        if identity != numerical_identity(info["path"], info["environment"]):
+            raise CheckpointIdentityError(
+                "Numerical environment changed since engine construction"
+            )
+        return dict(info, environment=current, numerical_identity=identity)
+
+    @staticmethod
+    def _clone_retro_queue_items(items: Sequence[Dict[str, object]]) -> List[Dict[str, object]]:
+        return [
+            {
+                "v_t": int(it["v_t"]),
+                "z_g2": np.asarray(it["z_g2"], dtype=np.float64).copy(),
+                "regime": int(it["regime"]),
+                "binary": bool(it["binary"]),
+                "unknown": bool(it["unknown"]),
+                "score": float(it["score"]),
+                "margin": float(it["margin"]),
+                "fired_names": [str(fn) for fn in it["fired_names"]],
+                "s1_ratio": float(it["s1_ratio"]),
+                "dom_j": int(it["dom_j"]),
+                "dom_s": int(it["dom_s"]),
+            }
+            for it in items
+        ]
+
+    def get_state_dict(self) -> Dict[str, object]:
+        """Snapshot every dynamic state variable influencing future observations, plus execution & model identity."""
+        return {
+            "format_version": CONTEXT_CHECKPOINT_FORMAT_VERSION,
+            "execution_info": self._checkpoint_execution_info(),
+            "identity_fingerprint": self.get_identity_fingerprint(),
+            "feature_names": self.feature_names,
+            "init_kwargs": dict(self._init_kwargs),
+            "last_frame_id": self._last_frame_id,
+            "last_timestamp": self._last_timestamp,
+            "auto_seq_counter": int(self._auto_seq_counter),
+            "last_context_tag": self._last_context_tag,
+            "last_supported_context_tag": self._last_supported_context_tag,
+            "last_composite_regime": self._last_composite_regime,
+            "n_context_switches": int(self.n_context_switches),
+            "n_comm_loss_events": int(self.n_comm_loss_events),
+            "op_counts": {
+                str(st): int(self.op_counts.get(st, 0)) for st in CONTEXT_OPERATIONAL_STATUSES
+            },
+            "unseen_tag_counts": {str(k): int(v) for k, v in self.unseen_tag_counts.items()},
+            "gate1_scorers_state": self.gate1_scorers.get_state(),
+            "cusum_state": self.cusum.get_state(),
+            "lifecycle_realtime_state": self.lifecycle_realtime.get_state(),
+            "lifecycle_retro_v51_state": (
+                self.lifecycle_retro_v51.get_state()
+                if self.lifecycle_retro_v51 is not None
+                else None
+            ),
+            "retro_maturation_queue": self._clone_retro_queue_items(
+                list(self._retro_maturation_queue)
+            ),
+        }
+
+    def load_state_dict(self, state: Dict[str, object]) -> None:
+        """Verify Phase 2 v2 format, numerical_identity, and 8-region identity BEFORE mutating state."""
+        if (
+            not isinstance(state, dict)
+            or state.get("format_version") != CONTEXT_CHECKPOINT_FORMAT_VERSION
+        ):
+            got_ver = state.get("format_version") if isinstance(state, dict) else type(state).__name__
+            raise ValueError(
+                f"Incompatible Phase 2 checkpoint version {got_ver!r}; "
+                f"expected {CONTEXT_CHECKPOINT_FORMAT_VERSION!r}"
+            )
+        saved = state.get("execution_info")
+        current = self._checkpoint_execution_info()
+        from lambda3_detector.gate2.execution_path import numerical_identity
+
+        if not isinstance(saved, dict) or saved.get("path") != current["path"]:
+            raise CheckpointIdentityError("Checkpoint numerical path mismatch or missing identity")
+        try:
+            saved_identity = numerical_identity(saved["path"], saved["environment"])
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise CheckpointIdentityError("Invalid checkpoint environment") from exc
+        if (
+            saved_identity != current["numerical_identity"]
+            or saved.get("numerical_identity", saved_identity) != saved_identity
+        ):
+            raise CheckpointIdentityError(
+                "Checkpoint numerical path/environment mismatch or missing identity"
+            )
+
+        # Verify all 8 Phase 2 context/model/calibration/config/feature identity regions BEFORE mutating state
+        self._verify_identity_fingerprint(state.get("identity_fingerprint"))
+
+        self._last_frame_id = (
+            None if state["last_frame_id"] is None else int(state["last_frame_id"])
+        )
+        self._last_timestamp = (
+            None if state["last_timestamp"] is None else float(state["last_timestamp"])
+        )
+        self._auto_seq_counter = int(state["auto_seq_counter"])
+        self._last_context_tag = (
+            None if state["last_context_tag"] is None else str(state["last_context_tag"])
+        )
+        self._last_supported_context_tag = (
+            None
+            if state["last_supported_context_tag"] is None
+            else str(state["last_supported_context_tag"])
+        )
+        self._last_composite_regime = (
+            None
+            if state["last_composite_regime"] is None
+            else int(state["last_composite_regime"])
+        )
+        self.n_context_switches = int(state["n_context_switches"])
+        self.n_comm_loss_events = int(state["n_comm_loss_events"])
+        saved_ops = state["op_counts"]
+        self.op_counts = {
+            st: int(saved_ops.get(st, 0)) for st in CONTEXT_OPERATIONAL_STATUSES
+        }
+        self.unseen_tag_counts = {
+            str(k): int(v) for k, v in state["unseen_tag_counts"].items()
+        }
+        self.gate1_scorers.set_state(state["gate1_scorers_state"])
+        self.cusum.set_state(state["cusum_state"])
+        self.lifecycle_realtime.set_state(state["lifecycle_realtime_state"])
+        if (
+            self.lifecycle_retro_v51 is not None
+            and state.get("lifecycle_retro_v51_state") is not None
+        ):
+            self.lifecycle_retro_v51.set_state(state["lifecycle_retro_v51_state"])
+        self._retro_maturation_queue = deque(
+            self._clone_retro_queue_items(state["retro_maturation_queue"])
+        )
+
+    def save_checkpoint(
+        self,
+        path: Union[str, pathlib.Path],
+        *,
+        include_fitted_models: bool = True,
+    ) -> str:
+        """Atomically persist Phase 2 engine state, execution/numerical identity, 8-region fingerprint, and optional bundle.
+
+        Uses Phase 2 dedicated format `nsad_phase2_context_streaming_v2` (intentionally
+        incompatible with frozen core `NSADStreamingEngine` checkpoints).
+
+        Security & trust-boundary note:
+          Checkpoints use Python `pickle` and assume a **trusted storage boundary**.
+          The outer SHA256 digest detects accidental storage/transport corruption, and
+          `execution_info.numerical_identity` + `identity_fingerprint` prevent operational
+          route/environment/host/tag/model/calibration/config/feature-order mix-ups;
+          unkeyed SHA256 does NOT provide cryptographic authenticity against an adversary
+          with write access to the checkpoint path.
+        """
+        p = pathlib.Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        bundle_payload = (
+            _make_picklable_bundle_snapshot(self.bundle) if include_fitted_models else None
+        )
+        payload = {
+            "format_version": CONTEXT_CHECKPOINT_FORMAT_VERSION,
+            "include_fitted_models": bool(include_fitted_models),
+            "bundle": bundle_payload,
+            "state": self.get_state_dict(),
+        }
+        raw_bytes = pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL)
+        digest = hashlib.sha256(raw_bytes).hexdigest()
+        envelope = {
+            "format_version": CONTEXT_CHECKPOINT_FORMAT_VERSION,
+            "sha256": digest,
+            "payload_bytes": raw_bytes,
+        }
+        env_bytes = pickle.dumps(envelope, protocol=pickle.HIGHEST_PROTOCOL)
+        tmp_path: Optional[pathlib.Path] = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                dir=p.parent,
+                prefix=p.name + ".",
+                suffix=".tmp",
+                delete=False,
+            ) as fh:
+                tmp_path = pathlib.Path(fh.name)
+                fh.write(env_bytes)
+            os.replace(tmp_path, p)
+        finally:
+            if tmp_path is not None:
+                tmp_path.unlink(missing_ok=True)
+        return digest
+
+    @classmethod
+    def load_checkpoint(
+        cls,
+        path: Union[str, pathlib.Path],
+        *,
+        bundle: Optional[ContextConditionedFitBundle] = None,
+        expected_config: Optional[Dict[str, object]] = None,
+        expected_feature_names: Optional[Sequence[str]] = None,
+        expected_supported_contexts: Optional[Sequence[str]] = None,
+    ) -> "ContextConditionedNSADEngine":
+        """Restore `ContextConditionedNSADEngine` from trusted storage with SHA256, numerical_identity, & 8-region checks.
+
+        Security & trust-boundary note:
+          Assumes `path` resides on trusted storage (`pickle.loads` executes arbitrary code on
+          untrusted files, and unkeyed SHA256 detects corruption/mismatches rather than
+          cryptographic authenticity against deliberate forgery with recomputed digests).
+        """
+        p = pathlib.Path(path)
+        envelope = pickle.loads(p.read_bytes())
+        if (
+            not isinstance(envelope, dict)
+            or envelope.get("format_version") != CONTEXT_CHECKPOINT_FORMAT_VERSION
+            or "payload_bytes" not in envelope
+            or "sha256" not in envelope
+        ):
+            got_ver = envelope.get("format_version") if isinstance(envelope, dict) else None
+            raise ValueError(
+                "Invalid or unsupported Phase 2 context checkpoint envelope "
+                f"(got format_version={got_ver!r}, expected {CONTEXT_CHECKPOINT_FORMAT_VERSION!r})"
+            )
+        raw_bytes = envelope["payload_bytes"]
+        actual_dg = hashlib.sha256(raw_bytes).hexdigest()
+        if actual_dg != envelope.get("sha256"):
+            raise ValueError(
+                f"Checkpoint SHA256 mismatch ({actual_dg[:16]} != {str(envelope.get('sha256'))[:16]})"
+            )
+        payload = pickle.loads(raw_bytes)
+        if (
+            not isinstance(payload, dict)
+            or payload.get("format_version") != CONTEXT_CHECKPOINT_FORMAT_VERSION
+            or not isinstance(payload.get("state"), dict)
+            or not isinstance(payload["state"].get("init_kwargs"), dict)
+        ):
+            raise ValueError("Invalid Phase 2 context checkpoint payload structure or format_version")
+
+        if bundle is not None:
+            target_bundle = bundle
+        elif payload.get("include_fitted_models"):
+            target_bundle = payload.get("bundle")
+        else:
+            target_bundle = None
+        if target_bundle is None:
+            raise ValueError(
+                "Checkpoint was saved with include_fitted_models=False; supply bundle=ContextConditionedFitBundle(...)"
+            )
+        if not isinstance(target_bundle, ContextConditionedFitBundle):
+            raise CheckpointIdentityError(
+                f"Expected ContextConditionedFitBundle for Phase 2 checkpoint restore, got {type(target_bundle).__name__}"
+            )
+
+        st = payload["state"]
+        saved_fp = st.get("identity_fingerprint")
+        if (
+            not isinstance(saved_fp, dict)
+            or saved_fp.get("schema_version") != CONTEXT_IDENTITY_SCHEMA_VERSION
+        ):
+            raise CheckpointIdentityError(
+                "Missing or incompatible Phase 2 checkpoint identity_fingerprint; "
+                f"expected schema_version={CONTEXT_IDENTITY_SCHEMA_VERSION!r}"
+            )
+
+        # Upfront feature_count, feature_order, and context_schema checks BEFORE constructing `cls(...)`
+        saved_d = int(saved_fp["n_features"])
+        b_d = int(len(np.asarray(target_bundle.clean_mu)))
+        fn_d = len(target_bundle.feature_names)
+        ts_d = (
+            int(target_bundle.cusum_model.stage1_aligned.moments.n_features)
+            if getattr(target_bundle.cusum_model, "stage1_aligned", None) is not None
+            and getattr(target_bundle.cusum_model.stage1_aligned, "moments", None) is not None
+            else b_d
+        )
+        sp_d = (
+            int(target_bundle.spatial_diag.moments.n_features)
+            if getattr(target_bundle.spatial_diag, "moments", None) is not None
+            else b_d
+        )
+        if b_d != saved_d or fn_d != saved_d or ts_d != saved_d or sp_d != saved_d:
+            raise CheckpointIdentityError(
+                f"Checkpoint identity mismatch in ['feature_count']: checkpoint expects "
+                f"n_features={saved_d}, got bundle={b_d}, feature_names={fn_d}, CUSUM={ts_d}, Spatial={sp_d}"
+            )
+
+        if expected_feature_names is not None:
+            exp_fn = tuple(str(x) for x in expected_feature_names)
+            if len(set(exp_fn)) != len(exp_fn):
+                raise ValueError("expected_feature_names must contain distinct sensor/feature identifiers")
+            if len(exp_fn) != saved_d:
+                raise CheckpointIdentityError(
+                    f"Checkpoint identity mismatch in ['feature_count']: expected_feature_names has "
+                    f"{len(exp_fn)} features, checkpoint expects {saved_d}"
+                )
+            if exp_fn != tuple(saved_fp.get("feature_names", ())) or exp_fn != tuple(
+                str(x) for x in target_bundle.feature_names
+            ):
+                raise CheckpointIdentityError(
+                    f"Checkpoint identity mismatch in ['feature_order']: expected_feature_names={exp_fn!r}, "
+                    f"saved={saved_fp.get('feature_names')!r}, bundle={tuple(target_bundle.feature_names)!r}"
+                )
+
+        if expected_supported_contexts is not None:
+            exp_raw = [str(x) for x in expected_supported_contexts]
+            if len(set(exp_raw)) != len(exp_raw):
+                raise ValueError("expected_supported_contexts must contain distinct context tag names")
+            exp_ctx = tuple(sorted(exp_raw))
+            saved_ctx = tuple(saved_fp.get("supported_context_tags", ()))
+            bundle_ctx = tuple(sorted(str(k) for k in target_bundle.supported_contexts.keys()))
+            if exp_ctx != saved_ctx or exp_ctx != bundle_ctx:
+                raise CheckpointIdentityError(
+                    f"Checkpoint identity mismatch in ['context_schema']: "
+                    f"expected_supported_contexts={exp_ctx!r}, saved={saved_ctx!r}, bundle={bundle_ctx!r}"
+                )
+
+        kw = dict(st["init_kwargs"])
+        if expected_config is not None:
+            valid_cfg_keys = set(kw.keys())
+            unknown_keys = sorted(set(expected_config.keys()) - valid_cfg_keys)
+            if unknown_keys:
+                raise CheckpointIdentityError(
+                    f"Unknown expected_config keys: {unknown_keys}; allowed: {sorted(valid_cfg_keys)}"
+                )
+            for ck_k, ck_v in expected_config.items():
+                kw[ck_k] = ck_v
+
+        eng = cls(target_bundle, **kw)
+        eng.load_state_dict(st)
+        return eng
+

@@ -101,22 +101,24 @@
 | `test_repeated_heartbeat_notifications_during_one_outage_are_one_incident` | 2・R-3・R-4 | 3 回のハートビート通知が 1 事故、継続時間は最大値、復旧未確認 |
 | `test_rejected_and_unusable_rows_cannot_split_or_merge_an_incident` | 2 | 重複・逆順・非有限時刻が事故件数と継続時間に影響しないこと |
 | `test_event_counts_are_not_a_frame_denominator` | R-5 | `op_counts` の総和が行数を途絶イベント数だけ超過すること |
-| `test_phase2_has_no_explicit_notification_api` | 5 | Phase 2 の API 欠落が契約の記述と一致すること |
+| `test_phase2_exposes_the_whole_lifecycle_api` | 5 | Phase 2 が 7 つの運用ライフサイクル API をすべて提供し契約の記述と一致すること |
 
 ---
 
 ## 5. Phase 2（`ContextConditionedNSADEngine`）の適用範囲
 
-V5.2.2 凍結候補時点で、Phase 2 エンジンは `notify_comm_loss` / `operational_summary` /
-`step_frame` / `save_checkpoint` / `load_checkpoint` / `get_state_dict` / `load_state_dict`
-を**いずれも提供しない**。したがって Phase 2 では、
+P1-A（承認済み製品コミット `7488de579fedbf010197177f6051329190a045d0`）以降、Phase 2 エンジンは
+`notify_comm_loss` / `operational_summary` / `step_frame` / `save_checkpoint` /
+`load_checkpoint` / `get_state_dict` / `load_state_dict` の 7 API をすべて提供する。
+したがって Phase 2 でも、
 
-* 条項 2 の相関は**復旧行由来のイベントのみ**に適用される（明示通知が存在しないため、
-  二重計上もそもそも発生しない）。
-* R-1・R-3・R-4・R-5 は適用対象外である。
-* これらの API を追加する変更（P1-A 等）が入る場合、本節と
-  `test_phase2_has_no_explicit_notification_api` を**同時に**更新しなければならない。
-  同試験は API が追加された時点で失敗するよう書かれており、契約の更新漏れを検出する。
+* 条項 2 の相関規則はコアエンジン（`NSADStreamingEngine`）と**同一**に適用される。
+* 導入側の必須要件 **R-1〜R-6** はコアエンジンと**同一**に適用される。
+* `notify_comm_loss()` の計数（`n_comm_loss_events`、`op_counts['COMM_LOSS_GAP']`）および最終観測
+  ウォーターマークはチェックポイント（`nsad_phase2_context_streaming_v2`）を越えて保存・復元され、
+  保存・復元境界を跨ぐ明示通知と復旧行も 1 事故に統合される（二重計上も欠落も生じない）。
+* これら 7 API のいずれかが削除・改名された場合、鏡像の番兵試験
+  `test_phase2_exposes_the_whole_lifecycle_api` が失敗し、契約との乖離を即座に検出する。
 
 ---
 
