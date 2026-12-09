@@ -1,0 +1,139 @@
+name: reqa-e12
+
+# Auditor-only. Independent confirmation of the E12 fix at 7443d615 on a real
+# qualifying host: the route across Numba's lazy OpenMP startup, the BLAS
+# fallback, cross-process checkpoint restoration, the numerical contract, and
+# whether the Numba OpenMP pool size the fix now ignores is numerically inert.
+# Not part of the product's CI and never merged.
+
+on:
+  push:
+    branches: [claude/reqa-57b]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e12:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6, 7, 8]
+    timeout-minutes: 75
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+      - name: Install the qualification wheel
+        run: |
+          python -m pip wheel --no-deps . -w "$RUNNER_TEMP/wheels"
+          python -m pip install "$RUNNER_TEMP"/wheels/*.whl pytest \
+            numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 numba==0.68.1 llvmlite==0.50.0
+      - name: Record the host and the route it actually selects
+        id: host
+        run: |
+          grep -m1 'model name' /proc/cpuinfo | tee -a "$GITHUB_STEP_SUMMARY"
+          cp validation/optimized_gate1/wheel.py "$RUNNER_TEMP/"
+          route=$(cd "$RUNNER_TEMP" && NSAD_GATE1_PATH=Optimized python -I wheel.py --probe environment.json)
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          echo "route on this host: $route" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/environment.json" >> "$GITHUB_STEP_SUMMARY"
+
+      # --- the predicate is host independent, so it runs everywhere ---------
+      - name: Auditor predicate matrix (openmp ignored, BLAS still enforced)
+        run: python -m audit.predicate "$RUNNER_TEMP/predicate.json"
+
+      # --- everything below needs a genuinely qualifying host ---------------
+      - name: E12 battery on the real Optimized route
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: '4'
+        run: |
+          python -m audit.opt_route main "$RUNNER_TEMP/opt_route.json"
+          cat "$RUNNER_TEMP/opt_route.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Is the ignored Numba OpenMP pool size numerically inert?
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+        run: |
+          for n in 1 4 8; do
+            python -m audit.numba_threads "$n" omp "$RUNNER_TEMP/nt_$n.json"
+          done
+          python - <<'PYTHON' >> "$GITHUB_STEP_SUMMARY"
+          import json, os, pathlib
+          tmp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          recs = {n: json.loads((tmp / f"nt_{n}.json").read_text()) for n in (1, 4, 8)}
+          for n, r in recs.items():
+              print("|", n, "|", r["path"], "|", r["openmp_sizes"], "|",
+                    r["stream_digest"], "|", r["identity_digest"], "|")
+          paths = {r["path"] for r in recs.values()}
+          digests = {r["stream_digest"] for r in recs.values()}
+          ids = {r["identity_digest"] for r in recs.values()}
+          sizes = {tuple(r["openmp_sizes"]) for r in recs.values()}
+          assert paths == {"Optimized"}, paths
+          assert len(sizes) > 1, "the openmp pool never actually changed size"
+          assert len(digests) == 1, "the ignored openmp pool size MOVED the numbers"
+          assert len(ids) == 1, ids
+          print("openmp pool size is numerically inert on the Optimized route")
+          PYTHON
+
+      - name: The author's own E12 exercise and the full Gate 2 order
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: '4'
+        run: |
+          python -m validation.optimized_gate1.reqa.openmp_order
+          python -m validation.optimized_gate1.reqa.regression tests/gate2 \
+            2>&1 | tee "$RUNNER_TEMP/gate2-optimized.txt" | tail -40
+
+      - name: F11 alone, in the same Optimized configuration
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: '4'
+        run: |
+          python -m pytest -q -ra \
+            tests/gate2/test_v521_f10_f11_regressions.py \
+            tests/gate2/test_v521_f10_f11_independent.py \
+            2>&1 | tee "$RUNNER_TEMP/f10f11-optimized.txt" | tail -30
+
+      - name: Numerical contract, both paths
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: '4'
+        run: |
+          NSAD_GATE1_PATH=Standard python -m validation.optimized_gate1.contracts \
+            2>&1 | tee "$RUNNER_TEMP/contract-Standard.txt" | tail -5
+          NSAD_GATE1_PATH=Optimized python -m validation.optimized_gate1.contracts \
+            2>&1 | tee "$RUNNER_TEMP/contract-Optimized.txt" | tail -5
+          python -m validation.optimized_gate1.events
+          python -m validation.optimized_gate1.thread_control
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reqa-e12-host-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/environment.json
+            ${{ runner.temp }}/predicate.json
+            ${{ runner.temp }}/opt_route.json
+            ${{ runner.temp }}/nt_*.json
+            ${{ runner.temp }}/gate2-optimized.txt
+            ${{ runner.temp }}/f10f11-optimized.txt
+            ${{ runner.temp }}/contract-*.txt
