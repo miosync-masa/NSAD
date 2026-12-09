@@ -1,0 +1,350 @@
+{
+  "baselines": {
+    "v5.2.1": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "v5.2.2-candidate": "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288"
+  },
+  "heads": {
+    "PR50_P1B_public_model_builder": "554a6664b7f7b10842a7e0cd54379e2b5c4b54e7",
+    "PR51_P1A_context_engine_lifecycle": "ee807e3f476e2eb89ef899b0e0aedefc8be2ce86",
+    "PR_repair_freeze_guards": "889e22c8b4c1f39d80f62a65f261438072f15e4f",
+    "integration_probe_branch": "fd034cba7a5569badd2673801eb09da9c82b6a3d"
+  },
+  "per_head": {
+    "PR50_P1B_public_model_builder": {
+      "head": "554a6664b7f7b10842a7e0cd54379e2b5c4b54e7",
+      "files_changed_vs_v522": [
+        "M\tREADME.md",
+        "A\tdoc/technical/public_model_builder.md",
+        "A\tlambda3_detector/model_builder.py",
+        "A\tlambda3_detector/preprocessing.py",
+        "M\tpyproject.toml",
+        "A\ttests/public_api/test_distribution.py",
+        "A\ttests/public_api/test_model_builder.py",
+        "A\ttests/public_api/test_preprocessing.py"
+      ],
+      "frozen_tree_vs_v522": {
+        "baseline_files": 79,
+        "modified": [],
+        "missing": [],
+        "added": [
+          "lambda3_detector/model_builder.py",
+          "lambda3_detector/preprocessing.py"
+        ]
+      },
+      "frozen_tree_vs_v521": {
+        "baseline_files": 79,
+        "modified": [
+          "lambda3_detector/gate2/streaming_engine.py"
+        ],
+        "missing": [],
+        "added": [
+          "lambda3_detector/model_builder.py",
+          "lambda3_detector/preprocessing.py"
+        ]
+      },
+      "segments_core_engine_vs_v521": {
+        "n_frozen_segments": 148,
+        "modified_frozen_segments": [
+          "NSADStreamingEngine",
+          "NSADStreamingEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": false,
+        "base_digest": "bb128468f909ccb8",
+        "head_digest": "43c954344de063f6"
+      },
+      "segments_context_engine_vs_v522": {
+        "n_frozen_segments": 101,
+        "modified_frozen_segments": [],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": true,
+        "base_digest": "67503ad32ead72f9",
+        "head_digest": "67503ad32ead72f9"
+      },
+      "core_engine_unexpected_segment_changes": [],
+      "context_engine_frozen_segment_changes": []
+    },
+    "PR51_P1A_context_engine_lifecycle": {
+      "head": "ee807e3f476e2eb89ef899b0e0aedefc8be2ce86",
+      "files_changed_vs_v522": [
+        "M\tcontext_conditioned_nsad/__init__.py",
+        "M\tcontext_conditioned_nsad/engine.py",
+        "A\tcontext_conditioned_nsad/tests/test_context_engine_lifecycle.py",
+        "M\tdoc/technical/product_specification_ja.md"
+      ],
+      "frozen_tree_vs_v522": {
+        "baseline_files": 79,
+        "modified": [],
+        "missing": [],
+        "added": []
+      },
+      "frozen_tree_vs_v521": {
+        "baseline_files": 79,
+        "modified": [
+          "lambda3_detector/gate2/streaming_engine.py"
+        ],
+        "missing": [],
+        "added": []
+      },
+      "segments_core_engine_vs_v521": {
+        "n_frozen_segments": 148,
+        "modified_frozen_segments": [
+          "NSADStreamingEngine",
+          "NSADStreamingEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": false,
+        "base_digest": "bb128468f909ccb8",
+        "head_digest": "43c954344de063f6"
+      },
+      "segments_context_engine_vs_v522": {
+        "n_frozen_segments": 101,
+        "modified_frozen_segments": [
+          "ContextConditionedNSADEngine",
+          "ContextConditionedNSADEngine.__init__",
+          "ContextConditionedNSADEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [
+          "ContextConditionedNSADEngine._clone_retro_queue_items",
+          "ContextConditionedNSADEngine._verify_identity_fingerprint",
+          "ContextConditionedNSADEngine.get_identity_fingerprint",
+          "ContextConditionedNSADEngine.get_state_dict",
+          "ContextConditionedNSADEngine.load_checkpoint",
+          "ContextConditionedNSADEngine.load_state_dict",
+          "ContextConditionedNSADEngine.notify_comm_loss",
+          "ContextConditionedNSADEngine.operational_summary",
+          "ContextConditionedNSADEngine.save_checkpoint",
+          "ContextConditionedNSADEngine.state_memory_bytes",
+          "ContextConditionedNSADEngine.step_frame",
+          "_SerializedCarrierGate1Ref",
+          "_SerializedCarrierGate1Ref::stmt[0]",
+          "_SerializedCarrierGate1Ref::stmt[1]",
+          "_SerializedCarrierGate1Ref::stmt[2]",
+          "_SerializedCarrierGate1Ref::stmt[3]",
+          "_SerializedCarrierGate1Ref::stmt[4]",
+          "_feed_detector_structure",
+          "_make_picklable_bundle_snapshot",
+          "_snapshot_detector_without_factories"
+        ],
+        "module_level_statements_lost": [
+          "from lambda3_detector.gate2.streaming_engine import ("
+        ],
+        "module_level_statements_added": [
+          "import copy",
+          "import hashlib",
+          "import pathlib",
+          "import pickle",
+          "from lambda3_detector.gate2.streaming_engine import (",
+          "CONTEXT_CHECKPOINT_FORMAT_VERSION = \"nsad_v5.2.1_phase2_context_streaming_v1\"",
+          "CONTEXT_IDENTITY_SCHEMA_VERSION = \"nsad_v5.2.1_phase2_context_identity_v1\""
+        ],
+        "additive_only": false,
+        "base_digest": "67503ad32ead72f9",
+        "head_digest": "10729a3f7863986e"
+      },
+      "core_engine_unexpected_segment_changes": [],
+      "context_engine_frozen_segment_changes": [
+        "ContextConditionedNSADEngine",
+        "ContextConditionedNSADEngine.__init__",
+        "ContextConditionedNSADEngine.process_chunk"
+      ]
+    },
+    "PR_repair_freeze_guards": {
+      "head": "889e22c8b4c1f39d80f62a65f261438072f15e4f",
+      "files_changed_vs_v522": [
+        "A\t.github/workflows/freeze-guards.yml",
+        "A\t.github/workflows/guard-self-test.yml",
+        "A\t.github/workflows/regression.yml",
+        "M\tcontext_conditioned_nsad/tests/test_p1b_tag_swap.py",
+        "A\tdoc/operations/comm_loss_incident_accounting_contract_ja.md",
+        "A\ttests/freeze_guards/__init__.py",
+        "A\ttests/freeze_guards/_baseline_diff.py",
+        "A\ttests/freeze_guards/_comm_loss_invariants.py",
+        "A\ttests/freeze_guards/_freeze_manifest.py",
+        "A\ttests/freeze_guards/_git.py",
+        "A\ttests/freeze_guards/_segments.py",
+        "A\ttests/freeze_guards/comm_loss_accounting.py",
+        "A\ttests/freeze_guards/mutation_suite.py",
+        "A\ttests/freeze_guards/test_comm_loss_accounting.py",
+        "A\ttests/freeze_guards/test_comm_loss_invariants.py",
+        "A\ttests/freeze_guards/test_frozen_segments.py",
+        "A\ttests/freeze_guards/test_frozen_tree.py",
+        "A\ttests/freeze_guards/test_p1b_baseline.py",
+        "A\ttests/freeze_guards/test_release_provenance.py"
+      ],
+      "frozen_tree_vs_v522": {
+        "baseline_files": 79,
+        "modified": [],
+        "missing": [],
+        "added": []
+      },
+      "frozen_tree_vs_v521": {
+        "baseline_files": 79,
+        "modified": [
+          "lambda3_detector/gate2/streaming_engine.py"
+        ],
+        "missing": [],
+        "added": []
+      },
+      "segments_core_engine_vs_v521": {
+        "n_frozen_segments": 148,
+        "modified_frozen_segments": [
+          "NSADStreamingEngine",
+          "NSADStreamingEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": false,
+        "base_digest": "bb128468f909ccb8",
+        "head_digest": "43c954344de063f6"
+      },
+      "segments_context_engine_vs_v522": {
+        "n_frozen_segments": 101,
+        "modified_frozen_segments": [],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": true,
+        "base_digest": "67503ad32ead72f9",
+        "head_digest": "67503ad32ead72f9"
+      },
+      "core_engine_unexpected_segment_changes": [],
+      "context_engine_frozen_segment_changes": []
+    },
+    "integration_probe_branch": {
+      "head": "fd034cba7a5569badd2673801eb09da9c82b6a3d",
+      "files_changed_vs_v522": [
+        "A\t.github/workflows/freeze-guards.yml",
+        "A\t.github/workflows/guard-self-test.yml",
+        "A\t.github/workflows/regression.yml",
+        "M\tREADME.md",
+        "M\tcontext_conditioned_nsad/__init__.py",
+        "M\tcontext_conditioned_nsad/engine.py",
+        "A\tcontext_conditioned_nsad/tests/test_context_engine_lifecycle.py",
+        "M\tcontext_conditioned_nsad/tests/test_p1b_tag_swap.py",
+        "A\tdoc/operations/comm_loss_incident_accounting_contract_ja.md",
+        "M\tdoc/technical/product_specification_ja.md",
+        "A\tdoc/technical/public_model_builder.md",
+        "A\tlambda3_detector/model_builder.py",
+        "A\tlambda3_detector/preprocessing.py",
+        "M\tpyproject.toml",
+        "A\ttests/freeze_guards/__init__.py",
+        "A\ttests/freeze_guards/_baseline_diff.py",
+        "A\ttests/freeze_guards/_comm_loss_invariants.py",
+        "A\ttests/freeze_guards/_freeze_manifest.py",
+        "A\ttests/freeze_guards/_git.py",
+        "A\ttests/freeze_guards/_segments.py",
+        "A\ttests/freeze_guards/comm_loss_accounting.py",
+        "A\ttests/freeze_guards/mutation_suite.py",
+        "A\ttests/freeze_guards/test_comm_loss_accounting.py",
+        "A\ttests/freeze_guards/test_comm_loss_invariants.py",
+        "A\ttests/freeze_guards/test_frozen_segments.py",
+        "A\ttests/freeze_guards/test_frozen_tree.py",
+        "A\ttests/freeze_guards/test_p1b_baseline.py",
+        "A\ttests/freeze_guards/test_release_provenance.py",
+        "A\ttests/public_api/test_distribution.py",
+        "A\ttests/public_api/test_model_builder.py",
+        "A\ttests/public_api/test_preprocessing.py"
+      ],
+      "frozen_tree_vs_v522": {
+        "baseline_files": 79,
+        "modified": [],
+        "missing": [],
+        "added": [
+          "lambda3_detector/model_builder.py",
+          "lambda3_detector/preprocessing.py"
+        ]
+      },
+      "frozen_tree_vs_v521": {
+        "baseline_files": 79,
+        "modified": [
+          "lambda3_detector/gate2/streaming_engine.py"
+        ],
+        "missing": [],
+        "added": [
+          "lambda3_detector/model_builder.py",
+          "lambda3_detector/preprocessing.py"
+        ]
+      },
+      "segments_core_engine_vs_v521": {
+        "n_frozen_segments": 148,
+        "modified_frozen_segments": [
+          "NSADStreamingEngine",
+          "NSADStreamingEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [],
+        "module_level_statements_lost": [],
+        "module_level_statements_added": [],
+        "additive_only": false,
+        "base_digest": "bb128468f909ccb8",
+        "head_digest": "43c954344de063f6"
+      },
+      "segments_context_engine_vs_v522": {
+        "n_frozen_segments": 101,
+        "modified_frozen_segments": [
+          "ContextConditionedNSADEngine",
+          "ContextConditionedNSADEngine.__init__",
+          "ContextConditionedNSADEngine.process_chunk"
+        ],
+        "removed_frozen_segments": [],
+        "added_segments": [
+          "ContextConditionedNSADEngine._clone_retro_queue_items",
+          "ContextConditionedNSADEngine._verify_identity_fingerprint",
+          "ContextConditionedNSADEngine.get_identity_fingerprint",
+          "ContextConditionedNSADEngine.get_state_dict",
+          "ContextConditionedNSADEngine.load_checkpoint",
+          "ContextConditionedNSADEngine.load_state_dict",
+          "ContextConditionedNSADEngine.notify_comm_loss",
+          "ContextConditionedNSADEngine.operational_summary",
+          "ContextConditionedNSADEngine.save_checkpoint",
+          "ContextConditionedNSADEngine.state_memory_bytes",
+          "ContextConditionedNSADEngine.step_frame",
+          "_SerializedCarrierGate1Ref",
+          "_SerializedCarrierGate1Ref::stmt[0]",
+          "_SerializedCarrierGate1Ref::stmt[1]",
+          "_SerializedCarrierGate1Ref::stmt[2]",
+          "_SerializedCarrierGate1Ref::stmt[3]",
+          "_SerializedCarrierGate1Ref::stmt[4]",
+          "_feed_detector_structure",
+          "_make_picklable_bundle_snapshot",
+          "_snapshot_detector_without_factories"
+        ],
+        "module_level_statements_lost": [
+          "from lambda3_detector.gate2.streaming_engine import ("
+        ],
+        "module_level_statements_added": [
+          "import copy",
+          "import hashlib",
+          "import pathlib",
+          "import pickle",
+          "from lambda3_detector.gate2.streaming_engine import (",
+          "CONTEXT_CHECKPOINT_FORMAT_VERSION = \"nsad_v5.2.1_phase2_context_streaming_v1\"",
+          "CONTEXT_IDENTITY_SCHEMA_VERSION = \"nsad_v5.2.1_phase2_context_identity_v1\""
+        ],
+        "additive_only": false,
+        "base_digest": "67503ad32ead72f9",
+        "head_digest": "10729a3f7863986e"
+      },
+      "core_engine_unexpected_segment_changes": [],
+      "context_engine_frozen_segment_changes": [
+        "ContextConditionedNSADEngine",
+        "ContextConditionedNSADEngine.__init__",
+        "ContextConditionedNSADEngine.process_chunk"
+      ]
+    }
+  }
+}

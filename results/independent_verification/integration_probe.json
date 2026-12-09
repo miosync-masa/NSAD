@@ -1,0 +1,346 @@
+{
+  "tree": "fd034cba7a5569badd2673801eb09da9c82b6a3d",
+  "survey": {
+    "model_builder": {
+      "module": "lambda3_detector.model_builder",
+      "importable": true,
+      "present": [
+        "fit_frozen_reference",
+        "fit_context_reference",
+        "save_reference",
+        "load_reference",
+        "ReferenceFitConfig"
+      ],
+      "absent": []
+    },
+    "preprocessing": {
+      "module": "lambda3_detector.preprocessing",
+      "importable": true,
+      "present": [
+        "CausalRateTransformer",
+        "RateChunk",
+        "validate_feature_names"
+      ],
+      "absent": []
+    },
+    "phase2_engine_methods": {
+      "save_checkpoint": true,
+      "load_checkpoint": true,
+      "get_state_dict": true,
+      "load_state_dict": true,
+      "get_identity_fingerprint": true,
+      "notify_comm_loss": true,
+      "operational_summary": true,
+      "step_frame": true,
+      "state_memory_bytes": true,
+      "dynamic_state_memory_bytes": true
+    }
+  },
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3"
+  },
+  "T1_public_reference": {
+    "types": {
+      "frozen": "FrozenReferenceBundle",
+      "context": "ContextReferenceBundle"
+    },
+    "frozen_bytes": 161240,
+    "context_bytes": 234357,
+    "child_returncodes": [
+      0,
+      0
+    ],
+    "stream_digest": "adc87d6465985e7e26a3260957a90aa9"
+  },
+  "T2_causal_preprocessing": {
+    "observable_rows": 596,
+    "comm_loss_events": 2,
+    "counter_reset_rows": 600,
+    "state_bytes": 423,
+    "child_returncode": 0
+  },
+  "T3_phase2_checkpoint": {
+    "uninterrupted_digest": "adc87d6465985e7e26a3260957a90aa9",
+    "checkpoint_bytes_cut200": 353793,
+    "checkpoint_bytes_cut201": 353793,
+    "checkpoint_bytes_cut400": 366485,
+    "checkpoint_bytes_cut401": 366454,
+    "identity_fingerprint_regions": [
+      "calibration_state_sha256",
+      "composite_sha256",
+      "context_models_sha256",
+      "context_schema_sha256",
+      "cusum_model_sha256",
+      "feature_names",
+      "feature_order_sha256",
+      "gate1_model_sha256",
+      "min_context_ref_frames",
+      "n_features",
+      "observation_config_sha256",
+      "schema_version",
+      "spatial_model_sha256",
+      "supported_context_tags",
+      "total_composite_regimes"
+    ]
+  },
+  "T4_wheel_only": {
+    "build_returncode": 0,
+    "wheel": "lambda3_detector-0.1.1-py3-none-any.whl",
+    "wheel_bytes": 321608,
+    "install_returncode": 0,
+    "install_tail": [
+      "Installing collected packages: threadpoolctl, numpy, narwhals, llvmlite, cloudpickle, scipy, numba, joblib, scikit-learn, lambda3-detector",
+      "",
+      "Successfully installed cloudpickle-3.1.3 joblib-1.6.0 lambda3-detector-0.1.1 llvmlite-0.50.0 narwhals-2.31.0 numba-0.68.1 numpy-2.5.5 scikit-learn-1.9.1 scipy-1.18.1 threadpoolctl-3.8.0",
+      "",
+      "[notice] A new release of pip is available: 26.2.2 -> 26.3",
+      "[notice] To update, run: /tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/bin/python -m pip install --upgrade pip"
+    ],
+    "venv_site_packages": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages",
+    "venv_top_level": [
+      "cloudpickle",
+      "cloudpickle-3.1.3.dist-info",
+      "context_conditioned_nsad",
+      "joblib",
+      "joblib-1.6.0.dist-info",
+      "lambda3_detector",
+      "lambda3_detector-0.1.1.dist-info",
+      "llvmlite",
+      "llvmlite-0.50.0.dist-info",
+      "narwhals",
+      "narwhals-2.31.0.dist-info",
+      "numba",
+      "numba-0.68.1.dist-info",
+      "numpy",
+      "numpy-2.5.5.dist-info",
+      "numpy.libs",
+      "pip",
+      "pip-26.2.2.dist-info",
+      "scikit_learn-1.9.1.dist-info",
+      "scikit_learn.libs",
+      "scipy",
+      "scipy-1.18.1.dist-info",
+      "scipy.libs",
+      "sklearn",
+      "threadpoolctl-3.8.0.dist-info",
+      "threadpoolctl.py"
+    ],
+    "import_probe": [
+      "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/lambda3_detector/__init__.py",
+      "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/context_conditioned_nsad/engine.py"
+    ],
+    "wheel_child": {
+      "returncode": 0,
+      "cwd": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox",
+      "pythonpath": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox"
+    },
+    "wheel_child_environment": {
+      "executable": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/bin/python",
+      "cwd": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox",
+      "pythonpath": [
+        "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox",
+        "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox",
+        "/usr/local/lib/python313.zip",
+        "/usr/local/lib/python3.13",
+        "/usr/local/lib/python3.13/lib-dynload",
+        "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages"
+      ],
+      "numpy": "2.5.5",
+      "lambda3_detector_file": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/lambda3_detector/__init__.py"
+    }
+  },
+  "checks": [
+    {
+      "check": "T1.frozen.round_trips_through_disk",
+      "pass": true,
+      "saved": "FrozenReferenceBundle",
+      "loaded": "FrozenReferenceBundle"
+    },
+    {
+      "check": "T1.frozen.refuses_a_mismatched_feature_contract",
+      "pass": true,
+      "exception": "ValueError"
+    },
+    {
+      "check": "T1.context.round_trips_through_disk",
+      "pass": true,
+      "saved": "ContextReferenceBundle",
+      "loaded": "ContextReferenceBundle"
+    },
+    {
+      "check": "T1.context.refuses_a_mismatched_feature_contract",
+      "pass": true,
+      "exception": "ValueError"
+    },
+    {
+      "check": "T1.refitting_the_same_reference_is_bit_identical",
+      "pass": true,
+      "first_difference": null,
+      "digest": "adc87d6465985e7e26a3260957a90aa9"
+    },
+    {
+      "check": "T1.saved_reference_in_a_separate_process_matches_the_live_fit",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T2.outage_is_detected_in_the_rate_layer",
+      "pass": true,
+      "n_events": 2
+    },
+    {
+      "check": "T2.counter_reset_is_flagged",
+      "pass": true,
+      "n_resets": 600
+    },
+    {
+      "check": "T2.split_invariance.per_frame",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T2.split_invariance.fixed_64",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T2.split_invariance.fixed_7",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T2.split_invariance.boundary_cuts",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T2.prefix_values_do_not_depend_on_later_rows",
+      "pass": true,
+      "first_difference": null,
+      "note": "a rate transform that used a future row would differ here"
+    },
+    {
+      "check": "T2.state_restored_in_a_separate_process_rejoins_bit_identically",
+      "pass": true,
+      "first_difference": null,
+      "cut": 300
+    },
+    {
+      "check": "T3.cross_process_restore_at_200_is_bit_identical",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T3.cross_process_restore_at_201_is_bit_identical",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T3.cross_process_restore_at_400_is_bit_identical",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T3.cross_process_restore_at_401_is_bit_identical",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T3.state_dict_round_trip_is_bit_identical",
+      "pass": true,
+      "first_difference": null
+    },
+    {
+      "check": "T3.checkpoint_refuses_a_foreign_reference",
+      "pass": true,
+      "exception": "CheckpointIdentityError"
+    },
+    {
+      "check": "T3.identity_fingerprint_covers_at_least_eight_regions",
+      "pass": true,
+      "n_regions": 15
+    },
+    {
+      "check": "T4.wheel_builds",
+      "pass": true,
+      "wheels": [
+        "lambda3_detector-0.1.1-py3-none-any.whl"
+      ]
+    },
+    {
+      "check": "T4.wheel_installs_with_its_declared_dependencies",
+      "pass": true,
+      "stderr": "\n[notice] A new release of pip is available: 26.2.2 -> 26.3\n[notice] To update, run: /tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/bin/python -m pip install --upgrade pip\n"
+    },
+    {
+      "check": "T4.the_projects_own_packages_are_in_the_virtualenv",
+      "pass": true,
+      "top_level": [
+        "cloudpickle",
+        "cloudpickle-3.1.3.dist-info",
+        "context_conditioned_nsad",
+        "joblib",
+        "joblib-1.6.0.dist-info",
+        "lambda3_detector",
+        "lambda3_detector-0.1.1.dist-info",
+        "llvmlite",
+        "llvmlite-0.50.0.dist-info",
+        "narwhals",
+        "narwhals-2.31.0.dist-info",
+        "numba",
+        "numba-0.68.1.dist-info",
+        "numpy",
+        "numpy-2.5.5.dist-info",
+        "numpy.libs",
+        "pip",
+        "pip-26.2.2.dist-info",
+        "scikit_learn-1.9.1.dist-info",
+        "scikit_learn.libs",
+        "scipy",
+        "scipy-1.18.1.dist-info",
+        "scipy.libs",
+        "sklearn",
+        "threadpoolctl-3.8.0.dist-info",
+        "threadpoolctl.py"
+      ]
+    },
+    {
+      "check": "T4.the_virtualenv_has_no_path_entry_back_into_the_repository",
+      "pass": true,
+      "pth_files": []
+    },
+    {
+      "check": "T4.every_package_needed_for_restore_is_in_the_wheel",
+      "pass": true,
+      "stderr": ""
+    },
+    {
+      "check": "T4.imports_resolve_outside_the_repository",
+      "pass": true,
+      "resolved": [
+        "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/lambda3_detector/__init__.py",
+        "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/context_conditioned_nsad/engine.py"
+      ]
+    },
+    {
+      "check": "T4.cross_process_restore_from_the_wheel_alone_is_bit_identical",
+      "pass": true,
+      "first_difference": null,
+      "cut": 201
+    },
+    {
+      "check": "T4.the_restoring_process_could_not_see_the_repository",
+      "pass": true,
+      "resolved_from": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/venv/lib/python3.13/site-packages/lambda3_detector/__init__.py",
+      "pythonpath": "/tmp/claude-0/s/951302699919/scratchpad/integ_scratch2/wheel_sandbox"
+    },
+    {
+      "check": "T4.public_reference_loads_and_runs_from_the_wheel_alone",
+      "pass": true,
+      "first_difference": null
+    }
+  ],
+  "n_checks": 30,
+  "n_failed": 0
+}
