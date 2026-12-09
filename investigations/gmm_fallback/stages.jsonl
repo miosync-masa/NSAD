@@ -1,0 +1,4 @@
+{"arm": "M2", "K": 1, "pca": false, "at_boundary_margin": [-5.584559346431728e-16, 1.6753678039295186e-15], "threshold": -12.149562295775041}
+{"arm": "M2", "K": 1, "pca": true, "at_boundary_margin": [0.0, 1.1169118692863456e-15], "threshold": -9.465176571394366}
+{"arm": "M3", "K": 2, "pca": false, "at_boundary_margin": [-5.0315215716667975e-16, 1.5094564715000392e-15], "threshold": -12.665446477972099}
+{"arm": "M3", "K": 2, "pca": true, "at_boundary_margin": [-1.0063043143333595e-15, 1.0063043143333595e-15], "threshold": -18.58340220066048}

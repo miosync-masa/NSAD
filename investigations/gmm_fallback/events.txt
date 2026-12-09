@@ -1,0 +1,4 @@
+{"diagnosed_episodes": 9, "lifecycle_decisions": 9, "emitted_notifications": 9, "retrospective_v51_episodes": 6, "retrospective_v51_decisions": 6}
+Both variants exactly matched source records, ledger and flush.
+{"diagnosed_episodes": 9, "lifecycle_decisions": 9, "emitted_notifications": 7, "retrospective_v51_episodes": 7, "retrospective_v51_decisions": 7}
+Independent floor K=2 fallback also matches all records.
