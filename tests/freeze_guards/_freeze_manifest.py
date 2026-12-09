@@ -42,13 +42,20 @@ RELEASES: Dict[str, Tuple[str, Dict[str, str]]] = {
         "6028673beaa1eec74140e2e394386d83162519da",
         {CORE_ENGINE: "f4af106cecb02f4d", CONTEXT_ENGINE: "46049b6544f81b34"},
     ),
+    "v5.2.3": (
+        "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+        {CORE_ENGINE: "f4af106cecb02f4d", CONTEXT_ENGINE: "46049b6544f81b34"},
+    ),
 }
 
 #: Tags that must keep pointing at the commit their release was cut from.
 PINNED_TAGS: Dict[str, str] = {
     "v5.2-frozen": "44ad3bfb4120e32b92b086f3521504468e12f8dc",
     "v5.2.1": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "v5.2.3": RELEASES["v5.2.3"][0],
 }
+
+V523_ANNOTATED_TAG = "128758fcd738018c5a89aa7782f26a946f0109ac"
 
 #: Modules that must be byte-identical to `v5.1-frozen` for the V5.1 batch
 #: oracle used by the V5.2/V5.2.1 QA suites to remain a valid oracle.

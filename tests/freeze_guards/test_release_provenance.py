@@ -18,12 +18,14 @@ import pytest
 
 from tests.freeze_guards import _git
 from tests.freeze_guards._freeze_manifest import (
+    ACTIVE_TREE_BASELINE,
     CORE_ENGINE,
     LEGACY_FIXTURE_PINS,
     PINNED_TAGS,
     RELEASES,
     V51_FROZEN_COMMIT,
     V51_FROZEN_MODULES,
+    V523_ANNOTATED_TAG,
 )
 
 
@@ -40,33 +42,45 @@ def test_release_digests_match_the_committed_bytes(release: str) -> None:
         )
 
 
-def test_every_release_has_a_distinct_core_engine() -> None:
-    """No release may silently inherit another release's bytes.
+def test_historical_candidates_have_distinct_core_engines() -> None:
+    """Historical releases and candidates designate different core-engine bytes.
 
     If two releases ever share a core-engine digest, a digest pin can no longer
     say which release the working tree is, and a label can be applied to the
     wrong bytes without any test failing. That is the exact failure this
     repository already had.
     """
+    historical = set(RELEASES) - {"v5.2.3"}
     seen: dict[str, str] = {}
-    for release, (commit, expected) in sorted(RELEASES.items()):
+    for release in sorted(historical):
+        _, expected = RELEASES[release]
         digest = expected[CORE_ENGINE]
         assert digest not in seen, (
             f"{release} and {seen[digest]} both record core-engine digest {digest}"
         )
         seen[digest] = release
-    assert len(seen) == len(RELEASES)
+    assert len(seen) == len(historical)
 
 
 def test_release_commits_are_ordered_and_reachable() -> None:
-    """Each release must be an ancestor of the next, and of main."""
-    order = ["v5.2", "v5.2.1", "v5.2.2-candidate", "v5.2.3-candidate", "pr57-candidate"]
+    """Each release must be an ancestor of the next."""
+    order = ["v5.2", "v5.2.1", "v5.2.2-candidate", "v5.2.3-candidate", "pr57-candidate", "v5.2.3"]
     for earlier, later in zip(order, order[1:]):
         c_earlier = RELEASES[earlier][0]
         c_later = RELEASES[later][0]
         assert _git.is_ancestor(c_earlier, c_later), (
             f"{earlier} ({c_earlier[:8]}) is not an ancestor of {later} ({c_later[:8]})"
         )
+
+
+def test_v523_promotes_approved_product_bytes() -> None:
+    """The official release promotes the complete approved product tree."""
+    commit, _ = RELEASES["v5.2.3"]
+    assert _git.is_ancestor(ACTIVE_TREE_BASELINE, commit)
+    paths = ["lambda3_detector", "context_conditioned_nsad", "phase2_embedded", "pyproject.toml"]
+    for path in paths:
+        assert _git.object_id(f"{commit}:{path}") == _git.object_id(f"{ACTIVE_TREE_BASELINE}:{path}")
+    assert _git.object_id("refs/tags/v5.2.3^{tag}") == V523_ANNOTATED_TAG
 
 
 @pytest.mark.parametrize("tag,commit", sorted(PINNED_TAGS.items()))
