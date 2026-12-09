@@ -1,0 +1,42 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_a_diagonal_only_frame_has_full_rotational_freedom ____________
+
+problem = (4, 40, array([[ 0.12573022, -0.13210486,  0.64042265,  0.10490012, -0.53566937,
+         0.36159505],
+       [ 1.3040...594, -0.2072658 , -0.58103257,  0.53125122,
+         0.08905604,  1.5941569 , -1.09547204,  0.3625025 ,  0.4439914 ]]))
+
+    def test_a_diagonal_only_frame_has_full_rotational_freedom(problem):
+        """The identifiability finding. Measured change: exactly 0.0 over 50 rotations.
+
+        Frame 37 appears in no off-diagonal pair, so the sparse data fit depends on its column only
+        through ||Lambda[:, 37]||^2, which an orthogonal rotation preserves. Its direction is therefore
+        fixed by TV and L1 alone -- a per-column O(k) freedom, strictly larger than the global
+        orthogonal gauge of Addendum A3.1, which rotates all columns together. Any Gate 2 diagnostic
+        read off such a column is reading the regulariser, not the data."""
+        k, n, events, pairs, L0 = problem
+        assert not any((a == 37) != (b == 37) for a, b in pairs)       # only (37, 37)
+        rng = np.random.default_rng(7)
+
+        def data_fit(L):
+            return F_sparse(np.ascontiguousarray(L), events, pairs, 0.0, 0.0, 0.0)
+
+        base = data_fit(L0)
+        free, bound = [], []
+        for _ in range(50):
+            U, _ = np.linalg.qr(rng.standard_normal((k, k)))
+            for col, sink in ((37, free), (3, bound)):
+                L = L0.copy()
+                L[:, col] = U @ L0[:, col]
+                assert np.linalg.norm(L[:, col]) == pytest.approx(np.linalg.norm(L0[:, col]))
+                sink.append(abs(data_fit(L) - base))
+>       assert max(free) == 0.0, max(free)
+E       AssertionError: 2.2737367544323206e-13
+E       assert 2.2737367544323206e-13 == 0.0
+E        +  where 2.2737367544323206e-13 = max([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...])
+
+tests/gate2/test_stage1_inverse_problem.py:136: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_stage1_inverse_problem.py::test_a_diagonal_only_frame_has_full_rotational_freedom
+1 failed in 5.74s
