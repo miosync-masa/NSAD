@@ -1,0 +1,14 @@
+MISS M1  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin  MISSED=legacy_p1b_baseline
+MISS M2  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin  MISSED=legacy_p1b_baseline
+MISS M3  detected_by=freeze_guards,legacy_frozen_core,v52_digest_pin,v521_digest_pin  MISSED=legacy_p1b_baseline
+OK  M4  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline,v52_digest_pin,v521_digest_pin
+OK  M5  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline
+OK  M6  detected_by=freeze_guards,legacy_frozen_core
+OK  M7  detected_by=freeze_guards,legacy_frozen_core,legacy_p1b_baseline,v52_digest_pin,v521_digest_pin
+OK  M8  detected_by=freeze_guards,legacy_frozen_core
+
+guards green on unmutated tree: ['legacy_p1b_baseline', 'v52_digest_pin', 'v521_digest_pin']
+guards already failing:         ['freeze_guards', 'legacy_frozen_core']
+mutations: 8  failed: 3
+
+[exited with code 0]
