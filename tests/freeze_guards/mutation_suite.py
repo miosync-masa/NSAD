@@ -71,8 +71,11 @@ MUTATIONS: Tuple[Mutation, ...] = (
         kind="replace",
         anchor="self.ll_clean_iqr = max(float(iqr), 1e-12)",
         replacement="self.ll_clean_iqr = max(float(iqr), 1e-11)",
-        expect=("freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline",
-                "v52_digest_pin", "v521_digest_pin"),
+        # legacy_p1b_baseline declares the core engine as a carve-out (PR #46
+        # changed it relative to the P1b baseline), so a change INSIDE that file
+        # is outside its reach by design. Three other guards cover it.
+        expect=("freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"),
+        also_allowed=("legacy_p1b_baseline",),
     ),
     Mutation(
         mid="M2",
@@ -81,8 +84,11 @@ MUTATIONS: Tuple[Mutation, ...] = (
         kind="replace",
         anchor="self.cusum.cumulative_stage2_active_fraction, 6",
         replacement="self.cusum.cumulative_stage2_active_fraction, 5",
-        expect=("freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline",
-                "v52_digest_pin", "v521_digest_pin"),
+        # legacy_p1b_baseline declares the core engine as a carve-out (PR #46
+        # changed it relative to the P1b baseline), so a change INSIDE that file
+        # is outside its reach by design. Three other guards cover it.
+        expect=("freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"),
+        also_allowed=("legacy_p1b_baseline",),
     ),
     Mutation(
         mid="M3",
@@ -93,8 +99,8 @@ MUTATIONS: Tuple[Mutation, ...] = (
         replacement="if dt >= self.comm_loss_dt_threshold or id_gap > max(3,",
         # The legacy AST guard permits any process_chunk body, so it is NOT
         # expected to catch this; the digest pins and the new invariants are.
-        expect=("freeze_guards", "v52_digest_pin", "v521_digest_pin", "legacy_p1b_baseline"),
-        also_allowed=("legacy_frozen_core",),
+        expect=("freeze_guards", "v52_digest_pin", "v521_digest_pin"),
+        also_allowed=("legacy_frozen_core", "legacy_p1b_baseline"),
     ),
     Mutation(
         mid="M4",
