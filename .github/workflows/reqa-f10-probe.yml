@@ -1,0 +1,63 @@
+name: reqa-f10-probe
+
+# Independent re-QA probe for PR #56 alone (audit only).
+# The hosted pool is heterogeneous and the F10 defect on main only reproduced
+# on AMD EPYC 9V74 / 9V45. This runs the F10/F11 files and the whole gate2
+# suite on several hosts, with the CPU recorded, and with the BLAS thread
+# variables both pinned and unset.
+
+on:
+  push:
+    branches: [claude/reqa-56p]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install
+        run: python -m pip install -e . pytest threadpoolctl
+      - name: Record the numerical environment
+        run: |
+          grep -m1 'model name' /proc/cpuinfo
+          python .github/scripts/numerical_environment.py
+      - name: Suites with the thread variables pinned and unset
+        run: |
+          set +e
+          cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo)
+          echo "CPU $cpu"
+          for mode in pinned unset; do
+            if [ "$mode" = pinned ]; then
+              export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+            else
+              unset OMP_NUM_THREADS OPENBLAS_NUM_THREADS MKL_NUM_THREADS
+            fi
+            for t in "tests/gate2/test_v521_f10_f11_independent.py tests/gate2/test_v521_f10_f11_regressions.py" "tests/numerical_contract" "tests/gate2" "context_conditioned_nsad/tests"; do
+              rc=0
+              name=$(echo "$t" | tr ' /' '__')
+              python -m pytest $t -q -rf > "log-$mode-$name.txt" 2>&1 || rc=$?
+              echo "RESULT mode=$mode target=$t rc=$rc :: $(tail -1 "log-$mode-$name.txt")"
+              if [ "$rc" != 0 ]; then grep -a '^FAILED' "log-$mode-$name.txt" | head -10; fi
+            done
+          done
+          echo "CPU $cpu"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reqa-f10-${{ matrix.shard }}
+          path: log-*.txt
+          if-no-files-found: ignore

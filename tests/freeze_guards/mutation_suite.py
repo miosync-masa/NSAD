@@ -97,10 +97,9 @@ MUTATIONS: Tuple[Mutation, ...] = (
         kind="replace",
         anchor="if dt > self.comm_loss_dt_threshold or id_gap > max(3,",
         replacement="if dt >= self.comm_loss_dt_threshold or id_gap > max(3,",
-        # The legacy AST guard permits any process_chunk body, so it is NOT
-        # expected to catch this; the digest pins and the new invariants are.
-        expect=("freeze_guards", "v52_digest_pin", "v521_digest_pin"),
-        also_allowed=("legacy_frozen_core", "legacy_p1b_baseline"),
+        # The PR #56 freeze protects the complete process_chunk body too.
+        expect=("freeze_guards", "legacy_frozen_core", "v52_digest_pin", "v521_digest_pin"),
+        also_allowed=("legacy_p1b_baseline",),
     ),
     Mutation(
         mid="M4",
@@ -300,7 +299,7 @@ def run(scratch: pathlib.Path, *, mutations: Sequence[Mutation] = MUTATIONS) -> 
         ],
         "n_mutations": len(results),
         "n_failed": sum(1 for r in results if not r.ok),
-        "all_detected": all(r.ok for r in results),
+        "all_detected": not dead and all(r.ok for r in results),
     }
 
 

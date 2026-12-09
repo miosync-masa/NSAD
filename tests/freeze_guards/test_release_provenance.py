@@ -60,7 +60,7 @@ def test_every_release_has_a_distinct_core_engine() -> None:
 
 def test_release_commits_are_ordered_and_reachable() -> None:
     """Each release must be an ancestor of the next, and of main."""
-    order = ["v5.2", "v5.2.1", "v5.2.2-candidate"]
+    order = ["v5.2", "v5.2.1", "v5.2.2-candidate", "v5.2.3-candidate"]
     for earlier, later in zip(order, order[1:]):
         c_earlier = RELEASES[earlier][0]
         c_later = RELEASES[later][0]

@@ -177,7 +177,7 @@ def test_f10_large_chunk_checkpoint_restart_preserves_retrospective_and_realtime
     assert _triage_sets(outs_split, fl) == _triage_sets(outs_ref, fl_ref)
 
 
-def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen(f10_world):
+def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen_single_rows(f10_world):
     """Strict non-regression proof: V5.2.1 produces bit-for-bit identical real-time
     observation arrays (`RT_FIELDS_ALL`), real-time episode diagnoses, and real-time
     emitted notifications compared to frozen V5.2 (`v5.2-frozen` / `44ad3bf`)."""
@@ -189,7 +189,7 @@ def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen(f10_
         timeout=30,
     )
     if cp.returncode != 0:
-        pytest.skip('v5.2-frozen git tag not present in local checkout')
+        pytest.fail('v5.2-frozen oracle is required')
 
     import importlib.util
     import types
@@ -224,15 +224,21 @@ def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen(f10_
                 ring_lookback_X=M['Ztr'][-512:],
                 ring_lookback_regimes=M['tr_reg'][-512:],
             )
-            _, outs_old, dl_old = run_streaming(M, te, lengths, engine=eng_old)
+            _, outs_old, dl_old = run_streaming(M, te, [1] * len(te), engine=eng_old)
             fl_old = eng_old.flush()
 
             for f in RT_FIELDS_ALL:
                 a_new = cat(outs_new, f)
                 a_old = cat(outs_old, f)
-                assert np.allclose(
-                    a_new.astype(float), a_old.astype(float), rtol=0.0, atol=0.0, equal_nan=True
+                assert (a_new.dtype, a_new.shape, a_new.tobytes()) == (
+                    a_old.dtype, a_old.shape, a_old.tobytes()
                 ), (sched, f)
+            # Delivery is observable only at a chunk boundary. Map the old
+            # single-row delivery to its enclosing candidate chunk.
+            ends = np.cumsum(lengths)
+            for delivery in dl_old:
+                end = int(ends[np.searchsorted(ends, delivery["delivered_after_frames_ingested"])])
+                delivery.update(delivered_after_frames_ingested=end, delivery_last_index=end - 1)
             assert dl_new == dl_old, sched
             assert realtime_sets(outs_new, fl_new) == realtime_sets(outs_old, fl_old), sched
     finally:

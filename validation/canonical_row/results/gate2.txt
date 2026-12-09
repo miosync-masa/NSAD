@@ -1,0 +1,356 @@
+......................................F................................. [ 19%]
+.....................s.................................................. [ 39%]
+..................................FF...........F........................ [ 59%]
+.........................................F.............................. [ 78%]
+.F...................................Fs.....F........................... [ 98%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+__________ test_normal_finite_input_bit_identical_to_frozen_v521_tag ___________
+
+fitted_world = ({'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7facc7b4f230>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='C_ewm...7e-01, ...,
+         1.29599887e+00, -1.84088782e+00, -6.15826469e-01]],
+      shape=(320, 8)), [(192, 231), (10, 17)])
+
+    def test_normal_finite_input_bit_identical_to_frozen_v521_tag(fitted_world):
+        """On finite streams (including timestamp gaps), every mathematical output matches frozen tag v5.2.1 bit-for-bit."""
+        M, te, _ = fitted_world
+        frozen_code = subprocess.run(
+            ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mod_path = pathlib.Path(tmpdir) / "_frozen_v521_streaming_engine.py"
+            mod_path.write_text(frozen_code, encoding="utf-8")
+            mod_name = "lambda3_detector.gate2._frozen_v521_streaming_engine"
+            spec = importlib.util.spec_from_file_location(mod_name, mod_path)
+            assert spec is not None and spec.loader is not None
+            frozen_mod = importlib.util.module_from_spec(spec)
+            sys.modules[mod_name] = frozen_mod
+            try:
+                spec.loader.exec_module(frozen_mod)
+            finally:
+                sys.modules.pop(mod_name, None)
+
+        FrozenEngine = frozen_mod.NSADStreamingEngine
+        kwargs = dict(
+            gate2_mu=M["mu"],
+            gate2_sd=M["sd"],
+            cusum_lookback_X=M["Ztr"][-64:],
+            cusum_lookback_regimes=M["tr_reg"][-64:],
+            ring_lookback_X=M["Ztr"][-512:],
+            ring_lookback_regimes=M["tr_reg"][-512:],
+            expected_sampling_interval=10.0,
+            comm_loss_gap_multiplier=3.5,
+        )
+        e_live = NSADStreamingEngine(M["g1"], M["ts"], M["sp"], **kwargs)
+        e_frozen = FrozenEngine(M["g1"], M["ts"], M["sp"], **kwargs)
+
+        X = te[:180].copy()
+        X[90:115, 2] += 4.5  # include anomaly episode as well as normal segments
+        fids = np.arange(180, dtype=np.int64)
+        ts = fids.astype(np.float64) * 10.0
+        ts[130:] += 80.0  # finite post-gap recovery
+
+        o_live = e_live.process_chunk(X, frame_ids=fids, timestamps=ts)
+        o_frozen = e_frozen.process_chunk(X, frame_ids=fids, timestamps=ts)
+
+        assert o_live.operational_status == o_frozen.operational_status
+        assert o_live.comm_loss_events == o_frozen.comm_loss_events
+        assert e_live.op_counts == e_frozen.op_counts
+        for field in RT_FIELDS_ALL:
+            a = np.asarray(getattr(o_live, field))
+            b = np.asarray(getattr(o_frozen, field))
+>           np.testing.assert_array_equal(a, b)
+E           AssertionError:
+E           Arrays are not equal
+E
+E           Mismatched elements: 18 / 180 (10%)
+E           First 5 mismatches are at indices:
+E            [16]: 1.4260906879617021 (ACTUAL), 1.4260906879616995 (DESIRED)
+E            [17]: 0.6901922787663632 (ACTUAL), 0.6901922787663618 (DESIRED)
+E            [26]: -2.2290992034999286 (ACTUAL), -2.2290992034999295 (DESIRED)
+E            [44]: -1.8091777018733133 (ACTUAL), -1.8091777018733124 (DESIRED)
+E            [46]: -0.9033757773511544 (ACTUAL), -0.9033757773511529 (DESIRED)
+E           Max absolute difference among violations: 2.66453526e-15
+E           Max relative difference among violations: 2.09114181e-15
+E            ACTUAL: array([-3.141838, -2.574038, -1.033999, -2.612204, -3.008261, -2.837489,
+E                  -2.564005, -2.364988, -2.973503, -3.519262,  3.074834,  1.100068,
+E                  -0.808853, -0.197669,  1.728055, -2.046933,  1.426091,  0.690192,...
+E            DESIRED: array([-3.141838, -2.574038, -1.033999, -2.612204, -3.008261, -2.837489,
+E                  -2.564005, -2.364988, -2.973503, -3.519262,  3.074834,  1.100068,
+E                  -0.808853, -0.197669,  1.728055, -2.046933,  1.426091,  0.690192,...
+
+tests/gate2/test_comm_loss_before_nonfinite.py:301: AssertionError
+______________ test_both_orders_reanalyse_each_segment[A_then_B] _______________
+
+order = 'A_then_B'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7face17cdb70>(array([[0.07650407, 0.04036789, 0.15597183, 0.07269736, 0.06972348,\n        0.01500445, 0.03833938, 0.02926859, 0.1387..., 0.11829399, 0.02291412, 0.26187264, 0.02515806,\n        0.07092884, 0.22213929, 0.02768029, 0.0171074 , 0.08887552]]), array([[0.07650217, 0.04036704, 0.15597966, 0.07270286, 0.06972103,\n        0.01500408, 0.03834552, 0.02926918, 0.1387..., 0.11830262, 0.02292415, 0.26186366, 0.02517565,\n        0.07094355, 0.22215082, 0.02768201, 0.0171077 , 0.08887304]]), atol=1e-08)
+E        +    where <function allclose at 0x7face17cdb70> = np.allclose
+E        +    and   array([[0.07650407, 0.04036789, 0.15597183, 0.07269736, 0.06972348,\n        0.01500445, 0.03833938, 0.02926859, 0.1387..., 0.11829399, 0.02291412, 0.26187264, 0.02515806,\n        0.07092884, 0.22213929, 0.02768029, 0.0171074 , 0.08887552]]) = _paths(Lambda3Result(paths={0: array([0.07650407, 0.04036789, 0.15597183, 0.07269736, 0.06972348,\n       0.01500445, 0.038339...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+E        +    and   array([[0.07650217, 0.04036704, 0.15597966, 0.07270286, 0.06972103,\n        0.01500408, 0.03834552, 0.02926918, 0.1387..., 0.11830262, 0.02292415, 0.26186366, 0.02517565,\n        0.07094355, 0.22215082, 0.02768201, 0.0171077 , 0.08887304]]) = _paths(Lambda3Result(paths={0: array([0.07650217, 0.04036704, 0.15597966, 0.07270286, 0.06972103,\n       0.01500408, 0.038345...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+______________ test_both_orders_reanalyse_each_segment[B_then_A] _______________
+
+order = 'B_then_A'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7face17cdb70>(array([[4.42305637e-02, 7.42902100e-02, 1.92979564e-01, 6.66300781e-02,\n        4.21417806e-02, 1.69745907e-01, 1.0413...52013996e-02, 1.52541931e-01, 1.06619839e-01,\n        1.44711339e-01, 1.45112601e-01, 1.47279943e-01, 1.55905813e-01]]), array([[0.04450034, 0.07453634, 0.19311369, 0.06650901, 0.042031  ,\n        0.16946995, 0.10432905, 0.05056095, 0.0245..., 0.12724067, 0.13635463, 0.09519707, 0.15254545,\n        0.10661507, 0.14472136, 0.14512954, 0.14728652, 0.15590071]]), atol=1e-08)
+E        +    where <function allclose at 0x7face17cdb70> = np.allclose
+E        +    and   array([[4.42305637e-02, 7.42902100e-02, 1.92979564e-01, 6.66300781e-02,\n        4.21417806e-02, 1.69745907e-01, 1.0413...52013996e-02, 1.52541931e-01, 1.06619839e-01,\n        1.44711339e-01, 1.45112601e-01, 1.47279943e-01, 1.55905813e-01]]) = _paths(Lambda3Result(paths={0: array([4.42305637e-02, 7.42902100e-02, 1.92979564e-01, 6.66300781e-02,\n       4.21417806e-02, ...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+E        +    and   array([[0.04450034, 0.07453634, 0.19311369, 0.06650901, 0.042031  ,\n        0.16946995, 0.10432905, 0.05056095, 0.0245..., 0.12724067, 0.13635463, 0.09519707, 0.15254545,\n        0.10661507, 0.14472136, 0.14512954, 0.14728652, 0.15590071]]) = _paths(Lambda3Result(paths={0: array([0.04450034, 0.07453634, 0.19311369, 0.06650901, 0.042031  ,\n       0.16946995, 0.104329...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+____________ test_a_diagonal_only_frame_has_full_rotational_freedom ____________
+
+problem = (4, 40, array([[ 0.12573022, -0.13210486,  0.64042265,  0.10490012, -0.53566937,
+         0.36159505],
+       [ 1.3040...594, -0.2072658 , -0.58103257,  0.53125122,
+         0.08905604,  1.5941569 , -1.09547204,  0.3625025 ,  0.4439914 ]]))
+
+    def test_a_diagonal_only_frame_has_full_rotational_freedom(problem):
+        """The identifiability finding. Measured change: exactly 0.0 over 50 rotations.
+
+        Frame 37 appears in no off-diagonal pair, so the sparse data fit depends on its column only
+        through ||Lambda[:, 37]||^2, which an orthogonal rotation preserves. Its direction is therefore
+        fixed by TV and L1 alone -- a per-column O(k) freedom, strictly larger than the global
+        orthogonal gauge of Addendum A3.1, which rotates all columns together. Any Gate 2 diagnostic
+        read off such a column is reading the regulariser, not the data."""
+        k, n, events, pairs, L0 = problem
+        assert not any((a == 37) != (b == 37) for a, b in pairs)       # only (37, 37)
+        rng = np.random.default_rng(7)
+
+        def data_fit(L):
+            return F_sparse(np.ascontiguousarray(L), events, pairs, 0.0, 0.0, 0.0)
+
+        base = data_fit(L0)
+        free, bound = [], []
+        for _ in range(50):
+            U, _ = np.linalg.qr(rng.standard_normal((k, k)))
+            for col, sink in ((37, free), (3, bound)):
+                L = L0.copy()
+                L[:, col] = U @ L0[:, col]
+                assert np.linalg.norm(L[:, col]) == pytest.approx(np.linalg.norm(L0[:, col]))
+                sink.append(abs(data_fit(L) - base))
+>       assert max(free) == 0.0, max(free)
+E       AssertionError: 2.2737367544323206e-13
+E       assert 2.2737367544323206e-13 == 0.0
+E        +  where 2.2737367544323206e-13 = max([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...])
+
+tests/gate2/test_stage1_inverse_problem.py:136: AssertionError
+_________ test_raising_the_budget_converges_and_improves_the_objective _________
+
+    def test_raising_the_budget_converges_and_improves_the_objective():
+        objective, L0 = _problem(80, 3)
+        truncated = minimize(objective, L0.flatten(), method='L-BFGS-B', options={'maxiter': 1000})
+        full = minimize(objective, L0.flatten(), method='L-BFGS-B',
+                        options={'maxiter': 1000, 'maxfun': 300000})
+
+>       assert full.success is True
+E       assert False is True
+E        +  where False =   message: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  success: False\n   status: 1\n      fun: 0.31357615478330425\n  .....  5.393e-02 -3.319e-03]\n     nfev: 252327\n     njev: 1047\n hess_inv: <240x240 LbfgsInvHessProduct with dtype=float64>.success
+
+tests/gate2/test_stage3_solver_budget.py:107: AssertionError
+____________________________ test_pinned_artefacts _____________________________
+
+    def test_pinned_artefacts():
+        """The V5.1 mathematical core must still be byte-identical, and the engine
+        must be the commit this QA was pre-registered against."""
+>       got = assert_v521_pinned()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/gate2/test_v521_f10_f11_independent.py:60:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def assert_v521_pinned() -> Dict[str, str]:
+        """Refuse to label anything V5.2.1 unless the bytes are the pinned bytes."""
+        got = {}
+        for rel, want in list(V51_FROZEN_MODULES.items()) + [
+                ('lambda3_detector/gate2/streaming_engine.py', V521_STREAMING_DIGEST)]:
+            dg = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            got[rel] = dg
+            if dg[:16] != want:
+>               raise RuntimeError(
+                    f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to '
+                    f'label this result V5.2.1.')
+E               RuntimeError: lambda3_detector/gate2/streaming_engine.py digest 38c8179f589d1464 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1.
+
+tests/gate2/experiments/_v521_fixture.py:79: RuntimeError
+___ test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen ____
+
+f10_world = {'M': {'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7facb9d9f260>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='... 2.04893385,  1.06308588]], shape=(900, 12)), 'truth': [(192, 231), (319, 342), (449, 472), (10, 17), (544, 703)], ...}
+
+    def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen(f10_world):
+        """Strict non-regression proof: V5.2.1 produces bit-for-bit identical real-time
+        observation arrays (`RT_FIELDS_ALL`), real-time episode diagnoses, and real-time
+        emitted notifications compared to frozen V5.2 (`v5.2-frozen` / `44ad3bf`)."""
+        cp = subprocess.run(
+            ['git', 'show', 'v5.2-frozen:lambda3_detector/gate2/streaming_engine.py'],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if cp.returncode != 0:
+            pytest.skip('v5.2-frozen git tag not present in local checkout')
+
+        import importlib.util
+        import types
+
+        mod_name = 'lambda3_detector.gate2._v52_frozen_ref_engine'
+        spec = importlib.util.spec_from_loader(mod_name, loader=None)
+        v52_mod = types.ModuleType(mod_name)
+        v52_mod.__file__ = str(ROOT / 'lambda3_detector/gate2/streaming_engine.py')
+        v52_mod.__package__ = 'lambda3_detector.gate2'
+        v52_mod.__spec__ = spec
+        sys.modules[mod_name] = v52_mod
+        try:
+            exec(compile(cp.stdout, v52_mod.__file__, 'exec'), v52_mod.__dict__)
+            FrozenV52Engine = v52_mod.NSADStreamingEngine
+
+            M, te, truth = f10_world['M'], f10_world['te'], f10_world['truth']
+            for sched in ('fixed64', 'fixed128', 'fixed333'):
+                lengths = chunk_schedule(sched, len(te), truth)
+                eng_new, outs_new, dl_new = run_streaming(M, te, lengths)
+                fl_new = eng_new.flush()
+
+                eng_old = FrozenV52Engine(
+                    M['g1'],
+                    M['ts'],
+                    M['sp'],
+                    wakeup_mode=WAKEUP,
+                    extra_silent_audit_budget=EXTRA_BUDGET,
+                    gate2_mu=M['mu'],
+                    gate2_sd=M['sd'],
+                    cusum_lookback_X=M['Ztr'][-64:],
+                    cusum_lookback_regimes=M['tr_reg'][-64:],
+                    ring_lookback_X=M['Ztr'][-512:],
+                    ring_lookback_regimes=M['tr_reg'][-512:],
+                )
+                _, outs_old, dl_old = run_streaming(M, te, lengths, engine=eng_old)
+                fl_old = eng_old.flush()
+
+                for f in RT_FIELDS_ALL:
+                    a_new = cat(outs_new, f)
+                    a_old = cat(outs_old, f)
+>                   assert np.allclose(
+                        a_new.astype(float), a_old.astype(float), rtol=0.0, atol=0.0, equal_nan=True
+                    ), (sched, f)
+E                   AssertionError: ('fixed64', 'gate1_severity_margin')
+E                   assert False
+E                    +  where False = <function allclose at 0x7face17cdb70>(array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]), array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]), rtol=0.0, atol=0.0, equal_nan=True)
+E                    +    where <function allclose at 0x7face17cdb70> = np.allclose
+E                    +    and   array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]) = <built-in method astype of numpy.ndarray object at 0x7facb9e30870>(float)
+E                    +      where <built-in method astype of numpy.ndarray object at 0x7facb9e30870> = array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]).astype
+E                    +    and   array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]) = <built-in method astype of numpy.ndarray object at 0x7facbb6a7810>(float)
+E                    +      where <built-in method astype of numpy.ndarray object at 0x7facbb6a7810> = array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]).astype
+
+tests/gate2/test_v521_f10_f11_regressions.py:233: AssertionError
+__________________________ test_pinned_module_digests __________________________
+
+    def test_pinned_module_digests():
+        """V5.2.1 keeps V5.1 ortho_cusum.py frozen and pins V5.2.1 streaming_engine.py."""
+>       got = assert_pinned()
+              ^^^^^^^^^^^^^^^
+
+tests/gate2/test_v52_stateful_streaming.py:48:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def assert_pinned() -> Dict[str, str]:
+        """Refuse to run against anything but the pinned V5.1-core + V5.2-engine pair."""
+        got = {}
+        for rel, want in PINNED.items():
+            dg = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            if dg[:16] != want:
+>               raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')
+E               RuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 38c8179f589d1464 != pinned 43c954344de063f6
+
+tests/gate2/experiments/_v52_fixture.py:82: RuntimeError
+=========================== short test summary info ============================
+SKIPPED [1] tests/gate2/test_harness_audit_items.py:117: Rack 30 cache not in this checkout
+SKIPPED [1] tests/gate2/test_v521_f10_f11_regressions.py:260: Exploratory SMD machine-1-4 dataset not present locally
+FAILED tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_frozen_v521_tag
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[A_then_B]
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[B_then_A]
+FAILED tests/gate2/test_stage1_inverse_problem.py::test_a_diagonal_only_frame_has_full_rotational_freedom
+FAILED tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+FAILED tests/gate2/test_v521_f10_f11_independent.py::test_pinned_artefacts - ...
+FAILED tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen
+FAILED tests/gate2/test_v52_stateful_streaming.py::test_pinned_module_digests
+8 failed, 356 passed, 2 skipped in 349.12s (0:05:49)

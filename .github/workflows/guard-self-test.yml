@@ -55,6 +55,9 @@ jobs:
           # here drifts from pyproject.toml the moment either changes.
           python -m pip install -e . pytest
 
+      - name: Record numerical environment
+        run: python .github/scripts/numerical_environment.py
+
       - name: Mutation suite
         run: |
           python tests/freeze_guards/mutation_suite.py \
