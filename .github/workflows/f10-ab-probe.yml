@@ -80,7 +80,10 @@ jobs:
               ( cd "../$version" \
                 && python -c "import lambda3_detector,sys;print('engine from',lambda3_detector.__file__)" \
                 && python -m pytest tests/gate2/test_v521_f10_f11_independent.py \
-                     -q -k f10_realtime_channel_is_chunk_invariant 2>&1 | tail -20 )
+                     -q -k f10_realtime_channel_is_chunk_invariant )
+              # Status of the subshell, whose last command is pytest itself.
+              # It must not end in a pipe: `| tail` would return tail's status
+              # and label every round PASS, which is what happened in acccd81.
               code=$?
               if [ "$code" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
               echo "::notice::round $round $version -> $verdict"

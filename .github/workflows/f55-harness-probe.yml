@@ -1,0 +1,165 @@
+name: f55-harness-probe
+
+# Run PR #55's own reproduction harness on the runners, to answer the one
+# question its report leaves open: is there a CI-specific cause on top of the
+# BLAS dispatch difference it found locally?
+#
+# PR #55 records as a limitation that it could not download the failing
+# runner's logs, so the failing CPU and wheel set were unknown to it. The
+# earlier same-machine A/B identified the failing machine as AMD EPYC 9V74 and
+# showed V5.2.1 and the V5.2.2 candidate failing identically on it, so what is
+# left is to run #55's instruments there.
+#
+# Replicates exist only to sample runner models; the CPU is fixed inside a job.
+# Each job records its CPU and BLAS build next to every result, so a job that
+# lands on a passing model is still evidence.
+#
+# Exit codes are taken from the command itself, never after a pipe: the first
+# A/B probe read `tail`'s status instead of pytest's and reported 24 PASS for
+# runs that had failed.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/ci-baseline-probe']
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        replicate: [1, 2, 3, 4, 5, 6, 7, 8]
+    name: h-${{ matrix.replicate }}
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Lay out PR 55's tree
+        run: |
+          git fetch --no-tags origin '+refs/pull/55/head:refs/remotes/pr55'
+          git worktree add --detach ../pr55 refs/remotes/pr55
+          echo "pr55 head: $(git rev-parse refs/remotes/pr55)"
+
+      - name: Install dependencies
+        working-directory: ../pr55
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest threadpoolctl
+
+      - name: Record the machine and the BLAS build
+        working-directory: ../pr55
+        run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | cut -c1-400
+          echo "nproc=$(nproc)"
+          python -c "import threadpoolctl,json;print(json.dumps(threadpoolctl.threadpool_info(),indent=1))"
+          python -c "import numpy;print('numpy',numpy.__version__)"
+          python -m pip list | grep -Ei 'numpy|numba|llvmlite|scipy|scikit|pandas'
+
+      - name: Is this machine one that fails F10?
+        id: triage
+        working-directory: ../pr55
+        run: |
+          set +e
+          python -m pytest \
+            tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant \
+            -q
+          code=$?
+          echo "f10_exit=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -eq 0 ]; then echo "::notice::this machine PASSES the original F10 test"; else echo "::notice::this machine FAILS the original F10 test"; fi
+
+      - name: Arithmetic-only minimal reproduction
+        working-directory: ../pr55
+        run: |
+          set +e
+          python investigations/f10/minimal.py
+          echo "minimal_exit=$?"
+
+      - name: PR 55 probe, candidate engine
+        working-directory: ../pr55
+        run: |
+          set +e
+          mkdir -p /tmp/f10-results
+          python -m investigations.f10.probe --output /tmp/f10-results/candidate.json
+          echo "probe_candidate_exit=$?"
+
+      - name: PR 55 probe, V5.2.1 engine, same interpreter
+        working-directory: ../pr55
+        run: |
+          set +e
+          python -m investigations.f10.probe \
+            --engine-commit 24d47b395d2add8e4791f4c248a885f44d0684e7 \
+            --output /tmp/f10-results/v521.json
+          echo "probe_v521_exit=$?"
+
+      - name: PR 55 probe, numba JIT disabled
+        working-directory: ../pr55
+        env:
+          NUMBA_DISABLE_JIT: '1'
+        run: |
+          set +e
+          python -m investigations.f10.probe --variants original \
+            --output /tmp/f10-results/no-jit.json
+          echo "probe_nojit_exit=$?"
+
+      - name: PR 55 probe, NumPy SIMD disabled
+        working-directory: ../pr55
+        env:
+          NPY_DISABLE_CPU_FEATURES: 'AVX512F,AVX2,FMA3'
+        run: |
+          set +e
+          python -m investigations.f10.probe --variants original \
+            --output /tmp/f10-results/numpy-simd-off.json
+          echo "probe_simdoff_exit=$?"
+
+      - name: Replay PR 55's recorded threshold counterexample
+        working-directory: ../pr55
+        run: |
+          set +e
+          python -m investigations.f10.boundary \
+            --replay investigations/f10/evidence/boundary.json \
+            --output /tmp/f10-results/boundary-replay.json
+          echo "boundary_replay_exit=$?"
+
+      - name: Summarise what the probes recorded
+        if: always()
+        working-directory: ../pr55
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          for name in ("candidate", "v521", "no-jit", "numpy-simd-off", "boundary-replay"):
+              p = pathlib.Path("/tmp/f10-results") / f"{name}.json"
+              print("=" * 20, name, "=" * 20)
+              if not p.exists():
+                  print("  (not written)")
+                  continue
+              d = json.loads(p.read_text())
+              for key in ("events_equal", "versus_original_single", "digests",
+                          "fields", "runs", "replay", "crossings", "environment"):
+                  if key in d:
+                      v = d[key]
+                      s = json.dumps(v, default=str)
+                      print(f"  {key}: {s[:1500]}")
+              print("  top-level keys:", sorted(d))
+          PY
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f10-results-${{ matrix.replicate }}
+          path: /tmp/f10-results
+          if-no-files-found: warn

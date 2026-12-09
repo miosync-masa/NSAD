@@ -83,11 +83,11 @@ jobs:
           for version in v521 v522; do
             for threads in default one; do
               if [ "$threads" = one ]; then export NUMBA_NUM_THREADS=1; else unset NUMBA_NUM_THREADS; fi
-              out=$( cd "../$version" && python -m pytest \
-                       tests/gate2/test_v521_f10_f11_independent.py -q 2>&1 | tail -4 )
-              code=$?
               echo "---- $version numba_threads=$threads ----"
-              printf '%s\n' "$out"
+              # Not through a pipe: see the note in f10-ab-probe.yml.
+              ( cd "../$version" && python -m pytest \
+                  tests/gate2/test_v521_f10_f11_independent.py -q )
+              code=$?
               if [ "$code" -eq 0 ]; then verdict=PASS; else verdict=FAIL; fi
               echo "::notice::$version numba_threads=$threads -> $verdict"
               summary="${summary}${version} numba_threads=${threads} ${verdict}"$'\n'
