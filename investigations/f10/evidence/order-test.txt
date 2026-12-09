@@ -26,7 +26,7 @@ world = ({'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7f73ccb932c0
 >               assert fp == ref, f'real-time channel moved at chunk {k}'
 E               AssertionError: real-time channel moved at chunk 16
 E               assert {'stage1_rati...x00\x00', ...} == {'stage1_rati...x00\x00', ...}
-E                 
+E
 E                 Omitting 16 identical items, use -vv to show
 E                 Differing items:
 E                 {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'} != {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'}
