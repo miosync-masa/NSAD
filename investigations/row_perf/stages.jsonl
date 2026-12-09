@@ -1,0 +1,16 @@
+{"d": 12, "n": 1, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 1, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 3, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 3, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 64, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 64, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 257, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 12, "n": 257, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 1, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 1, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 3, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 3, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 64, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 64, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 257, "variant": "preallocated", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
+{"d": 38, "n": 257, "variant": "native", "kernel_mismatched_rows": 0, "gmm_mismatched_bytes": [0, 0, 0, 0, 0]}
