@@ -1794,27 +1794,36 @@ def test_step_frame_and_process_chunk_bit_exact_equivalence(fitted_m2_fixture):
 
 
 # ---------------------------------------------------------------------------
-# 11. Mathematical non-regression against `origin/main` across M2, M3, and |C|=1
+# 11. Mathematical non-regression against frozen V5.2.3 (`e00697c0`) across M2, M3, and |C|=1
 # ---------------------------------------------------------------------------
+V523_FROZEN_ORACLE_COMMIT = "e00697c0b26bf0e66d32d7fd9341b113a2f557b3"
+V523_FROZEN_CONTEXT_ENGINE_DIGEST16 = "46049b6544f81b34"
+
+
 @pytest.mark.parametrize(
     "arm_name,k_mode,single_ctx",
     [("M2", 1, False), ("M3", "auto", False), ("M2_single", 1, True)],
 )
-def test_mathematical_non_regression_against_origin_main(
+def test_mathematical_non_regression_against_v523_frozen_commit(
     arm_name: str, k_mode, single_ctx: bool
 ):
-    base_code = subprocess.run(
-        ["git", "show", "origin/main:context_conditioned_nsad/engine.py"],
+    import hashlib
+
+    base_bytes = subprocess.run(
+        ["git", "show", f"{V523_FROZEN_ORACLE_COMMIT}:context_conditioned_nsad/engine.py"],
         cwd=REPO_ROOT,
         capture_output=True,
-        text=True,
         check=True,
     ).stdout
+    assert (
+        hashlib.sha256(base_bytes).hexdigest()[:16] == V523_FROZEN_CONTEXT_ENGINE_DIGEST16
+    )
+    base_code = base_bytes.decode("utf-8")
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        mod_path = pathlib.Path(tmpdir) / "_origin_main_context_engine.py"
+        mod_path = pathlib.Path(tmpdir) / "_v523_frozen_context_engine.py"
         mod_path.write_text(base_code, encoding="utf-8")
-        mod_name = "context_conditioned_nsad._origin_main_context_engine"
+        mod_name = "context_conditioned_nsad._v523_frozen_context_engine"
         spec = importlib.util.spec_from_file_location(mod_name, mod_path)
         assert spec is not None and spec.loader is not None
         base_mod = importlib.util.module_from_spec(spec)
@@ -1913,12 +1922,19 @@ def test_wheel_only_separate_process_context_engine_restore(tmp_path):
             check=True,
         )
     else:
-        subprocess.run(
-            [sys.executable, "-m", "pip", "wheel", ".", "--no-deps", "--outdir", str(dist)],
-            cwd=REPO_ROOT,
-            env=env,
-            check=True,
-        )
+        import shutil
+
+        had_build_dir = (REPO_ROOT / "build").exists()
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "pip", "wheel", ".", "--no-deps", "-w", str(dist)],
+                cwd=REPO_ROOT,
+                env=env,
+                check=True,
+            )
+        finally:
+            if not had_build_dir and (REPO_ROOT / "build").exists():
+                shutil.rmtree(REPO_ROOT / "build", ignore_errors=True)
     wheel = next(dist.glob("*.whl"))
 
     isolated = tmp_path / "wheel_venv"
