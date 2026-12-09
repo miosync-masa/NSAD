@@ -562,9 +562,15 @@ class PerContextNormalModel:
                 )
 
     def eval_gmm(
-        self, Z_g1_sub: np.ndarray
+        self, Z_g1_sub: np.ndarray, *, canonical_rows: bool = False
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Evaluate sub-regime assignment, log-likelihood, unknown mask, and severity margin."""
+        # Calibration calls retain the historical vectorized arithmetic. Runtime
+        # calls opt into the same one-row path for every chunk/tag-group size.
+        if canonical_rows and len(Z_g1_sub) > 1:
+            rows = [self.eval_gmm(Z_g1_sub[i:i + 1]) for i in range(len(Z_g1_sub))]
+            return tuple(np.concatenate([row[j] for row in rows]) for j in range(5))
+
         if (
             self.fast_gmm_ok
             and self.gmm_means is not None
@@ -958,7 +964,7 @@ def fit_context_conditioned_bundle(
             SimpleNamespace(det=carrier_det, ll_clean_iqr=1.0, train_norm=None),
             lookback_norm=None,
         )
-        raw_clean_out = tmp_g1.process_chunk(eps_ref)
+        raw_clean_out = tmp_g1.process_chunk(eps_ref, canonical_rows=False)
         sc_names = tmp_g1.scorer_names
         n_sc = len(sc_names)
         clean_raw_mat = np.column_stack([raw_clean_out["per_scorer"][sn] for sn in sc_names])
@@ -1432,7 +1438,7 @@ class ContextConditionedNSADEngine:
             cmod = sup_map[tg]
             p_arr = np.asarray(pos_list, dtype=np.int64)
             Z_sub = Z_g1_val[p_arr]
-            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = cmod.eval_gmm(Z_sub)
+            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = cmod.eval_gmm(Z_sub, canonical_rows=True)
             comp_regimes[p_arr] = cr_sub
             unk_val[p_arr] = u_sub
             margin_val[p_arr] = mg_sub

@@ -1,0 +1,1490 @@
+[
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "base",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 256,
+    "service_samples": 256,
+    "elapsed_seconds": 0.27408497799842735,
+    "frames_per_second": 934.0168945759183,
+    "service_p99_ms": 4.174774449999999,
+    "tick_p99_ms": 4.1782584,
+    "rss_peak_bytes": 244228096,
+    "rss_peak_before_engines_bytes": 244228096,
+    "dynamic_state_bytes": [
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 256,
+    "service_samples": 256,
+    "elapsed_seconds": 0.2520414880000317,
+    "frames_per_second": 1015.705795229902,
+    "service_p99_ms": 3.6985381499999965,
+    "tick_p99_ms": 3.7021036999999968,
+    "rss_peak_bytes": 245583872,
+    "rss_peak_before_engines_bytes": 245583872,
+    "dynamic_state_bytes": [
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "base",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 64,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 32768,
+    "service_samples": 512,
+    "elapsed_seconds": 11.33007730799909,
+    "frames_per_second": 2892.12501461624,
+    "service_p99_ms": 41.48498299,
+    "tick_p99_ms": 41.4910547,
+    "rss_peak_bytes": 246566912,
+    "rss_peak_before_engines_bytes": 246566912,
+    "dynamic_state_bytes": [
+      747303
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 64,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 32768,
+    "service_samples": 512,
+    "elapsed_seconds": 25.233585939999102,
+    "frames_per_second": 1298.5867358653015,
+    "service_p99_ms": 90.73677597999993,
+    "tick_p99_ms": 90.74641320999991,
+    "rss_peak_bytes": 245321728,
+    "rss_peak_before_engines_bytes": 245321728,
+    "dynamic_state_bytes": [
+      747303
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "base",
+    "engines": 16,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.120053187998565,
+    "frames_per_second": 994.1619229410363,
+    "service_p99_ms": 3.97839155,
+    "tick_p99_ms": 63.38812589999992,
+    "rss_peak_bytes": 244654080,
+    "rss_peak_before_engines_bytes": 244654080,
+    "dynamic_state_bytes": [
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.194845525998971,
+    "frames_per_second": 976.4364324296704,
+    "service_p99_ms": 4.023983600000013,
+    "tick_p99_ms": 65.74557709999999,
+    "rss_peak_bytes": 245444608,
+    "rss_peak_before_engines_bytes": 245444608,
+    "dynamic_state_bytes": [
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 7.129360918999737,
+    "frames_per_second": 574.5255495600126,
+    "service_p99_ms": 35.659782800000016,
+    "tick_p99_ms": 141.270686,
+    "rss_peak_bytes": 244912128,
+    "rss_peak_before_engines_bytes": 244912128,
+    "dynamic_state_bytes": [
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 7.375427730999945,
+    "frames_per_second": 555.3576211972011,
+    "service_p99_ms": 35.80471950000001,
+    "tick_p99_ms": 139.45074899999963,
+    "rss_peak_bytes": 245190656,
+    "rss_peak_before_engines_bytes": 245190656,
+    "dynamic_state_bytes": [
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132,
+      736132
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "M2",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 1,
+      "B": 1
+    },
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.090804556999501,
+    "frames_per_second": 1001.2700296306284,
+    "service_p99_ms": 15.363674000000023,
+    "tick_p99_ms": 43.40950649999974,
+    "rss_peak_bytes": 245395456,
+    "rss_peak_before_engines_bytes": 245395456,
+    "dynamic_state_bytes": [
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "M2",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 1,
+      "B": 1
+    },
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.037273550000464,
+    "frames_per_second": 1014.546066614567,
+    "service_p99_ms": 14.974525950000128,
+    "tick_p99_ms": 67.2991420999997,
+    "rss_peak_bytes": 245112832,
+    "rss_peak_before_engines_bytes": 245112832,
+    "dynamic_state_bytes": [
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828,
+      839828
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "M3",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 2,
+      "B": 2
+    },
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 3.5860701889996562,
+    "frames_per_second": 1142.1973871466778,
+    "service_p99_ms": 9.036467150000002,
+    "tick_p99_ms": 31.7717395499999,
+    "rss_peak_bytes": 245207040,
+    "rss_peak_before_engines_bytes": 245207040,
+    "dynamic_state_bytes": [
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 12,
+    "kind": "M3",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 2,
+      "B": 2
+    },
+    "reference_frames": 1200,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 3.7383357750004507,
+    "frames_per_second": 1095.6747190531612,
+    "service_p99_ms": 9.773048650000034,
+    "tick_p99_ms": 29.94044495,
+    "rss_peak_bytes": 245563392,
+    "rss_peak_before_engines_bytes": 245563392,
+    "dynamic_state_bytes": [
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048,
+      945048
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "base",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 256,
+    "service_samples": 256,
+    "elapsed_seconds": 0.24972913499914284,
+    "frames_per_second": 1025.1106664061392,
+    "service_p99_ms": 3.9244649499999955,
+    "tick_p99_ms": 3.9277373999999954,
+    "rss_peak_bytes": 385085440,
+    "rss_peak_before_engines_bytes": 385085440,
+    "dynamic_state_bytes": [
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 256,
+    "service_samples": 256,
+    "elapsed_seconds": 0.25055944999985513,
+    "frames_per_second": 1021.7136092857324,
+    "service_p99_ms": 3.9593493499999988,
+    "tick_p99_ms": 3.962526849999999,
+    "rss_peak_bytes": 385732608,
+    "rss_peak_before_engines_bytes": 385732608,
+    "dynamic_state_bytes": [
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "base",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 64,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 32768,
+    "service_samples": 512,
+    "elapsed_seconds": 7.57925485099986,
+    "frames_per_second": 4323.380153350725,
+    "service_p99_ms": 32.269064019999995,
+    "tick_p99_ms": 32.27398475,
+    "rss_peak_bytes": 385716224,
+    "rss_peak_before_engines_bytes": 385716224,
+    "dynamic_state_bytes": [
+      2318515
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 1,
+    "workers": 1,
+    "chunk": 64,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 32768,
+    "service_samples": 512,
+    "elapsed_seconds": 21.033518377998917,
+    "frames_per_second": 1557.8943765430781,
+    "service_p99_ms": 72.52713201999998,
+    "tick_p99_ms": 72.53377762,
+    "rss_peak_bytes": 386433024,
+    "rss_peak_before_engines_bytes": 386433024,
+    "dynamic_state_bytes": [
+      2318515
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "base",
+    "engines": 16,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.389743137999176,
+    "frames_per_second": 933.0842081723573,
+    "service_p99_ms": 4.532357650000001,
+    "tick_p99_ms": 66.80692869999999,
+    "rss_peak_bytes": 385822720,
+    "rss_peak_before_engines_bytes": 385822720,
+    "dynamic_state_bytes": [
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 1,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.145375627000249,
+    "frames_per_second": 988.0889860309285,
+    "service_p99_ms": 4.44718015,
+    "tick_p99_ms": 67.79811719999995,
+    "rss_peak_bytes": 384831488,
+    "rss_peak_before_engines_bytes": 384831488,
+    "dynamic_state_bytes": [
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 8.119917009000346,
+    "frames_per_second": 504.43865318572557,
+    "service_p99_ms": 48.85729125000002,
+    "tick_p99_ms": 189.33205349999997,
+    "rss_peak_bytes": 384823296,
+    "rss_peak_before_engines_bytes": 384823296,
+    "dynamic_state_bytes": [
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "core",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": 2,
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 7.663041170000724,
+    "frames_per_second": 534.5136361833761,
+    "service_p99_ms": 50.26712730000002,
+    "tick_p99_ms": 187.3531786499999,
+    "rss_peak_bytes": 386023424,
+    "rss_peak_before_engines_bytes": 386023424,
+    "dynamic_state_bytes": [
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858,
+      2284858
+    ],
+    "threadpools": [
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "M2",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 1,
+      "B": 1
+    },
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 3.998134987999947,
+    "frames_per_second": 1024.477665785119,
+    "service_p99_ms": 16.153135150000022,
+    "tick_p99_ms": 44.386645449999506,
+    "rss_peak_bytes": 393351168,
+    "rss_peak_before_engines_bytes": 393351168,
+    "dynamic_state_bytes": [
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "M2",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 1,
+      "B": 1
+    },
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.336161743000048,
+    "frames_per_second": 944.6142101623063,
+    "service_p99_ms": 23.438654950000103,
+    "tick_p99_ms": 79.69437344999979,
+    "rss_peak_bytes": 393469952,
+    "rss_peak_before_engines_bytes": 393469952,
+    "dynamic_state_bytes": [
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454,
+      2459454
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "M3",
+    "version": "base",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 2,
+      "B": 2
+    },
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 3.7355183670006227,
+    "frames_per_second": 1096.501100405195,
+    "service_p99_ms": 7.469571500000017,
+    "tick_p99_ms": 26.339797099999984,
+    "rss_peak_bytes": 392060928,
+    "rss_peak_before_engines_bytes": 392060928,
+    "dynamic_state_bytes": [
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  },
+  {
+    "dimension": 38,
+    "kind": "M3",
+    "version": "candidate",
+    "engines": 16,
+    "workers": 4,
+    "chunk": 1,
+    "effective_regimes": {
+      "A": 2,
+      "B": 2
+    },
+    "reference_frames": 4000,
+    "measured_frames": 4096,
+    "service_samples": 4096,
+    "elapsed_seconds": 4.078420104999168,
+    "frames_per_second": 1004.3104669328408,
+    "service_p99_ms": 9.046816750000005,
+    "tick_p99_ms": 32.36175519999999,
+    "rss_peak_bytes": 391876608,
+    "rss_peak_before_engines_bytes": 391876608,
+    "dynamic_state_bytes": [
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170,
+      2465170
+    ],
+    "threadpools": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+        "version": "0.3.31.dev",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      },
+      {
+        "user_api": "openmp",
+        "internal_api": "openmp",
+        "num_threads": 1,
+        "prefix": "libgomp",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+        "version": null
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/workspace/venvs/nsad/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+        "version": "0.3.34.237.2",
+        "threading_layer": "pthreads",
+        "architecture": "SkylakeX"
+      }
+    ]
+  }
+]
