@@ -17,6 +17,8 @@ from lambda3_detector.gate2.streaming_engine import (
 from lambda3_detector.gate2 import execution_path
 
 assert Path(execution_path.__file__).is_relative_to(Path(sys.prefix))
+
+
 def encode(x):
     if isinstance(x, np.ndarray):
         return (x.dtype.str, x.shape, x.tobytes().hex())
@@ -63,6 +65,10 @@ engine, _ = build_frozen_unconditioned_engine(
     train, K=2, feature_names=[f"x{i}" for i in range(12)]
 )
 info = engine.execution_info
+if sys.argv[1] == "--probe":
+    Path(sys.argv[2]).write_text(json.dumps(info, indent=2))
+    print(info["path"])
+    raise SystemExit(0)
 assert info["path"] == sys.argv[1], info
 assert ("lambda3_detector.gate2._optimized_gate1" in sys.modules) == (
     info["path"] == "Optimized"
@@ -76,7 +82,15 @@ with tempfile.TemporaryDirectory() as tmp:
     data = Path(tmp) / "stream.npy"
     np.save(data, stream)
     child = subprocess.check_output(
-        [sys.executable, "-I", __file__, "--resume", str(checkpoint), info["path"], str(data)],
+        [
+            sys.executable,
+            "-I",
+            __file__,
+            "--resume",
+            str(checkpoint),
+            info["path"],
+            str(data),
+        ],
         text=True,
     ).strip()
     saved = engine.get_state_dict()
