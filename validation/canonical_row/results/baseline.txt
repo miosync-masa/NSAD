@@ -1,0 +1,184 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+______________ test_both_orders_reanalyse_each_segment[A_then_B] _______________
+
+order = 'A_then_B'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fdcd6f4f970>(array([[0.07649102, 0.04035012, 0.15599612, 0.07274253, 0.06972476,\n        0.01501714, 0.03835029, 0.02933291, 0.1387..., 0.11833716, 0.02296766, 0.26185081, 0.02524172,\n        0.07098705, 0.22214834, 0.0276957 , 0.01710026, 0.08887384]]), array([[0.07650415, 0.04036798, 0.15597465, 0.07269839, 0.0697215 ,\n        0.01500412, 0.03834197, 0.02926902, 0.1387..., 0.11829463, 0.02291503, 0.26187243, 0.02515931,\n        0.07092961, 0.22213594, 0.02767947, 0.01710709, 0.08887564]]), atol=1e-08)
+E        +    where <function allclose at 0x7fdcd6f4f970> = np.allclose
+E        +    and   array([[0.07649102, 0.04035012, 0.15599612, 0.07274253, 0.06972476,\n        0.01501714, 0.03835029, 0.02933291, 0.1387..., 0.11833716, 0.02296766, 0.26185081, 0.02524172,\n        0.07098705, 0.22214834, 0.0276957 , 0.01710026, 0.08887384]]) = _paths(Lambda3Result(paths={0: array([0.07649102, 0.04035012, 0.15599612, 0.07274253, 0.06972476,\n       0.01501714, 0.038350...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+E        +    and   array([[0.07650415, 0.04036798, 0.15597465, 0.07269839, 0.0697215 ,\n        0.01500412, 0.03834197, 0.02926902, 0.1387..., 0.11829463, 0.02291503, 0.26187243, 0.02515931,\n        0.07092961, 0.22213594, 0.02767947, 0.01710709, 0.08887564]]) = _paths(Lambda3Result(paths={0: array([0.07650415, 0.04036798, 0.15597465, 0.07269839, 0.0697215 ,\n       0.01500412, 0.038341...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+______________ test_both_orders_reanalyse_each_segment[B_then_A] _______________
+
+order = 'B_then_A'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fdcd6f4f970>(array([[0.04448687, 0.07452524, 0.19310911, 0.06651242, 0.04203056,\n        0.16948017, 0.10432048, 0.05054991, 0.0245..., 0.12724081, 0.13635486, 0.09519709, 0.15254543,\n        0.1066151 , 0.14472102, 0.14512885, 0.14728634, 0.15590086]]), array([[0.0445263 , 0.07456242, 0.19313653, 0.06648167, 0.04198724,\n        0.16942306, 0.10435118, 0.05058367, 0.0245..., 0.12724013, 0.13635491, 0.09519557, 0.15254666,\n        0.10661343, 0.14472311, 0.14513186, 0.14728797, 0.15589968]]), atol=1e-08)
+E        +    where <function allclose at 0x7fdcd6f4f970> = np.allclose
+E        +    and   array([[0.04448687, 0.07452524, 0.19310911, 0.06651242, 0.04203056,\n        0.16948017, 0.10432048, 0.05054991, 0.0245..., 0.12724081, 0.13635486, 0.09519709, 0.15254543,\n        0.1066151 , 0.14472102, 0.14512885, 0.14728634, 0.15590086]]) = _paths(Lambda3Result(paths={0: array([0.04448687, 0.07452524, 0.19310911, 0.06651242, 0.04203056,\n       0.16948017, 0.104320...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+E        +    and   array([[0.0445263 , 0.07456242, 0.19313653, 0.06648167, 0.04198724,\n        0.16942306, 0.10435118, 0.05058367, 0.0245..., 0.12724013, 0.13635491, 0.09519557, 0.15254666,\n        0.10661343, 0.14472311, 0.14513186, 0.14728797, 0.15589968]]) = _paths(Lambda3Result(paths={0: array([0.0445263 , 0.07456242, 0.19313653, 0.06648167, 0.04198724,\n       0.16942306, 0.104351...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+____________ test_a_diagonal_only_frame_has_full_rotational_freedom ____________
+
+problem = (4, 40, array([[ 0.12573022, -0.13210486,  0.64042265,  0.10490012, -0.53566937,
+         0.36159505],
+       [ 1.3040...594, -0.2072658 , -0.58103257,  0.53125122,
+         0.08905604,  1.5941569 , -1.09547204,  0.3625025 ,  0.4439914 ]]))
+
+    def test_a_diagonal_only_frame_has_full_rotational_freedom(problem):
+        """The identifiability finding. Measured change: exactly 0.0 over 50 rotations.
+
+        Frame 37 appears in no off-diagonal pair, so the sparse data fit depends on its column only
+        through ||Lambda[:, 37]||^2, which an orthogonal rotation preserves. Its direction is therefore
+        fixed by TV and L1 alone -- a per-column O(k) freedom, strictly larger than the global
+        orthogonal gauge of Addendum A3.1, which rotates all columns together. Any Gate 2 diagnostic
+        read off such a column is reading the regulariser, not the data."""
+        k, n, events, pairs, L0 = problem
+        assert not any((a == 37) != (b == 37) for a, b in pairs)       # only (37, 37)
+        rng = np.random.default_rng(7)
+
+        def data_fit(L):
+            return F_sparse(np.ascontiguousarray(L), events, pairs, 0.0, 0.0, 0.0)
+
+        base = data_fit(L0)
+        free, bound = [], []
+        for _ in range(50):
+            U, _ = np.linalg.qr(rng.standard_normal((k, k)))
+            for col, sink in ((37, free), (3, bound)):
+                L = L0.copy()
+                L[:, col] = U @ L0[:, col]
+                assert np.linalg.norm(L[:, col]) == pytest.approx(np.linalg.norm(L0[:, col]))
+                sink.append(abs(data_fit(L) - base))
+>       assert max(free) == 0.0, max(free)
+E       AssertionError: 2.2737367544323206e-13
+E       assert 2.2737367544323206e-13 == 0.0
+E        +  where 2.2737367544323206e-13 = max([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, ...])
+
+tests/gate2/test_stage1_inverse_problem.py:136: AssertionError
+_________ test_raising_the_budget_converges_and_improves_the_objective _________
+
+    def test_raising_the_budget_converges_and_improves_the_objective():
+        objective, L0 = _problem(80, 3)
+        truncated = minimize(objective, L0.flatten(), method='L-BFGS-B', options={'maxiter': 1000})
+        full = minimize(objective, L0.flatten(), method='L-BFGS-B',
+                        options={'maxiter': 1000, 'maxfun': 300000})
+
+>       assert full.success is True
+E       assert False is True
+E        +  where False =   message: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  success: False\n   status: 1\n      fun: 0.33774490076250885\n  ..... -1.523e-01  2.148e-02]\n     nfev: 251604\n     njev: 1044\n hess_inv: <240x240 LbfgsInvHessProduct with dtype=float64>.success
+
+tests/gate2/test_stage3_solver_budget.py:107: AssertionError
+_________________ test_f10_realtime_channel_is_chunk_invariant _________________
+
+world = ({'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7fdcbd497320>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='C_ewm...6331,
+         1.61611782,  0.63218765]], shape=(900, 12)), [(192, 231), (319, 342), (449, 472), (10, 17), (544, 703)])
+
+    def test_f10_realtime_channel_is_chunk_invariant(world):
+        """The horizon-0 channel was already chunk-invariant in V5.2 and must stay so."""
+        M, te, _ = world
+        ref = None
+        for k in (1, 16, 64, 333):
+            outs = []
+            eng = new_engine(M, extra=EXTRA_BUDGET, wakeup=WAKEUP)
+            s = 0
+            while s < len(te):
+                kk = min(k, len(te) - s)
+                outs.append(eng.process_chunk(te[s:s + kk]))
+                s += kk
+            eng.flush()
+            fp = {f: cat(outs, f).tobytes() for f in RT_FIELDS_ALL
+                  if f != 'gate1_severity_margin'}
+            if ref is None:
+                ref = fp
+            else:
+>               assert fp == ref, f'real-time channel moved at chunk {k}'
+E               AssertionError: real-time channel moved at chunk 16
+E               assert {'stage1_rati...x00\x00', ...} == {'stage1_rati...x00\x00', ...}
+E
+E                 Omitting 16 identical items, use -vv to show
+E                 Differing items:
+E                 {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'} != {'gate1_score': b'(pR6\xe6L\xe6?~#\xbb\x03=e\xe6?1-\xf1\x11c\xdc\xe6?\x07\xc9\x0bR\xa1\xc1\xe6?8\x9b;>\xcd\xa8\xe6?\xb...\xe5?\xaa\xef\xdd_\x96!\xe6?Y\xe8y\xe1a\x7f\xe6?\xb9w\xe2\xee\xb9a\xe6?\xbfB\xf8\xcfq\x88\xe6?\xf1b\x9dg\x97\xf6\xe9?'}
+E                 Use -v to get more diff
+
+tests/gate2/test_v521_f10_f11_independent.py:139: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[A_then_B]
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[B_then_A]
+FAILED tests/gate2/test_stage1_inverse_problem.py::test_a_diagonal_only_frame_has_full_rotational_freedom
+FAILED tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+FAILED tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant
+5 failed in 51.33s
