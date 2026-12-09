@@ -16,8 +16,11 @@ python independent_verification/integration/probe.py <scratch-dir> <out.json>
 ```
 
 The scratch directory must not exist; it is created. The result JSON records
-every check with its measured values, so a later run can be diffed against it
-rather than re-read.
+every check with its measured values. Acceptance requires 30 distinct passing
+checks. Set `NSAD_GATE1_PATH` to `Standard` or, on a qualified host,
+`Optimized`. The same route is checked in the parent and child interpreters.
+The wheel-only child installs with the numerical versions used to save the
+checkpoint. Product CI archives each result JSON and the public API JUnit XML.
 
 ## Design notes that matter if you change this
 

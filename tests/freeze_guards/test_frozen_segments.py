@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from tests.freeze_guards import _git, _segments
+from tests.freeze_guards import _baseline_diff, _git, _segments
 from tests.freeze_guards._freeze_manifest import SEGMENT_FROZEN
 
 
@@ -25,6 +25,14 @@ def _compare(path: str):
     base = _git.read_blob(commit, path).decode("utf-8")
     live = (_git.REPO_ROOT / path).read_text(encoding="utf-8")
     return commit, allowed, _segments.compare(base, live)
+
+
+@pytest.mark.parametrize("path", sorted(SEGMENT_FROZEN))
+def test_frozen_segment_file_mode(path: str) -> None:
+    commit, _ = SEGMENT_FROZEN[path]
+    mode = _git.tree_modes(commit, path)[path]
+    assert _git.index_modes((path,)).get(path) == mode
+    assert _baseline_diff.worktree_mode(_git.REPO_ROOT / path) == mode
 
 
 @pytest.mark.parametrize("path", sorted(SEGMENT_FROZEN))

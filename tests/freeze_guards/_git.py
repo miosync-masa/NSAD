@@ -93,6 +93,29 @@ def worktree_digest(path: str, *, n: int = 16) -> str:
 
 
 @functools.lru_cache(maxsize=256)
+def tree_modes(commit: str, prefix: str) -> Dict[str, str]:
+    """Git modes for the committed entries, including symlinks."""
+    listing = _run(["ls-tree", "-rz", commit, "--", prefix])
+    return {
+        path: metadata.split()[0]
+        for metadata, path in (entry.split("\t", 1) for entry in listing.split("\0") if entry)
+    }
+
+
+def index_modes(paths: Tuple[str, ...]) -> Dict[str, str]:
+    """Modes of stage-0 entries, including mode-only staged changes."""
+    listing = _run(["ls-files", "--stage", "-z", "--", *paths])
+    modes = {}
+    for entry in listing.split("\0"):
+        if entry:
+            metadata, path = entry.split("\t", 1)
+            mode, _, stage = metadata.split()
+            if stage == "0":
+                modes[path] = mode
+    return modes
+
+
+@functools.lru_cache(maxsize=256)
 def list_tree(commit: str, prefix: str) -> Tuple[str, ...]:
     """Paths of every blob under `prefix` as committed at `commit`."""
     out = _run(["ls-tree", "-r", "--name-only", commit, "--", prefix])

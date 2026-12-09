@@ -156,3 +156,50 @@ def test_feature_override_and_restore_rejection(reference, tmp_path):
     save_reference(b, tmp_path / "ref.pkl")
     with pytest.raises(ValueError):
         load_reference(tmp_path / "ref.pkl", expected_feature_names=["b", "a", "dead"])
+
+
+def test_cusum_multiblock_nonregression(frozen_source, monkeypatch):
+    from lambda3_detector.gate2 import TwoStageOrthoCUSUM
+
+    reference = np.random.default_rng(551).normal(size=(2500, 3))
+    names = ("a", "b", "c")
+    calls = []
+    fit = TwoStageOrthoCUSUM.fit
+
+    def observe(self, blocks, *, reference_regimes, **kwargs):
+        calls.append((tuple(map(len, blocks)), tuple(map(len, reference_regimes))))
+        return fit(self, blocks, reference_regimes=reference_regimes, **kwargs)
+
+    monkeypatch.setattr(TwoStageOrthoCUSUM, "fit", observe)
+    old, _ = frozen_source.build_frozen_unconditioned_engine(
+        reference, K=1, feature_names=names, expected_sampling_interval=1
+    )
+    new = fit_frozen_reference(reference, feature_names=names).create_engine()
+    assert calls == [((2000, 500), (2000, 500))] * 2
+    assert new.get_identity_fingerprint() == old.get_identity_fingerprint()
+
+
+def test_poly3_default_percentile_nonregression(frozen_source):
+    from context_conditioned_nsad.engine import poly3_fast_scorer_factories
+
+    reference = np.random.default_rng(552).normal(size=(768, 6))
+
+    def calibrated(factory_list):
+        scorers = [make() for make in factory_list]
+        for scorer in scorers:
+            scorer.calibrate(reference)
+        return scorers
+
+    frozen = calibrated(frozen_source.poly3_fast_scorer_factories())
+    default = calibrated(poly3_fast_scorer_factories())
+    override = calibrated(poly3_fast_scorer_factories(percentile=98.9))
+    support.assert_numeric_tree(frozen, default)
+    # The direct-call default reaches an actual fitted kernel threshold.
+    (frozen_kernel,) = [
+        sc for sc in frozen if type(sc).__name__ == "Poly3FastKernelScorer"
+    ]
+    (override_kernel,) = [
+        sc for sc in override if type(sc).__name__ == "Poly3FastKernelScorer"
+    ]
+    assert np.isfinite(frozen_kernel._threshold)
+    assert frozen_kernel._threshold != override_kernel._threshold

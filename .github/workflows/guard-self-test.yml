@@ -3,8 +3,8 @@ name: guard-self-test
 # Does each guard still catch what it is supposed to catch?
 #
 # A guard is only worth its green tick if a deliberate change makes it red.
-# This workflow injects eight such changes in throw-away git worktrees and
-# requires the named guards to fail for each. Two of the eight (M3, M6) were
+# This workflow injects changes in throw-away git worktrees and
+# requires the named guards to fail for each. Two of the original eight (M3, M6) were
 # found undetected during the independent quality assurance of PR #46, which is
 # why they are here rather than assumed.
 #
@@ -19,6 +19,8 @@ on:
   pull_request:
     paths:
       - 'tests/freeze_guards/**'
+      - 'tests/public_api/test_model_builder.py'
+      - 'lambda3_detector/model_builder.py'
       - 'tests/gate2/experiments/_v52_fixture.py'
       - 'tests/gate2/experiments/_v521_fixture.py'
       - 'context_conditioned_nsad/tests/test_stage0_causal_schema.py'

@@ -12,6 +12,7 @@ not a restore an operator can perform.
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import sys
 
@@ -37,12 +38,17 @@ def reference_stream(args: dict) -> dict:
         expected_sampling_interval=C.EXPECTED_DT,
         comm_loss_gap_multiplier=C.COMM_MULTIPLIER,
     )
+    info = engine.execution_info
+    expected = os.environ.get("NSAD_GATE1_PATH", "Standard")
+    if info["path"] != expected:
+        raise AssertionError(f"Expected {expected}, got {info}")
     stream = _stream(args.get("stream", {}))
     result = engine.process_chunk(
         stream["X"], stream["tags"],
         frame_ids=stream["frame_ids"], timestamps=stream["timestamps"],
     )
     return {
+        "execution_path": info["path"],
         "chunk": C.chunk_to_jsonable(result),
         "summary": C.enc(engine.operational_summary()) if hasattr(engine, "operational_summary") else None,
     }
@@ -62,6 +68,10 @@ def checkpoint_tail(args: dict) -> dict:
     engine = ContextConditionedNSADEngine.load_checkpoint(
         pathlib.Path(args["checkpoint"]), **kwargs
     )
+    info = engine.execution_info
+    expected = os.environ.get("NSAD_GATE1_PATH", "Standard")
+    if info["path"] != expected:
+        raise AssertionError(f"Expected {expected}, got {info}")
     stream = _stream(args.get("stream", {}))
     cut = int(args["cut"])
     result = engine.process_chunk(
@@ -69,6 +79,7 @@ def checkpoint_tail(args: dict) -> dict:
         frame_ids=stream["frame_ids"][cut:], timestamps=stream["timestamps"][cut:],
     )
     return {
+        "execution_path": info["path"],
         "chunk": C.chunk_to_jsonable(result),
         "summary": C.enc(engine.operational_summary()) if hasattr(engine, "operational_summary") else None,
         "state": C.enc(engine.get_state_dict()) if hasattr(engine, "get_state_dict") else None,

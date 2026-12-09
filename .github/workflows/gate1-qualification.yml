@@ -4,6 +4,8 @@ on:
     branches: [main, feat/optimized-gate1]
     paths:
       - '.github/workflows/gate1-qualification.yml'
+      - '.github/scripts/p1-acceptance.sh'
+      - 'independent_verification/integration/**'
       - 'lambda3_detector/**'
       - 'context_conditioned_nsad/**'
       - 'phase2_embedded/**'
@@ -14,6 +16,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/gate1-qualification.yml'
+      - '.github/scripts/p1-acceptance.sh'
+      - 'independent_verification/integration/**'
       - 'lambda3_detector/**'
       - 'context_conditioned_nsad/**'
       - 'phase2_embedded/**'
@@ -62,6 +66,16 @@ jobs:
           (cd "$RUNNER_TEMP" && python -I wheel.py Standard Standard.json)
           python -m validation.optimized_gate1.contracts
           python -m validation.optimized_gate1.reqa.openmp_outputs
+      - name: Install distribution test tooling
+        if: matrix.runner == 1 || steps.host.outputs.route == 'Optimized'
+        run: python -m pip install 'build>=1.0.0'
+      - name: P1 public API and integration on Standard
+        if: matrix.runner == 1
+        env:
+          NSAD_GATE1_PATH: Standard
+          NUMBA_THREADING_LAYER: omp
+          NUMBA_NUM_THREADS: 4
+        run: bash .github/scripts/p1-acceptance.sh
       - name: Qualify real Optimized inference and checkpoint continuation
         if: steps.host.outputs.route == 'Optimized'
         env:
@@ -76,6 +90,7 @@ jobs:
           python -m validation.optimized_gate1.thread_control
           python -m validation.optimized_gate1.reqa.openmp_order
           python -m validation.optimized_gate1.reqa.regression tests/gate2
+          bash .github/scripts/p1-acceptance.sh
           touch "$RUNNER_TEMP/qualified"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -86,6 +101,8 @@ jobs:
             ${{ runner.temp }}/Standard.json
             ${{ runner.temp }}/Optimized.json
             ${{ runner.temp }}/qualified
+            ${{ runner.temp }}/public-api-*.xml
+            ${{ runner.temp }}/p1-integration-*.json
   acceptance:
     needs: qualify
     runs-on: ubuntu-latest
@@ -99,9 +116,17 @@ jobs:
           python - <<'PYTHON'
           from pathlib import Path
           import json
+          def require_integration(directory, mode):
+              result = json.loads((directory / f"p1-integration-{mode}.json").read_text())
+              assert result["environment"]["expected_execution_path"] == mode
+              assert result["accepted"] and result["n_checks"] == 30 and result["n_failed"] == 0
+              assert (directory / f"public-api-{mode}.xml").is_file()
+
+          require_integration(Path("hosts/gate1-host-1"), "Standard")
           hosts = list(Path("hosts").glob("*/qualified"))
           assert hosts, "No verified Optimized runner completed the contracts"
           for marker in hosts:
+              require_integration(marker.parent, "Optimized")
               std, opt = (json.loads((marker.parent / f"{mode}.json").read_text())
                           for mode in ("Standard", "Optimized"))
               assert opt["info"]["path"] == "Optimized"

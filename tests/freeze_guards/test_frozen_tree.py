@@ -1,7 +1,7 @@
 """Frozen-tree byte comparison over the baseline file set.
 
 Rule: every file that existed under a frozen prefix at the baseline must still
-exist and be byte-identical. A file that did not exist at the baseline may be
+exist and match both its bytes and Git file mode. A file that did not exist at the baseline may be
 added, and is reported rather than failed.
 
 Why adding a module is sound. A frozen module cannot import a module that did
@@ -54,7 +54,7 @@ def test_no_frozen_file_was_modified_or_deleted(label: str) -> None:
     survey = _survey(commit, prefixes, carve_outs)
     assert survey["baseline_files"] > 0, "baseline file set is empty -- the guard would be vacuous"
     assert not survey["modified"], (
-        f"{label}: frozen modules modified relative to {commit[:8]}: {survey['modified']}"
+        f"{label}: frozen module bytes or file modes differ relative to {commit[:8]}: {survey['modified']}"
     )
     assert not survey["missing"], (
         f"{label}: frozen modules deleted relative to {commit[:8]}: {survey['missing']}"
