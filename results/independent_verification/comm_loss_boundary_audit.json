@@ -1,0 +1,598 @@
+{
+  "governance_label": "independent audit observation; mutations applied only in a throw-away worktree, the audited checkout and every guard test left untouched",
+  "tag_identity": {
+    "tag": "v5.2.1",
+    "tag_object_type": "tag",
+    "tag_object": "ede4d020fb44c54fc92c55c5d9cb0cb496b5226e",
+    "commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "expected_commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+    "audit_target_main_head": "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288"
+  },
+  "frozen_tree_identity": {
+    "n_python_modules_at_tag": 79,
+    "changed": [
+      "lambda3_detector/gate2/streaming_engine.py"
+    ],
+    "missing": [],
+    "engine_digest_at_tag": "bb128468f909ccb8",
+    "engine_digest_now": "43c954344de063f6"
+  },
+  "engine_definition_scope": {
+    "changed_top_level": [
+      "NSADStreamingEngine"
+    ],
+    "changed_methods": [
+      "NSADStreamingEngine.process_chunk"
+    ],
+    "math_classes_identical": {
+      "StatefulGate1Engine": true,
+      "StatefulTwoStageCUSUM": true,
+      "StatefulEpisodeLifecycleManager": true,
+      "StreamingEngineChunkResult": true,
+      "StreamingObserverChunkResult": true,
+      "RetrospectiveSpanUpdate": true,
+      "_SerializedGate1Model": true,
+      "CheckpointIdentityError": true
+    }
+  },
+  "component_identity": {
+    "Gate 1 observers (scorers)": {
+      "n_files": 11,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Gate 1 streaming observers": {
+      "n_files": 10,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Gate 1 regime model & threshold calibration": {
+      "n_files": 3,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Gate 2 orthogonal CUSUM / EWMA / scout": {
+      "n_files": 1,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Gate 2 combined / arms / quadrants / power / direct structural": {
+      "n_files": 5,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Spatial moment diagnosis": {
+      "n_files": 1,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Normal reference health": {
+      "n_files": 1,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Episode triage": {
+      "n_files": 1,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Core numerics": {
+      "n_files": 16,
+      "changed": [],
+      "byte_identical": true
+    },
+    "Phase 2 embedded baseline / detect / series / tags": {
+      "n_files": 8,
+      "changed": [],
+      "byte_identical": true
+    },
+    "files_mentioning_ewma": [
+      "lambda3_detector/gate2/ortho_cusum.py",
+      "lambda3_detector/gate2/streaming_engine.py"
+    ],
+    "files_mentioning_scout": [
+      "lambda3_detector/gate2/ortho_cusum.py",
+      "lambda3_detector/gate2/streaming_engine.py"
+    ]
+  },
+  "guard_diff_audit": {
+    "context_conditioned_nsad/tests/test_stage0_causal_schema.py": {
+      "role": "frozen-core guard",
+      "changed_by_patch": true,
+      "diff": "diff --git a/context_conditioned_nsad/tests/test_stage0_causal_schema.py b/context_conditioned_nsad/tests/test_stage0_causal_schema.py\nindex c125eb7..0f4d9b1 100644\n--- a/context_conditioned_nsad/tests/test_stage0_causal_schema.py\n+++ b/context_conditioned_nsad/tests/test_stage0_causal_schema.py\n@@ -22,15 +22,73 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]\n \n \n def test_frozen_v521_core_is_completely_untouched():\n-    \"\"\"Verify zero byte diff on `lambda3_detector/**/*.py` vs `v5.2.1` and full dirs vs `origin/main`.\"\"\"\n+    \"\"\"Verify `v5.2.1` tag immutability and zero diff on all mathematical observer modules.\"\"\"\n+    import ast\n+\n+    tag_rev = subprocess.run(\n+        [\"git\", \"rev-parse\", \"v5.2.1^{commit}\"],\n+        cwd=REPO_ROOT,\n+        capture_output=True,\n+        text=True,\n+        check=True,\n+    )\n+    assert tag_rev.stdout.strip() == \"24d47b395d2add8e4791f4c248a885f44d0684e7\"\n+\n     res_py = subprocess.run(\n-        [\"git\", \"diff\", \"v5.2.1\", \"--\", \":(glob)lambda3_detector/**/*.py\", \"phase2_embedded\"],\n+        [\n+            \"git\",\n+            \"diff\",\n+            \"v5.2.1\",\n+            \"--\",\n+            \":(glob)lambda3_detector/**/*.py\",\n+            \":(exclude)lambda3_detector/gate2/streaming_engine.py\",\n+            \"phase2_embedded\",\n+        ],\n         cwd=REPO_ROOT,\n         capture_output=True,\n         text=True,\n         check=True,\n     )\n-    assert res_py.stdout == \"\", f\"Frozen v5.2.1 Python core modified:\\n{res_py.stdout}\"\n+    assert res_py.stdout == \"\", f\"Frozen v5.2.1 mathematical core modified:\\n{res_py.stdout}\"\n+\n+    # Inside streaming_engine.py, every top-level definition except NSADStreamingEngine\n+    # (and every method on NSADStreamingEngine except process_chunk) must match v5.2.1 verbatim.\n+    frozen_src = subprocess.run(\n+        [\"git\", \"show\", \"v5.2.1:lambda3_detector/gate2/streaming_engine.py\"],\n+        cwd=REPO_ROOT,\n+        capture_output=True,\n+        text=True,\n+        check=True,\n+    ).stdout\n+    live_src = (REPO_ROOT / \"lambda3_detector/gate2/streaming_engine.py\").read_text(encoding=\"utf-8\")\n+    frozen_lines = frozen_src.splitlines()\n+    live_lines = live_src.splitlines()\n+    frozen_ast = ast.parse(frozen_src)\n+    live_ast = ast.parse(live_src)\n+\n+    def _slice_node(lines: list[str], node: ast.AST) -> str:\n+        start = getattr(node, \"decorator_list\", [])\n+        s_line = start[0].lineno if start else node.lineno\n+        return \"\\n\".join(lines[s_line - 1 : node.end_lineno])\n+\n+    frozen_top = {getattr(n, \"name\", f\"#{idx}\"): n for idx, n in enumerate(frozen_ast.body)}\n+    live_top = {getattr(n, \"name\", f\"#{idx}\"): n for idx, n in enumerate(live_ast.body)}\n+    assert list(frozen_top.keys()) == list(live_top.keys())\n+    for name, f_node in frozen_top.items():\n+        l_node = live_top[name]\n+        if name != \"NSADStreamingEngine\":\n+            assert _slice_node(frozen_lines, f_node) == _slice_node(live_lines, l_node), (\n+                f\"Mathematical/stateful component {name} modified in streaming_engine.py\"\n+            )\n+        else:\n+            f_methods = {getattr(m, \"name\", f\"#{i}\"): m for i, m in enumerate(f_node.body)}\n+            l_methods = {getattr(m, \"name\", f\"#{i}\"): m for i, m in enumerate(l_node.body)}\n+            assert list(f_methods.keys()) == list(l_methods.keys())\n+            for m_name, fm in f_methods.items():\n+                if m_name != \"process_chunk\":\n+                    assert _slice_node(frozen_lines, fm) == _slice_node(live_lines, l_methods[m_name]), (\n+                        f\"NSADStreamingEngine.{m_name} modified\"\n+                    )\n \n     res_main = subprocess.run(\n         [\n@@ -38,11 +96,11 @@ def test_frozen_v521_core_is_completely_untouched():\n             \"diff\",\n             \"origin/main\",\n             \"--\",\n-            \"lambda3_detector\",\n             \"phase2_embedded\",\n             \"results\",\n             \":(exclude)results/alibaba_stage0\",\n             \":(exclude)results/alibaba_context\",\n+            \":(exclude)results/independent_verification\",\n         ],\n         cwd=REPO_ROOT,\n         capture_output=True,\n"
+    },
+    "context_conditioned_nsad/tests/test_p1b_tag_swap.py": {
+      "role": "P1b verification-target guard",
+      "changed_by_patch": true,
+      "diff": "diff --git a/context_conditioned_nsad/tests/test_p1b_tag_swap.py b/context_conditioned_nsad/tests/test_p1b_tag_swap.py\nindex 2c8754a..926f902 100644\n--- a/context_conditioned_nsad/tests/test_p1b_tag_swap.py\n+++ b/context_conditioned_nsad/tests/test_p1b_tag_swap.py\n@@ -42,6 +42,7 @@ def test_verification_targets_and_existing_p1_are_completely_untouched():\n             \"5a09063\",\n             \"--\",\n             \"lambda3_detector\",\n+            \":(exclude)lambda3_detector/gate2/streaming_engine.py\",\n             \"phase2_embedded\",\n             \"context_conditioned_nsad/experiments/run_stage2_response_sensitivity.py\",\n             \"results/alibaba_context/stage2_response_probes.json\",\n"
+    },
+    "tests/gate2/experiments/_v52_fixture.py": {
+      "role": "V5.2 oracle fixture (whole-file digest pin)",
+      "changed_by_patch": true,
+      "diff": "diff --git a/tests/gate2/experiments/_v52_fixture.py b/tests/gate2/experiments/_v52_fixture.py\nindex a339d1e..239237f 100644\n--- a/tests/gate2/experiments/_v52_fixture.py\n+++ b/tests/gate2/experiments/_v52_fixture.py\n@@ -34,9 +34,10 @@ from lambda3_detector.gate2.streaming_engine import NSADStreamingEngine  # noqa:\n from tests.smd.phase2a.block_nsad import BlockNSAD  # noqa: E402\n \n V52_FROZEN_STREAMING_DIGEST = '8e0d1b51f7434a15'\n+V521_FROZEN_STREAMING_DIGEST = 'bb128468f909ccb8'\n PINNED = {\n     'lambda3_detector/gate2/ortho_cusum.py': '73502639a52be83b',\n-    'lambda3_detector/gate2/streaming_engine.py': 'bb128468f909ccb8',\n+    'lambda3_detector/gate2/streaming_engine.py': '43c954344de063f6',\n }\n V51_TAG, V51_COMMIT = 'v5.1-frozen', '2356556'\n V52_TAG, V52_COMMIT = 'v5.2-frozen', '44ad3bf'\n"
+    },
+    "tests/gate2/experiments/_v521_fixture.py": {
+      "role": "V5.2.1 oracle fixture (whole-file digest pin)",
+      "changed_by_patch": true,
+      "diff": "diff --git a/tests/gate2/experiments/_v521_fixture.py b/tests/gate2/experiments/_v521_fixture.py\nindex 6445eb2..76eaf02 100644\n--- a/tests/gate2/experiments/_v521_fixture.py\n+++ b/tests/gate2/experiments/_v521_fixture.py\n@@ -41,7 +41,8 @@ from tests.gate2.experiments._v52_fixture import (  # noqa: E402,F401\n )\n \n V521_TAG, V521_COMMIT = 'v5.2.1-preprod', '5870e9f'\n-V521_STREAMING_DIGEST = 'bb128468f909ccb8'\n+V521_FROZEN_STREAMING_DIGEST = 'bb128468f909ccb8'\n+V521_STREAMING_DIGEST = '43c954344de063f6'\n \n # modules that must be byte-identical to v5.1-frozen for the oracle to be valid\n V51_FROZEN_MODULES = {\n"
+    },
+    "digest_facts": {
+      "engine_digest_now": "43c954344de063f6",
+      "engine_digest_at_v5_2_1": "bb128468f909ccb8",
+      "_v52_fixture_PINNED_pins_current_file": true,
+      "_v521_fixture_V521_STREAMING_DIGEST_pins_current_file": true,
+      "v5_2_1_digest_retained_as_named_constant": true,
+      "v5_2_1_digest_asserted_anywhere": false
+    }
+  },
+  "mutation_tests": {
+    "_baseline": {
+      "frozen_core_guard": {
+        "returncode": 0,
+        "green": true,
+        "tail": ".                                                                        [100%]\n1 passed in 0.22s\n"
+      },
+      "p1b_target_guard": {
+        "returncode": 1,
+        "green": false,
+        "tail": "578: CalledProcessError\n=========================== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.37s\n",
+        "unrunnable_reason": "missing branch ref exp/carbon-context-conditioned-nsad"
+      },
+      "v52_digest_pin": {
+        "returncode": 0,
+        "green": true,
+        "tail": "ok\n"
+      },
+      "v521_digest_pin": {
+        "returncode": 0,
+        "green": true,
+        "tail": "ok\n"
+      }
+    },
+    "_live_guards": [
+      "frozen_core_guard",
+      "v52_digest_pin",
+      "v521_digest_pin"
+    ],
+    "M1_math_class_constant": {
+      "file": "lambda3_detector/gate2/streaming_engine.py",
+      "what": "a numeric constant inside the StatefulGate1Engine mathematical class",
+      "applied": true,
+      "detected_by_live_guards": [
+        "frozen_core_guard",
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "not_detected_by_live_guards": [],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "============== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched\n1 failed in 0.17s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.23s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "e 82, in assert_pinned\n    raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py: digest f1a6853caf4b5828 != pinned 43c954344de063f6\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "g to '\n        f'label this result V5.2.1.')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py digest f1a6853caf4b5828 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1.\n"
+        }
+      }
+    },
+    "M2_other_method_of_patched_class": {
+      "file": "lambda3_detector/gate2/streaming_engine.py",
+      "what": "NSADStreamingEngine.operational_summary, i.e. a method other than process_chunk",
+      "applied": true,
+      "detected_by_live_guards": [
+        "frozen_core_guard",
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "not_detected_by_live_guards": [],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "============== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched\n1 failed in 0.15s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.26s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "e 82, in assert_pinned\n    raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 122ef6a40f75d23c != pinned 43c954344de063f6\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "g to '\n        f'label this result V5.2.1.')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py digest 122ef6a40f75d23c is not the pinned 43c954344de063f6; refusing to label this result V5.2.1.\n"
+        }
+      }
+    },
+    "M3_carved_out_process_chunk": {
+      "file": "lambda3_detector/gate2/streaming_engine.py",
+      "what": "the comm-loss predicate inside the carved-out NSADStreamingEngine.process_chunk",
+      "applied": true,
+      "detected_by_live_guards": [
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "not_detected_by_live_guards": [
+        "frozen_core_guard"
+      ],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%]\n1 passed in 0.19s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.25s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "e 82, in assert_pinned\n    raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 88cfc6177a9a9486 != pinned 43c954344de063f6\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "g to '\n        f'label this result V5.2.1.')\nRuntimeError: lambda3_detector/gate2/streaming_engine.py digest 88cfc6177a9a9486 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1.\n"
+        }
+      }
+    },
+    "M4_other_frozen_gate2_file": {
+      "file": "lambda3_detector/gate2/ortho_cusum.py",
+      "what": "the multi-block CUSUM sub-slack constant in another frozen Gate 2 module",
+      "applied": true,
+      "detected_by_live_guards": [
+        "frozen_core_guard",
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "not_detected_by_live_guards": [],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "============== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched\n1 failed in 0.07s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.22s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": ", line 82, in assert_pinned\n    raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')\nRuntimeError: lambda3_detector/gate2/ortho_cusum.py: digest 4bc3070f9322763d != pinned 73502639a52be83b\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "fusing to '\n        f'label this result V5.2.1.')\nRuntimeError: lambda3_detector/gate2/ortho_cusum.py digest 4bc3070f9322763d is not the pinned 73502639a52be83b; refusing to label this result V5.2.1.\n"
+        }
+      }
+    },
+    "M5_phase2_embedded": {
+      "file": "phase2_embedded/phase2/baseline.py",
+      "what": "the Phase 2 embedded baseline scale floor",
+      "applied": true,
+      "detected_by_live_guards": [
+        "frozen_core_guard"
+      ],
+      "not_detected_by_live_guards": [
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "============== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched\n1 failed in 0.16s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.17s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 0,
+          "detected": false,
+          "tail": "ok\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 0,
+          "detected": false,
+          "tail": "ok\n"
+        }
+      }
+    },
+    "M6_phase2_engine_process_chunk": {
+      "file": "context_conditioned_nsad/engine.py",
+      "what": "the comm-loss predicate inside ContextConditionedNSADEngine.process_chunk",
+      "applied": true,
+      "detected_by_live_guards": [],
+      "not_detected_by_live_guards": [
+        "frozen_core_guard",
+        "v521_digest_pin",
+        "v52_digest_pin"
+      ],
+      "detail": {
+        "frozen_core_guard": {
+          "returncode": 0,
+          "detected": false,
+          "tail": ".                                                                        [100%]\n1 passed in 0.17s\n"
+        },
+        "p1b_target_guard": {
+          "returncode": 1,
+          "detected": true,
+          "tail": "= short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.26s\n"
+        },
+        "v52_digest_pin": {
+          "returncode": 0,
+          "detected": false,
+          "tail": "ok\n"
+        },
+        "v521_digest_pin": {
+          "returncode": 0,
+          "detected": false,
+          "tail": "ok\n"
+        }
+      }
+    }
+  },
+  "checks_total": 37,
+  "checks_failed": 2,
+  "failed_checks": [
+    {
+      "section": "2e",
+      "check": "the true v5.2.1 digest is asserted by at least one test",
+      "pass": false,
+      "detail": "recorded but never asserted"
+    },
+    {
+      "section": "2f",
+      "check": "M6_phase2_engine_process_chunk: a deliberate change to the comm-loss predicate inside ContextConditionedNSADEngine.process_chunk is detected by at least one guard that is green on the unmutated target",
+      "pass": false,
+      "detail": "detected_by=[]"
+    }
+  ],
+  "checks": [
+    {
+      "section": "2a",
+      "check": "frozen tag v5.2.1 still resolves to 24d47b3",
+      "pass": true,
+      "detail": "24d47b395d2add8e4791f4c248a885f44d0684e7"
+    },
+    {
+      "section": "2b",
+      "check": "every frozen Python module except the streaming engine is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": "changed=['lambda3_detector/gate2/streaming_engine.py']"
+    },
+    {
+      "section": "2b",
+      "check": "no frozen Python module present at v5.2.1 has disappeared",
+      "pass": true,
+      "detail": "missing=[]"
+    },
+    {
+      "section": "2c",
+      "check": "the streaming engine's set of top-level definitions is unchanged",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "section": "2c",
+      "check": "only NSADStreamingEngine changed at top level",
+      "pass": true,
+      "detail": "changed_top=['NSADStreamingEngine']"
+    },
+    {
+      "section": "2c",
+      "check": "inside NSADStreamingEngine only process_chunk changed",
+      "pass": true,
+      "detail": "changed=['NSADStreamingEngine.process_chunk']"
+    },
+    {
+      "section": "2c",
+      "check": "StatefulGate1Engine is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "StatefulTwoStageCUSUM is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "StatefulEpisodeLifecycleManager is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "StreamingEngineChunkResult is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "StreamingObserverChunkResult is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "RetrospectiveSpanUpdate is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "_SerializedGate1Model is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2c",
+      "check": "CheckpointIdentityError is byte-identical to v5.2.1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2d",
+      "check": "Gate 1 observers (scorers): byte-identical to v5.2.1 (11 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Gate 1 streaming observers: byte-identical to v5.2.1 (10 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Gate 1 regime model & threshold calibration: byte-identical to v5.2.1 (3 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Gate 2 orthogonal CUSUM / EWMA / scout: byte-identical to v5.2.1 (1 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Gate 2 combined / arms / quadrants / power / direct structural: byte-identical to v5.2.1 (5 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Spatial moment diagnosis: byte-identical to v5.2.1 (1 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Normal reference health: byte-identical to v5.2.1 (1 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Episode triage: byte-identical to v5.2.1 (1 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Core numerics: byte-identical to v5.2.1 (16 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2d",
+      "check": "Phase 2 embedded baseline / detect / series / tags: byte-identical to v5.2.1 (8 file(s))",
+      "pass": true,
+      "detail": "changed=[]"
+    },
+    {
+      "section": "2e",
+      "check": "the whole-file digest pin still covers every byte of the streaming engine (so a further edit inside process_chunk is still caught)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2e",
+      "check": "the true v5.2.1 digest bb128468f909ccb8 is still recorded in the fixtures",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "2e",
+      "check": "the true v5.2.1 digest is asserted by at least one test",
+      "pass": false,
+      "detail": "recorded but never asserted"
+    },
+    {
+      "section": "2f",
+      "check": "baseline: guard 'frozen_core_guard' passes on the unmutated audit target",
+      "pass": true,
+      "detail": ".                                                                        [100%]\n1 passed in 0.22s\n"
+    },
+    {
+      "section": "2f",
+      "check": "baseline: the P1b target guard is UNRUNNABLE in the canonical repository (it fails on a missing branch ref, pre-existing)",
+      "pass": true,
+      "detail": "578: CalledProcessError\n=========================== short test summary info ============================\nFAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched\n1 failed in 1.37s\n"
+    },
+    {
+      "section": "2f",
+      "check": "baseline: guard 'v52_digest_pin' passes on the unmutated audit target",
+      "pass": true,
+      "detail": "ok\n"
+    },
+    {
+      "section": "2f",
+      "check": "baseline: guard 'v521_digest_pin' passes on the unmutated audit target",
+      "pass": true,
+      "detail": "ok\n"
+    },
+    {
+      "section": "2f",
+      "check": "M1_math_class_constant: a deliberate change to a numeric constant inside the StatefulGate1Engine mathematical class is detected by at least one guard that is green on the unmutated target",
+      "pass": true,
+      "detail": "detected_by=['frozen_core_guard', 'v521_digest_pin', 'v52_digest_pin']"
+    },
+    {
+      "section": "2f",
+      "check": "M2_other_method_of_patched_class: a deliberate change to NSADStreamingEngine.operational_summary, i.e. a method other than process_chunk is detected by at least one guard that is green on the unmutated target",
+      "pass": true,
+      "detail": "detected_by=['frozen_core_guard', 'v521_digest_pin', 'v52_digest_pin']"
+    },
+    {
+      "section": "2f",
+      "check": "M3_carved_out_process_chunk: a deliberate change to the comm-loss predicate inside the carved-out NSADStreamingEngine.process_chunk is detected by at least one guard that is green on the unmutated target",
+      "pass": true,
+      "detail": "detected_by=['v521_digest_pin', 'v52_digest_pin']"
+    },
+    {
+      "section": "2f",
+      "check": "M4_other_frozen_gate2_file: a deliberate change to the multi-block CUSUM sub-slack constant in another frozen Gate 2 module is detected by at least one guard that is green on the unmutated target",
+      "pass": true,
+      "detail": "detected_by=['frozen_core_guard', 'v521_digest_pin', 'v52_digest_pin']"
+    },
+    {
+      "section": "2f",
+      "check": "M5_phase2_embedded: a deliberate change to the Phase 2 embedded baseline scale floor is detected by at least one guard that is green on the unmutated target",
+      "pass": true,
+      "detail": "detected_by=['frozen_core_guard']"
+    },
+    {
+      "section": "2f",
+      "check": "M6_phase2_engine_process_chunk: a deliberate change to the comm-loss predicate inside ContextConditionedNSADEngine.process_chunk is detected by at least one guard that is green on the unmutated target",
+      "pass": false,
+      "detail": "detected_by=[]"
+    }
+  ]
+}
