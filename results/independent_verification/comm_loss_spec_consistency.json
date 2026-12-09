@@ -1,0 +1,150 @@
+{
+  "governance_label": "independent audit observation; no product code, default, guard test or frozen tag modified",
+  "specification": "doc/technical/product_specification_ja.md",
+  "provisions": {
+    "S1_nan_recovery_row_and_external_audit_log": {
+      "specification_text_present": true,
+      "specification_anticipates_this_patch": true,
+      "engine_now_records_the_event_on_the_nan_recovery_row": true,
+      "events_core": 4,
+      "events_phase2": 4,
+      "adapter_side_persistence_still_required": true,
+      "responsibility": "engine records the event; persisting it to an external audit log and the adapter-side pre-detection remain the integrator's"
+    },
+    "S2_duplicate_event_counting": {
+      "specification_rule_present": true,
+      "one_physical_outage_counted_as": 2,
+      "from_notify_comm_loss": 1,
+      "from_the_recovery_row": 1,
+      "engine_provides_deduplication": false,
+      "notify_comm_loss_advances_the_watermark": false,
+      "responsibility": "integrator: the engine deliberately counts both and the specification forbids reading the count as an incident count"
+    },
+    "S3_full_replay_same_epoch": {
+      "specification_method_A_present": true,
+      "full_replay_reproduces_everything_including_the_ledger": true,
+      "ledger_final_value": "0x1.109ffbee2a93ep+9",
+      "responsibility": "engine: verified reproducible; retaining the input log is the integrator's"
+    },
+    "S4_partial_replay_new_epoch": {
+      "specification_method_B_present": true,
+      "fresh_instance_ledger_starts_at_zero": true,
+      "fresh_instance_internal_valid_index_starts_at_zero": true,
+      "partial_replay_ledger_differs_from_full_run": true,
+      "partial_first_episode_start_frame": 28,
+      "responsibility": "integrator: epoch_id management and key separation are outside the engine"
+    },
+    "S5_previous_ledger_external_preservation": {
+      "specification_rule_present": true,
+      "engine_exposes_no_ledger_setter": true,
+      "ledger_is_only_restorable_through": [
+        "load_state_dict"
+      ],
+      "phase2_has_no_state_restore_api": true,
+      "responsibility": "integrator: the engine provides no ledger write-back, so the old value must be preserved outside it, exactly as specified"
+    },
+    "S6_warmup_notification_suppression": {
+      "specification_rule_present": true,
+      "engine_emits_notifications_during_replay": 7,
+      "engine_has_no_suppression_or_delivery_control": true,
+      "responsibility": "integrator: the engine emits notifications for replayed frames too, so delivery suppression must sit outside it"
+    },
+    "api_surface": {
+      "core": [
+        "RETRO_MATURATION_LAG",
+        "flush",
+        "get_identity_fingerprint",
+        "get_state_dict",
+        "load_checkpoint",
+        "load_state_dict",
+        "notify_comm_loss",
+        "operational_summary",
+        "process_chunk",
+        "save_checkpoint",
+        "state_memory_bytes",
+        "step_frame"
+      ],
+      "phase2_engine": [
+        "RETRO_MATURATION_LAG",
+        "dynamic_state_memory_bytes",
+        "flush",
+        "process_chunk"
+      ],
+      "phase2_bundle": [
+        "model_footprint_bytes"
+      ]
+    },
+    "specification_describes_phase2_persistence_as_unimplemented": true
+  },
+  "checks_total": 11,
+  "checks_failed": 0,
+  "failed_checks": [],
+  "checks": [
+    {
+      "section": "7",
+      "check": "S1: the specification's own text already covers the patched ordering",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "7",
+      "check": "S1: the engine records a COMM_LOSS_GAP on a non-finite recovery row in both engines",
+      "pass": true,
+      "detail": "core=4 phase2=4"
+    },
+    {
+      "section": "7",
+      "check": "S2: the specification forbids equating the event count with an incident count",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "7",
+      "check": "S2: one physical outage with an explicit notification is counted twice, so de-duplication is unavoidably the integrator's",
+      "pass": true,
+      "detail": "total=2"
+    },
+    {
+      "section": "7",
+      "check": "S3: full replay reproduces the whole stream, the cumulative ledger included",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "7",
+      "check": "S4: a fresh engine starts the ledger and the internal valid index at zero",
+      "pass": true,
+      "detail": "ledger=0.0 next_valid_t=0"
+    },
+    {
+      "section": "7",
+      "check": "S4: partial replay does not continue the previous epoch's ledger",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "7",
+      "check": "S5: the engine exposes no ledger setter, so a write-back is impossible by design",
+      "pass": true,
+      "detail": "setters=[]"
+    },
+    {
+      "section": "7",
+      "check": "S5: Phase 2 exposes no state-restore API at all",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "7",
+      "check": "S6: the engine emits notifications for replayed frames, so suppression is external",
+      "pass": true,
+      "detail": "emitted_during_warmup=7"
+    },
+    {
+      "section": "7",
+      "check": "7: the specification itself states Phase 2 persistence is unimplemented",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}
