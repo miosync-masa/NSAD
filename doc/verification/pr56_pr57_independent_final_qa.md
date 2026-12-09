@@ -225,6 +225,8 @@ Optimized の演算は旧単行値とビット一致した。等価性が単一�
 
 ### 3.5.1 新規回帰：F11 の別プロセス復元が落ちる（#57 のみ）
 
+> **訂正あり**: 本節は「E1 は CI では隠れる」と結論しているが、`gate2-full` ジョブでは実際に発火する。§10.3 を参照のこと。
+
 `tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary`
 が **#57 で失敗する**。main と #56 では通る。CIプローブ5ジョブ全て（EPYC 9V74×2、9V45×2、Intel Xeon 6975P-C×1）で再現し、
 ローカルでも再現した。
@@ -456,7 +458,7 @@ Phase 2 チェックポイントの同一性情報を揃える責任を負う。
 
 | ID | 対象 | 種別 | 内容 |
 |---|---|---|---|
-| **E1** | PR #57 | **欠陥（高）** | `pools[].num_threads` をチェックポイント同一性に含めたため、数値的に正しい別プロセス復元が拒否される。`test_f11_cross_process_hashseed_determinism_and_trust_boundary` が CI プローブ5ジョブ全てとローカルで失敗。スレッド数の観測値はBLAS初期化のタイミングに依存するため同一性指標に不適。リポジトリ自身の起動スクリプト（`run_stage2_p1b_tag_swap.py:763`）が同じ書き方をしている（§3.5.1） |
+| **E1** | PR #57 | **欠陥（高）** | `pools[].num_threads` をチェックポイント同一性に含めたため、数値的に正しい別プロセス復元が拒否される。`test_f11_cross_process_hashseed_determinism_and_trust_boundary` が CI プローブ5ジョブ全てとローカルで失敗。さらにリポジトリ既存の `regression` ワークフローの `gate2-full` ジョブでも、スレッド変数が与えられているにもかかわらず2回とも失敗した（§10.3）。スレッド数の観測値はBLAS初期化のタイミングに依存するため同一性指標に不適。リポジトリ自身の起動スクリプト（`run_stage2_p1b_tag_swap.py:763`）が同じ書き方をしている（§3.5.1） |
 | **E2** | PR #57 | 設計 | Optimized の選択条件が `python == "3.12.14"` と CPU 文字列の完全一致を要求するため、本リポジトリのCI（`python-version: '3.13'` 固定）、このコンテナ、wheel単独venv のいずれでも選択されない。ランナーは Python のパッチ版だけが不一致で他は全一致。実効上 #57 は no-op（§3.2, §3.7） |
 | **E3** | PR #57 | 欠陥（中） | sklearn / joblib / numba がスレッドプールを一時制限している間、`get_state_dict()` と `save_checkpoint()` が `CheckpointIdentityError` で失敗する。定期チェックポイントがその瞬間に当たると保存が失われる（§3.5.1） |
 | **E4** | PR #57 | 被覆 | `context_conditioned_nsad/engine.py:1443` の条件付き尤度共有分岐は、公開フィッタが `floor_reduce_dims` を出さないため到達不能で、作者の検証ハーネスを含めどの試験からも実行されない（§3.4） |
@@ -466,6 +468,7 @@ Phase 2 チェックポイントの同一性情報を揃える責任を負う。
 | **E8** | PR #51 × #57 | 整合 | Phase 2 チェックポイントに経路・環境の同一性が入らず、保証水準がコア側と食い違う。後にマージする側の受入条件に加えること。ただし E1 を先に直すこと（§6） |
 | **E9** | PR #57 | 軽微 | `StatefulGate1Engine` の構築ごとに `threadpool_info()` と `/proc/cpuinfo` を読む。校正用の一時エンジン（`context_conditioned_nsad/engine.py:963`）でも毎回走る |
 | **E10** | PR #57 | 軽微 | `_optimized_gate1.py` は wheel に同梱される。ゲート外から誤って import されると、import 時点で非公開 sklearn API を参照するため他版で破綻する。ロードはゲート通過後に限る設計なので現状は問題ないが、`__init__` 等からの誤参照を防ぐ手当てが望ましい |
+| **E11** | main（既存） | 観測性 | `regression.yml` がランナーの CPU 型番もスレッド環境も記録しないため、F10 と solver budget の間欠的な赤／緑の原因をログから事後判定できない。同一コミットの2実行で `v521-f10-f11` が failure と success に分かれた。凍結基準の信頼性に直接かかわる（§10.6） |
 
 ## 8. 最終判定
 
@@ -530,3 +533,97 @@ E1 が未修正のままマージすると、スレッド変数を export しな
 - `main` への反映、および凍結タグの作成
 
 `§5.2` の再凍結案は使い捨てブランチ `claude/integ-5657` 上の検証用適用のみで、`main` には入れていない。
+
+
+## 10. 追補: GitHub Actions による CI レベルの追認（2026-12-09）
+
+§1〜§9 はすべて手元の三環境（本コンテナ／自作1ジョブプローブ／wheel専用venv）での実測である。報告書を PR として上げたところ、リポジトリ既存のワークフローが main・#58（報告のみ）・#59（統合＋再凍結案）の三者に走ったので、その結果で §2.5 / §3.5.1 / §4 / §5 を照合した。CI 設定・製品コード・試験はいずれも変更していない。
+
+なお `v521-f10-f11` と `gate2-full` は**同一コミットに対して2回ずつ**走っている（ブランチ push と PR の二重起動）。この重複がかえって有用な情報を与えた。
+
+### 10.1 観測されたジョブ結果
+
+| 対象 | head | run / job | ジョブ | 結果 | 失敗ノード |
+|---|---|---|---|---|---|
+| main | `41c5e663` | 48227735363 | freeze-guards | success | — |
+| main | `41c5e663` | 48227735626 / 148043551209 | v521-f10-f11 | failure | `test_f10_realtime_channel_is_chunk_invariant` |
+| main | `41c5e663` | 48227735626 / 148043551198 | gate2-full | failure | `test_stage3_solver_budget::test_raising_the_budget_converges_and_improves_the_objective`（1F/363P/2S） |
+| main | `41c5e663` | 48227735626 | phase2-context / phase2-embedded / v52-streaming-regression / causal-invariants | success | — |
+| #58 | `254d5167` | 48235065842, 48235131734 | freeze-guards | success | — |
+| #58 | `254d5167` | 48235065823 / 148068000073 | v521-f10-f11 | **failure** | `test_f10_realtime_channel_is_chunk_invariant`（1F/41P/1S） |
+| #58 | `254d5167` | 48235131628 / 148068218855 | v521-f10-f11 | **success** | —（42P/1S） |
+| #58 | `254d5167` | 48235065823 / 148068000107 | gate2-full | failure | solver budget（1F/363P/2S） |
+| #58 | `254d5167` | 48235131628 / 148068218857 | gate2-full | failure | `test_f10_realtime_channel_is_chunk_invariant`（1F/363P/2S） |
+| #58 | `254d5167` | 両run | phase2-context / phase2-embedded / v52-streaming-regression / causal-invariants | success | — |
+| #59 | `0fbffb93` | 48235141064, 48235186448 | freeze-guards | success | — |
+| #59 | `0fbffb93` | 48235186441 | guard-self-test | success | — |
+| #59 | `0fbffb93` | 148068248736, 148068400419 | v521-f10-f11 | failure | 旧バッチ照合オラクル1件のみ（1F/41P/1S、**F10・F11 は通過**） |
+| #59 | `0fbffb93` | 148068249011, 148068400541 | phase2-context | failure | `test_comm_loss_before_nonfinite::test_context_engine_finite_stream_bit_identical_to_origin_main`（1F/28P） |
+| #59 | `0fbffb93` | 148068249072, 148068400510 | gate2-full | failure | **4件、2回とも同一**（下記 §10.3・§10.5） |
+| #59 | `0fbffb93` | 両run | phase2-embedded / v52-streaming-regression / causal-invariants | success | — |
+
+### 10.2 §2.5（F10）— CI は整合するが、CI 単独では証明にならない
+
+重要な注意点が出た。**同一コミット `254d5167` の2回の `v521-f10-f11` が逆の結果を返した**（job 148068000073 は F10 で失敗、job 148068218855 は 42 passed で全緑）。`gate2-full` も同じコミットで失敗ノードが solver budget と F10 の間で入れ替わっている。
+
+したがって GitHub ランナー上の F10 は非決定的であり、これは §2.5 の実測（AMD EPYC 9V74 / 9V45 で失敗、Intel Xeon 6975P-C で通過）と整合する。ジョブに割り当てられる CPU が抽選であるためと解釈できるが、`regression.yml` は CPU 型番を記録していないので**ログからは事後確認できない**（§10.6）。
+
+結論: **F10 解消の証拠は §2.5 の1ジョブプローブのままである**（main・#56・#57 を同一ジョブ・同一 CPU 上に並べ、`model name` を記録し、9V74×2・9V45×2 で main のみ失敗、#56/#57 は通過）。#59 で F10 が通ること自体は整合する追加観測にすぎず、単独では抽選と区別できない。§2.5 の判定は変更しない。
+
+### 10.3 §3.5.1（E1）— CI でも実際に発火する。所見の格上げ
+
+§3.5.1 では「`regression.yml` がステップ `env:` で `OMP/OPENBLAS/MKL_NUM_THREADS=1` を与えるため、E1 は CI では隠れる」と書いた。前半は正しいが、後半は**誤りだったので訂正する**。
+
+#59 の `gate2-full`（job 148068249072）で `test_f11_cross_process_hashseed_determinism_and_trust_boundary` が、スレッド変数が与えられているにもかかわらず失敗した。子プロセス側の例外は E1 と同一である。
+
+```
+File "lambda3_detector/gate2/streaming_engine.py", line 4257, in load_state_dict
+  raise CheckpointIdentityError("Checkpoint numerical path/environment mismatch or missing identity")
+```
+
+この失敗は `gate2-full` の2回の実行で同一（4 failed / 360 passed / 2 skipped、失敗ノードも同一）であり、抽選ではない。一方、同じノードは同じコミット・同じスレッド環境でも `v521-f10-f11` ジョブ（2回）では通過する。差は**同一プロセス内で先に走る `tests/gate2` の他の試験**だけである。つまり環境変数が固定されていても、プロセス内でスレッドプール構成が動けば（§3.5 の E3 と同じ機構、すなわち `threadpool_limits` 相当の介入）同一性判定は落ちる。
+
+この節の帰結は二つある。
+
+1. E1 は「export を忘れた環境でのみ出る」ものではなく、**`tests/gate2` 全体を1プロセスで回すだけで出る**順序依存の CI 失敗である。main と #58 の `gate2-full`（計3回）では同ノードは通過し、#59 では2回とも失敗するので #57 由来と特定できる。
+2. `pools[].num_threads` をチェックポイント同一性に含める設計は、環境変数の固定では守れない。環境変数は同一性の十分条件ではない。
+
+よって E1 の重大度を「新規回帰（運用上の阻害要因）」から **「新規回帰（CI で再現する阻害要因）」** に格上げする。§8 の #57 判定は CONDITIONAL GO のままだが、条件の根拠がより強くなった。
+
+### 10.4 §5（再凍結案）の CI 追認
+
+`claude/integ-5657` 上で `guard-self-test` と `freeze-guards` がいずれも success である。すなわち §5.2 の再凍結案を当てた状態で、凍結3規則と突然変異 M1〜M8 の 8/8 検知が CI 上でも成立する。§5.4 の手元測定（62 passed / 3 skipped）と一致する。
+
+### 10.5 意図的な新規オラクル（D/E 類）の CI 上の現れ方と差分の大きさ
+
+#59 で赤くなるのは §4 の D/E 類、すなわち「旧版とのビット同一」を主張する試験だけである。`gate2-full`（job 148068249072）の4件は次のとおり分類できる。
+
+| 失敗ノード | 分類 |
+|---|---|
+| `test_v521_f10_f11_regressions::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen` | D（意図的・旧バッチ照合オラクル） |
+| `test_comm_loss_before_nonfinite::test_normal_finite_input_bit_identical_to_frozen_v521_tag` | E（意図的・v5.2.1 タグとのバイト固定） |
+| `test_stage3_solver_budget::test_raising_the_budget_converges_and_improves_the_objective` | B（main 上でも間欠的に赤。§10.6） |
+| `test_v521_f10_f11_regressions::test_f11_cross_process_hashseed_determinism_and_trust_boundary` | **新規回帰 E1**（§10.3） |
+
+E 類の差分の大きさが CI ログで初めて定量化できた。`test_normal_finite_input_bit_identical_to_frozen_v521_tag` は 180 要素のうち 21 要素（11.7%）が不一致で、**最大絶対差 1.55e-15、最大相対差 4.33e-15** である。これは #56 の再計算順序変更による ULP 水準の差であり、数値的な劣化ではない。許容誤差を緩めればこの試験は通るが、§9 のとおり緩和は行っていない。再凍結の宣言で基準側を差し替えるのが正しい処理である。
+
+### 10.6 新規所見 E11（CI の観測性の欠落、main 側の既存欠陥）
+
+同一コミット `254d5167` に対する2回の実行で、`v521-f10-f11` は failure と success、`gate2-full` は solver budget と F10 に分かれた。差分はドキュメントのみなので、**両ノードは同一コードの上で非決定的**である。
+
+- F10 は §2.5 により CPU 依存と判明している。
+- `test_raising_the_budget_converges_and_improves_the_objective` は §4 で B 類（手元で再現しない）としていたが、CI では main 上でも間欠的に赤になる。CI ログ上の理由は `STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT`（`nfev: 252809`、`success: False`）で、反復上限に対する収束の揺れである。
+
+ところが `regression.yml` はランナーの CPU 型番もスレッド環境も記録していないため、**どちらの要因で赤／緑になったのかをログから事後判定できない**。main の `v521-f10-f11` が緑で返っても F10 が無いことの証拠にはならない。これは凍結基準の信頼性に直接かかわる。
+
+推奨（本監査では未実施）: 各ジョブの冒頭で `/proc/cpuinfo` の `model name`、`OMP/OPENBLAS/MKL_NUM_THREADS`、および #57 の `execution_info.path` / `reason` を出力すること。#57 の `runtime_environment()` が既にこの情報を持っているので追加実装はほぼ不要である。
+
+### 10.7 判定への影響
+
+§8 の三判定（いずれも CONDITIONAL GO）は変更しない。追補される点は次の三つである。
+
+1. **#57 の条件が強まった**: E1 は手元環境限定ではなく、`tests/gate2` 全体を回す CI ジョブで再現する。修正は必須であり、「環境変数を export すれば回避できる」という緩和は成り立たない（§10.3）。
+2. **#57 の条件に E1 の検出手段を追加**: `pools[].num_threads` を同一性から外すか、プロセス内でのプール変化に耐える設計にするかを決めること。現行の `v521-f10-f11` 単独ジョブでは E1 は通過してしまうため、検出は `gate2-full` の順序に依存している。
+3. **E11 は main 側の既存欠陥**として研究開発部門に返す。#56 / #57 の判定には影響しない。
+
+§2.5 の F10 解消、§5 の再凍結案、§4 の回帰分類はいずれも CI と整合した。意図しない回帰は #59 の E1 以外には現れていない。
