@@ -1,0 +1,167 @@
+{
+  "audit": "Independent QA of management PR 65 and P1-B PR 50",
+  "base_main": "7f5d4a453fdcd118f45d3181d497867d612d4cbd",
+  "verdicts": {"pr65": "GO", "pr50": "GO"},
+  "pr65": {
+    "head": "5ecb0ee094b70eb7451b599b7b260604f353d252",
+    "files_changed": 3,
+    "product_code_changes": 0,
+    "official_tag": {
+      "tag": "v5.2.3",
+      "annotated_tag_object": "128758fcd738018c5a89aa7782f26a946f0109ac",
+      "target_commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+      "equals_pr63_merge_commit_sha": true,
+      "tag_message_digest": "0a326c023254dc66aa14dfee717a04e4c55942935ad2e010272118d774bfbaa4",
+      "independently_recomputed_digest": "0a326c023254dc66aa14dfee717a04e4c55942935ad2e010272118d774bfbaa4",
+      "digest_match": true,
+      "approved_main_is_ancestor_of_target": true,
+      "target_is_ancestor_of_main": true,
+      "product_diff_approved_to_target": "empty",
+      "procedure_guards_reverified": 8
+    },
+    "product_trees_at_tag": {
+      "lambda3_detector": "d91c1001e6a487bdbf3f645445b6d13cf83ce700",
+      "phase2_embedded": "9ffbfbae024563b5f79e550e666dcca156b7ade2",
+      "context_conditioned_nsad": "e5f204d3d39bb37857f9cb5c4ad55ac21e55478c",
+      "identical_to_approved_main": true
+    },
+    "historical_retention": {
+      "existing_release_rows_unchanged": 5,
+      "new_row": {"key": "v5.2.3", "commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+                  "core_engine": "f4af106cecb02f4d", "context_engine": "46049b6544f81b34",
+                  "digests_independently_recomputed": true},
+      "pinned_tags_existing": {"v5.2-frozen": "match (lightweight)", "v5.2.1": "match (annotated, peeled)"},
+      "pinned_tags_new": "v5.2.3 bound to RELEASES[\"v5.2.3\"][0]",
+      "other_historical_tags_present": ["v5.1-frozen", "v5.1-causal-sequential", "v5.2-stateful-streaming", "v5.2.1-preprod", "v5-cycle5-frozen", "v5-cycle5-candidate", "v4-cycle4-frozen", "v0.1.0"]
+    },
+    "relaxation_assessment": {
+      "relaxed": "test_every_release_has_a_distinct_core_engine now excludes only the literal key v5.2.3",
+      "necessary_because": "a correct freeze promotes the approved product bytes unchanged, so v5.2.3 necessarily shares CORE_ENGINE with pr57-candidate",
+      "compensations": [
+        "test_release_digests_match_the_committed_bytes still covers v5.2.3",
+        "test_v523_promotes_approved_product_bytes pins all four product paths by git tree OBJECT ID (stronger than a 16-hex digest) and pins the annotated tag object id",
+        "test_pinned_tags_have_not_moved binds the tag to the row"
+      ]
+    },
+    "mutation_detection": {
+      "baseline": "20 passed",
+      "N1_row_points_at_f33f2e9_same_product_bytes": "detected",
+      "N2_annotated_tag_id_wrong": "detected",
+      "N3_approved_product_commit_wrong": "detected",
+      "N4_v523_core_engine_digest_corrupted": "detected",
+      "N5_pinned_tags_v523_rewritten": "detected",
+      "detected": 5, "total": 5
+    },
+    "observation": "N1 is caught only by test_pinned_tags_have_not_moved; the tag-to-row binding has a single point of enforcement"
+  },
+  "pr50": {
+    "head": "523671068e5780e5bbc3cc82989eeb8ab92c5613",
+    "frozen_release": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+    "change_scope": {
+      "baseline_product_files_compared": 117,
+      "existing_files_modified_or_missing": 1,
+      "modified_file": "context_conditioned_nsad/tests/test_stage0_causal_schema.py (a freeze guard, a test)",
+      "added": ["lambda3_detector/model_builder.py", "lambda3_detector/preprocessing.py"],
+      "product_implementation_byte_changes": 0,
+      "package_init_changed": false,
+      "engine_digests_unchanged": ["f4af106cecb02f4d", "cda6561154e08e1c", "b2525776d7a3eb09", "46049b6544f81b34"]
+    },
+    "mathematical_nonregression": {
+      "line_by_line_equivalence_with_frozen_builder": true,
+      "scorer_order_matches_SCORER_NAMES": ["jump", "gradual", "drift", "recon", "kernel", "struct"],
+      "engine_defaults_coincide_with_frozen_explicit_values": {"wakeup_mode": "E_adaptive_allocator", "extra_silent_audit_budget": 0.02, "enable_retrospective_v51_triage": true},
+      "intentional_differences": [
+        "public builder REJECTS non-finite reference rows; the frozen builder silently drops them (public is stricter, never yields a different reference for accepted input)",
+        "lambda factories replaced by functools.partial for pickleability; identical constructor arguments"
+      ],
+      "scorer_factories_substitution_is_safe": "consumed only in RegimeAwareDetector.fit_predict step 4; the frozen engine itself sets det_snap.scorer_factories = [] when checkpointing",
+      "author_test_mutation_testing": {
+        "V1_reg_lambda": "detected", "V2_scorer_order_swap": "detected",
+        "V3_ll_clean_iqr_epsilon": "detected", "V4_cusum_block_2000_to_1000": "NOT detected (inert at a 600-row reference)",
+        "V5_gate1_history_slice": "detected", "V6_spatial_z_threshold": "detected",
+        "V7_percentile_default": "detected", "detected": 6, "applied": 7
+      },
+      "cusum_block_constant_is_live": {"n_ref": 2500, "blocks_at_2000": 2, "blocks_at_1000": 3, "fingerprints_identical": false},
+      "local_regression": {"suites": ["tests/gate2", "tests/numerical_contract"], "route": "Standard", "result": "376 passed, 2 skipped in 588.86s"},
+      "real_optimized_ci_on_this_head": {"hosts": 2, "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "numerical_contract": "12 passed on Standard and 12 passed on Optimized",
+        "openmp_outputs_digests": {"cold_4": "59b9d22f5ec9eb8b5816131f04dfe4276bab2fa1276c176710afc51df9ea8b14",
+          "warm_1_4_8": "ca76c2e5bbd9f1b94126c3c3c2d9a0cd36af9a534af68cd523757b4a608626e8",
+          "matches_pr63_audit_values": true}}
+    },
+    "public_api_both_routes": {
+      "tests_public_api_in_any_ci_workflow": false,
+      "auditor_workflow_branch": "claude/reqa-p1b-50",
+      "auditor_workflow_run": 48290992623,
+      "runners": 6,
+      "real_optimized_runner": {"job": 148258108157, "cpu": "AMD EPYC 9V74 80-Core Processor", "python": "3.13.18", "numpy": "2.5.5"},
+      "results": {"standard_local": "41 passed", "standard_9V74": "41 passed", "real_optimized_9V74": "41 passed",
+                  "freeze_guards_on_that_host": "66 passed, 3 skipped",
+                  "modified_legacy_guard_on_that_host": "5 passed"},
+      "route_probe": "validation/optimized_gate1/wheel.py --probe; the Optimized step is conditioned on the measured route"
+    },
+    "wheel_only_restore": {
+      "covered_by": "tests/public_api/test_distribution.py + distribution_consumer.py, inside the 41 on both routes",
+      "properties": ["sdist then wheel from the sdist", "METADATA requires exactly 8 runtime dependencies",
+        "wheel excludes tests/ and experiments/", "fresh venv, wheel only, pip check",
+        "python -I and modules asserted relative to sys.prefix",
+        "QA imports blocked via sys.meta_path and a pickle allow-list",
+        "separate-process restore of v3 with and without fitted models",
+        "bit-exact comparison of outputs, ledger, records and flush against the uninterrupted reference",
+        "permuted column order after restore"]
+    },
+    "comm_loss_conservation": {
+      "probe_1_all_splits": {"stream_rows": 160, "splits_tested": 159, "injected_outages": 3,
+        "preprocessing_events": 3, "engine_events": 3, "event_frame_ids": [40, 89, 129],
+        "duplicate_frame_ids": [], "output_mismatch_splits": [], "event_mismatch_splits": [],
+        "method": "checkpoint save/restore at every split, compared against a control with the identical chunk schedule"},
+      "probe_2_explicit_notification": {"cases": 48, "failures": 0,
+        "recovery_events_per_outage": 1, "with_two_consecutive_notifications": "still 1 recovery event",
+        "spurious_input_gap_events": 0,
+        "engine_events": "1 only when the device clock also shows the gap, else 0",
+        "before_frame_id_tied_to_recovery_event": true,
+        "notify_payload_identical_across_save_restore": true}
+    },
+    "guard_reach_comparison": {
+      "method": "old and new guard run against the same mutation set on a clean origin/main worktree",
+      "same": ["modify an existing .py", "delete an existing .py", "rename an existing .py",
+               "modify a tracked phase2_embedded .py", "delete a tracked phase2_embedded .py",
+               "modify a top-level definition of the carved-out streaming_engine.py (AST)",
+               "comment-only change to the carve-out (both pass, AST unchanged)",
+               "modify lambda3_detector/README.md (both pass, .py only)"],
+      "intended_change": "a tracked new .py is now accepted (old: rejected)",
+      "only_reach_loss": "file MODE change (chmod +x) on an existing .py is no longer detected",
+      "compensating_guards": ["additions must be .py and are recorded as added_modules",
+        "test_frozen_tree_rejects_a_shadowing_addition",
+        "test_every_package_init_on_the_frozen_path_is_byte_frozen"],
+      "pr50_touches_no_package_init": true,
+      "legacy_frozen_core_still_detects": ["M1", "M2", "M3", "M4", "M5", "M7"]
+    },
+    "integrated_state_65_plus_50": {
+      "merge": "no conflicts (3 files, ort strategy)",
+      "freeze_guards": "66 passed, 3 skipped",
+      "tag_immobility_nodes": "5 passed",
+      "mutations": {"detected": 8, "total": 8, "guards_already_failing": [],
+        "guards_green_on_unmutated_tree": ["freeze_guards", "legacy_frozen_core", "legacy_p1b_baseline", "v52_digest_pin", "v521_digest_pin"]},
+      "verified_on_real_optimized_host": true
+    },
+    "findings_non_blocking": {
+      "F1": "tests/public_api is in no CI workflow; recommend adding it to the regression matrix, and the Optimized run to the Gate 1 qualification workflow",
+      "F2": "the non-regression test's 600-row reference leaves the CUSUM block constant unexercised; measured live at 2500 rows; recommend one case above 2000 rows",
+      "F3": "file mode changes on frozen .py files are detected by none of the compared guards",
+      "F4": "an event on a row with a non-finite timestamp carries timestamp: nan, which json.dumps(allow_nan=False) rejects; previous_timestamp still carries the last finite time"
+    },
+    "event_semantics_note": "events are emitted per invalidated ROW, not per outage; one outage followed by a non-finite-timestamp row yields two events for two genuinely invalidated rows, which is not duplication of one fact and loses nothing"
+  },
+  "auditor_environment": {
+    "python": "3.13.18", "numpy": "2.5.3", "cpu": "Intel Xeon @ 2.10GHz, 4 cores",
+    "optimized_eligible": false,
+    "note": "the real Optimized route was obtained through an audit-only workflow on claude/reqa-p1b-50; no product code, existing test or existing workflow was changed"
+  },
+  "not_done": [
+    "merge to main (prohibited)",
+    "any product code change or relaxation of test conditions",
+    "the known solver-budget issue (out of scope by instruction; solver, thresholds and test conditions untouched)",
+    "faking the Optimized route locally (the eligibility check includes the CPU name; faking it would fake product behaviour)"
+  ]
+}
