@@ -1,0 +1,72 @@
+{
+  "generated": "2026-12-09",
+  "purpose": "CI-level corroboration of the PR #56 / PR #57 independent final QA. Observational only: no CI config, product code or test was modified.",
+  "repository": "miosync-masa/NSAD",
+  "workflow": ".github/workflows/regression.yml (as on origin/main)",
+  "workflow_step_env": {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"},
+  "runner_python": "3.13.18",
+  "runner_cpu_model": null,
+  "runner_cpu_model_note": "regression.yml records neither the CPU model nor the thread environment; see finding E11.",
+  "heads": {
+    "main": "41c5e6635b3c05011dc22dfd899c5335dafea67a",
+    "pr58_report_only": "254d516739480fe436b9d15a49d71f858741aac5",
+    "pr59_integration_plus_refreeze": "0fbffb93a31db12f272a288eb2bb127e92f59680"
+  },
+  "observations": [
+    {"head": "main", "run": 48227735363, "job": null, "name": "freeze-guards", "conclusion": "success"},
+    {"head": "main", "run": 48227735626, "job": 148043551209, "name": "v521-f10-f11", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant"],
+     "counts": {"failed": 1, "passed": 41, "skipped": 1}},
+    {"head": "main", "run": 48227735626, "job": 148043551198, "name": "gate2-full", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective"],
+     "counts": {"failed": 1, "passed": 363, "skipped": 2}},
+    {"head": "pr58_report_only", "run": 48235065823, "job": 148068000073, "name": "v521-f10-f11", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant"],
+     "counts": {"failed": 1, "passed": 41, "skipped": 1}},
+    {"head": "pr58_report_only", "run": 48235131628, "job": 148068218855, "name": "v521-f10-f11", "conclusion": "success",
+     "failed_nodes": [], "counts": {"failed": 0, "passed": 42, "skipped": 1}},
+    {"head": "pr58_report_only", "run": 48235065823, "job": 148068000107, "name": "gate2-full", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective"],
+     "counts": {"failed": 1, "passed": 363, "skipped": 2}},
+    {"head": "pr58_report_only", "run": 48235131628, "job": 148068218857, "name": "gate2-full", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_v521_f10_f11_independent.py::test_f10_realtime_channel_is_chunk_invariant"],
+     "counts": {"failed": 1, "passed": 363, "skipped": 2}},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235186441, "job": null, "name": "guard-self-test", "conclusion": "success"},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235186448, "job": null, "name": "freeze-guards", "conclusion": "success"},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235141064, "job": null, "name": "freeze-guards", "conclusion": "success"},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235141015, "job": 148068248736, "name": "v521-f10-f11", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen"],
+     "counts": {"failed": 1, "passed": 41, "skipped": 1},
+     "note": "F10 and F11 are both in the 41 passed."},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235186432, "job": 148068400419, "name": "v521-f10-f11", "conclusion": "failure",
+     "failed_nodes": ["tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen"],
+     "counts": {"failed": 1, "passed": 41, "skipped": 1}},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235141015, "job": 148068249011, "name": "phase2-context", "conclusion": "failure",
+     "failed_nodes": ["context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py::test_context_engine_finite_stream_bit_identical_to_origin_main"],
+     "counts": {"failed": 1, "passed": 28}},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235141015, "job": 148068249072, "name": "gate2-full", "conclusion": "failure",
+     "failed_nodes": [
+       "tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_frozen_v521_tag",
+       "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective",
+       "tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen",
+       "tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary"
+     ],
+     "counts": {"failed": 4, "passed": 360, "skipped": 2}},
+    {"head": "pr59_integration_plus_refreeze", "run": 48235186432, "job": 148068400510, "name": "gate2-full", "conclusion": "failure",
+     "failed_nodes": [
+       "tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_frozen_v521_tag",
+       "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective",
+       "tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen",
+       "tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary"
+     ],
+     "counts": {"failed": 4, "passed": 360, "skipped": 2}}
+  ],
+  "conclusions": {
+    "f10_fix": "Corroborated but not independently proven by CI: the same commit 254d5167 gave v521-f10-f11 failure in one run and success in another, so the GitHub result is nondeterministic (CPU lottery, consistent with the one-job probe where F10 fails on AMD EPYC 9V74/9V45 and passes on Intel Xeon 6975P-C). The proof of the fix remains the single-job probe of section 2.5.",
+    "e1_checkpoint_regression": "CONFIRMED AT CI LEVEL and the report's earlier claim that CI hides it is corrected. test_f11_cross_process_hashseed_determinism_and_trust_boundary fails in gate2-full on the integration in both runs (CheckpointIdentityError: Checkpoint numerical path/environment mismatch or missing identity) despite the exported thread variables, while main and pr58 pass the same node in three gate2-full runs. It passes in the isolated v521-f10-f11 job, so detection is order dependent: another test in tests/gate2 changes the in-process thread pool configuration.",
+    "refreeze_proposal": "guard-self-test and freeze-guards both succeed on claude/integ-5657, so the three freeze rules and mutation detection M1-M8 (8/8) hold at CI level with the re-freeze proposal applied.",
+    "intentional_oracles": "The only other red nodes on the integration are the intentional old-batch and byte-pin oracles. test_normal_finite_input_bit_identical_to_frozen_v521_tag differs in 21 of 180 elements with max abs 1.55431223e-15 and max rel 4.33139833e-15, i.e. ULP level from PR #56's recomputation order.",
+    "e11_ci_observability": "New pre-existing main-side finding: regression.yml records neither the runner CPU model nor the thread environment, so an intermittent red/green cannot be attributed after the fact. test_stage3_solver_budget::test_raising_the_budget_converges_and_improves_the_objective is intermittently red on main itself (STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT, nfev 252809)."
+  },
+  "verdicts_unchanged": {"pr56_alone": "CONDITIONAL GO", "pr57_on_top": "CONDITIONAL GO", "integration_with_main": "CONDITIONAL GO (NO-GO without a declared re-freeze)"}
+}

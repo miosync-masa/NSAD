@@ -1,0 +1,601 @@
+{
+  "governance_label": "independent audit observation; no product code, default, guard test or frozen tag modified",
+  "pre_patch_tree": "e5015a8",
+  "post_patch_tree": "ae1edc1",
+  "intended_difference_surface": {
+    "stream_fields": [
+      "comm_loss_events"
+    ],
+    "counters": [
+      "n_comm_loss_events",
+      "op_counts.COMM_LOSS_GAP"
+    ]
+  },
+  "cases": {
+    "finite_only": {
+      "core_K1": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": true,
+          "comm_loss_events_first_diff": null,
+          "n_events_pre": 0,
+          "n_events_post": 0,
+          "n_comm_loss_events_pre": 0,
+          "n_comm_loss_events_post": 0,
+          "op_counts_COMM_LOSS_GAP_pre": 0,
+          "op_counts_COMM_LOSS_GAP_post": 0
+        },
+        "operational_summary_first_diff": null
+      },
+      "core_Kauto": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": true,
+          "comm_loss_events_first_diff": null,
+          "n_events_pre": 0,
+          "n_events_post": 0,
+          "n_comm_loss_events_pre": 0,
+          "n_comm_loss_events_post": 0,
+          "op_counts_COMM_LOSS_GAP_pre": 0,
+          "op_counts_COMM_LOSS_GAP_post": 0
+        },
+        "operational_summary_first_diff": null
+      },
+      "phase2_K1": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": true,
+          "comm_loss_events_first_diff": null,
+          "n_events_pre": 0,
+          "n_events_post": 0,
+          "n_comm_loss_events_pre": 0,
+          "n_comm_loss_events_post": 0,
+          "op_counts_COMM_LOSS_GAP_pre": 0,
+          "op_counts_COMM_LOSS_GAP_post": 0
+        },
+        "n_context_switches": [
+          7,
+          7
+        ]
+      },
+      "phase2_Kauto": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": true,
+          "comm_loss_events_first_diff": null,
+          "n_events_pre": 0,
+          "n_events_post": 0,
+          "n_comm_loss_events_pre": 0,
+          "n_comm_loss_events_post": 0,
+          "op_counts_COMM_LOSS_GAP_pre": 0,
+          "op_counts_COMM_LOSS_GAP_post": 0
+        },
+        "n_context_switches": [
+          7,
+          7
+        ]
+      }
+    },
+    "mixed_outage_nan": {
+      "core_K1": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": false,
+          "comm_loss_events_first_diff": ": length 2 != 4",
+          "n_events_pre": 2,
+          "n_events_post": 4,
+          "n_comm_loss_events_pre": 2,
+          "n_comm_loss_events_post": 4,
+          "op_counts_COMM_LOSS_GAP_pre": 2,
+          "op_counts_COMM_LOSS_GAP_post": 4
+        },
+        "operational_summary_first_diff": "/n_comm_loss_events: 2 != 4"
+      },
+      "core_Kauto": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": false,
+          "comm_loss_events_first_diff": ": length 2 != 4",
+          "n_events_pre": 2,
+          "n_events_post": 4,
+          "n_comm_loss_events_pre": 2,
+          "n_comm_loss_events_post": 4,
+          "op_counts_COMM_LOSS_GAP_pre": 2,
+          "op_counts_COMM_LOSS_GAP_post": 4
+        },
+        "operational_summary_first_diff": "/n_comm_loss_events: 2 != 4"
+      },
+      "phase2_K1": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": false,
+          "comm_loss_events_first_diff": ": length 2 != 4",
+          "n_events_pre": 2,
+          "n_events_post": 4,
+          "n_comm_loss_events_pre": 2,
+          "n_comm_loss_events_post": 4,
+          "op_counts_COMM_LOSS_GAP_pre": 2,
+          "op_counts_COMM_LOSS_GAP_post": 4
+        },
+        "n_context_switches": [
+          7,
+          7
+        ]
+      },
+      "phase2_Kauto": {
+        "unintended": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "event_lists_identical": true,
+          "event_lists_first_diff": null,
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "counters_identical_excluding_comm_loss": true,
+          "counters_first_diff": null,
+          "fully_bit_exact": true
+        },
+        "intended": {
+          "comm_loss_events_identical": false,
+          "comm_loss_events_first_diff": ": length 2 != 4",
+          "n_events_pre": 2,
+          "n_events_post": 4,
+          "n_comm_loss_events_pre": 2,
+          "n_comm_loss_events_post": 4,
+          "op_counts_COMM_LOSS_GAP_pre": 2,
+          "op_counts_COMM_LOSS_GAP_post": 4
+        },
+        "n_context_switches": [
+          7,
+          7
+        ]
+      }
+    }
+  },
+  "notify_comm_loss": {
+    "finite_recovery": {
+      "n_comm_loss_events_total_pre": 2,
+      "n_comm_loss_events_total_post": 2,
+      "events_from_rows_pre": 1,
+      "events_from_rows_post": 1,
+      "operational_status_pre": [
+        "OBSERVED_NORMAL",
+        "OBSERVED_NORMAL"
+      ],
+      "operational_status_post": [
+        "OBSERVED_NORMAL",
+        "OBSERVED_NORMAL"
+      ],
+      "op_counts_pre": {
+        "COMM_LOSS_GAP": 2,
+        "OBSERVED_ALARM": 0,
+        "OBSERVED_NORMAL": 3,
+        "OBSERVED_UNKNOWN_REGIME": 0,
+        "REFERENCE_INSUFFICIENT_HOLD": 0,
+        "REJECTED_DUPLICATE_INPUT": 0,
+        "REJECTED_OUT_OF_ORDER": 0,
+        "UNOBSERVABLE_MISSING_VALUE": 0
+      },
+      "op_counts_post": {
+        "COMM_LOSS_GAP": 2,
+        "OBSERVED_ALARM": 0,
+        "OBSERVED_NORMAL": 3,
+        "OBSERVED_UNKNOWN_REGIME": 0,
+        "REFERENCE_INSUFFICIENT_HOLD": 0,
+        "REJECTED_DUPLICATE_INPUT": 0,
+        "REJECTED_OUT_OF_ORDER": 0,
+        "UNOBSERVABLE_MISSING_VALUE": 0
+      },
+      "statuses_identical": true
+    },
+    "nan_recovery": {
+      "n_comm_loss_events_total_pre": 1,
+      "n_comm_loss_events_total_post": 2,
+      "events_from_rows_pre": 0,
+      "events_from_rows_post": 1,
+      "operational_status_pre": [
+        "UNOBSERVABLE_MISSING_VALUE",
+        "OBSERVED_NORMAL"
+      ],
+      "operational_status_post": [
+        "UNOBSERVABLE_MISSING_VALUE",
+        "OBSERVED_NORMAL"
+      ],
+      "op_counts_pre": {
+        "COMM_LOSS_GAP": 1,
+        "OBSERVED_ALARM": 0,
+        "OBSERVED_NORMAL": 2,
+        "OBSERVED_UNKNOWN_REGIME": 0,
+        "REFERENCE_INSUFFICIENT_HOLD": 0,
+        "REJECTED_DUPLICATE_INPUT": 0,
+        "REJECTED_OUT_OF_ORDER": 0,
+        "UNOBSERVABLE_MISSING_VALUE": 1
+      },
+      "op_counts_post": {
+        "COMM_LOSS_GAP": 2,
+        "OBSERVED_ALARM": 0,
+        "OBSERVED_NORMAL": 2,
+        "OBSERVED_UNKNOWN_REGIME": 0,
+        "REFERENCE_INSUFFICIENT_HOLD": 0,
+        "REJECTED_DUPLICATE_INPUT": 0,
+        "REJECTED_OUT_OF_ORDER": 0,
+        "UNOBSERVABLE_MISSING_VALUE": 1
+      },
+      "statuses_identical": true
+    }
+  },
+  "checks_total": 42,
+  "checks_failed": 0,
+  "failed_checks": [],
+  "checks": [
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: operational_summary differs only in comm-loss fields",
+      "pass": true,
+      "detail": "None"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_K1: a stream with no outage and no NaN is completely unchanged",
+      "pass": true,
+      "detail": "events_diff=None"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: operational_summary differs only in comm-loss fields",
+      "pass": true,
+      "detail": "None"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/core_Kauto: a stream with no outage and no NaN is completely unchanged",
+      "pass": true,
+      "detail": "events_diff=None"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_K1: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_K1: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_K1: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_K1: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_K1: a stream with no outage and no NaN is completely unchanged",
+      "pass": true,
+      "detail": "events_diff=None"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_Kauto: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_Kauto: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_Kauto: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_Kauto: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "finite_only/phase2_Kauto: a stream with no outage and no NaN is completely unchanged",
+      "pass": true,
+      "detail": "events_diff=None"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_K1: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_K1: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_K1: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_K1: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_K1: operational_summary differs only in comm-loss fields",
+      "pass": true,
+      "detail": "/n_comm_loss_events: 2 != 4"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_Kauto: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_Kauto: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_Kauto: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_Kauto: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/core_Kauto: operational_summary differs only in comm-loss fields",
+      "pass": true,
+      "detail": "/n_comm_loss_events: 2 != 4"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_K1: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_K1: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_K1: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_K1: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_Kauto: discrete mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_Kauto: episode / notification / retrospective lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_Kauto: continuous mathematical outputs bit-identical",
+      "pass": true,
+      "detail": "worst={'field': None, 'abs': 0.0, 'rel': 0.0, 'ulp': 0.0, 'index': None}"
+    },
+    {
+      "section": "5",
+      "check": "mixed_outage_nan/phase2_Kauto: operational counters identical apart from the comm-loss counters",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "5",
+      "check": "notify_comm_loss/finite_recovery: frame statuses unchanged by the patch",
+      "pass": true,
+      "detail": "['OBSERVED_NORMAL', 'OBSERVED_NORMAL'] -> ['OBSERVED_NORMAL', 'OBSERVED_NORMAL']"
+    },
+    {
+      "section": "5",
+      "check": "notify_comm_loss/nan_recovery: frame statuses unchanged by the patch",
+      "pass": true,
+      "detail": "['UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL'] -> ['UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL']"
+    }
+  ]
+}
