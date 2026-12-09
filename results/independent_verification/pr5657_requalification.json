@@ -1,0 +1,448 @@
+{
+  "audit": "PR #56 / PR #57 independent re-qualification (resolution of prior findings only)",
+  "baseline_report": "doc/verification/pr56_pr57_independent_final_qa.md (PR #58, merged as main 2f9a6a0e)",
+  "commits": {
+    "main": "2f9a6a0e318f51739bd704361aa5dcf4d543cebe",
+    "pr56": "19a15d3",
+    "pr57": "501a196",
+    "ancestry": "2f9a6a0e -> 19a15d3 -> 501a196 (PR #57 contains PR #56)",
+    "product_tree_identity": {
+      "pr56_vs_prior_head_5545a844": "byte-identical for lambda3_detector/, phase2_embedded/, context_conditioned_nsad/",
+      "pr57_vs_prior_head_6028673": "byte-identical for the same prefixes"
+    },
+    "freeze_pin_vs_submitted_head": {
+      "6028673_vs_501a196_product_modules_changed": 0,
+      "difference": "one new CI workflow, five test files, validation harness and reqa artifacts only",
+      "conclusion": "the recomputed digests describe the submitted head's product bytes"
+    }
+  },
+  "digests_recomputed_independently": {
+    "ae1edc16": {
+      "core": "43c954344de063f6",
+      "ctx": "67503ad32ead72f9",
+      "manifest_match": true
+    },
+    "2f9a6a0e": {
+      "core": "43c954344de063f6",
+      "ctx": "67503ad32ead72f9",
+      "manifest_match": true
+    },
+    "5545a844": {
+      "core": "38c8179f589d1464",
+      "ctx": "52d5c41e421c6b9b",
+      "manifest_match": true
+    },
+    "6028673": {
+      "core": "f4af106cecb02f4d",
+      "ctx": "46049b6544f81b34",
+      "manifest_match": true
+    }
+  },
+  "pr56": {
+    "E5_old_oracles_migrated_to_independent_single_row_basis": {
+      "status": "resolved",
+      "oracles": [
+        "tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_old_single_row",
+        "tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen_single_rows",
+        "context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py::test_context_engine_finite_stream_bit_identical_to_old_single_row"
+      ],
+      "skip_to_fail_hardening_confirmed": true,
+      "non_vacuity_proof": {
+        "method": "throwaway real git worktree at 19a15d3, canonical_rows defaults reverted only",
+        "oracles_failing": 3,
+        "numerical_contract_nodes_failing": "11 of 12",
+        "insensitive_node": "test_pr55_threshold_counterexample_resolved (tiles one identical row; insensitive by construction)"
+      }
+    },
+    "calibration_value_preservation_structural_proof": {
+      "status": "proved for all inputs, not sampled",
+      "_eval_gmm_reference_batch_body_sha256_16": "bcf5236ae67b3cb7",
+      "main__eval_gmm_batch_body_sha256_16": "bcf5236ae67b3cb7",
+      "_eval_kernel_reference_batch_body_sha256_16": "c0202e03ef205a2b",
+      "main__eval_kernel_batch_body_sha256_16": "c0202e03ef205a2b",
+      "ctx_eval_gmm_delta": "signature gains keyword canonical_rows=False plus a guarded early return that fires only when canonical_rows is True and len>1; the historical arithmetic below is untouched",
+      "calibration_call_sites": [
+        "context_conditioned_nsad/engine.py:967 tmp_g1.process_chunk(eps_ref, canonical_rows=False)",
+        "context_conditioned_nsad/engine.py (fit_context_conditioned_bundle) cmod.eval_gmm(z_chunk) -> default canonical_rows=False"
+      ],
+      "inference_call_site": "context_conditioned_nsad/engine.py:1441 cmod.eval_gmm(Z_sub, canonical_rows=True)"
+    },
+    "E7_refreeze_basis": {
+      "status": "resolved",
+      "releases_added": [
+        "v5.2.3-candidate -> 5545a844",
+        "pr57-candidate -> 6028673"
+      ],
+      "historical_rows_retained": [
+        "v5.2",
+        "v5.2.1",
+        "v5.2.2-candidate (ae1edc16)"
+      ],
+      "renamed": "V523_TREE_BASELINE -> ACTIVE_TREE_BASELINE",
+      "segment_frozen_carveouts_removed_for_both_engines": true,
+      "stage0_causal_schema_compares_without_process_chunk_carveout": true,
+      "all_detected_now_requires_not_dead": true,
+      "freeze_guards_local": "62 passed / 3 skipped",
+      "minor_finding": "test_release_commits_are_ordered_and_reachable docstring claims ancestry of main but only pairwise ancestry is asserted; the two new rows are not yet ancestors of main (correct pre-merge)"
+    },
+    "E11_ci_environment_recording": {
+      "status": "resolved",
+      "script": ".github/scripts/numerical_environment.py",
+      "records": [
+        "lscpu",
+        "library versions",
+        "six thread env vars",
+        "threadpool_info()"
+      ],
+      "invoked_by": [
+        "freeze-guards",
+        "guard self-test",
+        "regression (per job)"
+      ],
+      "new_job": "canonical-single-row -> tests/numerical_contract",
+      "demonstrated_value": "per-job CPU attribution made the solver-budget separation in this re-QA possible"
+    },
+    "local_suites_19a15d3": {
+      "freeze-guards": "62 passed / 3 skipped",
+      "canonical-single-row": "12 passed",
+      "v521-f10-f11": "42 passed / 1 skipped",
+      "v52-streaming-regression": "17 passed",
+      "phase2-context": "29 passed",
+      "phase2-embedded": "16 passed (requires PYTHONPATH=<wt>:<wt>/phase2_embedded as CI sets)",
+      "causal-invariants": "21 passed"
+    },
+    "mutation_detection": "M1-M8 8/8; five guards green on the unmutated tree; no dead guard",
+    "ci_claude_reqa_56": {
+      "freeze-guards": "success",
+      "regression": "success (7/7 jobs)",
+      "gate2-full": "364 passed / 2 skipped on Intel Xeon 6975P-C"
+    }
+  },
+  "pr57": {
+    "E1_E3_thread_count_variation": {
+      "status": "resolved",
+      "fix": "numerical_identity drops num_threads unless path == Optimized and drops internal_api == openmp pools; CHECKPOINT_FORMAT_VERSION = nsad_stateful_streaming_v3",
+      "independent_checks": {
+        "real_pool_drift_on_save": "constructed at 4 threads, saved while pools shrank 4->1 and 4->2: accepted",
+        "cross_process_restore": "OPENBLAS_NUM_THREADS 1/2/4/unset with differing PYTHONHASHSEED: byte-identical continuation for d=12 and d=38",
+        "ci_unset_threads_f10f11": "pass on 6/6 hosts (42 passed / 1 skipped)",
+        "ci_unset_threads_full_gate2": "complete pass on Intel Xeon 6975P-C and on AMD EPYC 9V45"
+      }
+    },
+    "E2_optimized_selection": {
+      "acceptance_predicate_exactness": {
+        "method": "runtime_environment replaced to probe the predicate; this is predicate exactness, NOT evidence of unforced selection",
+        "near_miss_cases_tested": 22,
+        "rejected": 21,
+        "documented_allowed_variant_accepted": "python 3.12.14",
+        "unexpectedly_accepted": [],
+        "notable_rejections": [
+          "AMD EPYC 9V45 96-Core Processor",
+          "AMD EPYC 9V74 64-Core Processor",
+          "trailing space in the CPU string",
+          "numpy 2.5.3",
+          "an extra key in libraries",
+          "an openmp pool at num_threads 8"
+        ],
+        "force_variable_bypass": "none; NSAD_GATE1_PATH only requests, it cannot override. NSAD_GATE1_FORCE / NSAD_FORCE_OPTIMIZED / NSAD_GATE1_SKIP_CHECKS / NSAD_GATE1_ALLOW_UNVERIFIED all had no effect",
+        "sole_resolve_caller": "lambda3_detector/gate2/streaming_engine.py:419",
+        "observation": "_optimized_gate1 imports successfully on an ordinary sklearn 1.9.1 host, so the environment predicate is the only protection; it is exact"
+      },
+      "real_unforced_negative_control": "probe shard on AMD EPYC 9V45 96-Core Processor resolved 'Standard | unverified environment' with no injection",
+      "real_unforced_selection_on_auditor_hosts": {
+        "status": "observed directly",
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "shards": 5,
+        "route": "Optimized | validated",
+        "shared_likelihood_actually_invoked": "SHARED_LIKELIHOOD_CALLS 1 / OPTIMIZED_EXECUTED ok",
+        "numerical_contract_under_optimized": "12 passed",
+        "context_tests_under_optimized": "29 passed",
+        "f10_f11_files_alone_under_optimized": "42 passed / 1 skipped",
+        "full_gate2_under_optimized": "1 failed / 363 passed / 2 skipped -> finding E12",
+        "note": "NSAD_GATE1_PATH only requests; the predicate cannot be overridden"
+      },
+      "github_primary_record": {
+        "run": 48241597875,
+        "job": 148089737838,
+        "head_sha": "317c13b56ddc46b46ba41c6c8ec6b70b38a22d4b",
+        "branch": "feat/optimized-gate1",
+        "evidence_attribution_check": {
+          "lambda3_detector_vs_501a196": "byte-identical",
+          "phase2_embedded_vs_501a196": "byte-identical",
+          "context_conditioned_nsad_vs_501a196": "byte-identical",
+          "wheel_py_vs_501a196": "byte-identical",
+          "conclusion": "the qualification transfers verbatim to the submitted head"
+        },
+        "contracts": {
+          "standard": "12 passed",
+          "optimized": "12 passed"
+        },
+        "thread_control_continuation_hashes": {
+          "d12": {
+            "Standard/1": "2d6903e0",
+            "Standard/4": "2d6903e0",
+            "Optimized/1": "2d6903e0"
+          },
+          "d38": {
+            "Standard/1": "e82c8fa0",
+            "Standard/4": "e82c8fa0",
+            "Optimized/1": "e82c8fa0"
+          }
+        },
+        "artifact_digests": {
+          "Standard.json": "86267cd4...",
+          "Optimized.json": "86267cd4...",
+          "equal": true
+        },
+        "resolver_observations_full_suite": {
+          "Optimized/validated": 366,
+          "Standard/requested Standard": 366
+        }
+      }
+    },
+    "E4_unverified_branch_removed": {
+      "status": "resolved",
+      "shared_cmod_branch_remaining": false,
+      "only_ctx_call": "cmod.eval_gmm(Z_sub, canonical_rows=True)",
+      "observation": "context_detectors are still passed to resolve(), so an unverified ctx model still forces Standard: conservative, now over-restrictive, safe direction"
+    },
+    "wheel_standalone": {
+      "venv": "fresh, exact validated dependencies, outside the checkout, python -I",
+      "route": "Standard",
+      "optimized_request": "falls back with 'unverified environment'",
+      "_optimized_gate1_loaded": false,
+      "chunk_invariance_hash": "63ba8659ee1f94d2",
+      "cross_process_restore": "identical at 1/4/unset threads",
+      "wheel_sha256": "e7d82005223bfaed0e34814509237929819e3a7809d02729a14f65713679e3d1",
+      "auditor_correction": "an earlier auditor-side harness bug nested per-chunk blobs in stream_hash; corrected before this result"
+    },
+    "migration_contract": {
+      "v2_envelope": "refused: Invalid or unsupported NSAD V5.2.1 checkpoint envelope",
+      "refused_tampering": [
+        "missing execution_info",
+        "path relabel",
+        "CPU change",
+        "numpy change",
+        "python change",
+        "BLAS architecture change",
+        "inconsistent numerical_identity",
+        "envelope relabel",
+        "stale sha256"
+      ],
+      "accepted_by_documented_design": [
+        "pool num_threads change on Standard",
+        "missing numerical_identity (older v3)"
+      ],
+      "minor_finding": "payload['format_version'] is written but never read, so relabelling that copy alone is undetected; the envelope and state copies are verified, so this is behaviourally inert"
+    },
+    "mutation_detection": "M1-M8 8/8; 63 passed / 3 skipped on the unmutated tree",
+    "performance_independently_reproduced_on_9V74": {
+      "metric": "processing time, lower is better",
+      "shards": [
+        {
+          "chunk1_standard_ms": 966.6,
+          "chunk1_optimized_ms": 863.7,
+          "chunk1_delta_pct": -10.6,
+          "chunk64_standard_ms": 677.5,
+          "chunk64_optimized_ms": 562.2,
+          "chunk64_delta_pct": -17.0
+        },
+        {
+          "chunk1_standard_ms": 976.5,
+          "chunk1_optimized_ms": 861.9,
+          "chunk1_delta_pct": -11.7,
+          "chunk64_standard_ms": 677.6,
+          "chunk64_optimized_ms": 564.3,
+          "chunk64_delta_pct": -16.7
+        },
+        {
+          "chunk1_standard_ms": 978.5,
+          "chunk1_optimized_ms": 870.5,
+          "chunk1_delta_pct": -11.0,
+          "chunk64_standard_ms": 691.2,
+          "chunk64_optimized_ms": 572.2,
+          "chunk64_delta_pct": -17.2
+        },
+        {
+          "chunk1_standard_ms": 971.9,
+          "chunk1_optimized_ms": 854.8,
+          "chunk1_delta_pct": -12.1,
+          "chunk64_standard_ms": 670.1,
+          "chunk64_optimized_ms": 554.9,
+          "chunk64_delta_pct": -17.2
+        },
+        {
+          "chunk1_standard_ms": 979.5,
+          "chunk1_optimized_ms": 866.2,
+          "chunk1_delta_pct": -11.6,
+          "chunk64_standard_ms": 687.8,
+          "chunk64_optimized_ms": 561.6,
+          "chunk64_delta_pct": -18.3
+        }
+      ],
+      "author_raw_48_measurements_recomputed": {
+        "all_eight_conditions_improve": true,
+        "range_pct": "+12.5 to +44.0 rows/s",
+        "headline_claim_reproduced": "d12 64rows 1319->1574, d38 64rows 1573->2265"
+      }
+    }
+  },
+  "residual_failure_separation": {
+    "node": "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective",
+    "method": "auditor-only workflow reqa-solver-triage (run 48246700550) branched from ae1edc16 so repository workflows do not fire; within one host, git checkout --detach main -> #56 -> #57 and run the node three times each",
+    "observations_same_host_all_three_commits": [
+      {
+        "shard": 1,
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "main": "3/3 failed",
+        "pr56": "3/3 failed",
+        "pr57": "3/3 failed"
+      },
+      {
+        "shard": 2,
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "main": "3/3 failed",
+        "pr56": "3/3 failed",
+        "pr57": "3/3 failed"
+      },
+      {
+        "shard": 3,
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "main": "3/3 passed",
+        "pr56": "3/3 passed",
+        "pr57": "3/3 passed"
+      },
+      {
+        "shard": 4,
+        "cpu": "AMD EPYC 9V74 80-Core Processor",
+        "main": "3/3 passed",
+        "pr56": "3/3 passed",
+        "pr57": "3/3 passed"
+      },
+      {
+        "shard": 5,
+        "cpu": "Intel(R) Xeon(R) 6973P-C",
+        "main": "3/3 passed",
+        "pr56": "3/3 passed",
+        "pr57": "3/3 passed"
+      },
+      {
+        "shard": 6,
+        "cpu": "AMD EPYC 7763 64-Core Processor",
+        "main": "3/3 failed",
+        "pr56": "3/3 failed",
+        "pr57": "3/3 failed"
+      }
+    ],
+    "unpatched_ci_corroboration": [
+      {
+        "branch": "claude/reqa-56",
+        "job": "gate2-full",
+        "cpu": "Intel Xeon 6975P-C",
+        "result": "364 passed / 2 skipped"
+      },
+      {
+        "branch": "claude/reqa-56p",
+        "job": "gate2-full",
+        "cpu": "AMD EPYC 7763",
+        "result": "1 failed / 363 passed / 2 skipped"
+      },
+      {
+        "branch": "claude/reqa-57",
+        "job": "gate2-full",
+        "cpu": "AMD EPYC 7763",
+        "result": "1 failed / 363 passed / 2 skipped"
+      },
+      {
+        "branch": "main",
+        "run": "48227735626",
+        "result": "the same node failed on main's own CI"
+      }
+    ],
+    "conclusion": {
+      "pre_existing_defect": "the solver-budget node already reproduces on main on the same host; CPU / BLAS micro-architecture dependent (fails on AMD EPYC 7763; passes on AMD EPYC 9V74, AMD EPYC 9V45 and Intel Xeon 6973P-C / 6975P-C)",
+      "new_regressions_introduced_by_pr56": 0,
+      "new_regressions_introduced_by_pr57": "1 (E12), outside the repository's declared regression surface; see findings.E12_new_regression_in_pr57"
+    },
+    "total_observations": "54 (6 hosts x 3 commits x 3 attempts)",
+    "additional_hosts_where_the_node_passes": [
+      "AMD EPYC 9V45 96-Core",
+      "Intel Xeon Platinum 8573C",
+      "Intel Xeon Platinum 8370C",
+      "Intel Xeon 6975P-C",
+      "Intel Xeon 6973P-C"
+    ]
+  },
+  "prohibitions_observed": [
+    "no product code changed",
+    "no tolerance relaxed, no test skipped or excluded",
+    "nothing merged to main",
+    "no freeze tag created"
+  ],
+  "auditor_branches": [
+    "claude/reqa-56",
+    "claude/reqa-56p",
+    "claude/reqa-57",
+    "claude/reqa-solver-triage"
+  ],
+  "findings": {
+    "E12_new_regression_in_pr57": {
+      "node": "tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary",
+      "error": "CheckpointIdentityError: Checkpoint numerical path mismatch or missing identity",
+      "trigger": "a qualifying host with NSAD_GATE1_PATH=Optimized set process-wide for a single pytest run over tests/gate2",
+      "reproductions": {
+        "probe_shards_9V74": "5/5",
+        "optdiag_shards_9V74": "3/3",
+        "counterexamples": 0
+      },
+      "same_host_contrast": {
+        "gate2_with_threads_unset_standard": "364 passed / 2 skipped",
+        "gate2_with_optimized_requested": "1 failed / 363 passed / 2 skipped",
+        "the_file_alone_with_optimized_requested": "42 passed / 1 skipped"
+      },
+      "pre_existing_or_new": "new; execution_path.py, _optimized_gate1.py and the v3 checkpoint format exist only in PR #57, and the failing test is byte-unchanged between 19a15d3 and 501a196 and passes on main and #56",
+      "mechanism_measured": {
+        "pools_at_session_start": [
+          "openblas 0.3.31.dev/1/SkylakeX/pthreads",
+          "openblas 0.3.34.237.2/1/SkylakeX/pthreads",
+          "openmp/1"
+        ],
+        "pools_before_the_node": [
+          "the same three",
+          "openmp/num_threads=4 (newly appeared)"
+        ],
+        "in_process_resolve_at_that_point": "Standard | unverified environment",
+        "fresh_child_process_resolve": "Optimized | validated",
+        "cause_of_the_fourth_pool": "the first @njit(parallel=True) call starts numba's OpenMP threading layer at NUMBA_NUM_THREADS (default = core count); OMP_NUM_THREADS=1 does not constrain it",
+        "locally_reproduced": "numba.config.NUMBA_NUM_THREADS=4, numba.threading_layer()='omp', pool openmp/4 appears after one parallel call",
+        "product_parallel_kernels": 10,
+        "root_cause": "the E1/E3 treatment (exclude openmp pools) was applied to numerical_identity() but not to the selection predicate in resolve(), which requires all pools including openmp to be at num_threads == 1"
+      },
+      "production_relevance": "not test-specific: the trigger is the product's own parallel kernels, and the documented procedure (validation/optimized_gate1/README.md lines 14 and 38) sets only OPENBLAS_NUM_THREADS and OMP_NUM_THREADS, not NUMBA_NUM_THREADS",
+      "mitigating": "the refusal direction is conservative; the default NSAD_GATE1_PATH=Standard does not trigger it; the repository's own regression workflow stays green; PR #56 cannot be affected",
+      "contradicts_pr_claim": "PR #57 states that F11 cross-process restore succeeds in all regression orders on both paths",
+      "suggested_direction_not_applied": "align resolve()'s num_threads check with numerical_identity(), or resolve the path once per process and share it",
+      "environment_legitimacy": "the failing run set OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1, the same three the repository's own regression.yml (79-81) and gate1-qualification.yml (24-26) set"
+    },
+    "minor": {
+      "R1_pr56": "test_release_commits_are_ordered_and_reachable docstring claims ancestry of main but asserts only pairwise ancestry",
+      "R2_pr57": "payload['format_version'] is written but never read",
+      "R3_pr57": "context_detectors are still passed to resolve(), now over-restrictive",
+      "R4_pre_existing": "test_stage3_solver_budget solver node fails deterministically on AMD EPYC 7763, already on main",
+      "R5_pr57": "the CheckpointIdentityError message does not name the two mismatching paths, which slowed diagnosis"
+    }
+  },
+  "verdicts": {
+    "pr56": {
+      "verdict": "GO",
+      "conditions_met": "6/6",
+      "depends_on_pr57": false
+    },
+    "pr57": {
+      "verdict": "CONDITIONAL GO",
+      "conditions_met": "7/7",
+      "condition": "disposition finding E12 (fix, or explicitly accept and document it as a known limitation of the Optimized request)",
+      "depends_on_pr56": false
+    }
+  }
+}
