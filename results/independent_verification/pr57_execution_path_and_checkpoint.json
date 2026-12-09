@@ -1,0 +1,70 @@
+{
+  "question": "Does PR #57 ever select Optimized outside its author's sandbox, is the Optimized arithmetic bit-equal to PR #56, and does checkpoint v3 hold?",
+  "answer": "Optimized is never selected in any environment measured here; the Optimized arithmetic is bit-equal to PR #56's single-row reference when forced; checkpoint v3 holds all 13 declared properties but binds the checkpoint to a thread count that two processes with identical settings can legitimately disagree on.",
+  "optimized_selection": {
+    "gate_requires": ["python == 3.12.14", "cpu == 'AMD EPYC 9V74 80-Core Processor'", "exact versions of numpy/scipy/scikit-learn/numba/llvmlite", "openblas versions {0.3.34.237.2, 0.3.31.dev}", "SkylakeX", "pthreads", "every pool num_threads == 1", "array_api_dispatch off", "GaussianMixture exactly, covariance_type full, float64", "floor PCA absent or exactly PCA"],
+    "measured": [
+      {"environment": "GitHub Actions runner (AMD EPYC 9V74, python 3.13.18)", "requested": "Optimized", "selected": "Standard", "reason": "unverified environment"},
+      {"environment": "this container (Intel Xeon, python 3.13.18, numpy 2.5.3)", "requested": "Optimized", "selected": "Standard", "reason": "unverified environment"},
+      {"environment": "wheel-only venv (numpy 2.5.5, sklearn 1.9.1, python 3.13.18)", "requested": "Optimized", "selected": "Standard", "reason": "unverified environment"},
+      {"environment": "wheel-only venv with real scikit-learn 1.8.0", "requested": "Optimized", "selected": "Standard", "reason": "unverified environment"}
+    ],
+    "repository_ci": "all three workflows pin python-version: '3.13', so the gate cannot open in this repository's CI",
+    "default": "NSAD_GATE1_PATH defaults to Standard, so Optimized also requires an explicit opt-in"
+  },
+  "forced_optimized_arithmetic": {
+    "method": "execution_path.resolve replaced in the test harness to inject _optimized_gate1.likelihood; product code unmodified",
+    "result": "tests/numerical_contract 12 passed (51.1 s)",
+    "kernel_calls_actually_executed": {"likelihood": 2344, "likelihood_rows": 13923, "kernel": 450, "kernel_rows": 23602},
+    "caller_breakdown": {"likelihood<StatefulGate1Engine>": 484, "kernel<StatefulGate1Engine>": 236, "likelihood<PerContextNormalModel>": 0},
+    "untested_branch": "context_conditioned_nsad/engine.py:1443 requires PerContextNormalModel.fast_gmm_ok == False, which requires det.floor_pca, which requires floor_reduce_dims; fit_context_conditioned_bundle does not expose it, so the branch is unreachable through the public fitter and is never executed by any test"
+  },
+  "checkpoint_v3": {
+    "format_version": "nsad_stateful_streaming_v3",
+    "checks": {
+      "C1.save_checkpoint_succeeds_with_v3_execution_info": true,
+      "C2.same_process_restore_keeps_execution_info": true,
+      "C3.separate_process_restore_succeeds": true,
+      "C4.separate_process_tail_is_bit_identical": true,
+      "C5.restored_path_matches": true,
+      "C6.rejects_a_different_cpu": true,
+      "C7.rejects_a_different_execution_path": true,
+      "C8.rejects_missing_execution_info": true,
+      "C9.rejects_a_different_dependency_version": true,
+      "C10.rejects_a_different_blas_thread_count": true,
+      "C11.rejects_a_v2_state_dict": true,
+      "C12.rejects_a_v2_envelope": true,
+      "C13.running_route_is_fixed": true
+    },
+    "migration": "none. v2 is rejected and no converter exists; the documented procedure is to drain the old state with the engine that saved it.",
+    "operational_consequences": {
+      "O1.restore_under_a_different_thread_count": "rejected with CheckpointIdentityError (by design, but a host migration or a settings change cannot resume)",
+      "O2.save_while_a_library_limits_threads": "CheckpointIdentityError: Numerical environment changed since engine construction -- the checkpoint cannot be written at that moment",
+      "O3.get_state_dict_while_limited": "same",
+      "O4.execution_info_is_a_defensive_copy": true,
+      "O5.invalid_NSAD_GATE1_PATH": "ValueError at construction"
+    },
+    "defect": {
+      "node": "tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary",
+      "status": "new regression in PR #57; main and PR #56 pass",
+      "reproduced": "all five CI probe jobs (EPYC 9V74 x2, EPYC 9V45 x2, Intel Xeon 6975P-C x1) and locally, only when OMP/OPENBLAS/MKL_NUM_THREADS are not exported",
+      "cause": "execution_info.environment.pools[].num_threads is part of the checkpoint identity. tests/gate2/experiments/_v52_fixture.py:19-21 sets the thread variables with os.environ.setdefault at import time, after BLAS is already initialised, so the parent reports num_threads 4 while the freshly started child inherits the variables and reports 1.",
+      "diagnostic": "V3DIFF keys=['pools'] path='Standard'/'Standard'; saved num_threads 4, current num_threads 1",
+      "why_ci_would_not_see_it": "main's regression.yml exports OMP_NUM_THREADS=1 for the whole job, so parent and child agree",
+      "same_pattern_in_the_repository": "context_conditioned_nsad/experiments/run_stage2_p1b_tag_swap.py:763-764 uses os.environ.setdefault for the same variables inside Python"
+    }
+  },
+  "wheel": {
+    "artifact": "lambda3_detector-0.1.1-py3-none-any.whl",
+    "sha256": "a59cb509af339d4c903f178f9483af0f3b8f14f9cd24a5c6aa3ac0604f44fc52",
+    "note": "built here from PR #57; not the author's wheel, so the digest is not expected to match theirs",
+    "configurations": [
+      {"venv": "wheel deps resolved fresh (numpy 2.5.5, sklearn 1.9.1, threadpoolctl 3.8.0)", "requested": "Standard", "selected": "Standard", "digest": "6d3137afa4403a96eec2f005ad8ef6a4e6adfee861abf159f84ebb73e7b844c1"},
+      {"venv": "same", "requested": "Optimized", "selected": "Standard", "digest": "6d3137afa4403a96eec2f005ad8ef6a4e6adfee861abf159f84ebb73e7b844c1"},
+      {"venv": "scikit-learn 1.8.0", "requested": "Optimized", "selected": "Standard", "digest": "6d3137afa4403a96eec2f005ad8ef6a4e6adfee861abf159f84ebb73e7b844c1"}
+    ],
+    "checks_passed": 15,
+    "checks": ["imports resolve inside the virtualenv", "no sys.path entry back into the repository", "_optimized_gate1 never appears in sys.modules while Standard", "separate-process restore succeeds and the continuation is bit-identical", "cpu and path mismatches are rejected", "the running route does not follow a later change of NSAD_GATE1_PATH"],
+    "packaging": {"context_conditioned_nsad": "6 runtime modules included, experiments/ and tests/ deliberately excluded", "threadpoolctl": "declared as Requires-Dist", "scikit_learn_floor": ">=1.0.0, not raised"}
+  }
+}

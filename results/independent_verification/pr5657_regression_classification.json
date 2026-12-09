@@ -1,0 +1,75 @@
+{
+  "question": "Of the 26 failures and 2 errors PR #57 reports, which are pre-existing and which are new regressions caused by PR #56 or PR #57?",
+  "answer": "18 are pre-existing and unrelated, 3 are pre-existing and do not reproduce here, 1 is the audit-basis defect PR #53 already repaired, and 6 are new and intentional. No unintended regression is among the 28. One further new regression, absent from the author's 28, was found by this QA: PR #57's cross-process checkpoint restore.",
+  "method": {
+    "source_of_the_28": "validation/optimized_gate1/results/regression.txt in PR #57",
+    "comparison": "the 25 non-solver nodes run with one command, same environment, on main 41c5e663 and on PR #57 567ea556",
+    "main": {"failed": 16, "passed": 7, "errors": 2},
+    "pr57": {"failed": 23, "passed": 0, "errors": 2},
+    "nodes_failing_only_on_main": 0
+  },
+  "classes": {
+    "A_pre_existing_unrelated": {
+      "count": "16 failed + 2 errors",
+      "same_on_main": true,
+      "nodes": [
+        "tests/legacy/test_split_equivalence.py::test_anomaly_scores_equivalence",
+        "tests/legacy/test_split_equivalence.py::test_paths_equivalence",
+        "tests/legacy/test_split_equivalence.py::test_topological_quantities_equivalence",
+        "tests/m100/phase2/test_phase2.py::test_every_reference_block_lies_inside_one_contiguous_normal_candidate_run",
+        "tests/smd/phase2b/test_phase2b_integrity.py::test_b2_budget_and_balance",
+        "tests/smd/phase2b/test_phase2b_integrity.py::test_evaluation_set_identical_to_phase2a",
+        "tests/smd/phase2b/test_phase2b_integrity.py::test_no_artificial_transitions",
+        "tests/smd/phase2b/test_phase2b_integrity.py::test_reference_pieces_clean[B2]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_exactly_one_fit_per_group_K",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[1]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[2]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[3]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[1]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[2]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[3]",
+        "tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_saved_fit_matches_logged_bic",
+        "ERROR tests/smd/phase2b/test_phase2b_integrity.py::test_b1_reformulation_equivalent",
+        "ERROR tests/smd/phase2b/test_phase2b_integrity.py::test_shared_inference_independent_and_read_only"
+      ]
+    },
+    "B_pre_existing_not_reproduced_here": {
+      "count": 3,
+      "nodes": [
+        "tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[A_then_B]",
+        "tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[B_then_A]",
+        "tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective"
+      ],
+      "note": "the solver is untouched by both PRs; all three pass in this container, including in the full tests/gate2 run with PR #56 applied. The author reports they also fail at their base commit."
+    },
+    "C_pre_existing_already_repaired_by_pr53": {
+      "count": 1,
+      "nodes": ["context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched"],
+      "note": "fails on PR #56/#57 only because their base ae1edc16 predates PR #53; passes on main and on the integration"
+    },
+    "D_new_and_intentional_old_batch_oracles": {
+      "count": 3,
+      "nodes": [
+        "tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_frozen_v521_tag",
+        "tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen",
+        "context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py::test_context_engine_finite_stream_bit_identical_to_origin_main"
+      ],
+      "note": "not byte pins but output oracles; a re-freeze does not clear them. The failure is reported as ('fixed64', 'gate1_severity_margin')."
+    },
+    "E_new_and_intentional_byte_pins": {
+      "count": 3,
+      "nodes": [
+        "tests/gate2/test_v521_f10_f11_independent.py::test_pinned_artefacts",
+        "tests/gate2/test_v52_stateful_streaming.py::test_pinned_module_digests",
+        "context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched"
+      ],
+      "note": "cleared by the re-freeze proposal in the report's section 5.2"
+    }
+  },
+  "total": "18 + 3 + 1 + 3 + 3 = 28",
+  "additional_regression_outside_the_28": {
+    "node": "tests/gate2/test_v521_f10_f11_regressions.py::test_f11_cross_process_hashseed_determinism_and_trust_boundary",
+    "introduced_by": "PR #57",
+    "hidden_from_the_author": "their README's reproduction steps export OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1, which makes parent and child agree on the thread count"
+  }
+}
