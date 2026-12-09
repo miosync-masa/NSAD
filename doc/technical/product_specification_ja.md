@@ -240,7 +240,7 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 
 - **入力契約**：`context_tags` は各入力行に対応する離散文字列列（内部で `str(tag)` に正規化）とし、観測特徴量 `X_raw` の列には追加しない。指令値を数値特徴として `X_raw` に混入させる構成は禁止する（[数学的アーキテクチャ解説書 第3.1節](./mathematical_architecture_ja.md#31-指令条件付き正常参照phase-2)）。
 - **タグ生成のオンライン因果契約**：時刻 $t$ のタグ $c_t$ は、時刻 $t$ までに確定している操作指令・開始イベント（`start_time <= t`）・既経過の完了エッジ（`end_time <= t`）および参照期間のみで凍結した分位点・リース上限だけから生成する。ジョブ完了後の最終ステータス、将来の再試行総数（`total_seq_no`）、事後集計された平均負荷などの事後列を参照してはならない（リポジトリの [`causal_schema.py`](https://github.com/miosync-masa/NSAD/blob/5a09063bd9e329dfe5decdfc31455202e160e850/context_conditioned_nsad/causal_schema.py) では `EX_POST_FORBIDDEN` 列の参照時に `PermissionError` を送出する）。なお、終了イベント欠落に対するリース上限 `tau_lease_ref` を参照期間一括で推定する場合、評価期間のタグ生成は厳密にオンライン因果となるが、参照期間内のタグ生成はバッチ推定値を用いる点に留意する。
-- **参照選択方式**：実設備 PoC で採用する方式は **タグごとに単峰参照を持つ `M2`（`K_per_context=1`）** とする。タグ内でさらに混合成分を自動選択する `M3`（`K_per_context='auto'`）は、補助実障害データでのクリーン別個体発火率悪化（`44.6%`）とモデルサイズ膨張（`7.84 MB → 19.44 MB`）が確認されたため本番適用対象外（NO-GO）とする。
+- **参照選択方式**：実設備 PoC で採用する方式は **タグごとに単峰参照を持つ `M2`（`K_per_context=1`）** とする。タグ内でさらに混合成分を自動選択する `M3`（`K_per_context='auto'`）は、補助実障害データでのクリーン別個体発火率（`44.6%`）と、複合レジームの過剰細分化（平均 `15.33` 個、遷移エコー `2,287` 件）の観測に基づき本番適用対象外（NO-GO）とする。凍結モデルサイズの平均は `M2` の **7,836.0 KB** から `M3` の **7,906.4 KB** へ約 **0.9%** 増加した。[一次記録 §3.3–3.4](../explorations/alibaba_context_conditioned_nsad_results.md)
 
 ### 10.3 個体別・タグ別の正常参照構築
 
@@ -290,7 +290,7 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 
 | 評価項目（`Distinct-Tier`、`W_warm=256`） | 実測結果の要点 |
 |---|---|
-| 負の対照（`M0`・`M1`） | 全 `11,760` フレーム対・両特徴空間でタグ変更に対し完全不変（`max |diff| = 0.0`、選択的発火率 `0.00%`） |
+| 負の対照（`M0`・`M1`） | 全 `11,760` フレーム対・両特徴空間でタグ変更に対し完全不変（`max \|diff\| = 0.0`、選択的発火率 `0.00%`） |
 | `Rate-5D` における `M2` 持続窓（`>=4/60`）選択的発火率 $P(0,1)$ | `High → Low`：**`39.39%`（`39/99` 窓、逆転 `0/99`）**、`High → Idle`：**`30.30%`（`30/99` 窓、逆転 `5/99`）**、`Low → High`：**`14.43%`（`14/97` 窓、逆転 `1/97`）** |
 | `Rate-5D` における `M2` 累積逸脱台帳の不整合側優越率 | `High → Low`：**`91.92%`（`91/99`）**、`High → Idle`：**`93.94%`（`93/99`）**、`Low → High`：**`92.78%`（`90/97`）** |
 | `Raw-5D`（生累積カウンタ入力）での退化 | 整合タグ時点で `M2` 総合発火率が `100.00%`（高負荷）・`99.60%`（低負荷）に飽和し、持続窓 $P(0,1)$ は **`0.00%`** に消失 |
@@ -300,6 +300,8 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 ### 10.9 複数設備同時保持時の独立性能測定
 
 黒子による [Phase 2 最終独立検証 §8](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md#L370-L422)（結果記録 [`engineering_profile.json`](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/results/independent_verification/engineering_profile.json)）。単一クラウドコンテナ・単一プロセス・単一スレッド、5チャネル・支持コンテキスト3種（複合レジーム3）・参照 `4,800` フレームの `M2` 構成における合成ストリーム実測値は次の通りである。
+
+**参照フレーム数の訂正注記（F3）**　引用先の独立検証報告書 §8 にある「6,400フレーム」は誤記。測定時の一次記録 `measurement_conditions.reference_frames` は **4,800フレーム**（BATCH・IDLE・ONLINEの各1,600フレーム）であり、本節はこの値を採用する。[測定時の機械可読記録](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/results/independent_verification/engineering_profile.json)
 
 | 測定項目 | 独立検証の実測値 |
 |---|---|
