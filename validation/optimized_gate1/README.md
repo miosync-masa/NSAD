@@ -31,3 +31,10 @@ PYTHONPATH="$PWD/phase2_embedded" NSAD_GATE1_PATH=Optimized python -m pytest -q 
 ```
 
 wheel試験では新規venvにwheelと宣言依存関係をインストールし、チェックアウト外にwheel.pyをコピーして python -I wheel.py EXPECTED_PATH result.json で実行する。Standard/Optimizedには上記の検証版を使用。もう一つのvenvに実際のscikit-learn 1.8.0を入れ、Optimized要求でStandardになること、専用の非公開APIモジュールがロードされないことも確認する。wheel.py は各環境で参照構築、ストリーム処理、チェックポイント往復、環境/経路不一致拒否、稼働中の経路固定を検証する。検査対象は18配列、診断・決定・通知・回顧的記録、flush結果である。
+
+## 実測結果
+
+- PR #56との数値契約はStandard・Optimized各12件成功。F10の実記録は診断9件、ライフサイクル決定9件、通知9件、回顧的記録各6件が全件一致。
+- wheel 3構成のスナップショットSHA256はいずれも 86267cd49caa2f8d7d1cddc60004e96de574bd309abd6af4e338afaedc0ed439。経路・環境情報とwheelのSHA256は results/ に保存した。F11別プロセス復元も成功。
+- 最終コードで収集した604試験をすべて実行し、522成功、26失敗、54スキップ、セットアップエラー2件（644.17秒）。数値判定・閾値・凍結ガードやpytestの除外条件は変更していない。全回帰は未合格。
+- 失敗26件とエラー2件をPR #56の別チェックアウトで個別に再実行し、全28ノードで同じ分類を再現した。内訳はPhase 2・Gate 2の旧バッチ互換/凍結監査/参照ブランチ/ソルバー10件、legacyの旧モジュール欠落3件、M100のNaN変換1件、SMDデータ・集計前提の失敗12件とエラー2件。比較元の全604件を再実行したという意味ではない。生ログは regression.txt および baseline-*.txt。

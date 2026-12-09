@@ -1,0 +1,922 @@
+EFFFFEFFFFFFFF                                                           [100%]
+==================================== ERRORS ====================================
+______________ ERROR at setup of test_b1_reformulation_equivalent ______________
+
+    @pytest.fixture(scope='module')
+    def small_models():
+>       a, b = load_train('machine-1-1'), load_train('machine-1-2')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/smd/phase2b/test_phase2b_integrity.py:98:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff36a72cb90>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______ ERROR at setup of test_shared_inference_independent_and_read_only _______
+
+    @pytest.fixture(scope='module')
+    def small_models():
+>       a, b = load_train('machine-1-1'), load_train('machine-1-2')
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/smd/phase2b/test_phase2b_integrity.py:98:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff36a72cb90>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+=================================== FAILURES ===================================
+__________________________ test_b2_budget_and_balance __________________________
+
+splits = {}
+
+    def test_b2_budget_and_balance(splits):
+        for g in gr.GROUPS:
+>           p = gr.group_pieces(g, 'B2', splits)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/smd/phase2b/test_phase2b_integrity.py:71:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b/groups.py:88: in group_pieces
+    qu = b2_quotas(g, splits)
+         ^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:54: in b2_quotas
+    tot = b2_budget(g, splits)
+          ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+g = 1, splits = {}
+
+    def b2_budget(g: int, splits: Dict) -> int:
+>       return int(np.median([splits[m]['n_train'] for m in group_machines(g)]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: cannot convert float NaN to integer
+
+tests/smd/phase2b/groups.py:49: ValueError
+___________________ test_evaluation_set_identical_to_phase2a ___________________
+
+splits = {}
+
+    def test_evaluation_set_identical_to_phase2a(splits):
+        a = pd.read_csv(P2A / 'split_audit.csv').set_index('machine')
+        tot_n, tot_a = 0, 0
+        for m, sp in splits.items():
+            r = sp['role']
+            assert int((r == 'eval_normal').sum()) == a.loc[m, 'test_eval_normal']
+            assert int((r == 'anomaly').sum()) == a.loc[m, 'test_anomaly']
+            assert int((r == 'guard').sum()) == a.loc[m, 'test_guard']
+            tot_n += int((r == 'eval_normal').sum())
+            tot_a += int((r == 'anomaly').sum())
+>       assert (tot_n, tot_a) == (149696, 29444)
+E       assert (0, 0) == (149696, 29444)
+E
+E         At index 0 diff: 0 != 149696
+E         Use -v to get more diff
+
+tests/smd/phase2b/test_phase2b_integrity.py:43: AssertionError
+________________________ test_no_artificial_transitions ________________________
+
+splits = {}
+
+    def test_no_artificial_transitions(splits):
+        """One block per piece; delay windows never cross a block."""
+>       p = gr.group_pieces(3, 'B2', splits)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/smd/phase2b/test_phase2b_integrity.py:81:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b/groups.py:88: in group_pieces
+    qu = b2_quotas(g, splits)
+         ^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:54: in b2_quotas
+    tot = b2_budget(g, splits)
+          ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+g = 3, splits = {}
+
+    def b2_budget(g: int, splits: Dict) -> int:
+>       return int(np.median([splits[m]['n_train'] for m in group_machines(g)]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: cannot convert float NaN to integer
+
+tests/smd/phase2b/groups.py:49: ValueError
+_______________________ test_reference_pieces_clean[B2] ________________________
+
+splits = {}, cond = 'B2'
+
+    @pytest.mark.parametrize('cond', gr.CONDITIONS)
+    def test_reference_pieces_clean(splits, cond):
+        for g in gr.GROUPS:
+>           for m, s, a, b in gr.group_pieces(g, cond, splits):
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/smd/phase2b/test_phase2b_integrity.py:50:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b/groups.py:88: in group_pieces
+    qu = b2_quotas(g, splits)
+         ^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:54: in b2_quotas
+    tot = b2_budget(g, splits)
+          ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+g = 1, splits = {}
+
+    def b2_budget(g: int, splits: Dict) -> int:
+>       return int(np.median([splits[m]['n_train'] for m in group_machines(g)]))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: cannot convert float NaN to integer
+
+tests/smd/phase2b/groups.py:49: ValueError
+_______________________ test_exactly_one_fit_per_group_K _______________________
+
+    @post
+    def test_exactly_one_fit_per_group_K():
+        rows = [json.loads(x) for x in (OUT / 'logs' / 'fit_k.jsonl').read_text().splitlines()]
+        ok = [(r['group'], r['K']) for r in rows if r['status'] == 'ok']
+        assert sorted(ok) == sorted((g, K) for g in gr.GROUPS for K in K_GRID)
+        assert len(ok) == len(set(ok))
+        for g, K in ok:
+>           assert (OUT / 'gmm' / f'g{g}_K{K}.pkl').exists()
+E           AssertionError: assert False
+E            +  where False = exists()
+E            +    where exists = ((PosixPath('/tmp/nsad-pr56-qa/results/smd_phase2b_k') / 'gmm') / 'g2_K60.pkl').exists
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:77: AssertionError
+______________________ test_k5_refit_reproduces_b2_gmm[1] ______________________
+
+g = 1
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_k5_refit_reproduces_b2_gmm(g):
+        """Re-fitting K=5 on the identical reference reproduces B2's GMM likelihoods."""
+>       clean, *_ = reference(g)
+                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:58:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff369ff3800>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_k5_refit_reproduces_b2_gmm[2] ______________________
+
+g = 2
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_k5_refit_reproduces_b2_gmm(g):
+        """Re-fitting K=5 on the identical reference reproduces B2's GMM likelihoods."""
+>       clean, *_ = reference(g)
+                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:58:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff36a01e450>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-2-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-2-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_k5_refit_reproduces_b2_gmm[3] ______________________
+
+g = 3
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_k5_refit_reproduces_b2_gmm(g):
+        """Re-fitting K=5 on the identical reference reproduces B2's GMM likelihoods."""
+>       clean, *_ = reference(g)
+                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:58:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff36a0ae720>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-3-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-3-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_reference_identical_to_b2[1] _______________________
+
+g = 1
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_reference_identical_to_b2(g):
+>       clean, mu, sd, mi, pieces = reference(g)
+                                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff369ff0860>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_reference_identical_to_b2[2] _______________________
+
+g = 2
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_reference_identical_to_b2(g):
+>       clean, mu, sd, mi, pieces = reference(g)
+                                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff36a9737d0>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-2-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-2-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_reference_identical_to_b2[3] _______________________
+
+g = 3
+
+    @pytest.mark.parametrize('g', gr.GROUPS)
+    def test_reference_identical_to_b2(g):
+>       clean, mu, sd, mi, pieces = reference(g)
+                                    ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:27:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff369ff3dd0>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-3-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-3-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+______________________ test_saved_fit_matches_logged_bic _______________________
+
+    @post
+    def test_saved_fit_matches_logged_bic():
+        rows = {(r['group'], r['K']): r for r in map(json.loads, (OUT / 'logs' / 'fit_k.jsonl').read_text().splitlines())
+                if r['status'] == 'ok'}
+        for g in gr.GROUPS:
+>           clean, *_ = reference(g)
+                        ^^^^^^^^^^^^
+
+tests/smd/phase2b_k/test_phase2b_k_integrity.py:85:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests/smd/phase2b_k/fit_k.py:46: in reference
+    raw = [np.asarray(b, dtype=np.float64) for b in gr.load_blocks(pieces)]
+                                                    ^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/phase2b/groups.py:102: in load_blocks
+    cache[(m, s)] = load_train(m) if s == 'train' else load_test(m)
+                    ^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:48: in load_train
+    return _load_matrix(SMD_ROOT / 'train' / f'{machine}.txt')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/smd/smd_datasets.py:44: in _load_matrix
+    return np.loadtxt(path, delimiter=',', dtype=np.float64, ndmin=2)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1381: in loadtxt
+    arr = _read(fname, dtype=dtype, comment=comment, delimiter=delimiter,
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py:1011: in _read
+    fh = np.lib._datasource.open(fname, 'rt', encoding=encoding)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:192: in open
+    return ds.open(path, mode, encoding=encoding, newline=newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <numpy.lib.npyio.DataSource object at 0x7ff369ecca10>
+path = '/tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt', mode = 'rt'
+encoding = None, newline = None
+
+    def open(self, path, mode='r', encoding=None, newline=None):
+        """
+        Open and return file-like object.
+
+        If `path` is a URL, it will be downloaded, stored in the
+        `DataSource` directory and opened from there.
+
+        Parameters
+        ----------
+        path : str or pathlib.Path
+            Local file path or URL to open.
+        mode : {'r', 'w', 'a'}, optional
+            Mode to open `path`.  Mode 'r' for reading, 'w' for writing,
+            'a' to append. Available modes depend on the type of object
+            specified by `path`. Default is 'r'.
+        encoding : {None, str}, optional
+            Open text file with given encoding. The default encoding will be
+            what `open` uses.
+        newline : {None, str}, optional
+            Newline to use when reading text file.
+
+        Returns
+        -------
+        out : file object
+            File object.
+
+        """
+
+        # TODO: There is no support for opening a file for writing which
+        #       doesn't exist yet (creating a file).  Should there be?
+
+        # TODO: Add a ``subdir`` parameter for specifying the subdirectory
+        #       used to store URLs in self._destpath.
+
+        if self._isurl(path) and self._iswritemode(mode):
+            raise ValueError("URLs are not writeable")
+
+        # NOTE: _findfile will fail on a new file opened for writing.
+        found = self._findfile(path)
+        if found:
+            _fname, ext = self._splitzipext(found)
+            if ext == 'bz2':
+                mode.replace("+", "")
+            return _file_openers[ext](found, mode=mode,
+                                      encoding=encoding, newline=newline)
+        else:
+>           raise FileNotFoundError(f"{path} not found.")
+E           FileNotFoundError: /tmp/nsad-pr56-qa/SMD/train/machine-1-1.txt not found.
+
+/workspace/venvs/nsad/lib/python3.12/site-packages/numpy/lib/_datasource.py:529: FileNotFoundError
+=============================== warnings summary ===============================
+tests/smd/phase2b/test_phase2b_integrity.py::test_b2_budget_and_balance
+tests/smd/phase2b/test_phase2b_integrity.py::test_no_artificial_transitions
+tests/smd/phase2b/test_phase2b_integrity.py::test_reference_pieces_clean[B2]
+  /workspace/venvs/nsad/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+    return _methods._mean(a, axis=axis, dtype=dtype,
+
+tests/smd/phase2b/test_phase2b_integrity.py::test_b2_budget_and_balance
+tests/smd/phase2b/test_phase2b_integrity.py::test_no_artificial_transitions
+tests/smd/phase2b/test_phase2b_integrity.py::test_reference_pieces_clean[B2]
+  /workspace/venvs/nsad/lib/python3.12/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+    ret = ret.dtype.type(ret / rcount)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/smd/phase2b/test_phase2b_integrity.py::test_b1_reformulation_equivalent
+ERROR tests/smd/phase2b/test_phase2b_integrity.py::test_shared_inference_independent_and_read_only
+FAILED tests/smd/phase2b/test_phase2b_integrity.py::test_b2_budget_and_balance
+FAILED tests/smd/phase2b/test_phase2b_integrity.py::test_evaluation_set_identical_to_phase2a
+FAILED tests/smd/phase2b/test_phase2b_integrity.py::test_no_artificial_transitions
+FAILED tests/smd/phase2b/test_phase2b_integrity.py::test_reference_pieces_clean[B2]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_exactly_one_fit_per_group_K
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[1]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[2]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_k5_refit_reproduces_b2_gmm[3]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[1]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[2]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_reference_identical_to_b2[3]
+FAILED tests/smd/phase2b_k/test_phase2b_k_integrity.py::test_saved_fit_matches_logged_bic
+12 failed, 6 warnings, 2 errors in 1.80s

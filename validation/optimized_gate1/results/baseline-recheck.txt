@@ -1,0 +1,458 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_context_engine_finite_stream_bit_identical_to_origin_main ________
+
+context_bundle_and_stream = (ContextConditionedFitBundle(arm_name='M2', k_mode=1, feature_names=('cpu', 'mem', 'load1', 'net_in_rate', 'net_out_ra...872e-01,  3.61669653e-01,
+        -3.15901276e-01, -7.12009665e-01]]), ['LOW', 'LOW', 'LOW', 'LOW', 'LOW', 'LOW', ...])
+
+    def test_context_engine_finite_stream_bit_identical_to_origin_main(context_bundle_and_stream):
+        """On finite observations (with tag switches, HOLD tags, anomalies, and gaps), outputs match origin/main bit-for-bit."""
+        bundle, X_eval, tags_eval = context_bundle_and_stream
+        base_code = subprocess.run(
+            ["git", "show", "origin/main:context_conditioned_nsad/engine.py"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mod_path = pathlib.Path(tmpdir) / "_baseline_context_engine.py"
+            mod_path.write_text(base_code, encoding="utf-8")
+            spec = importlib.util.spec_from_file_location("_baseline_context_engine", mod_path)
+            assert spec is not None and spec.loader is not None
+            base_mod = importlib.util.module_from_spec(spec)
+            sys.modules["_baseline_context_engine"] = base_mod
+            try:
+                spec.loader.exec_module(base_mod)
+            finally:
+                sys.modules.pop("_baseline_context_engine", None)
+
+        BaseEngine = base_mod.ContextConditionedNSADEngine
+        X = X_eval.copy()
+        X[80:95, 0] += 5.0  # anomaly burst
+        tags = list(tags_eval)
+        tags[125:130] = ["UNSEEN_MODE"] * 5
+        fids = np.arange(len(X), dtype=np.int64)
+        ts = fids.astype(np.float64) * 10.0
+        ts[140:] += 100.0  # finite post-gap recovery
+
+        e_live = ContextConditionedNSADEngine(bundle, expected_sampling_interval=10.0)
+        e_base = BaseEngine(bundle, expected_sampling_interval=10.0)
+
+        o_live = e_live.process_chunk(X, tags, frame_ids=fids, timestamps=ts)
+        o_base = e_base.process_chunk(X, tags, frame_ids=fids, timestamps=ts)
+
+        assert o_live.operational_status == o_base.operational_status
+        assert o_live.comm_loss_events == o_base.comm_loss_events
+        assert e_live.op_counts == e_base.op_counts
+        assert e_live.n_context_switches == e_base.n_context_switches
+        for field in RT_FIELDS:
+>           np.testing.assert_array_equal(
+                np.asarray(getattr(o_live, field)),
+                np.asarray(getattr(o_base, field)),
+            )
+E           AssertionError:
+E           Arrays are not equal
+E
+E           Mismatched elements: 9 / 180 (5%)
+E           First 5 mismatches are at indices:
+E            [11]: -3.3754215154292937 (ACTUAL), -3.375421515429293 (DESIRED)
+E            [44]: -3.167095834363127 (ACTUAL), -3.1670958343631264 (DESIRED)
+E            [105]: -1.0694966727590196 (ACTUAL), -1.06949667275902 (DESIRED)
+E            [115]: -1.5014896069930006 (ACTUAL), -1.5014896069930002 (DESIRED)
+E            [133]: -3.838810016175228 (ACTUAL), -3.8388100161752288 (DESIRED)
+E           Max absolute difference among violations: 8.8817842e-16
+E           Max relative difference among violations: 4.1523197e-16
+E            ACTUAL: array([-3.752121, -3.897112, -3.160786, -3.72928 , -3.682633, -3.714565,
+E                  -3.72933 , -3.725756, -4.073985, -2.5898  , -4.014664, -3.375422,
+E                  -3.512138, -3.246009, -3.67331 , -3.238871, -3.426816, -2.766432,...
+E            DESIRED: array([-3.752121, -3.897112, -3.160786, -3.72928 , -3.682633, -3.714565,
+E                  -3.72933 , -3.725756, -4.073985, -2.5898  , -4.014664, -3.375422,
+E                  -3.512138, -3.246009, -3.67331 , -3.238871, -3.426816, -2.766432,...
+
+context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py:317: AssertionError
+______ test_verification_targets_and_existing_p1_are_completely_untouched ______
+
+    def test_verification_targets_and_existing_p1_are_completely_untouched():
+        """Ensure `main`, `exp/carbon-context-conditioned-nsad` (`5a09063`), and existing P1 are unchanged."""
+        # 1. Verify `exp/carbon-context-conditioned-nsad` still points to `5a09063`
+>       rev_branch = subprocess.run(
+            ["git", "rev-parse", "--short=7", "exp/carbon-context-conditioned-nsad"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+context_conditioned_nsad/tests/test_p1b_tag_swap.py:26:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['git', 'rev-parse', '--short=7', 'exp/carbon-context-conditioned-nsad'],)
+kwargs = {'cwd': PosixPath('/tmp/nsad-pr56-qa'), 'text': True, 'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', '--short=7', 'exp/carbon-context-conditioned-nsad']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+________________ test_frozen_v521_core_is_completely_untouched _________________
+
+    def test_frozen_v521_core_is_completely_untouched():
+        """Verify `v5.2.1` tag immutability and zero diff on all mathematical observer modules."""
+        import ast
+
+        tag_rev = subprocess.run(
+            ["git", "rev-parse", "v5.2.1^{commit}"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert tag_rev.stdout.strip() == "24d47b395d2add8e4791f4c248a885f44d0684e7"
+
+        res_py = subprocess.run(
+            [
+                "git",
+                "diff",
+                "v5.2.1",
+                "--",
+                ":(glob)lambda3_detector/**/*.py",
+                ":(exclude)lambda3_detector/gate2/streaming_engine.py",
+                "phase2_embedded",
+            ],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert res_py.stdout == "", f"Frozen v5.2.1 mathematical core modified:\n{res_py.stdout}"
+
+        # Inside streaming_engine.py, every top-level definition except NSADStreamingEngine
+        # (and every method on NSADStreamingEngine except process_chunk) must match v5.2.1 verbatim.
+        frozen_src = subprocess.run(
+            ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+        live_src = (REPO_ROOT / "lambda3_detector/gate2/streaming_engine.py").read_text(encoding="utf-8")
+        frozen_lines = frozen_src.splitlines()
+        live_lines = live_src.splitlines()
+        frozen_ast = ast.parse(frozen_src)
+        live_ast = ast.parse(live_src)
+
+        def _slice_node(lines: list[str], node: ast.AST) -> str:
+            start = getattr(node, "decorator_list", [])
+            s_line = start[0].lineno if start else node.lineno
+            return "\n".join(lines[s_line - 1 : node.end_lineno])
+
+        frozen_top = {getattr(n, "name", f"#{idx}"): n for idx, n in enumerate(frozen_ast.body)}
+        live_top = {getattr(n, "name", f"#{idx}"): n for idx, n in enumerate(live_ast.body)}
+        assert list(frozen_top.keys()) == list(live_top.keys())
+        for name, f_node in frozen_top.items():
+            l_node = live_top[name]
+            if name != "NSADStreamingEngine":
+>               assert _slice_node(frozen_lines, f_node) == _slice_node(live_lines, l_node), (
+                    f"Mathematical/stateful component {name} modified in streaming_engine.py"
+                )
+E               AssertionError: Mathematical/stateful component StatefulGate1Engine modified in streaming_engine.py
+E               assert 'class Statef...s)\n        )' == 'class Statef...s)\n        )'
+E
+E                 Skipping 10808 identical leading characters in diff, use -v to show
+E                 - gmm_batch(self, X_z: np.ndarray):
+E                 -         """Canonical one-row arithmetic, independent of caller chunk length.
+E                 -
+E                 -         Keep the historical one-row BLAS shape and reduction tree. This is a
+E                 -         within-environment guarantee, not a cross-CPU floating-point contract....
+E
+E                 ...Full output truncated, use '-vv' to show
+
+context_conditioned_nsad/tests/test_stage0_causal_schema.py:80: AssertionError
+__________ test_normal_finite_input_bit_identical_to_frozen_v521_tag ___________
+
+fitted_world = ({'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7fa775403710>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='C_ewm...7e-01, ...,
+         1.29599887e+00, -1.84088782e+00, -6.15826469e-01]],
+      shape=(320, 8)), [(192, 231), (10, 17)])
+
+    def test_normal_finite_input_bit_identical_to_frozen_v521_tag(fitted_world):
+        """On finite streams (including timestamp gaps), every mathematical output matches frozen tag v5.2.1 bit-for-bit."""
+        M, te, _ = fitted_world
+        frozen_code = subprocess.run(
+            ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            mod_path = pathlib.Path(tmpdir) / "_frozen_v521_streaming_engine.py"
+            mod_path.write_text(frozen_code, encoding="utf-8")
+            mod_name = "lambda3_detector.gate2._frozen_v521_streaming_engine"
+            spec = importlib.util.spec_from_file_location(mod_name, mod_path)
+            assert spec is not None and spec.loader is not None
+            frozen_mod = importlib.util.module_from_spec(spec)
+            sys.modules[mod_name] = frozen_mod
+            try:
+                spec.loader.exec_module(frozen_mod)
+            finally:
+                sys.modules.pop(mod_name, None)
+
+        FrozenEngine = frozen_mod.NSADStreamingEngine
+        kwargs = dict(
+            gate2_mu=M["mu"],
+            gate2_sd=M["sd"],
+            cusum_lookback_X=M["Ztr"][-64:],
+            cusum_lookback_regimes=M["tr_reg"][-64:],
+            ring_lookback_X=M["Ztr"][-512:],
+            ring_lookback_regimes=M["tr_reg"][-512:],
+            expected_sampling_interval=10.0,
+            comm_loss_gap_multiplier=3.5,
+        )
+        e_live = NSADStreamingEngine(M["g1"], M["ts"], M["sp"], **kwargs)
+        e_frozen = FrozenEngine(M["g1"], M["ts"], M["sp"], **kwargs)
+
+        X = te[:180].copy()
+        X[90:115, 2] += 4.5  # include anomaly episode as well as normal segments
+        fids = np.arange(180, dtype=np.int64)
+        ts = fids.astype(np.float64) * 10.0
+        ts[130:] += 80.0  # finite post-gap recovery
+
+        o_live = e_live.process_chunk(X, frame_ids=fids, timestamps=ts)
+        o_frozen = e_frozen.process_chunk(X, frame_ids=fids, timestamps=ts)
+
+        assert o_live.operational_status == o_frozen.operational_status
+        assert o_live.comm_loss_events == o_frozen.comm_loss_events
+        assert e_live.op_counts == e_frozen.op_counts
+        for field in RT_FIELDS_ALL:
+            a = np.asarray(getattr(o_live, field))
+            b = np.asarray(getattr(o_frozen, field))
+>           np.testing.assert_array_equal(a, b)
+E           AssertionError:
+E           Arrays are not equal
+E
+E           Mismatched elements: 18 / 180 (10%)
+E           First 5 mismatches are at indices:
+E            [16]: 1.4260906879617021 (ACTUAL), 1.4260906879616995 (DESIRED)
+E            [17]: 0.6901922787663632 (ACTUAL), 0.6901922787663618 (DESIRED)
+E            [26]: -2.2290992034999286 (ACTUAL), -2.2290992034999295 (DESIRED)
+E            [44]: -1.8091777018733133 (ACTUAL), -1.8091777018733124 (DESIRED)
+E            [46]: -0.9033757773511544 (ACTUAL), -0.9033757773511529 (DESIRED)
+E           Max absolute difference among violations: 2.66453526e-15
+E           Max relative difference among violations: 2.09114181e-15
+E            ACTUAL: array([-3.141838, -2.574038, -1.033999, -2.612204, -3.008261, -2.837489,
+E                  -2.564005, -2.364988, -2.973503, -3.519262,  3.074834,  1.100068,
+E                  -0.808853, -0.197669,  1.728055, -2.046933,  1.426091,  0.690192,...
+E            DESIRED: array([-3.141838, -2.574038, -1.033999, -2.612204, -3.008261, -2.837489,
+E                  -2.564005, -2.364988, -2.973503, -3.519262,  3.074834,  1.100068,
+E                  -0.808853, -0.197669,  1.728055, -2.046933,  1.426091,  0.690192,...
+
+tests/gate2/test_comm_loss_before_nonfinite.py:301: AssertionError
+______________ test_both_orders_reanalyse_each_segment[A_then_B] _______________
+
+order = 'A_then_B'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fa79907f930>(array([[0.07649389, 0.04036288, 0.15600781, 0.07275434, 0.06970885,\n        0.01500059, 0.03835683, 0.02934306, 0.1387..., 0.11834381, 0.0229777 , 0.26184139, 0.02525786,\n        0.07099567, 0.22213885, 0.0276948 , 0.01710348, 0.08886417]]), array([[0.07649106, 0.04035027, 0.15600133, 0.07274422, 0.06971893,\n        0.01501592, 0.03835611, 0.02932607, 0.1387..., 0.11833792, 0.02296798, 0.26185073, 0.02524243,\n        0.07098729, 0.22214528, 0.02769267, 0.01709918, 0.08887415]]), atol=1e-08)
+E        +    where <function allclose at 0x7fa79907f930> = np.allclose
+E        +    and   array([[0.07649389, 0.04036288, 0.15600781, 0.07275434, 0.06970885,\n        0.01500059, 0.03835683, 0.02934306, 0.1387..., 0.11834381, 0.0229777 , 0.26184139, 0.02525786,\n        0.07099567, 0.22213885, 0.0276948 , 0.01710348, 0.08886417]]) = _paths(Lambda3Result(paths={0: array([0.07649389, 0.04036288, 0.15600781, 0.07275434, 0.06970885,\n       0.01500059, 0.038356...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+E        +    and   array([[0.07649106, 0.04035027, 0.15600133, 0.07274422, 0.06971893,\n        0.01501592, 0.03835611, 0.02932607, 0.1387..., 0.11833792, 0.02296798, 0.26185073, 0.02524243,\n        0.07098729, 0.22214528, 0.02769267, 0.01709918, 0.08887415]]) = _paths(Lambda3Result(paths={0: array([0.07649106, 0.04035027, 0.15600133, 0.07274422, 0.06971893,\n       0.01501592, 0.038356...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+______________ test_both_orders_reanalyse_each_segment[B_then_A] _______________
+
+order = 'B_then_A'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fa79907f930>(array([[0.04498341, 0.07497168, 0.19331828, 0.06635114, 0.04194662,\n        0.16905326, 0.10465656, 0.05097084, 0.0245..., 0.12723464, 0.13634762, 0.09519325, 0.15254865,\n        0.10661078, 0.14473669, 0.14515736, 0.14729542, 0.15589356]]), array([[0.04497838, 0.07496717, 0.19331666, 0.0663524 , 0.04194633,\n        0.16905673, 0.10465369, 0.05096677, 0.0245..., 0.12723467, 0.13634771, 0.09519323, 0.15254866,\n        0.10661074, 0.14473656, 0.14515713, 0.14729536, 0.15589358]]), atol=1e-08)
+E        +    where <function allclose at 0x7fa79907f930> = np.allclose
+E        +    and   array([[0.04498341, 0.07497168, 0.19331828, 0.06635114, 0.04194662,\n        0.16905326, 0.10465656, 0.05097084, 0.0245..., 0.12723464, 0.13634762, 0.09519325, 0.15254865,\n        0.10661078, 0.14473669, 0.14515736, 0.14729542, 0.15589356]]) = _paths(Lambda3Result(paths={0: array([0.04498341, 0.07497168, 0.19331828, 0.06635114, 0.04194662,\n       0.16905326, 0.104656...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+E        +    and   array([[0.04497838, 0.07496717, 0.19331666, 0.0663524 , 0.04194633,\n        0.16905673, 0.10465369, 0.05096677, 0.0245..., 0.12723467, 0.13634771, 0.09519323, 0.15254866,\n        0.10661074, 0.14473656, 0.14515713, 0.14729536, 0.15589358]]) = _paths(Lambda3Result(paths={0: array([0.04497838, 0.07496717, 0.19331666, 0.0663524 , 0.04194633,\n       0.16905673, 0.104653...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+_________ test_raising_the_budget_converges_and_improves_the_objective _________
+
+    def test_raising_the_budget_converges_and_improves_the_objective():
+        objective, L0 = _problem(80, 3)
+        truncated = minimize(objective, L0.flatten(), method='L-BFGS-B', options={'maxiter': 1000})
+        full = minimize(objective, L0.flatten(), method='L-BFGS-B',
+                        options={'maxiter': 1000, 'maxfun': 300000})
+
+>       assert full.success is True
+E       assert False is True
+E        +  where False =   message: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  success: False\n   status: 1\n      fun: 0.2980499770132483\n   ..... -2.308e-01 -1.013e-02]\n     nfev: 249917\n     njev: 1037\n hess_inv: <240x240 LbfgsInvHessProduct with dtype=float64>.success
+
+tests/gate2/test_stage3_solver_budget.py:107: AssertionError
+____________________________ test_pinned_artefacts _____________________________
+
+    def test_pinned_artefacts():
+        """The V5.1 mathematical core must still be byte-identical, and the engine
+        must be the commit this QA was pre-registered against."""
+>       got = assert_v521_pinned()
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests/gate2/test_v521_f10_f11_independent.py:60:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def assert_v521_pinned() -> Dict[str, str]:
+        """Refuse to label anything V5.2.1 unless the bytes are the pinned bytes."""
+        got = {}
+        for rel, want in list(V51_FROZEN_MODULES.items()) + [
+                ('lambda3_detector/gate2/streaming_engine.py', V521_STREAMING_DIGEST)]:
+            dg = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            got[rel] = dg
+            if dg[:16] != want:
+>               raise RuntimeError(
+                    f'{rel} digest {dg[:16]} is not the pinned {want}; refusing to '
+                    f'label this result V5.2.1.')
+E               RuntimeError: lambda3_detector/gate2/streaming_engine.py digest 38c8179f589d1464 is not the pinned 43c954344de063f6; refusing to label this result V5.2.1.
+
+tests/gate2/experiments/_v521_fixture.py:79: RuntimeError
+=========================== short test summary info ============================
+FAILED context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py::test_context_engine_finite_stream_bit_identical_to_origin_main
+FAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched
+FAILED context_conditioned_nsad/tests/test_stage0_causal_schema.py::test_frozen_v521_core_is_completely_untouched
+FAILED tests/gate2/test_comm_loss_before_nonfinite.py::test_normal_finite_input_bit_identical_to_frozen_v521_tag
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[A_then_B]
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[B_then_A]
+FAILED tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+FAILED tests/gate2/test_v521_f10_f11_independent.py::test_pinned_artefacts - ...
+8 failed in 51.25s

@@ -1,0 +1,96 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen ____
+
+f10_world = {'M': {'g1': <tests.smd.phase2a.block_nsad.BlockNSAD object at 0x7fcfd570b2f0>, 'ts': TwoStageOrthoCUSUM(wakeup_mode='... 2.04893385,  1.06308588]], shape=(900, 12)), 'truth': [(192, 231), (319, 342), (449, 472), (10, 17), (544, 703)], ...}
+
+    def test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen(f10_world):
+        """Strict non-regression proof: V5.2.1 produces bit-for-bit identical real-time
+        observation arrays (`RT_FIELDS_ALL`), real-time episode diagnoses, and real-time
+        emitted notifications compared to frozen V5.2 (`v5.2-frozen` / `44ad3bf`)."""
+        cp = subprocess.run(
+            ['git', 'show', 'v5.2-frozen:lambda3_detector/gate2/streaming_engine.py'],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        if cp.returncode != 0:
+            pytest.skip('v5.2-frozen git tag not present in local checkout')
+
+        import importlib.util
+        import types
+
+        mod_name = 'lambda3_detector.gate2._v52_frozen_ref_engine'
+        spec = importlib.util.spec_from_loader(mod_name, loader=None)
+        v52_mod = types.ModuleType(mod_name)
+        v52_mod.__file__ = str(ROOT / 'lambda3_detector/gate2/streaming_engine.py')
+        v52_mod.__package__ = 'lambda3_detector.gate2'
+        v52_mod.__spec__ = spec
+        sys.modules[mod_name] = v52_mod
+        try:
+            exec(compile(cp.stdout, v52_mod.__file__, 'exec'), v52_mod.__dict__)
+            FrozenV52Engine = v52_mod.NSADStreamingEngine
+
+            M, te, truth = f10_world['M'], f10_world['te'], f10_world['truth']
+            for sched in ('fixed64', 'fixed128', 'fixed333'):
+                lengths = chunk_schedule(sched, len(te), truth)
+                eng_new, outs_new, dl_new = run_streaming(M, te, lengths)
+                fl_new = eng_new.flush()
+
+                eng_old = FrozenV52Engine(
+                    M['g1'],
+                    M['ts'],
+                    M['sp'],
+                    wakeup_mode=WAKEUP,
+                    extra_silent_audit_budget=EXTRA_BUDGET,
+                    gate2_mu=M['mu'],
+                    gate2_sd=M['sd'],
+                    cusum_lookback_X=M['Ztr'][-64:],
+                    cusum_lookback_regimes=M['tr_reg'][-64:],
+                    ring_lookback_X=M['Ztr'][-512:],
+                    ring_lookback_regimes=M['tr_reg'][-512:],
+                )
+                _, outs_old, dl_old = run_streaming(M, te, lengths, engine=eng_old)
+                fl_old = eng_old.flush()
+
+                for f in RT_FIELDS_ALL:
+                    a_new = cat(outs_new, f)
+                    a_old = cat(outs_old, f)
+>                   assert np.allclose(
+                        a_new.astype(float), a_old.astype(float), rtol=0.0, atol=0.0, equal_nan=True
+                    ), (sched, f)
+E                   AssertionError: ('fixed64', 'gate1_severity_margin')
+E                   assert False
+E                    +  where False = <function allclose at 0x7fcff4adf430>(array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]), array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]), rtol=0.0, atol=0.0, equal_nan=True)
+E                    +    where <function allclose at 0x7fcff4adf430> = np.allclose
+E                    +    and   array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]) = <built-in method astype of numpy.ndarray object at 0x7fcfd45c3ed0>(float)
+E                    +      where <built-in method astype of numpy.ndarray object at 0x7fcfd45c3ed0> = array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]).astype
+E                    +    and   array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]) = <built-in method astype of numpy.ndarray object at 0x7fcfd45c1e90>(float)
+E                    +      where <built-in method astype of numpy.ndarray object at 0x7fcfd45c1e90> = array([-1.95480154, -2.90163702, -2.12181001, -2.17778749, -2.51191449,\n       -2.11926276, -1.50495188, -3.18991194, ...435499, -1.78438372, -1.89890993, -2.58625751,\n       -1.18241486, -2.21862895, -2.54440583, -2.65269497, -2.05151465]).astype
+
+tests/gate2/test_v521_f10_f11_regressions.py:233: AssertionError
+__________________________ test_pinned_module_digests __________________________
+
+    def test_pinned_module_digests():
+        """V5.2.1 keeps V5.1 ortho_cusum.py frozen and pins V5.2.1 streaming_engine.py."""
+>       got = assert_pinned()
+              ^^^^^^^^^^^^^^^
+
+tests/gate2/test_v52_stateful_streaming.py:48:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def assert_pinned() -> Dict[str, str]:
+        """Refuse to run against anything but the pinned V5.1-core + V5.2-engine pair."""
+        got = {}
+        for rel, want in PINNED.items():
+            dg = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
+            if dg[:16] != want:
+>               raise RuntimeError(f'{rel}: digest {dg[:16]} != pinned {want}')
+E               RuntimeError: lambda3_detector/gate2/streaming_engine.py: digest 38c8179f589d1464 != pinned 43c954344de063f6
+
+tests/gate2/experiments/_v52_fixture.py:82: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_v521_f10_f11_regressions.py::test_realtime_outputs_and_notifications_are_bit_identical_to_v52_frozen
+FAILED tests/gate2/test_v52_stateful_streaming.py::test_pinned_module_digests
+2 failed in 11.15s
