@@ -1,5 +1,7 @@
 name: reqa-optdiag
 on:
+  push:
+    branches: [claude/reqa-57]
   workflow_dispatch:
 jobs:
   diag:
