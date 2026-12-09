@@ -1,0 +1,61 @@
+name: reqa-p1b-public-api
+on:
+  push:
+    branches: [claude/reqa-p1b-50]
+permissions:
+  contents: read
+jobs:
+  public-api:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 45
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      NUMBA_THREADING_LAYER: omp
+      NUMBA_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.18'
+      - name: Host identity
+        run: |
+          lscpu | grep -E "Model name|Architecture" || true
+          echo "## runner ${{ matrix.runner }}" >> "$GITHUB_STEP_SUMMARY"
+          lscpu | grep "Model name" >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Install with the Optimized-eligible pins
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest build
+          python -m pip install numpy==2.5.5 scipy==1.18.1 scikit-learn==1.9.1 numba==0.68.1 llvmlite==0.50.0
+          python .github/scripts/numerical_environment.py
+      - name: Measure the actual selection on this host
+        id: host
+        run: |
+          cp validation/optimized_gate1/wheel.py "$RUNNER_TEMP"/wheel.py
+          route=$(cd "$RUNNER_TEMP" && NSAD_GATE1_PATH=Optimized python -I wheel.py --probe environment.json)
+          echo "route=$route" >> "$GITHUB_OUTPUT"
+          echo "resolved route: $route" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP"/environment.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Public API suite on Standard
+        env:
+          NSAD_GATE1_PATH: Standard
+        run: python -m pytest -q tests/public_api -p no:cacheprovider
+      - name: Public API suite on REAL Optimized
+        if: steps.host.outputs.route == 'Optimized'
+        env:
+          NSAD_GATE1_PATH: Optimized
+        run: python -m pytest -q tests/public_api -p no:cacheprovider
+      - name: Freeze guards and the modified legacy guard
+        run: |
+          python -m pytest -q tests/freeze_guards -p no:cacheprovider
+          python -m pytest -q context_conditioned_nsad/tests/test_stage0_causal_schema.py -p no:cacheprovider
+      - name: Report whether a real Optimized host was reached
+        run: echo "runner ${{ matrix.runner }} route=${{ steps.host.outputs.route }}" >> "$GITHUB_STEP_SUMMARY"
