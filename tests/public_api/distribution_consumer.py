@@ -162,19 +162,90 @@ def run(action, root, route):
         expected = consume(uninterrupted, continuous_rates, *tail, tail=True)
         expected.append(encode(uninterrupted.flush()))
         (root / "expected.pkl").write_bytes(pickle.dumps(expected))
-        context = ContextConditionedNSADEngine(ctx)
-        result = context.process_chunk(
-            x[:30], ["A"] * 10 + ["UNSEEN"] * 10 + ["B"] * 10
+        ctx_tags = (
+            ["A"] * 45
+            + ["B"] * (SPLIT - 45)
+            + ["B"] * 20
+            + ["UNSEEN"] * 15
+            + ["A"] * (len(times) - SPLIT - 35)
+        )
+        ctx_writer = ContextConditionedNSADEngine(
+            ctx, expected_sampling_interval=1.0
+        )
+        ctx_uninterrupted = ContextConditionedNSADEngine(
+            ctx, expected_sampling_interval=1.0
+        )
+        assert_route(ctx_writer, route)
+        ctx_rates, ctx_cont_rates = transformer(), transformer()
+        ch_w = ctx_rates.process_chunk(
+            head[0], feature_names=NAMES, timestamps=head[1], frame_ids=head[2]
+        )
+        ch_u = ctx_cont_rates.process_chunk(
+            head[0], feature_names=NAMES, timestamps=head[1], frame_ids=head[2]
+        )
+        r_w = ctx_writer.process_chunk(
+            ch_w.values,
+            ctx_tags[:SPLIT],
+            frame_ids=ch_w.frame_ids,
+            timestamps=ch_w.timestamps,
+        )
+        r_u = ctx_uninterrupted.process_chunk(
+            ch_u.values,
+            ctx_tags[:SPLIT],
+            frame_ids=ch_u.frame_ids,
+            timestamps=ch_u.timestamps,
+        )
+        assert encode(r_w) == encode(r_u)
+        ctx_rates.notify_comm_loss(times[SPLIT - 1] + 5)
+        ctx_cont_rates.notify_comm_loss(times[SPLIT - 1] + 5)
+        assert ctx_writer.notify_comm_loss(times[SPLIT - 1] + 5) == (
+            ctx_uninterrupted.notify_comm_loss(times[SPLIT - 1] + 5)
         )
         assert (
-            result.hold_mask[10:20].all()
-            and not result.normal_confirmed_mask[10:20].any()
+            ctx_writer.get_state_dict()["format_version"]
+            == "nsad_phase2_context_streaming_v2"
         )
-        (root / "context-expected.pkl").write_bytes(pickle.dumps(encode(result)))
+        ctx_writer.save_checkpoint(root / "context-engine.pkl")
+        ctx_writer.save_checkpoint(
+            root / "context-engine-without-models.pkl", include_fitted_models=False
+        )
+        ct_u = ctx_cont_rates.process_chunk(
+            tail[0][:, ORDER],
+            feature_names=tuple(NAMES[i] for i in ORDER),
+            timestamps=tail[1],
+            frame_ids=tail[2],
+        )
+        rt_u = ctx_uninterrupted.process_chunk(
+            ct_u.values[:, np.argsort(ORDER)],
+            ctx_tags[SPLIT:],
+            frame_ids=ct_u.frame_ids,
+            timestamps=ct_u.timestamps,
+        )
+        assert (
+            rt_u.hold_mask[20:35].all()
+            and not rt_u.normal_confirmed_mask[20:35].any()
+        )
+        ctx_expected = [
+            encode(ct_u),
+            encode(rt_u),
+            encode(
+                {
+                    k: v
+                    for k, v in ctx_uninterrupted.operational_summary().items()
+                    if k not in {"model_footprint_bytes", "state_memory_bytes"}
+                }
+            ),
+            encode(ctx_uninterrupted.flush()),
+        ]
+        (root / "context-expected.pkl").write_bytes(pickle.dumps(ctx_expected))
     else:
-        for key in ("core", "context"):
+        for key in ("core", "context", "context-engine", "context-engine-without-models"):
             with (root / f"{key}.pkl").open("rb") as f:
-                PublicOnly(f).load()
+                loaded_obj = PublicOnly(f).load()
+            if isinstance(loaded_obj, dict) and "payload_bytes" in loaded_obj:
+                import io
+
+                PublicOnly(io.BytesIO(loaded_obj["payload_bytes"])).load()
         bundle = load_reference(root / "core.pkl", expected_feature_names=NAMES)
         ctx = load_reference(root / "context.pkl", expected_feature_names=NAMES)
         assert_route(bundle.create_engine(), route)
@@ -207,11 +278,68 @@ def run(action, root, route):
             with (root / "expected.pkl").open("rb") as f:
                 assert actual == PublicOnly(f).load()
 
-        result = ContextConditionedNSADEngine(ctx).process_chunk(
-            x[:30], ["A"] * 10 + ["UNSEEN"] * 10 + ["B"] * 10
+        ctx_tags = (
+            ["A"] * 45
+            + ["B"] * (SPLIT - 45)
+            + ["B"] * 20
+            + ["UNSEEN"] * 15
+            + ["A"] * (len(times) - SPLIT - 35)
         )
-        with (root / "context-expected.pkl").open("rb") as f:
-            assert encode(result) == PublicOnly(f).load()
+        for bad_path, loader in (
+            ("engine.pkl", ContextConditionedNSADEngine.load_checkpoint),
+            ("context-engine.pkl", NSADStreamingEngine.load_checkpoint),
+        ):
+            try:
+                loader(root / bad_path)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"{loader} accepted cross-format {bad_path}")
+
+        for path, kwargs in (
+            ("context-engine.pkl", {}),
+            ("context-engine-without-models.pkl", {"bundle": ctx}),
+        ):
+            ctx_engine = ContextConditionedNSADEngine.load_checkpoint(
+                root / path,
+                expected_feature_names=NAMES,
+                expected_supported_contexts=("A", "B"),
+                **kwargs,
+            )
+            assert_route(ctx_engine, route)
+            assert ctx_engine.get_state_dict()["last_frame_id"] == state["last_id"]
+            assert (
+                ctx_engine.get_state_dict()["last_timestamp"]
+                == state["previous_time"]
+            )
+            rates = transformer()
+            rates.set_state(state)
+            ct = rates.process_chunk(
+                tail[0][:, ORDER],
+                feature_names=tuple(NAMES[i] for i in ORDER),
+                timestamps=tail[1],
+                frame_ids=tail[2],
+            )
+            rt = ctx_engine.process_chunk(
+                ct.values[:, np.argsort(ORDER)],
+                ctx_tags[SPLIT:],
+                frame_ids=ct.frame_ids,
+                timestamps=ct.timestamps,
+            )
+            ctx_actual = [
+                encode(ct),
+                encode(rt),
+                encode(
+                    {
+                        k: v
+                        for k, v in ctx_engine.operational_summary().items()
+                        if k not in {"model_footprint_bytes", "state_memory_bytes"}
+                    }
+                ),
+                encode(ctx_engine.flush()),
+            ]
+            with (root / "context-expected.pkl").open("rb") as f:
+                assert ctx_actual == PublicOnly(f).load()
         try:
             load_reference(root / "core.pkl", expected_feature_names=NAMES[::-1])
         except ValueError:

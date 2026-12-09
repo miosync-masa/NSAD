@@ -252,12 +252,16 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 
 | 公開関数・メソッド・属性 | 入力／戻り値・現行仕様 |
 |---|---|
-| `fit_context_conditioned_bundle(X_ref, tags_ref, *, arm_name, K_per_context, feature_names, min_context_ref_frames=200, scale_floor_ratio=0.05, floor_holdout_fraction=0.25, percentile=99.0, unknown_ll_percentile=0.5, min_frames_per_regime=50, random_state=0)` | 個体の正常参照列 `(N, d)` と対応タグ列（長さ `N`）から `ContextConditionedFitBundle` を構築。実運用推奨は `K_per_context=1`（方式 `M2`） |
-| `ContextConditionedNSADEngine(bundle, *, wakeup_mode='E_adaptive_allocator', extra_silent_audit_budget=0.02, target_total_budget=None, nonfire_exclude_gate1_binary=True, pass_unknown_to_cusum=True, enable_retrospective_v51_triage=True, expected_sampling_interval=10.0, comm_loss_gap_multiplier=3.5, saddle_frames=3, spike_hold_frames=2, echo_hold_frames=8)` | 構築済み `bundle` からストリーミングエンジンを初期化。**`expected_sampling_interval` の既定値は `10.0`**（第3章の `1.0` と異なるため設備周期を必ず明示指定する） |
-| `process_chunk(X_raw, context_tags, *, frame_ids=None, timestamps=None)` | `(m, d)`（または1行 `(d,)`）と長さ `m` の `context_tags` を処理し、第5章と同型の `StreamingEngineChunkResult` を返す。長さ不一致は `ValueError` |
+| `fit_context_reference(X_ref, tags_ref, *, feature_names, config=None, min_context_ref_frames=200, scale_floor_ratio=0.05)` / `save_reference(bundle, path)` / `load_reference(path, *, expected_feature_names)` | `lambda3_detector.model_builder` の公開参照構築・信頼済み永続化API。`ContextReferenceBundle`（`ContextConditionedFitBundle` サブクラス）を返し、QA用モジュールに依存せず wheel 単独環境で保存・復元可能（下位互換の `fit_context_conditioned_bundle` も維持）。実運用推奨は `ReferenceFitConfig(K=1)`（方式 `M2`） |
+| `CausalRateTransformer(feature_kinds, *, expected_sampling_interval=10.0, comm_loss_gap_multiplier=3.5)` | `lambda3_detector.preprocessing` の公開因果レート前処理器。名前照合で累積カウンタを後退差分レートへ変換し、途絶・負差分・先頭行を `NaN` 化。`get_state()` / `set_state()` / `notify_comm_loss()` を備える |
+| `ContextConditionedNSADEngine(bundle, *, wakeup_mode='E_adaptive_allocator', extra_silent_audit_budget=0.02, target_total_budget=None, nonfire_exclude_gate1_binary=True, pass_unknown_to_cusum=True, enable_retrospective_v51_triage=True, expected_sampling_interval=10.0, comm_loss_gap_multiplier=3.5, saddle_frames=3, spike_hold_frames=2, echo_hold_frames=8)` | 構築済み `bundle` からストリーミングエンジンを初期化。**`expected_sampling_interval` の既定値は `10.0`**（第3章の `1.0` と異なるため設備周期を必ず明示指定する）。列数・特徴名重複・モデル次元不整合は起動時に例外送出 |
+| `process_chunk(X_raw, context_tags, *, frame_ids=None, timestamps=None)` | `(m, d)`（または1行 `(d,)`）と長さ `m` の `context_tags` を処理し、第5章と同型の `StreamingEngineChunkResult` を返す。V5.2.3 正準単行演算により分割非依存（0 ULP 一致） |
+| `step_frame(x_raw, context_tag, *, frame_id=None, timestamp=None)` | 単フレーム `(d,)` と同時刻タグ `context_tag` を1行として処理し、長さ1の `StreamingEngineChunkResult` を返す（`process_chunk` とビット完全一致） |
+| `notify_comm_loss(current_timestamp, reason='heartbeat_timeout')` | 受信監視からの明示的通信途絶記録。観測ウォーターマークや有効観測時計を進めず、直近タグ情報を添えたイベント辞書を返す |
+| `operational_summary()`、`state_memory_bytes()`（および `dynamic_state_memory_bytes()`） | `reference_sufficient`、`reference_hold_reason`、実選択経路 `execution_path`、支持タグ集合、切替・`HOLD`・途絶集計、累積台帳、熟成キュー深さ、監査率、動的状態メモリを返す |
+| `save_checkpoint(path, *, include_fitted_models=True)` / `load_checkpoint(path, *, bundle=None, expected_config=None, expected_feature_names=None, expected_supported_contexts=None)` | Phase 2 専用形式 `nsad_phase2_context_streaming_v2` による原子的保存・復元。外周 SHA-256、`execution_info.numerical_identity`、8領域 `get_identity_fingerprint()` を状態更新前に照合 |
+| `get_identity_fingerprint()`、`execution_info`、`get_state_dict()`、`load_state_dict(state)` | 8領域 SHA-256 同一性指紋辞書、V5.2.3 演算経路・環境情報（第11章）、および全動的状態の辞書入出力 |
 | `flush()` | 有限リプレイ終端の未確定エピソード排出。第4.1節と同様に連続運用のチャンク境界や再起動には用いない |
-| `dynamic_state_memory_bytes()`、`bundle.model_footprint_bytes()` | 動的状態サイズと静的参照バンドルのバイト数見積り |
-| `reference_sufficient`、`op_counts`、`unseen_tag_counts`、`n_context_switches`、`n_comm_loss_events` | 起動点検フラグと状態別累積カウンタ辞書。第4.1節の `operational_summary()`・`step_frame()`・`notify_comm_loss()` は現版では未提供（1フレーム入力は長さ1で `process_chunk` を呼ぶ） |
 
 ### 10.2 指令コンテキストの入力契約・タグ生成・参照選択
 
@@ -267,8 +271,8 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 
 ### 10.3 個体別・タグ別の正常参照構築
 
-1. **個体別コミッショニングの原則**：同構成の設備・サーバーであっても個体間の定常負荷やベースラインが異なるため、原則として**設備個体ごとに参照期間を取得して `ContextConditionedFitBundle` を構築**する。別個体群を束ねたプール参照は、新設直後で単一機の正常履歴が最低点数（100フレーム）に満たない場合の暫定措置にとどめ、個体履歴が蓄積し次第個体別参照へ切り替える。
-2. **タグ別最小標本数**：有限値行のうち `min_context_ref_frames`（既定 `200` フレーム）以上を満たすタグのみが `bundle.supported_contexts` に登録される。1つも `200` フレームに達するタグがない場合、または全体の有限参照行が `max(min_context_ref_frames, 120)` 未満の場合は適合時に `ValueError` となる。起動時は `eng.reference_sufficient` が `True` であることを確認する。
+1. **個体別コミッショニングの原則**：同構成の設備・サーバーであっても個体間の定常負荷やベースラインが異なるため、原則として**設備個体ごとに参照期間を取得して `fit_context_reference` により参照バンドルを構築**する。別個体群を束ねたプール参照は、新設直後で単一機の正常履歴が最低点数（100フレーム）に満たない場合の暫定措置にとどめ、個体履歴が蓄積し次第個体別参照へ切り替える。
+2. **タグ別最小標本数**：有限値行のうち `min_context_ref_frames`（既定 `200` フレーム）以上を満たすタグのみが `bundle.supported_contexts` に登録される。1つも `200` フレームに達するタグがない場合、または全体の有限参照行が `max(min_context_ref_frames, 120)` 未満の場合は適合時に `ValueError` となる。起動時は `eng.operational_summary()["reference_sufficient"]` が `True` であることを確認する。
 3. **タグ設計の分離可能性確認**：連続的な指令量を中央値などの境界で機械的に細分化しても、境界近傍で実際の正常分布が重なっていれば条件付けの効果は得られない（[数学的アーキテクチャ解説書 第3.1節 `Unfiltered-C5` 感度確認](./mathematical_architecture_ja.md#31-指令条件付き正常参照phase-2外部拡張)）。タグスキーマは探索用データまたは事前コミッショニング期間で固定し、評価開始後に閾値やタグ定義を調整してはならない。
 
 ### 10.4 未知タグ・参照不足時のHOLD
@@ -288,26 +292,22 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 
 ### 10.6 累積カウンタ等の前処理要件
 
-固定された正常参照モデルに単調増加する累積カウンタ（OSの累積送受信バイト数、累積I/O回数、積算電力量など）をそのまま入力すると、参照期間の最大値を超えた時点から恒常的に支持外（`OBSERVED_UNKNOWN_REGIME` 飽和・正常確認率ほぼ0）へ退化する。取込アダプターは以下の前処理契約を必須とする。
+固定された正常参照モデルに単調増加する累積カウンタ（OSの累積送受信バイト数、累積I/O回数、積算電力量など）をそのまま入力すると、参照期間の最大値を超えた時点から恒常的に支持外（`OBSERVED_UNKNOWN_REGIME` 飽和・正常確認率ほぼ0）へ退化する。取込アダプターは以下の前処理契約（公開実装 `lambda3_detector.preprocessing.CausalRateTransformer`）を必須とする。
 
 1. **導入前のチャネル性質監査**：公式ドキュメントや列名の名目仕様だけで瞬時値と仮定せず、実測データ上で**非減少ステップ率（$\Delta x_t \ge 0$）と厳密正ステップ率（$\Delta x_t > 0$、定数・死活チャネルとの区別）を両方算出**して累積カウンタ型チャネルを特定する。
 2. **名前指定による因果レート変換**：累積カウンタと判定された列は、列番号のハードコードではなく**特徴量名の明示照合**により、厳密に因果的な後退差分レート $\Delta x_t / (\Delta t_t / \Delta t_{\mathrm{unit}})$ へ変換してから参照適合および `process_chunk` に渡す。
-3. **境界・異常差分の欠損化**：ストリーム先頭行（$t_0$）、通信途絶閾値を超える時刻ギャップ（$\Delta t_t > \text{comm\_loss\_gap\_multiplier} \times \text{expected\_sampling\_interval}$）、および負の差分（カウンタリセット・ラップアラウンド $\Delta x_t < 0$）は `0` で埋めず必ず `NaN` に変換し、エンジンの `UNOBSERVABLE_MISSING_VALUE` 経路で処理させる。
-4. **通信途絶復帰行を `NaN` 化する際のギャップイベント保全**：基準コミット（`5a09063`、および凍結コア `v5.2.1`）の `process_chunk` では、非有限特徴量行（`UNOBSERVABLE_MISSING_VALUE`）の分岐が `COMM_LOSS_GAP` 判定より先に `_last_timestamp` と `_last_frame_id` を更新して次行へ進む実装となっており、加えて `ContextConditionedNSADEngine` には `notify_comm_loss()` API がない。そのため、例えば10秒周期で `0s → 100s（途絶復帰のためレートを NaN 化）→ 110s（有限値）` と入力すると、100秒行で内部時刻が更新されて110秒行との差が10秒となり、エンジンからは `COMM_LOSS_GAP` が生成されない。したがって取込アダプターは、**復帰行を `NaN` に変換して `process_chunk` へ渡す前に、直前処理行との時刻差（$\Delta t_t > \text{comm\_loss\_gap\_multiplier} \times \text{expected\_sampling\_interval}$）または `frame_id` 欠番を自ら検知し、独立した通信途絶イベントを外部監査ログへ必ず永続化**しなければならない（運用イベント順序の修正パッチ適用環境では同一行で `COMM_LOSS_GAP` と `UNOBSERVABLE_MISSING_VALUE` の双方が記録されうるため、第4.2節と同様にアダプター側イベントとの重複集計を避ける）。
+3. **境界・異常差分の欠損化**：ストリーム先頭行（$t_0$）、通信途絶閾値を超える時刻ギャップ（$\Delta t_t > \text{comm\_loss\_gap\_multiplier} \times \text{expected\_sampling\_interval}$）、明示的 `notify_comm_loss` 直後の復帰行、および負の差分（カウンタリセット・ラップアラウンド $\Delta x_t < 0$）は `0` で埋めず必ず `NaN` に変換し、エンジンの `UNOBSERVABLE_MISSING_VALUE` 経路で処理させる。
+4. **通信途絶復帰行と明示途絶通知の事故件数相関**：現行実装（PR #46 統合済みの V5.2.3 コアおよび `ContextConditionedNSADEngine`）では、`COMM_LOSS_GAP` 判定が非有限特徴量行の分岐より先に実行されるため、途絶復帰行がレート前処理で `NaN` 化されていても同一行で `COMM_LOSS_GAP` イベントと `UNOBSERVABLE_MISSING_VALUE` 行状態の両方が記録される。また、無入力中に `notify_comm_loss()` を呼んだ場合は観測ウォーターマークが進まないため、その後の復帰行到着時と合わせて 1 回の物理途絶につき生イベントが 2 件発生する。導入側アダプターは [通信途絶イベント事故件数算定受入契約](../operations/comm_loss_incident_accounting_contract_ja.md) に従い、同一ウォーターマーク（`last_valid_timestamp == prev_timestamp`）を共有するイベントを 1 事故に相関させ、`op_counts` の総和をフレーム母数に用いないこと（なお `v5.2.1` / `5a09063` 以前の未パッチ版を再生する場合は `NaN` 行で `COMM_LOSS_GAP` が抑制されるためアダプター側事前記録が必要となる）。
 
 ### 10.7 Phase 2固有の保存・復元契約と検証状況
 
-- **現行実装の到達範囲（重要制約）**：第6.1節で規定した `NSADStreamingEngine` のチェックポイント保存・復元および F11 同一性指紋照合（`save_checkpoint` / `load_checkpoint` / `get_identity_fingerprint`）は、**現時点の `ContextConditionedNSADEngine` および `ContextConditionedFitBundle` には未実装**である。実行中の可変エンジンインスタンスを無検証の独自 pickle で保存・復元してはならず、再起動時は信頼済み配備領域に固定した参照データまたはマニフェスト（設備ID・特徴量名順序・タグスキーマ定義・レート変換対象列名）から同一バンドルを再構築する。また、新規生成されたエンジンでは `StatefulTwoStageCUSUM._init_dynamic_state` により累積逸脱台帳（`_frozen_cum_ledger`）と内部有効観測連番（`_next_valid_t`）がともに `0` に初期化され、台帳は有限窓ではなくストリーム全体の累積量を保持する。したがって、現版での再起動運用は以下の**方式A（完全リプレイ）**と**方式B（部分リプレイによる新規エポック開始）**を明確に区別して適用する。
-- **方式A：完全リプレイによる状態復元（同一エポック継続）**
-  - 現在エポックの先頭から停止直前までの永続入力ログ（`X_raw`、`context_tags`、`frame_ids`、`timestamps`）を同一順序で全件再生する方式。これにより `frozen_cumulative_ledger` の累積値および第5章の `(stream_id, epoch_id, internal_valid_index) -> (frame_id, timestamp)` 対応表が破綻なく復元され、同一エポックとして継続できる。
-  - 既処理区間（停止前の最終確定 `frame_id` 以下）の再処理中に生成される `emitted_notifications` やエピソード出力は、取込アダプター側で外部配送のみを抑止し、未処理フレームから通常配送へ復帰する。
-- **方式B：部分リプレイによる新規エポック開始（明示的リセット境界）**
-  - 全履歴再生を行わず、永続入力ログの直近ウォームアップ窓（目安として `256〜512` 受理フレーム）のみを再生して Gate 1 リングや CUSUM/EWMA 等の短期状態を立ち上げるコールドスタート方式。再生窓より前の台帳増分や旧内部連番は保持されないため、**既存エポックの透過的継続として扱わず、必ず `epoch_id`（ストリーム世代識別子）を更新して新規エポックを開始**し、以下を区別して管理する。
-  1. **内部連番の名前空間分離**：新インスタンスではエピソードの `start_frame` / `end_frame` / `notification_frame` および `retrospective_updates` の `*_valid_index` が `0` から再採番される。対応表と監査記録の主キーを `(stream_id, epoch_id, internal_valid_index)` とし、旧エポックの内部連番と結合・衝突させない。
-  2. **累積逸脱台帳の分離と旧台帳値の外部監査保全**：新エポックの `frozen_cumulative_ledger` はウォームアップ開始時点から新規に `0.0` 起点で積算される。**旧エポック終了時点の最終台帳値は外部監査記録として確定・保全し、数学エンジン内部状態への強制的な引き継ぎや書き戻しは行わない**（部分再生窓での二重計上や非公開属性の直接改変を防ぐため、長期推移の評価はエポック別の確定台帳記録を並置して行う）。
-  3. **ウォームアップ再生中の通知配送・重複記録の抑止**：部分再生に投入する既処理フレーム区間（旧エポックで確定済みの `frame_id` 以下）は内部状態の立ち上げ専用とし、その区間で出力される通知の外部配送および旧エポック監査ログの上書きを抑止する。新規未処理フレームから新 `epoch_id` の本番記録・通知配送を開始する。
-  4. **境界上の未確定エピソード**：停止直前に未終了だった候補エピソードや過去再解析の熟成待ち（最大56受理フレーム）はエポック境界で区切られるため、監査ログにエポック切替時刻と理由を記録する。
-- 第6.1節と同等の指紋付き状態保存・不一致拒否の実装は、製品配布前の残課題（第10.12節）として扱う。
+- **専用チェックポイント形式と相互読込拒否**：`ContextConditionedNSADEngine` は Phase 2 専用保存形式 **`nsad_phase2_context_streaming_v2`** および8領域同一性指紋スキーマ **`nsad_phase2_context_identity_v1`** を使用する。凍結コア `NSADStreamingEngine` の `nsad_stateful_streaming_v3`（および旧 `v2`・Phase 2 試作 `v1`）とは意図的に非互換とし、相互の `load_checkpoint` は状態変更前に `ValueError` で拒否する。第6.1節と同様に保存形式は信頼済み領域上の Python `pickle` を前提とし、一時ファイル書込＋`os.replace` と外周 SHA-256 により途中破損を検知する。
+- **V5.2.3 演算同一性（`numerical_identity`）と運用環境情報の分離**：`get_state_dict()` / `save_checkpoint()` は第11章と同一の `execution_path` 契約に基づき、保存時点の全スレッドプール観測値を `execution_info.environment`（運用記録）に、演算結果を決定する不変条件のみを `execution_info.numerical_identity`（照合対象）に記録する。
+  - 両経路（`Standard` / `Optimized`）とも、後から Numba 等が遅延初期化しうる OpenMP プール（`internal_api == "openmp"`）の有無・スレッド数は運用情報として記録し、`numerical_identity` の照合および経路選択から除外する（**E1・E12 非回帰**）。
+  - `Standard` 経路では BLAS プールの `num_threads` も運用情報として扱い、保存・復元間の BLAS スレッド数変更を許容しつつ正準単行演算によりビット一致を維持する（**E3 非回帰**）。一方、`Optimized` 経路では構築・保存・復元の全時点で各 BLAS プール `1` スレッドと同一数値環境を要求し、経路不一致・BLAS スレッド変化・CPU／Python／数値ライブラリ版／`array_api_dispatch` 不一致を状態更新前に `CheckpointIdentityError` で拒否する。
+- **8領域同一性指紋と全動的状態の保存・復元**：`get_identity_fingerprint()` は ①コンテキストスキーマ（支持タグ集合・複合レジーム対応・`min_context_ref_frames`・`arm_name`・`k_mode`）、②タグ別条件付き正規モデル（GMM/floor-GMM/floor-PCA・文脈位置尺度）、③共有 Gate 1 6スコアラー構造、④Gate 2 `TwoStageOrthoCUSUM` 射影構造、⑤`SpatialMomentDiagnosis` 構造、⑥全層の経験校正閾値・支持下限、⑦実行時観測・ライフサイクル設定、⑧特徴数・特徴名順序と座標整列の 8 領域＋合成 SHA-256 を算出し、不一致を `CheckpointIdentityError` で拒否する。復元時は入力ウォーターマーク、直近タグ／支持済みタグ／複合レジーム、切替・`HOLD`・途絶集計、Gate 1 残差リング、CUSUM/EWMA・未完スカウト・監査バケット、`frozen_cumulative_ledger`（IEEE-754 ビット完全一致）、リアルタイム／過去再解析エピソード管理、および 56 フレーム熟成待ちキューを完全に復元する。
+- **前処理状態との同期保存**：累積カウンタを含むストリームでは、`CausalRateTransformer.get_state()` と `ContextConditionedNSADEngine.save_checkpoint()` を同一チャンク境界（同一最終 `frame_id`・`timestamp`）で対として保存・復元する。`include_fitted_models=False` で軽量保存した場合は、復元時に `load_reference(ref_path, expected_feature_names=...)` で読み込んだ参照バンドルを `bundle=` に与え、`expected_feature_names`・`expected_supported_contexts`・`expected_config` を配備マニフェストから独立指定する。
+- **チェックポイント欠損時の再起動境界（方式A／方式B）**：保存状態ファイルを利用せず入力ログから再起動する場合は、**方式A（完全リプレイ：現在エポック先頭からの全件再生による同一 `epoch_id` 継続、既処理区間の外部通知抑止）**と、**方式B（部分リプレイ：直近 `256〜512` 受理フレームのみのウォームアップ再生による新規 `epoch_id` 開始）**を明確に区別する。方式Bでは ①`(stream_id, epoch_id, internal_valid_index)` の名前空間分離、②旧エポック最終 `frozen_cumulative_ledger` の外部監査確定と新エポック `0.0` 起点分離（内部属性への強制書き戻し禁止）、③ウォームアップ区間での通知配送抑止、④境界上の未確定エピソード／56フレーム熟成待ちの区切り記録を必須とする。
 
 ### 10.8 P1bによる指令条件付き正常性の実証
 
@@ -342,8 +342,9 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 | 追加受入項目 | 合格の見方 |
 |---|---|
 | 指令タグのオンライン因果性・時刻同期 | タグ生成経路に事後列が含まれないこと、指令イベント時刻とセンサ採取時刻の時計ずれ・順序逆転がないことを実ログで確認 |
-| カウンタ監査・レート前処理と途絶記録保全 | 全入力列について非減少率（$\Delta x\ge 0$）と厳密正ステップ率（$\Delta x>0$）を監査し、累積量が名前照合で因果レート変換され、途絶復帰行の `NaN` 化で `UNOBSERVABLE_MISSING_VALUE` と通信途絶イベントの双方（基準版ではアダプター事前記録）が欠落なく残ることを確認 |
-| 再起動境界と `epoch_id` 管理 | 完全リプレイ（方式A）または部分リプレイ＋新規 `epoch_id`（方式B）のいずれを採用するかを固定し、方式Bでは `(stream_id, epoch_id, internal_valid_index)` 分離、旧台帳値の外部監査保全、ウォームアップ再生中の通知抑止が機能することを確認 |
+| カウンタ監査・レート前処理と途絶事故相関 | 全入力列について非減少率（$\Delta x\ge 0$）と厳密正ステップ率（$\Delta x>0$）を監査し、`CausalRateTransformer` 等により累積量が名前照合で因果レート変換され、`notify_comm_loss` と `NaN` 復帰行の `COMM_LOSS_GAP` がウォーターマーク相関規則で1事故に集約されることを確認 |
+| 別プロセス同期復元と不一致拒否 | wheel のみを導入した隔離環境・別プロセスで `CausalRateTransformer` 状態と `nsad_phase2_context_streaming_v2` チェックポイントを同期復元し、タグ切替・`HOLD`・途絶・56フレーム熟成待ち・累積台帳が連続実行とビット一致すること、およびコア `v3` 形式・経路／環境・特徴順・支持タグ不一致を状態変更前に拒否することを確認 |
+| チェックポイント欠損時の `epoch_id` 管理 | 状態ファイルを使わず再起動する運用経路について、完全リプレイ（方式A）または部分リプレイ＋新規 `epoch_id`（方式B）を固定し、方式Bでは `(stream_id, epoch_id, internal_valid_index)` 分離、旧台帳値の外部監査保全、ウォームアップ再生中の通知抑止が機能することを確認 |
 | 個体別・タグ別参照支持と `HOLD` 分離 | 主要運転タグが個体ごとに `>= 200` 参照フレームを満たすこと。評価レポートで `CONTEXT_UNSEEN_OR_THIN_HOLD` 率と `unseen_tag_counts` を正常率から分離して集計 |
 | タグ切替境界の過渡反応監視 | 現実装にはデバウンスがないため、タグ切替直後（例：30〜60秒以内）の発火・通知を定常区間と分けて集計し、切替過渡が運用許容内かを確認（アダプター側で滞留フィルタを入れる場合はその有無を対照比較） |
 | 正常確認率・未知率・誤報許容枠の同時監視 | 通知件数の減少だけで合格とせず、`normal_confirmed_rate` と `unknown_regime_rate` を必ず併記する（`Unknown` 飽和による通知0件退化の排除）。条件付けに伴う発火率増加の許容上限を事前に合意する |
@@ -353,51 +354,66 @@ Carbon による追加実証 P1b（事前登録 [`3a72776`](https://github.com/m
 
 | 区分 | 項目と現状の扱い |
 |---|---|
-| **未実装機能** | 1. `ContextConditionedNSADEngine` のチェックポイント保存・復元・F11同一性指紋API（`save_checkpoint` / `load_checkpoint` / `get_identity_fingerprint`）、および `step_frame` / `notify_comm_loss` / `operational_summary`。<br>2. 指令タグ切替時のデバウンス・最小滞留時間フィルタ（30〜60秒デバウンスは設計提案でありコード未実装。`process_chunk` は次フレームから新タグを即時適用し、独立検証では切替直後に約 `3.13倍` の発火上昇が測定されている）。<br>3. オンラインサービス混載機向けの `QPS` 指令コンテキストタグ（設計提案のみ、実装・実測ともになし）。 |
+| **未実装機能** | 1. 指令タグ切替時のデバウンス・最小滞留時間フィルタ（30〜60秒デバウンスは設計提案でありコード未実装。`process_chunk` は次フレームから新タグを即時適用し、独立検証では切替直後に約 `3.13倍` の発火上昇が測定されている）。<br>2. オンラインサービス混載機向けの `QPS` 指令コンテキストタグ（設計提案のみ、実装・実測ともになし）。 |
 | **未検証項目** | 1. **新規36台独立確認コホート（`b34a08f` で固定済みの各層順位 `[12:21]`）におけるレート空間 `M0`〜`M3` 独立評価（未完了・完了後追補）**。<br>2. 実設備フィールドデータにおいてタグあたり `200` フレームの参照履歴で十分な校正精度が得られるかの実機検証（`200` は8日間トレース再生での支持下限）。 |
-| **運用・評価上の制約** | 1. 条件細分化は誤報コストを伴い（v2017 別個体クリーン機で `M0: 21.1% → M2: 27.9% → M3: 44.6%`）、`M3` は不採用とする。<br>2. `HOLD` 区間は内部有効時計を進めないため、復帰直後のスライディング窓が実時間上の空白をまたぐ。<br>3. 基準コミット（`v5.2.1` / `5a09063`）では非有限特徴量行の処理が `COMM_LOSS_GAP` 判定より先に位置するため、途絶復帰行を `NaN` 化する構成では第10.6節第4項の通りアダプター側での途絶イベント永続化（または運用イベント順序修正パッチの適用）が必要となる。<br>4. 実験評価スクリプト群に残る既知の技術負債（[PR #41 独立検証 §9.1](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md#L461-L473)：分散指標集計時のマスク非統一、診断スクリプト側の列番号固定レート変換、実験ランナー内の絶対パス記述）は実験ハーネス側の課題であり、本番アダプターへ流用してはならない。 |
+| **運用・評価上の制約** | 1. 条件細分化は誤報コストを伴い（v2017 別個体クリーン機で `M0: 21.1% → M2: 27.9% → M3: 44.6%`）、`M3` は不採用とする。<br>2. `HOLD` 区間は内部有効時計を進めないため、復帰直後のスライディング窓が実時間上の空白をまたぐ。<br>3. `notify_comm_loss()` と復帰行 `COMM_LOSS_GAP` は同一ウォーターマーク上で並存するため、事故件数算定では第10.6節第4項の相関規則を適用する。<br>4. 実験評価スクリプト群に残る既知の技術負債（[PR #41 独立検証 §9.1](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md#L461-L473)：分散指標集計時のマスク非統一、診断スクリプト側の列番号固定レート変換、実験ランナー内の絶対パス記述）は実験ハーネス側の課題であり、本番アダプターへ流用してはならない。 |
 
-### 10.12 製品配布・パッケージングに向けた残課題
+### 10.12 製品配布・パッケージングの整備状況と運用課題
 
-本仕様書（文書更新のみ）の次工程として、チェックアウト外の本番環境へパッケージ配布する際に対処すべき課題を以下に整理する。
+PR #50（公開参照構築API・`CausalRateTransformer`・`pyproject.toml` への `context_conditioned_nsad` 同梱）および P1-A（PR #51：`ContextConditionedNSADEngine` の `nsad_phase2_context_streaming_v2` 保存・復元と V5.2.3 `numerical_identity` 統合）により、以下が整備された。
 
-1. **公開参照構築APIの正式提供**：第3章の凍結コア用3モデル一括適合（標準化位置・尺度の整合を含む）および第10章の `fit_context_conditioned_bundle`＋名前指定カウンタ→因果レート前処理を、`tests/` や実験スクリプトから独立した公式の公開構築APIとして整備すること。あわせて `ContextConditionedNSADEngine` に第6.1節と同等の指紋付きチェックポイント保存・復元APIを実装すること。
-2. **QA用・実験用モジュールへの依存排除**：第6.2節で確認された `ModuleNotFoundError: No module named 'tests.smd'` のように、`tests/` や `experiments/` 配下のヘルパークラスを参照モデルや保存状態に混入させないこと。公開パッケージ名前空間のクラスのみで適合・保存・別プロセス復元・F11同一性検証が完結する構造に統一する。
-3. **`pyproject.toml` と配布構成の更新**：現行の `pyproject.toml` は `version = "0.1.1"`、旧リポジトリURL（`Lambda_inverse_problem`）、`include = ["lambda3_detector*"]`（`context_conditioned_nsad` 未包含）のまま凍結されている。製品配布版ではパッケージ版識別・正規URL・同梱パッケージ範囲を更新し、コア推論の最小依存と可視化・ベンチマーク用オプション依存を整理する。
-4. **配布物のクリーン環境受入試験**：リポジトリのチェックアウトが存在しないクリーン環境（別ディレクトリ・別OSプロセス）に wheel / sdist のみをインストールし、公開APIだけを用いた参照適合、チャンク／単フレーム推論、`HOLD`・通信途絶処理、チェックポイント保存・別プロセス復元・不一致拒否を一気通貫で検証する自動試験を配布ゲートとすること。
+1. **公開参照構築・前処理・状態保存の一貫提供**：`lambda3_detector.model_builder`（`fit_frozen_reference` / `fit_context_reference` / `save_reference` / `load_reference`）、`lambda3_detector.preprocessing.CausalRateTransformer`、および `ContextConditionedNSADEngine` の `save_checkpoint` / `load_checkpoint` により、`tests/` や実験用モジュールに一切依存しない公開クラス群のみで適合・前処理・推論・別プロセス復元が完結する。
+2. **wheel 単独環境での別プロセス同期復元確認**：sdist → wheel をビルドし、リポジトリの `PYTHONPATH` を持たない新規仮想環境（`python -I`、QA モジュール import 禁止）において、公開参照と `CausalRateTransformer` 状態および `nsad_phase2_context_streaming_v2` チェックポイントの別プロセス復元・コア `v3` 形式との相互読込拒否を自動試験で検証する。
+3. **継続管理事項**：`pyproject.toml` の配布パッケージ名・版表記（`lambda3-detector 0.1.1`）は既存環境との互換性のため維持されているため、第2章の通り本番配備ではパッケージ版番号のみで識別せず、必ず Git タグ／フルコミット SHA・wheel の SHA-256・`execution_info` を配備台帳に記録する。また、可視化・ベンチマーク用の任意依存の分離と CI マトリクスへの配布受入試験の常設を継続整備課題とする。
 
 ### 10.13 Phase 2 接続骨格と出典
 
 ~~~python
-from context_conditioned_nsad.engine import (
-    ContextConditionedNSADEngine,
-    fit_context_conditioned_bundle,
+import pickle
+from context_conditioned_nsad import ContextConditionedNSADEngine
+from lambda3_detector.model_builder import (
+    ReferenceFitConfig,
+    fit_context_reference,
+    load_reference,
+    save_reference,
 )
+from lambda3_detector.preprocessing import CausalRateTransformer
 
-def build_and_start_context_engine(X_ref_rate, tags_ref, feature_names, interval_sec):
-    # X_ref_rate must already have cumulative counters converted to causal rates by name.
-    bundle = fit_context_conditioned_bundle(
+def commission_and_start(X_ref_rate, tags_ref, feature_names, feature_kinds, interval_sec, ref_path):
+    bundle = fit_context_reference(
         X_ref_rate,
         tags_ref,
-        arm_name="M2",
-        K_per_context=1,
         feature_names=feature_names,
+        config=ReferenceFitConfig(K=1, random_state=0),
         min_context_ref_frames=200,
+    )
+    save_reference(bundle, ref_path)
+    rates = CausalRateTransformer(
+        feature_kinds=feature_kinds,
+        expected_sampling_interval=interval_sec,
     )
     eng = ContextConditionedNSADEngine(
         bundle,
         expected_sampling_interval=interval_sec,
     )
-    if not eng.reference_sufficient:
-        raise RuntimeError("Insufficient reference support for ContextConditionedNSADEngine")
-    return eng
+    summary = eng.operational_summary()
+    if not summary["reference_sufficient"]:
+        raise RuntimeError(summary["reference_hold_reason"])
+    return rates, eng
 
-def ingest_with_context(eng, X_rate_chunk, causal_tags, source_ids, source_times):
-    result = eng.process_chunk(
-        X_rate_chunk,
-        causal_tags,
-        frame_ids=source_ids,
+def ingest_with_context(rates, eng, X_raw_chunk, incoming_names, model_order, causal_tags, source_ids, source_times):
+    rate_chunk = rates.process_chunk(
+        X_raw_chunk,
+        feature_names=incoming_names,
         timestamps=source_times,
+        frame_ids=source_ids,
+    )
+    X_aligned = rate_chunk.values[:, model_order]
+    result = eng.process_chunk(
+        X_aligned,
+        causal_tags,
+        frame_ids=rate_chunk.frame_ids,
+        timestamps=rate_chunk.timestamps,
     )
     accepted = result.observable_mask
     held = result.hold_mask
@@ -406,9 +422,39 @@ def ingest_with_context(eng, X_rate_chunk, causal_tags, source_ids, source_times
         result.timestamps[accepted],
         result.frame_ids[held],
         result.operational_status,
+        rate_chunk.comm_loss_events,
         result.comm_loss_events,
         result.emitted_notifications,
     )
+
+def save_pipeline_state(rates, eng, rate_state_path, engine_ckpt_path):
+    rate_state_path.write_bytes(pickle.dumps(rates.get_state(), protocol=pickle.HIGHEST_PROTOCOL))
+    return eng.save_checkpoint(engine_ckpt_path, include_fitted_models=False)
+
+def restore_pipeline_state(
+    rate_state_path,
+    engine_ckpt_path,
+    ref_path,
+    feature_names,
+    feature_kinds,
+    supported_contexts,
+    expected_config,
+    interval_sec,
+):
+    bundle = load_reference(ref_path, expected_feature_names=feature_names)
+    rates = CausalRateTransformer(
+        feature_kinds=feature_kinds,
+        expected_sampling_interval=interval_sec,
+    )
+    rates.set_state(pickle.loads(rate_state_path.read_bytes()))
+    eng = ContextConditionedNSADEngine.load_checkpoint(
+        engine_ckpt_path,
+        bundle=bundle,
+        expected_config=expected_config,
+        expected_feature_names=feature_names,
+        expected_supported_contexts=supported_contexts,
+    )
+    return rates, eng
 ~~~
 
 - [数学的アーキテクチャ解説書（対になる正式技術文書）](./mathematical_architecture_ja.md)
