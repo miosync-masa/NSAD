@@ -1443,12 +1443,7 @@ class ContextConditionedNSADEngine:
             cmod = sup_map[tg]
             p_arr = np.asarray(pos_list, dtype=np.int64)
             Z_sub = Z_g1_val[p_arr]
-            shared = self.gate1_scorers._shared_likelihood
-            if shared is not None and not cmod.fast_gmm_ok:
-                values = shared(cmod, Z_sub, int(cmod.regime_offset))
-            else:
-                values = cmod.eval_gmm(Z_sub, canonical_rows=True)
-            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = values
+            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = cmod.eval_gmm(Z_sub, canonical_rows=True)
             comp_regimes[p_arr] = cr_sub
             unk_val[p_arr] = u_sub
             margin_val[p_arr] = mg_sub

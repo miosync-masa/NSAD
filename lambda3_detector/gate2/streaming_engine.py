@@ -4213,12 +4213,14 @@ class NSADStreamingEngine:
         return self.gate1.execution_info
 
     def _checkpoint_execution_info(self):
-        from lambda3_detector.gate2.execution_path import runtime_environment
+        from lambda3_detector.gate2.execution_path import numerical_identity, runtime_environment
 
         info = self.execution_info
-        if runtime_environment() != info["environment"]:
+        current = runtime_environment()
+        identity = numerical_identity(info["path"], current)
+        if identity != numerical_identity(info["path"], info["environment"]):
             raise CheckpointIdentityError("Numerical environment changed since engine construction")
-        return info
+        return dict(info, environment=current, numerical_identity=identity)
 
     def get_state_dict(self) -> Dict[str, object]:
         return {
@@ -4253,7 +4255,16 @@ class NSADStreamingEngine:
             )
         saved = state.get("execution_info")
         current = self._checkpoint_execution_info()
-        if not isinstance(saved, dict) or any(saved.get(k) != current[k] for k in ("path", "environment")):
+        from lambda3_detector.gate2.execution_path import numerical_identity
+        # Earlier v3 checkpoints carried the environment but no derived identity.
+        if not isinstance(saved, dict) or saved.get("path") != current["path"]:
+            raise CheckpointIdentityError("Checkpoint numerical path mismatch or missing identity")
+        try:
+            saved_identity = numerical_identity(saved["path"], saved["environment"])
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise CheckpointIdentityError("Invalid checkpoint environment") from exc
+        if (saved_identity != current["numerical_identity"]
+                or saved.get("numerical_identity", saved_identity) != saved_identity):
             raise CheckpointIdentityError("Checkpoint numerical path/environment mismatch or missing identity")
         # Verify model, calibration, observation config, and feature-order identity BEFORE mutating state
         self._verify_identity_fingerprint(state.get('identity_fingerprint'))

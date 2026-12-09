@@ -61,6 +61,24 @@ def runtime_environment():
     )
 
 
+def numerical_identity(path, environment):
+    """Checkpoint identity. Standard BLAS pool sizes are operational settings."""
+    pools = [
+        {
+            key: value
+            for key, value in pool.items()
+            if key != "num_threads" or path == "Optimized"
+        }
+        for pool in environment["pools"]
+        if pool["internal_api"] != "openmp"
+    ]
+    return {
+        **environment,
+        "pools": sorted(pools, key=lambda pool: json.dumps(pool, sort_keys=True)),
+        "path": path,
+    }
+
+
 def resolve(detectors):
     requested = os.environ.get("NSAD_GATE1_PATH", "Standard").lower()
     if requested not in {"standard", "optimized"}:
@@ -75,7 +93,7 @@ def resolve(detectors):
         if (
             env["libraries"] == VALIDATED
             and sklearn.__version__ == VALIDATED["scikit-learn"]
-            and env["python"] == "3.12.14"
+            and env["python"] in {"3.12.14", "3.13.18"}
             and env["system"] == "Linux"
             and env["machine"] == "x86_64"
             and env["cpu"] == "AMD EPYC 9V74 80-Core Processor"
