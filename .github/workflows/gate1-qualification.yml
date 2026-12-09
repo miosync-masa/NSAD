@@ -2,6 +2,13 @@ name: Gate 1 numerical qualification
 on:
   push:
     branches: [feat/optimized-gate1]
+    paths:
+      - '.github/workflows/gate1-qualification.yml'
+      - 'lambda3_detector/**'
+      - 'context_conditioned_nsad/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'validation/optimized_gate1/**/*.py'
   workflow_dispatch:
 permissions:
   contents: read

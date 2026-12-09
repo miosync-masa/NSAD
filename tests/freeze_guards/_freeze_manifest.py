@@ -61,7 +61,7 @@ V51_FROZEN_MODULES: Dict[str, str] = {
 V51_FROZEN_COMMIT = "23565560c13d93a836f803e616cac51e12c644ab"  # v5.1-frozen
 
 # ------------------------------------------------------- frozen tree rules
-#: Working-tree byte-freeze baseline for the V5.2.3 freeze target.
+#: Working-tree byte-freeze baseline for the updated PR #57 candidate.
 #: Compared over the file set that existed at the baseline: a baseline file may
 #: not be modified or deleted; a NEW module may be added and is reported.
 #: This row is the ACTIVE baseline. `ae1edc16` (the V5.2.2 candidate) is kept in
@@ -169,8 +169,8 @@ LEGACY_FIXTURE_PINS = (
         "tests.gate2.experiments._v521_fixture",
         "V521_STREAMING_DIGEST",
         "f4af106cecb02f4d",
-        "core engine at the V5.2.3 candidate -- MISNAMED: despite the V521 "
-        "prefix this is the V5.2.3 byte pin, so assert_v521_pinned() certifies "
-        "V5.2.3 bytes. See RELEASES for historical provenance.",
+        "core engine at the PR #57 candidate -- despite the V521 "
+        "prefix this is the active byte pin, so assert_v521_pinned() certifies "
+        "PR #57 bytes. See RELEASES for historical provenance.",
     ),
 )
