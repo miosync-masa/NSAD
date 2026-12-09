@@ -1,11 +1,22 @@
 name: Gate 1 numerical qualification
 on:
   push:
-    branches: [feat/optimized-gate1]
+    branches: [main, feat/optimized-gate1]
     paths:
       - '.github/workflows/gate1-qualification.yml'
       - 'lambda3_detector/**'
       - 'context_conditioned_nsad/**'
+      - 'phase2_embedded/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'validation/optimized_gate1/**/*.py'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/gate1-qualification.yml'
+      - 'lambda3_detector/**'
+      - 'context_conditioned_nsad/**'
+      - 'phase2_embedded/**'
       - 'tests/**'
       - 'pyproject.toml'
       - 'validation/optimized_gate1/**/*.py'
@@ -50,6 +61,7 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP" && python -I wheel.py Standard Standard.json)
           python -m validation.optimized_gate1.contracts
+          python -m validation.optimized_gate1.reqa.openmp_outputs
       - name: Qualify real Optimized inference and checkpoint continuation
         if: steps.host.outputs.route == 'Optimized'
         env:
@@ -59,6 +71,7 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP" && python -I wheel.py Optimized Optimized.json)
           python -m validation.optimized_gate1.contracts
+          python -m validation.optimized_gate1.reqa.openmp_outputs
           python -m validation.optimized_gate1.events
           python -m validation.optimized_gate1.thread_control
           python -m validation.optimized_gate1.reqa.openmp_order

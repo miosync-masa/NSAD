@@ -31,7 +31,7 @@ from tests.freeze_guards._freeze_manifest import (
 )
 
 BASELINES = {
-    "pr57-candidate": (ACTIVE_TREE_BASELINE, ACTIVE_TREE_PREFIXES, ()),
+    "v5.2.3-product": (ACTIVE_TREE_BASELINE, ACTIVE_TREE_PREFIXES, ()),
     "v5.2.1-lineage": (V521_TREE_BASELINE, V521_TREE_PREFIXES, V521_TREE_CARVE_OUTS),
 }
 
