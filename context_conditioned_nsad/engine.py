@@ -1088,6 +1088,10 @@ class ContextConditionedNSADEngine:
 
     RETRO_MATURATION_LAG = NSADStreamingEngine.RETRO_MATURATION_LAG
 
+    @property
+    def execution_info(self):
+        return self.gate1_scorers.execution_info
+
     def __init__(
         self,
         bundle: ContextConditionedFitBundle,
@@ -1115,6 +1119,7 @@ class ContextConditionedNSADEngine:
         self.gate1_scorers = StatefulGate1Engine(
             bundle.scorer_carrier_g1_ref,
             lookback_norm=bundle.gate1_lookback_eps,
+            context_detectors=tuple(m.det for m in bundle.supported_contexts.values()),
         )
         self.scorer_names = self.gate1_scorers.scorer_names
 
@@ -1438,7 +1443,12 @@ class ContextConditionedNSADEngine:
             cmod = sup_map[tg]
             p_arr = np.asarray(pos_list, dtype=np.int64)
             Z_sub = Z_g1_val[p_arr]
-            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = cmod.eval_gmm(Z_sub, canonical_rows=True)
+            shared = self.gate1_scorers._shared_likelihood
+            if shared is not None and not cmod.fast_gmm_ok:
+                values = shared(cmod, Z_sub, int(cmod.regime_offset))
+            else:
+                values = cmod.eval_gmm(Z_sub, canonical_rows=True)
+            cr_sub, _ll_sub, u_sub, _cf_sub, mg_sub = values
             comp_regimes[p_arr] = cr_sub
             unk_val[p_arr] = u_sub
             margin_val[p_arr] = mg_sub

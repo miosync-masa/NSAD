@@ -38,6 +38,7 @@ dependencies = [
     "pandas>=1.3.0",
     "PyWavelets>=1.1.1",
     "joblib>=1.1.0",
+    "threadpoolctl>=2.0",
 ]
 
 [project.optional-dependencies]
@@ -73,7 +74,7 @@ Repository = "https://github.com/miosync-masa/Lambda_inverse_problem"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["lambda3_detector*"]
+include = ["lambda3_detector*", "context_conditioned_nsad"]
 exclude = ["tests*", "NAB*"]
 
 [tool.setuptools.package-data]
