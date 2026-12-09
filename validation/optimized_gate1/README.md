@@ -11,13 +11,13 @@ print(info["path"], info["reason"], info["environment"]["libraries"])
 
 同じプロパティをNSADStreamingEngine、StatefulGate1Engine、ContextConditionedNSADEngineが提供する。結果はコピーで、ライブラリ版、CPU、BLAS構成とスレッド数、array API設定を含む。未知の設定値は構築エラーとする。Optimized要求が検証条件に合わない場合は構築時にStandardを選び、理由を返す。条件付き参照では全コンテキストの型を先に確認する。実行中の環境変数変更は選択済み経路を切り替えない。演算エラーは呼出元に伝播する。
 
-対応範囲はLinux x86_64 / AMD EPYC 9V74、Python 3.12.14 または 3.13.18、NumPy 2.5.5、SciPy 1.18.1、scikit-learn 1.9.1、Numba 0.68.1、llvmlite 0.50.0。NumPy/SciPy同梱のOpenBLAS（0.3.34.237.2 / 0.3.31.dev、SkylakeX、pthreads）、各プール1スレッド、NumPy配列経路を使用する。起動前に OPENBLAS_NUM_THREADS=1、OMP_NUM_THREADS=1 を設定する。対象モデルは正確なGaussianMixture型のfull covariance・float64のNumPy配列、PCAは未使用または正確なPCA型。互換性判定は execution_path.py に隔離した。非公開sklearn APIに依存するモジュールは条件を満たした場合に初めてロードする。製品全体のsklearn最低版を引き上げていない。
+対応範囲はLinux x86_64 / AMD EPYC 9V74、Python 3.12.14 または 3.13.18、NumPy 2.5.5、SciPy 1.18.1、scikit-learn 1.9.1、Numba 0.68.1、llvmlite 0.50.0。NumPy/SciPy同梱のOpenBLAS（0.3.34.237.2 / 0.3.31.dev、SkylakeX、pthreads）、各BLASプール1スレッド、NumPy配列経路を使用する。起動前に OPENBLAS_NUM_THREADS=1、OMP_NUM_THREADS=1 を設定する。対象モデルは正確なGaussianMixture型のfull covariance・float64のNumPy配列、PCAは未使用または正確なPCA型。互換性判定は execution_path.py に隔離した。非公開sklearn APIに依存するモジュールは条件を満たした場合に初めてロードする。製品全体のsklearn最低版を引き上げていない。
 
 ## チェックポイント
 
 NSADStreamingEngine の形式は `nsad_stateful_streaming_v3`。モデル、校正、特徴順、設定の指紋に加え、保存時の実選択経路・Python版・数値ライブラリ版・CPU・OS・アーキテクチャ・array API・BLAS実装/版/アーキテクチャ/スレッド方式を照合する。保存環境の観測値全体は `execution_info.environment`、照合対象は `execution_info.numerical_identity` に入る。旧v3に後者がない場合は前者から導出する。構築時との照合は保存・復元の両方で行い、復元時は状態の更新に先立つ。
 
-StandardではBLASスレッド数の変化を許す。両経路で後からロードされ得るOpenMPランタイムの一覧は運用記録に残す。Optimizedでは起動時に全プール1スレッドを要求し、稼働期間全体で同じBLAS構成・各1スレッドを維持する。保存・復元時に再検査し、不一致は例外を返す。入力行ごとの環境検査は行わない。稼働中のプール再設定はOptimizedの保証外である。保証は同一数値環境内のチャンク不変性を対象とする。CPU間の一致は未認定。条件別GMMは公開フィッタで到達できる単行の `eval_gmm` を使用する。
+StandardではBLASスレッド数の変化を許す。両経路で後からロードされ得るOpenMPランタイムの一覧は運用記録に残す。Optimizedでは起動時に各BLASプール1スレッドを要求し、稼働期間全体で同じBLAS構成・各1スレッドを維持する。保存・復元時に再検査し、不一致は例外を返す。入力行ごとの環境検査は行わない。稼働中のBLASプール再設定はOptimizedの保証外である。保証は同一数値環境内のチャンク不変性を対象とする。CPU間の一致は未認定。条件別GMMは公開フィッタで到達できる単行の `eval_gmm` を使用する。
 
 ### v2ストリームの移行と切り戻し
 

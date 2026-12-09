@@ -66,7 +66,7 @@ V51_FROZEN_COMMIT = "23565560c13d93a836f803e616cac51e12c644ab"  # v5.1-frozen
 #: not be modified or deleted; a NEW module may be added and is reported.
 #: This row is the ACTIVE baseline. `ae1edc16` (the V5.2.2 candidate) is kept in
 #: RELEASES for provenance and is no longer compared against the working tree.
-ACTIVE_TREE_BASELINE = "6028673beaa1eec74140e2e394386d83162519da"
+ACTIVE_TREE_BASELINE = "489b4a53d8e627774990b8153e8d40a733a25eea"
 ACTIVE_TREE_PREFIXES: Tuple[str, ...] = ("lambda3_detector", "phase2_embedded")
 
 #: Working-tree byte-freeze baseline for the V5.2.1 lineage. Identical rules,
