@@ -6,15 +6,10 @@ Verifies:
 3. Sequence ID gaps (`id_gap`) trigger `COMM_LOSS_GAP` even on NaN recovery rows.
 4. Chunk-split invariance across tag switches, unseen HOLD tags, and NaN recovery rows.
 5. Full-replay state restoration preserves watermarks so post-restore outages with NaN recovery rows are detected.
-6. Bit-for-bit mathematical non-regression on finite streams against baseline `origin/main`.
+6. Bit-for-bit mathematical non-regression on finite streams against independent pre-#56 single-row inference.
 """
 from __future__ import annotations
 
-import importlib.util
-import pathlib
-import subprocess
-import sys
-import tempfile
 from typing import List
 
 import numpy as np
@@ -32,7 +27,6 @@ from lambda3_detector.gate2.streaming_engine import (
     OP_UNOBSERVABLE_MISSING,
 )
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 RT_FIELDS = (
     "observable_mask",
     "hold_mask",
@@ -57,6 +51,10 @@ RT_FIELDS = (
 
 @pytest.fixture(scope="module")
 def context_bundle_and_stream():
+    return _build_world(fit_context_conditioned_bundle)
+
+
+def _build_world(fit):
     rng = np.random.default_rng(20261208)
     n_per_ctx = 300
     d = 5
@@ -65,7 +63,7 @@ def context_bundle_and_stream():
     X_ref = np.vstack([x_low, x_high])
     tags_ref = ["LOW"] * n_per_ctx + ["HIGH"] * n_per_ctx
 
-    bundle = fit_context_conditioned_bundle(
+    bundle = fit(
         X_ref,
         tags_ref,
         arm_name="M2",
@@ -271,30 +269,13 @@ def test_context_engine_full_replay_restore_followed_by_outage_with_nan_recovery
                 np.testing.assert_array_equal(got, want)
 
 
-def test_context_engine_finite_stream_bit_identical_to_origin_main(context_bundle_and_stream):
-    """On finite observations (with tag switches, HOLD tags, anomalies, and gaps), outputs match origin/main bit-for-bit."""
+def test_context_engine_finite_stream_bit_identical_to_old_single_row(context_bundle_and_stream):
+    """Independently fit the pre-#56 context and core code and evaluate one row at a time."""
+    from tests.numerical_contract.support import baselines, snapshot
+
     bundle, X_eval, tags_eval = context_bundle_and_stream
-    base_code = subprocess.run(
-        ["git", "show", "origin/main:context_conditioned_nsad/engine.py"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        mod_path = pathlib.Path(tmpdir) / "_baseline_context_engine.py"
-        mod_path.write_text(base_code, encoding="utf-8")
-        spec = importlib.util.spec_from_file_location("_baseline_context_engine", mod_path)
-        assert spec is not None and spec.loader is not None
-        base_mod = importlib.util.module_from_spec(spec)
-        sys.modules["_baseline_context_engine"] = base_mod
-        try:
-            spec.loader.exec_module(base_mod)
-        finally:
-            sys.modules.pop("_baseline_context_engine", None)
-
-    BaseEngine = base_mod.ContextConditionedNSADEngine
+    _, old_context = baselines()
+    old_bundle, _, _ = _build_world(old_context.fit_context_conditioned_bundle)
     X = X_eval.copy()
     X[80:95, 0] += 5.0  # anomaly burst
     tags = list(tags_eval)
@@ -304,19 +285,10 @@ def test_context_engine_finite_stream_bit_identical_to_origin_main(context_bundl
     ts[140:] += 100.0  # finite post-gap recovery
 
     e_live = ContextConditionedNSADEngine(bundle, expected_sampling_interval=10.0)
-    e_base = BaseEngine(bundle, expected_sampling_interval=10.0)
+    e_base = old_context.ContextConditionedNSADEngine(old_bundle, expected_sampling_interval=10.0)
 
-    o_live = e_live.process_chunk(X, tags, frame_ids=fids, timestamps=ts)
-    o_base = e_base.process_chunk(X, tags, frame_ids=fids, timestamps=ts)
-
-    assert o_live.operational_status == o_base.operational_status
-    assert o_live.comm_loss_events == o_base.comm_loss_events
+    assert snapshot(e_live, X, [len(X)], tags, timestamps=ts) == snapshot(
+        e_base, X, [1] * len(X), tags, timestamps=ts
+    )
     assert e_live.op_counts == e_base.op_counts
     assert e_live.n_context_switches == e_base.n_context_switches
-    for field in RT_FIELDS:
-        np.testing.assert_array_equal(
-            np.asarray(getattr(o_live, field)),
-            np.asarray(getattr(o_base, field)),
-        )
-    assert len(o_live.diagnosed_episodes) == len(o_base.diagnosed_episodes)
-    assert len(o_live.emitted_notifications) == len(o_base.emitted_notifications)

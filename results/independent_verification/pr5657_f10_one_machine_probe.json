@@ -1,0 +1,52 @@
+{
+  "question": "On one machine, in one job, does F10 fail on main 41c5e663 and pass on PR #56 5545a844 and PR #57 567ea556?",
+  "answer": "Yes. F10 failed on main and passed on both candidates in every job where main reproduced it, including both jobs that landed on AMD EPYC 9V74.",
+  "method": {
+    "workflow": ".github/workflows/pr5657-f10-probe.yml on branch claude/ci-pr5657-probe",
+    "run": "https://github.com/miosync-masa/NSAD/actions/runs/48231777470",
+    "why_one_job": "F10's outcome is deterministic inside a job but varies between jobs that share a CPU model, so a cross-job comparison proves nothing.",
+    "trees": "git worktrees at the three pinned commits, measured in sequence in the same job",
+    "test_files": "tests/gate2/test_v521_f10_f11_independent.py and tests/gate2/test_v521_f10_f11_regressions.py, byte-identical at all three commits (blobs 6b013b32... and 1dfa7a5f...)",
+    "exit_status": "read straight from pytest with `|| rc=$?`; never after a pipe, and the step runs under `set +e` because GitHub uses `bash -e`",
+    "import_isolation": "dependencies resolved with `pip install -e .`, then the project uninstalled and the editable finder removed, so each worktree imports its own lambda3_detector; asserted per run"
+  },
+  "jobs": [
+    {"rep": 6, "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "pinned":  {"main41": "1 failed, 41 passed, 1 skipped -- F10 FAILED", "pr56": "2 failed, 40 passed -- F10 passed", "pr57": "2 failed, 40 passed -- F10 passed"},
+     "default": {"main41": "1 failed, 41 passed, 1 skipped -- F10 FAILED", "pr56": "2 failed, 40 passed -- F10 passed", "pr57": "3 failed, 39 passed -- F10 passed, F11 cross-process FAILED"}},
+    {"rep": 4, "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "pinned":  {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed"},
+     "default": {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed, F11 cross-process FAILED"}},
+    {"rep": 5, "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "pinned":  {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed"},
+     "default": {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed, F11 cross-process FAILED"}},
+    {"rep": 2, "cpu": "AMD EPYC 9V45 96-Core Processor",
+     "pinned":  {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed"},
+     "default": {"main41": "F10 FAILED", "pr56": "F10 passed", "pr57": "F10 passed, F11 cross-process FAILED"}},
+    {"rep": 3, "cpu": "Intel(R) Xeon(R) 6975P-C",
+     "pinned":  {"main41": "0 failed -- F10 passed", "pr56": "F10 passed", "pr57": "F10 passed"},
+     "default": {"main41": "0 failed -- F10 passed", "pr56": "F10 passed", "pr57": "F10 passed, F11 cross-process FAILED"}}
+  ],
+  "execution_path_on_the_runner": {
+    "requested_Standard": {"selected": "Standard", "reason": "requested Standard"},
+    "requested_Optimized": {"selected": "Standard", "reason": "unverified environment"},
+    "runner_environment": {
+      "cpu": "AMD EPYC 9V74 80-Core Processor", "python": "3.13.18", "system": "Linux", "machine": "x86_64",
+      "libraries": {"numpy": "2.5.5", "scipy": "1.18.1", "scikit-learn": "1.9.1", "numba": "0.68.1", "llvmlite": "0.50.0"},
+      "openblas": ["0.3.31.dev", "0.3.34.237.2"], "architecture": "SkylakeX", "threading_layer": "pthreads",
+      "num_threads": 1, "array_api_dispatch": false
+    },
+    "only_mismatch_against_the_validated_set": "python 3.13.18 != 3.12.14"
+  },
+  "findings": [
+    "F10 reproduces on main on both AMD EPYC 9V74 jobs and both AMD EPYC 9V45 jobs, under pinned and default thread settings alike.",
+    "PR #56 resolves it on the same machines in the same jobs.",
+    "PR #57 keeps that resolution.",
+    "F10 does not reproduce on main on Intel Xeon 6975P-C, consistent with the known machine dependence.",
+    "PR #57 introduces a new failure of test_f11_cross_process_hashseed_determinism_and_trust_boundary, present in all five jobs, but only when OMP/OPENBLAS/MKL_NUM_THREADS are not exported. main's regression.yml exports them, so CI would not see it."
+  ],
+  "not_claimed": [
+    "That F10's pass/fail is a stable property of a CPU model. It is not: earlier probes landed on EPYC 9V74 and passed on main.",
+    "That PR #56 makes Gate 1 bit-identical across different CPUs. The candidate claims a within-environment contract only."
+  ]
+}

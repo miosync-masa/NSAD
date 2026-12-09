@@ -1,0 +1,2477 @@
+{
+  "governance_label": "independent audit observation; no product code, default, guard test or frozen tag modified",
+  "stream": {
+    "n_frames": 1200,
+    "features": 4
+  },
+  "split_invariance": {
+    "core": {
+      "whole": {
+        "digest": "25bfe52e66781e15615d6e14f289e501c0b9a737b79b718f7ebfe3d30c2d15f5",
+        "n_chunks": 1,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        }
+      },
+      "per_frame": {
+        "digest": "69127d4172fa48391ade094d3232cc7a332e783b6ecfc4a88efd95c6d0ca882a",
+        "n_chunks": 1200,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1035,
+              "worst": {
+                "abs": 1.7763568394002505e-15,
+                "rel": 5.072987224529989e-16,
+                "ulp": 4.0,
+                "index": 466
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1128,
+              "worst": {
+                "abs": 1.7763568394002505e-15,
+                "rel": 1.326288968366195e-16,
+                "ulp": 1.0,
+                "index": 55
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": "gate1_severity_margin",
+            "abs": 1.7763568394002505e-15,
+            "rel": 5.072987224529989e-16,
+            "ulp": 4.0,
+            "index": 466
+          },
+          "continuous_bit_exact_fraction": 0.9848076923076923,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": false,
+          "counters_identical": true
+        }
+      },
+      "fixed_64": {
+        "digest": "25bfe52e66781e15615d6e14f289e501c0b9a737b79b718f7ebfe3d30c2d15f5",
+        "n_chunks": 19,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      },
+      "fixed_7": {
+        "digest": "25bfe52e66781e15615d6e14f289e501c0b9a737b79b718f7ebfe3d30c2d15f5",
+        "n_chunks": 172,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      },
+      "ragged_mixed": {
+        "digest": "f7b3aee4e28b20d893d38c066c04e8d151aac8a71fb3a558de107655a6731f1b",
+        "n_chunks": 15,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1198,
+              "worst": {
+                "abs": 8.881784197001252e-16,
+                "rel": 2.306803678112853e-16,
+                "ulp": 2.0,
+                "index": 869
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": "gate1_severity_margin",
+            "abs": 8.881784197001252e-16,
+            "rel": 2.306803678112853e-16,
+            "ulp": 2.0,
+            "index": 869
+          },
+          "continuous_bit_exact_fraction": 0.9998717948717949,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": false,
+          "counters_identical": true
+        }
+      },
+      "boundary_cuts": {
+        "digest": "25bfe52e66781e15615d6e14f289e501c0b9a737b79b718f7ebfe3d30c2d15f5",
+        "n_chunks": 11,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "OBSERVED_ALARM": 301,
+            "OBSERVED_NORMAL": 891,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      }
+    },
+    "phase2": {
+      "whole": {
+        "digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+        "n_chunks": 1,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        }
+      },
+      "per_frame": {
+        "digest": "b364396abe874ca8be842b9065aa2527ca2e5b6d1f8383f6164d226255f8eb62",
+        "n_chunks": 1200,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1081,
+              "worst": {
+                "abs": 5.684341886080802e-14,
+                "rel": 4.3566889215968964e-16,
+                "ulp": 2.0,
+                "index": 240
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1191,
+              "worst": {
+                "abs": 3.552713678800501e-15,
+                "rel": 1.115796700296495e-16,
+                "ulp": 1.0,
+                "index": 4
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": "gate1_severity_margin",
+            "abs": 5.684341886080802e-14,
+            "rel": 4.3566889215968964e-16,
+            "ulp": 2.0,
+            "index": 240
+          },
+          "continuous_bit_exact_fraction": 0.9917948717948718,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": false,
+          "counters_identical": true
+        }
+      },
+      "fixed_64": {
+        "digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+        "n_chunks": 19,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      },
+      "fixed_7": {
+        "digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+        "n_chunks": 172,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      },
+      "ragged_mixed": {
+        "digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+        "n_chunks": 15,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      },
+      "boundary_cuts": {
+        "digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+        "n_chunks": 11,
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1229,
+          "last_timestamp": "0x1.8150000000000p+13",
+          "n_comm_loss_events": 4,
+          "op_counts": {
+            "COMM_LOSS_GAP": 4,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1055,
+            "OBSERVED_NORMAL": 137,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 1,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 6
+          },
+          "reference_sufficient": true
+        },
+        "comparison": {
+          "discrete_identical": true,
+          "discrete_first_diff": null,
+          "events_identical": true,
+          "events_first_diff": null,
+          "continuous": {
+            "timestamps": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_score": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_severity_margin": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "stage1_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_stage2_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "realtime_ratio": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "frozen_cumulative_ledger": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingGradualScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingJumpScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingKernelScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingReconstructionScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralDriftScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            },
+            "gate1_per_scorer/StreamingStructuralScorer": {
+              "comparable": true,
+              "n": 1200,
+              "bit_exact": 1200,
+              "worst": {
+                "abs": 0.0,
+                "rel": 0.0,
+                "ulp": 0.0,
+                "index": null
+              }
+            }
+          },
+          "continuous_worst": {
+            "field": null,
+            "abs": 0.0,
+            "rel": 0.0,
+            "ulp": 0.0,
+            "index": null
+          },
+          "continuous_bit_exact_fraction": 1.0,
+          "continuous_values_compared": 15600,
+          "fully_bit_exact": true,
+          "counters_identical": true
+        }
+      }
+    }
+  },
+  "core_checkpoint_restore": {
+    "before_outage": {
+      "cut": 200,
+      "checkpoint_sha256_prefix": "b2f2e6b3259bbfd1",
+      "restore": "ok",
+      "identical_to_uninterrupted": true,
+      "first_difference": null,
+      "child_counters": {
+        "auto_seq_counter": 0,
+        "last_frame_id": 1229,
+        "last_timestamp": "0x1.8150000000000p+13",
+        "n_comm_loss_events": 4,
+        "op_counts": {
+          "COMM_LOSS_GAP": 4,
+          "OBSERVED_ALARM": 301,
+          "OBSERVED_NORMAL": 891,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "REJECTED_DUPLICATE_INPUT": 1,
+          "REJECTED_OUT_OF_ORDER": 1,
+          "UNOBSERVABLE_MISSING_VALUE": 6
+        },
+        "reference_sufficient": true
+      }
+    },
+    "after_nan_recovery_row": {
+      "cut": 202,
+      "checkpoint_sha256_prefix": "90e11a02bee1ab55",
+      "restore": "ok",
+      "identical_to_uninterrupted": true,
+      "first_difference": null,
+      "child_counters": {
+        "auto_seq_counter": 0,
+        "last_frame_id": 1229,
+        "last_timestamp": "0x1.8150000000000p+13",
+        "n_comm_loss_events": 4,
+        "op_counts": {
+          "COMM_LOSS_GAP": 4,
+          "OBSERVED_ALARM": 301,
+          "OBSERVED_NORMAL": 891,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "REJECTED_DUPLICATE_INPUT": 1,
+          "REJECTED_OUT_OF_ORDER": 1,
+          "UNOBSERVABLE_MISSING_VALUE": 6
+        },
+        "reference_sufficient": true
+      }
+    },
+    "before_second_outage": {
+      "cut": 800,
+      "checkpoint_sha256_prefix": "5eb8a64a5ce78efd",
+      "restore": "ok",
+      "identical_to_uninterrupted": true,
+      "first_difference": null,
+      "child_counters": {
+        "auto_seq_counter": 0,
+        "last_frame_id": 1229,
+        "last_timestamp": "0x1.8150000000000p+13",
+        "n_comm_loss_events": 4,
+        "op_counts": {
+          "COMM_LOSS_GAP": 4,
+          "OBSERVED_ALARM": 301,
+          "OBSERVED_NORMAL": 891,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "REJECTED_DUPLICATE_INPUT": 1,
+          "REJECTED_OUT_OF_ORDER": 1,
+          "UNOBSERVABLE_MISSING_VALUE": 6
+        },
+        "reference_sufficient": true
+      }
+    },
+    "after_second_nan_row": {
+      "cut": 802,
+      "checkpoint_sha256_prefix": "c3119f57f9aa029c",
+      "restore": "ok",
+      "identical_to_uninterrupted": true,
+      "first_difference": null,
+      "child_counters": {
+        "auto_seq_counter": 0,
+        "last_frame_id": 1229,
+        "last_timestamp": "0x1.8150000000000p+13",
+        "n_comm_loss_events": 4,
+        "op_counts": {
+          "COMM_LOSS_GAP": 4,
+          "OBSERVED_ALARM": 301,
+          "OBSERVED_NORMAL": 891,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "REJECTED_DUPLICATE_INPUT": 1,
+          "REJECTED_OUT_OF_ORDER": 1,
+          "UNOBSERVABLE_MISSING_VALUE": 6
+        },
+        "reference_sufficient": true
+      }
+    },
+    "_uninterrupted_digest": "25bfe52e66781e15615d6e14f289e501c0b9a737b79b718f7ebfe3d30c2d15f5",
+    "_uninterrupted_counters": {
+      "auto_seq_counter": 0,
+      "last_frame_id": 1229,
+      "last_timestamp": "0x1.8150000000000p+13",
+      "n_comm_loss_events": 4,
+      "op_counts": {
+        "COMM_LOSS_GAP": 4,
+        "OBSERVED_ALARM": 301,
+        "OBSERVED_NORMAL": 891,
+        "OBSERVED_UNKNOWN_REGIME": 0,
+        "REFERENCE_INSUFFICIENT_HOLD": 0,
+        "REJECTED_DUPLICATE_INPUT": 1,
+        "REJECTED_OUT_OF_ORDER": 1,
+        "UNOBSERVABLE_MISSING_VALUE": 6
+      },
+      "reference_sufficient": true
+    }
+  },
+  "phase2_recovery_contract": {
+    "api_surface": {
+      "save_checkpoint": false,
+      "load_checkpoint": false,
+      "get_state_dict": false,
+      "load_state_dict": false,
+      "notify_comm_loss": false,
+      "step_frame": false,
+      "operational_summary": false,
+      "flush": true
+    },
+    "full_replay_identical": true,
+    "partial_replay_ledger_identical_to_full": false,
+    "full_digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+    "replay_digest": "aea44f0a0adb6422eb619c1770df0ae821ea7c2c358f226b6f1589f579d39688",
+    "partial_digest": "2d4abb732b857aa0de19195df43d0d2668093c3370685f983e349a4260ef9e5b"
+  },
+  "checks_total": 57,
+  "checks_failed": 3,
+  "failed_checks": [
+    {
+      "section": "4.1",
+      "check": "core: chunking 'per_frame' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=1.776e-15 rel=5.073e-16 ulp=4.0"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'ragged_mixed' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=8.882e-16 rel=2.307e-16 ulp=2.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'per_frame' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=5.684e-14 rel=4.357e-16 ulp=2.0"
+    }
+  ],
+  "checks": [
+    {
+      "section": "4.1",
+      "check": "core: chunking 'per_frame' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'per_frame' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'per_frame' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'per_frame' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=1.776e-15 rel=5.073e-16 ulp=4.0"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_64' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_64' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_64' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_64' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_7' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_7' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_7' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'fixed_7' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'ragged_mixed' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'ragged_mixed' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'ragged_mixed' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'ragged_mixed' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=8.882e-16 rel=2.307e-16 ulp=2.0"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'boundary_cuts' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'boundary_cuts' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'boundary_cuts' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "core: chunking 'boundary_cuts' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'per_frame' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'per_frame' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'per_frame' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'per_frame' - continuous outputs within 1 ULP",
+      "pass": false,
+      "detail": "worst field=gate1_severity_margin abs=5.684e-14 rel=4.357e-16 ulp=2.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_64' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_64' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_64' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_64' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_7' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_7' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_7' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'fixed_7' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'ragged_mixed' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'ragged_mixed' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'ragged_mixed' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'ragged_mixed' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'boundary_cuts' - discrete outputs bit-identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'boundary_cuts' - event lists identical",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'boundary_cuts' - operational counters identical",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.1",
+      "check": "phase2: chunking 'boundary_cuts' - continuous outputs within 1 ULP",
+      "pass": true,
+      "detail": "worst field=None abs=0.000e+00 rel=0.000e+00 ulp=0.0"
+    },
+    {
+      "section": "4.2",
+      "check": "core: separate-process restore at 'before_outage' succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.2",
+      "check": "core: checkpoint/restore at 'before_outage' reproduces the uninterrupted stream bit-for-bit",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.2",
+      "check": "core: separate-process restore at 'after_nan_recovery_row' succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.2",
+      "check": "core: checkpoint/restore at 'after_nan_recovery_row' reproduces the uninterrupted stream bit-for-bit",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.2",
+      "check": "core: separate-process restore at 'before_second_outage' succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.2",
+      "check": "core: checkpoint/restore at 'before_second_outage' reproduces the uninterrupted stream bit-for-bit",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.2",
+      "check": "core: separate-process restore at 'after_second_nan_row' succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "section": "4.2",
+      "check": "core: checkpoint/restore at 'after_second_nan_row' reproduces the uninterrupted stream bit-for-bit",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'save_checkpoint' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'load_checkpoint' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'get_state_dict' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'load_state_dict' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'notify_comm_loss' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'step_frame' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: 'operational_summary' is NOT provided (so it must not be reported as tested)",
+      "pass": true,
+      "detail": "present=False"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: full replay from a fresh engine is bit-identical (same epoch restored)",
+      "pass": true,
+      "detail": "identical"
+    },
+    {
+      "section": "4.3",
+      "check": "phase2: partial replay does NOT reproduce the ledger of the full run (it starts a new epoch, as the specification states)",
+      "pass": true,
+      "detail": "ledger differs, as expected"
+    }
+  ],
+  "chunking_float_noise_is_pre_existing": {
+    "method": "the identical split-invariance run executed in a worktree at e5015a8 (pre-patch)",
+    "per_chunking": {
+      "core/per_frame": {
+        "pre_patch_worst_ulp": 4.0,
+        "post_patch_worst_ulp": 4.0,
+        "pre_patch_worst_rel": 5.072987224529989e-16,
+        "post_patch_worst_rel": 5.072987224529989e-16,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "core/fixed_64": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "core/fixed_7": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "core/ragged_mixed": {
+        "pre_patch_worst_ulp": 2.0,
+        "post_patch_worst_ulp": 2.0,
+        "pre_patch_worst_rel": 2.306803678112853e-16,
+        "post_patch_worst_rel": 2.306803678112853e-16,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "core/boundary_cuts": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "phase2/per_frame": {
+        "pre_patch_worst_ulp": 2.0,
+        "post_patch_worst_ulp": 2.0,
+        "pre_patch_worst_rel": 4.3566889215968964e-16,
+        "post_patch_worst_rel": 4.3566889215968964e-16,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "phase2/fixed_64": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "phase2/fixed_7": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "phase2/ragged_mixed": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      },
+      "phase2/boundary_cuts": {
+        "pre_patch_worst_ulp": 0.0,
+        "post_patch_worst_ulp": 0.0,
+        "pre_patch_worst_rel": 0.0,
+        "post_patch_worst_rel": 0.0,
+        "identical_across_trees": true,
+        "pre_patch_discrete_identical": true
+      }
+    },
+    "all_figures_identical_across_trees": true,
+    "interpretation": "the residual difference is float summation order between vectorised and per-frame evaluation of gate1_severity_margin; it is identical before and after the patch, so the patch neither introduces nor worsens it"
+  }
+}

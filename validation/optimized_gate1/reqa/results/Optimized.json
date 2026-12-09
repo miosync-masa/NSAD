@@ -1,0 +1,44 @@
+{
+  "info": {
+    "path": "Optimized",
+    "reason": "validated",
+    "environment": {
+      "python": "3.13.18",
+      "machine": "x86_64",
+      "system": "Linux",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "libraries": {
+        "numpy": "2.5.5",
+        "scipy": "1.18.1",
+        "scikit-learn": "1.9.1",
+        "numba": "0.68.1",
+        "llvmlite": "0.50.0"
+      },
+      "pools": [
+        {
+          "internal_api": "openblas",
+          "version": "0.3.31.dev",
+          "num_threads": 1,
+          "architecture": "SkylakeX",
+          "threading_layer": "pthreads"
+        },
+        {
+          "internal_api": "openblas",
+          "version": "0.3.34.237.2",
+          "num_threads": 1,
+          "architecture": "SkylakeX",
+          "threading_layer": "pthreads"
+        },
+        {
+          "internal_api": "openmp",
+          "version": null,
+          "num_threads": 1,
+          "architecture": null,
+          "threading_layer": null
+        }
+      ],
+      "array_api_dispatch": false
+    }
+  },
+  "digest": "86267cd49caa2f8d7d1cddc60004e96de574bd309abd6af4e338afaedc0ed439"
+}

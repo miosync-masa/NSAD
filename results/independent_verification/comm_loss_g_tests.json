@@ -1,0 +1,2141 @@
+{
+  "governance_label": "independent audit observation; no product code, default, guard test or frozen tag modified",
+  "settings": {
+    "expected_sampling_interval": 10.0,
+    "comm_loss_gap_multiplier": 3.5,
+    "comm_loss_dt_threshold": 35.0,
+    "id_gap_fires_above": 4,
+    "features": [
+      "f0",
+      "f1",
+      "f2",
+      "f3"
+    ]
+  },
+  "checks_total": 83,
+  "checks_failed": 0,
+  "failed_checks": [],
+  "checks": [
+    {
+      "case": "G01",
+      "check": "core: exactly one COMM_LOSS_GAP event",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G01",
+      "check": "core: gap_duration == 100.0",
+      "pass": true,
+      "detail": "0x1.9000000000000p+6"
+    },
+    {
+      "case": "G01",
+      "check": "core: event attributed to the NaN recovery row (before_frame_id == 1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G01",
+      "check": "core: NaN row status is UNOBSERVABLE",
+      "pass": true,
+      "detail": "UNOBSERVABLE_MISSING_VALUE"
+    },
+    {
+      "case": "G01",
+      "check": "core: NaN row not observable and not normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G01",
+      "check": "core: post-recovery finite row is observable",
+      "pass": true,
+      "detail": "OBSERVED_NORMAL"
+    },
+    {
+      "case": "G01",
+      "check": "core: n_comm_loss_events == 1",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: exactly one COMM_LOSS_GAP event",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: gap_duration == 100.0",
+      "pass": true,
+      "detail": "0x1.9000000000000p+6"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: event attributed to the NaN recovery row (before_frame_id == 1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: NaN row status is UNOBSERVABLE",
+      "pass": true,
+      "detail": "UNOBSERVABLE_MISSING_VALUE"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: NaN row not observable and not normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G01",
+      "check": "phase2: post-recovery finite row is observable",
+      "pass": true,
+      "detail": "OBSERVED_NORMAL"
+    },
+    {
+      "case": "G01",
+      "check": "phase2: n_comm_loss_events == 1",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G02",
+      "check": "core: exactly one event for one outage",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G02",
+      "check": "core: all three non-finite rows are UNOBSERVABLE",
+      "pass": true,
+      "detail": "['OBSERVED_NORMAL', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL']"
+    },
+    {
+      "case": "G02",
+      "check": "core: no non-finite row is normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G02",
+      "check": "core: watermark advanced to the last accepted row (130.0)",
+      "pass": true,
+      "detail": "0x1.0400000000000p+7"
+    },
+    {
+      "case": "G02",
+      "check": "phase2: exactly one event for one outage",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G02",
+      "check": "phase2: all three non-finite rows are UNOBSERVABLE",
+      "pass": true,
+      "detail": "['OBSERVED_NORMAL', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL']"
+    },
+    {
+      "case": "G02",
+      "check": "phase2: no non-finite row is normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G02",
+      "check": "phase2: watermark advanced to the last accepted row (130.0)",
+      "pass": true,
+      "detail": "0x1.0400000000000p+7"
+    },
+    {
+      "case": "G03",
+      "check": "core: one event from dt alone",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G03",
+      "check": "core: dropped_frames_estimate >= 1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G03",
+      "check": "phase2: one event from dt alone",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G03",
+      "check": "phase2: dropped_frames_estimate >= 1",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G04",
+      "check": "core: one event from the id gap alone (dt=10.0 <= 35.0)",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 5, \"dropped_frames_estimate\": 4, \"gap_duration\": \"0x1.4000000000000p+3\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.4000000000000p+3\"}]"
+    },
+    {
+      "case": "G04",
+      "check": "core: dropped_frames_estimate == id_gap-1 == 4",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "case": "G04",
+      "check": "phase2: one event from the id gap alone (dt=10.0 <= 35.0)",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 5, \"dropped_frames_estimate\": 4, \"gap_duration\": \"0x1.4000000000000p+3\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.4000000000000p+3\"}]"
+    },
+    {
+      "case": "G04",
+      "check": "phase2: dropped_frames_estimate == id_gap-1 == 4",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "case": "G05",
+      "check": "core: one event when dt and id gap both fire",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 50, \"dropped_frames_estimate\": 49, \"gap_duration\": \"0x1.f400000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.f400000000000p+8\"}]"
+    },
+    {
+      "case": "G05",
+      "check": "phase2: one event when dt and id gap both fire",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 50, \"dropped_frames_estimate\": 49, \"gap_duration\": \"0x1.f400000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.f400000000000p+8\"}]"
+    },
+    {
+      "case": "G06",
+      "check": "core: both non-finite-timestamp rows are UNOBSERVABLE",
+      "pass": true,
+      "detail": "['OBSERVED_NORMAL', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL']"
+    },
+    {
+      "case": "G06",
+      "check": "core: a non-finite timestamp raises no COMM_LOSS_GAP",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G06",
+      "check": "core: watermark is 20.0, i.e. the NaN/Inf timestamps did not advance it",
+      "pass": true,
+      "detail": "0x1.4000000000000p+4"
+    },
+    {
+      "case": "G06",
+      "check": "core: last accepted frame id is 3",
+      "pass": true,
+      "detail": "3"
+    },
+    {
+      "case": "G06",
+      "check": "phase2: both non-finite-timestamp rows are UNOBSERVABLE",
+      "pass": true,
+      "detail": "['OBSERVED_NORMAL', 'UNOBSERVABLE_MISSING_VALUE', 'UNOBSERVABLE_MISSING_VALUE', 'OBSERVED_NORMAL']"
+    },
+    {
+      "case": "G06",
+      "check": "phase2: a non-finite timestamp raises no COMM_LOSS_GAP",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G06",
+      "check": "phase2: watermark is 20.0, i.e. the NaN/Inf timestamps did not advance it",
+      "pass": true,
+      "detail": "0x1.4000000000000p+4"
+    },
+    {
+      "case": "G06",
+      "check": "phase2: last accepted frame id is 3",
+      "pass": true,
+      "detail": "3"
+    },
+    {
+      "case": "G07",
+      "check": "core: duplicate frame id rejected",
+      "pass": true,
+      "detail": "REJECTED_DUPLICATE_INPUT"
+    },
+    {
+      "case": "G07",
+      "check": "core: duplicate timestamp rejected",
+      "pass": true,
+      "detail": "REJECTED_DUPLICATE_INPUT"
+    },
+    {
+      "case": "G07",
+      "check": "core: reversed row rejected",
+      "pass": true,
+      "detail": "REJECTED_OUT_OF_ORDER"
+    },
+    {
+      "case": "G07",
+      "check": "core: rejected rows are neither observable nor normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G07",
+      "check": "core: watermark after rejections is (id 2, ts 20.0)",
+      "pass": true,
+      "detail": "2, 0x1.4000000000000p+4"
+    },
+    {
+      "case": "G07",
+      "check": "core: no COMM_LOSS_GAP from rejected rows",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G07",
+      "check": "phase2: duplicate frame id rejected",
+      "pass": true,
+      "detail": "REJECTED_DUPLICATE_INPUT"
+    },
+    {
+      "case": "G07",
+      "check": "phase2: duplicate timestamp rejected",
+      "pass": true,
+      "detail": "REJECTED_DUPLICATE_INPUT"
+    },
+    {
+      "case": "G07",
+      "check": "phase2: reversed row rejected",
+      "pass": true,
+      "detail": "REJECTED_OUT_OF_ORDER"
+    },
+    {
+      "case": "G07",
+      "check": "phase2: rejected rows are neither observable nor normal-confirmed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G07",
+      "check": "phase2: watermark after rejections is (id 2, ts 20.0)",
+      "pass": true,
+      "detail": "2, 0x1.4000000000000p+4"
+    },
+    {
+      "case": "G07",
+      "check": "phase2: no COMM_LOSS_GAP from rejected rows",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G08",
+      "check": "core: dt=34.9 (below threshold 35.0) -> 0 event(s)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G08",
+      "check": "phase2: dt=34.9 (below threshold 35.0) -> 0 event(s)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G08",
+      "check": "core: dt=35.0 (equal threshold 35.0) -> 0 event(s)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G08",
+      "check": "phase2: dt=35.0 (equal threshold 35.0) -> 0 event(s)",
+      "pass": true,
+      "detail": "[]"
+    },
+    {
+      "case": "G08",
+      "check": "core: dt=35.1 (above threshold 35.0) -> 1 event(s)",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.18ccccccccccdp+5\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.18ccccccccccdp+5\"}]"
+    },
+    {
+      "case": "G08",
+      "check": "phase2: dt=35.1 (above threshold 35.0) -> 1 event(s)",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.18ccccccccccdp+5\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.18ccccccccccdp+5\"}]"
+    },
+    {
+      "case": "G09",
+      "check": "core: reference_sufficient is False for the degenerate reference",
+      "pass": true,
+      "detail": "False"
+    },
+    {
+      "case": "G09",
+      "check": "core: the outage is still recorded while the reference is thin",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G09",
+      "check": "core: finite rows under a thin reference are HELD, not normal",
+      "pass": true,
+      "detail": "['REFERENCE_INSUFFICIENT_HOLD', 'UNOBSERVABLE_MISSING_VALUE', 'REFERENCE_INSUFFICIENT_HOLD', 'REFERENCE_INSUFFICIENT_HOLD']"
+    },
+    {
+      "case": "G09",
+      "check": "core: no row is normal-confirmed under a thin reference",
+      "pass": true,
+      "detail": "[False, False, False, False]"
+    },
+    {
+      "case": "G09",
+      "check": "core: HELD rows are not observable",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G09",
+      "check": "core: the NaN row stays UNOBSERVABLE, not HELD",
+      "pass": true,
+      "detail": "UNOBSERVABLE_MISSING_VALUE"
+    },
+    {
+      "case": "G10",
+      "check": "phase2: one event when the tag switches on the outage row",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}]"
+    },
+    {
+      "case": "G10",
+      "check": "phase2: the switching NaN row is UNOBSERVABLE",
+      "pass": true,
+      "detail": "UNOBSERVABLE_MISSING_VALUE"
+    },
+    {
+      "case": "G10",
+      "check": "phase2: no switch row is normal-confirmed while non-finite",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G10",
+      "check": "phase2: the switch is counted exactly once",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G11",
+      "check": "core: three events for three outages",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}, {\"before_frame_id\": 3, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.2200000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 2, \"prev_timestamp\": \"0x1.b800000000000p+6\", \"resumed_timestamp\": \"0x1.9000000000000p+8\"}, {\"before_frame_id\": 5, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.ea00000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 4, \"prev_timestamp\": \"0x1.9a00000000000p+8\", \"resumed_timestamp\": \"0x1.c200000000000p+9\"}]"
+    },
+    {
+      "case": "G11",
+      "check": "core: events attributed to rows 1, 3, 5 in order",
+      "pass": true,
+      "detail": "[1, 3, 5]"
+    },
+    {
+      "case": "G11",
+      "check": "core: gap durations 100 / 290 / 490",
+      "pass": true,
+      "detail": "['0x1.9000000000000p+6', '0x1.2200000000000p+8', '0x1.ea00000000000p+8']"
+    },
+    {
+      "case": "G11",
+      "check": "core: n_comm_loss_events == 3",
+      "pass": true,
+      "detail": "3"
+    },
+    {
+      "case": "G11",
+      "check": "phase2: three events for three outages",
+      "pass": true,
+      "detail": "[{\"before_frame_id\": 1, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.9000000000000p+6\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 0, \"prev_timestamp\": \"0x0.0p+0\", \"resumed_timestamp\": \"0x1.9000000000000p+6\"}, {\"before_frame_id\": 3, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.2200000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 2, \"prev_timestamp\": \"0x1.b800000000000p+6\", \"resumed_timestamp\": \"0x1.9000000000000p+8\"}, {\"before_frame_id\": 5, \"dropped_frames_estimate\": 1, \"gap_duration\": \"0x1.ea00000000000p+8\", \"operational_status\": \"COMM_LOSS_GAP\", \"prev_frame_id\": 4, \"prev_timestamp\": \"0x1.9a00000000000p+8\", \"resumed_timestamp\": \"0x1.c200000000000p+9\"}]"
+    },
+    {
+      "case": "G11",
+      "check": "phase2: events attributed to rows 1, 3, 5 in order",
+      "pass": true,
+      "detail": "[1, 3, 5]"
+    },
+    {
+      "case": "G11",
+      "check": "phase2: gap durations 100 / 290 / 490",
+      "pass": true,
+      "detail": "['0x1.9000000000000p+6', '0x1.2200000000000p+8', '0x1.ea00000000000p+8']"
+    },
+    {
+      "case": "G11",
+      "check": "phase2: n_comm_loss_events == 3",
+      "pass": true,
+      "detail": "3"
+    },
+    {
+      "case": "G12",
+      "check": "core/finite_recovery: notify_comm_loss records one event",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G12",
+      "check": "core/finite_recovery: notify_comm_loss reports is_observable False and normal_confirmed False",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G12",
+      "check": "core/finite_recovery: the same outage is counted 2 time(s) in total",
+      "pass": true,
+      "detail": "notify + rows = 2"
+    },
+    {
+      "case": "G12",
+      "check": "core/nan_recovery: notify_comm_loss records one event",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "case": "G12",
+      "check": "core/nan_recovery: notify_comm_loss reports is_observable False and normal_confirmed False",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "case": "G12",
+      "check": "core/nan_recovery: the same outage is counted 2 time(s) in total",
+      "pass": true,
+      "detail": "notify + rows = 2"
+    },
+    {
+      "case": "G12",
+      "check": "phase2: no explicit outage-notification API exists",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "raw": {
+    "G01": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.b800000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.b800000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G02": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 3,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 4,
+          "last_timestamp": "0x1.0400000000000p+7",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 3
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 3,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 4,
+          "last_timestamp": "0x1.0400000000000p+7",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 3
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G03": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1,
+          "last_timestamp": "0x1.9000000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 1,
+          "last_timestamp": "0x1.9000000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G04": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 5,
+            "dropped_frames_estimate": 4,
+            "gap_duration": "0x1.4000000000000p+3",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.4000000000000p+3"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 5,
+          "last_timestamp": "0x1.4000000000000p+3",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 5,
+            "dropped_frames_estimate": 4,
+            "gap_duration": "0x1.4000000000000p+3",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.4000000000000p+3"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 5,
+          "last_timestamp": "0x1.4000000000000p+3",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G05": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 50,
+            "dropped_frames_estimate": 49,
+            "gap_duration": "0x1.f400000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.f400000000000p+8"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 51,
+          "last_timestamp": "0x1.fe00000000000p+8",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 50,
+            "dropped_frames_estimate": 49,
+            "gap_duration": "0x1.f400000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.f400000000000p+8"
+          }
+        ],
+        "n_comm_loss_events": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 51,
+          "last_timestamp": "0x1.fe00000000000p+8",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G06": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [],
+        "n_comm_loss_events": 0,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 2,
+          "COMM_LOSS_GAP": 0,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 3,
+          "last_timestamp": "0x1.4000000000000p+4",
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "COMM_LOSS_GAP": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 2
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [],
+        "n_comm_loss_events": 0,
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 2,
+          "COMM_LOSS_GAP": 0,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 3,
+          "last_timestamp": "0x1.4000000000000p+4",
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "COMM_LOSS_GAP": 0,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 2
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G07": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL",
+          "REJECTED_DUPLICATE_INPUT",
+          "REJECTED_DUPLICATE_INPUT",
+          "REJECTED_OUT_OF_ORDER",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [],
+        "n_comm_loss_events": 0,
+        "op_counts": {
+          "OBSERVED_NORMAL": 3,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 0,
+          "REJECTED_DUPLICATE_INPUT": 2,
+          "REJECTED_OUT_OF_ORDER": 1
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.4000000000000p+4",
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "COMM_LOSS_GAP": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 3,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 2,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL",
+          "REJECTED_DUPLICATE_INPUT",
+          "REJECTED_DUPLICATE_INPUT",
+          "REJECTED_OUT_OF_ORDER",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          true,
+          false,
+          false,
+          false,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [],
+        "n_comm_loss_events": 0,
+        "op_counts": {
+          "OBSERVED_NORMAL": 3,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 0,
+          "REJECTED_DUPLICATE_INPUT": 2,
+          "REJECTED_OUT_OF_ORDER": 1,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.4000000000000p+4",
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "COMM_LOSS_GAP": 0,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 3,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 2,
+            "REJECTED_OUT_OF_ORDER": 1,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G08": {
+      "below": {
+        "core": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [],
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.6733333333333p+5",
+            "n_comm_loss_events": 0,
+            "op_counts": {
+              "COMM_LOSS_GAP": 0,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        },
+        "phase2": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [],
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.6733333333333p+5",
+            "n_comm_loss_events": 0,
+            "op_counts": {
+              "COMM_LOSS_GAP": 0,
+              "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        }
+      },
+      "equal": {
+        "core": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [],
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.6800000000000p+5",
+            "n_comm_loss_events": 0,
+            "op_counts": {
+              "COMM_LOSS_GAP": 0,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        },
+        "phase2": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [],
+          "n_comm_loss_events": 0,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.6800000000000p+5",
+            "n_comm_loss_events": 0,
+            "op_counts": {
+              "COMM_LOSS_GAP": 0,
+              "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        }
+      },
+      "above": {
+        "core": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [
+            {
+              "before_frame_id": 1,
+              "dropped_frames_estimate": 1,
+              "gap_duration": "0x1.18ccccccccccdp+5",
+              "operational_status": "COMM_LOSS_GAP",
+              "prev_frame_id": 0,
+              "prev_timestamp": "0x0.0p+0",
+              "resumed_timestamp": "0x1.18ccccccccccdp+5"
+            }
+          ],
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 1,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.68ccccccccccdp+5",
+            "n_comm_loss_events": 1,
+            "op_counts": {
+              "COMM_LOSS_GAP": 1,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        },
+        "phase2": {
+          "operational_status": [
+            "OBSERVED_NORMAL",
+            "UNOBSERVABLE_MISSING_VALUE",
+            "OBSERVED_NORMAL"
+          ],
+          "observable_mask": [
+            true,
+            false,
+            true
+          ],
+          "normal_confirmed_mask": [
+            true,
+            false,
+            true
+          ],
+          "hold_mask": [
+            false,
+            false,
+            false
+          ],
+          "comm_loss_events": [
+            {
+              "before_frame_id": 1,
+              "dropped_frames_estimate": 1,
+              "gap_duration": "0x1.18ccccccccccdp+5",
+              "operational_status": "COMM_LOSS_GAP",
+              "prev_frame_id": 0,
+              "prev_timestamp": "0x0.0p+0",
+              "resumed_timestamp": "0x1.18ccccccccccdp+5"
+            }
+          ],
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1,
+            "COMM_LOSS_GAP": 1,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+          },
+          "counters": {
+            "auto_seq_counter": 0,
+            "last_frame_id": 2,
+            "last_timestamp": "0x1.68ccccccccccdp+5",
+            "n_comm_loss_events": 1,
+            "op_counts": {
+              "COMM_LOSS_GAP": 1,
+              "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+              "OBSERVED_ALARM": 0,
+              "OBSERVED_NORMAL": 2,
+              "OBSERVED_UNKNOWN_REGIME": 0,
+              "REFERENCE_INSUFFICIENT_HOLD": 0,
+              "REJECTED_DUPLICATE_INPUT": 0,
+              "REJECTED_OUT_OF_ORDER": 0,
+              "UNOBSERVABLE_MISSING_VALUE": 1
+            },
+            "reference_sufficient": true
+          }
+        }
+      }
+    },
+    "G09": {
+      "core_thin": {
+        "operational_status": [
+          "REFERENCE_INSUFFICIENT_HOLD",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "REFERENCE_INSUFFICIENT_HOLD",
+          "REFERENCE_INSUFFICIENT_HOLD"
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "op_counts": {
+          "OBSERVED_NORMAL": 0,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 3,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 3,
+          "last_timestamp": "0x1.e000000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 0,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 3,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": false
+        }
+      },
+      "phase2_thin": {
+        "bundle_fit": "accepted"
+      }
+    },
+    "G10": {
+      "phase2_switch": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_ALARM"
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "n_context_switches": 1,
+        "op_counts": {
+          "OBSERVED_NORMAL": 1,
+          "OBSERVED_ALARM": 1,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 1,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.b800000000000p+6",
+          "n_comm_loss_events": 1,
+          "op_counts": {
+            "COMM_LOSS_GAP": 1,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 1,
+            "OBSERVED_NORMAL": 1,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G11": {
+      "core": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          },
+          {
+            "before_frame_id": 3,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.2200000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 2,
+            "prev_timestamp": "0x1.b800000000000p+6",
+            "resumed_timestamp": "0x1.9000000000000p+8"
+          },
+          {
+            "before_frame_id": 5,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.ea00000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 4,
+            "prev_timestamp": "0x1.9a00000000000p+8",
+            "resumed_timestamp": "0x1.c200000000000p+9"
+          }
+        ],
+        "n_comm_loss_events": 3,
+        "op_counts": {
+          "OBSERVED_NORMAL": 5,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 2,
+          "COMM_LOSS_GAP": 3,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 6,
+          "last_timestamp": "0x1.c700000000000p+9",
+          "n_comm_loss_events": 3,
+          "op_counts": {
+            "COMM_LOSS_GAP": 3,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 5,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 2
+          },
+          "reference_sufficient": true
+        }
+      },
+      "phase2": {
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL",
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "observable_mask": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "normal_confirmed_mask": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "hold_mask": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "comm_loss_events": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          },
+          {
+            "before_frame_id": 3,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.2200000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 2,
+            "prev_timestamp": "0x1.b800000000000p+6",
+            "resumed_timestamp": "0x1.9000000000000p+8"
+          },
+          {
+            "before_frame_id": 5,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.ea00000000000p+8",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 4,
+            "prev_timestamp": "0x1.9a00000000000p+8",
+            "resumed_timestamp": "0x1.c200000000000p+9"
+          }
+        ],
+        "n_comm_loss_events": 3,
+        "op_counts": {
+          "OBSERVED_NORMAL": 5,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 2,
+          "COMM_LOSS_GAP": 3,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0,
+          "CONTEXT_UNSEEN_OR_THIN_HOLD": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 6,
+          "last_timestamp": "0x1.c700000000000p+9",
+          "n_comm_loss_events": 3,
+          "op_counts": {
+            "COMM_LOSS_GAP": 3,
+            "CONTEXT_UNSEEN_OR_THIN_HOLD": 0,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 5,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 2
+          },
+          "reference_sufficient": true
+        }
+      }
+    },
+    "G12": {
+      "finite_recovery": {
+        "notify_comm_loss_return": {
+          "operational_status": "COMM_LOSS_GAP",
+          "is_observable": false,
+          "normal_confirmed": false,
+          "last_valid_timestamp": 0.0,
+          "current_timestamp": 100.0,
+          "outage_duration": 100.0,
+          "reason": "heartbeat_timeout"
+        },
+        "n_comm_loss_events_after_notify": 1,
+        "n_comm_loss_events_total": 2,
+        "events_from_rows": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "operational_status": [
+          "OBSERVED_NORMAL",
+          "OBSERVED_NORMAL"
+        ],
+        "op_counts": {
+          "OBSERVED_NORMAL": 3,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 0,
+          "COMM_LOSS_GAP": 2,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.b800000000000p+6",
+          "n_comm_loss_events": 2,
+          "op_counts": {
+            "COMM_LOSS_GAP": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 3,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 0
+          },
+          "reference_sufficient": true
+        }
+      },
+      "nan_recovery": {
+        "notify_comm_loss_return": {
+          "operational_status": "COMM_LOSS_GAP",
+          "is_observable": false,
+          "normal_confirmed": false,
+          "last_valid_timestamp": 0.0,
+          "current_timestamp": 100.0,
+          "outage_duration": 100.0,
+          "reason": "heartbeat_timeout"
+        },
+        "n_comm_loss_events_after_notify": 1,
+        "n_comm_loss_events_total": 2,
+        "events_from_rows": [
+          {
+            "before_frame_id": 1,
+            "dropped_frames_estimate": 1,
+            "gap_duration": "0x1.9000000000000p+6",
+            "operational_status": "COMM_LOSS_GAP",
+            "prev_frame_id": 0,
+            "prev_timestamp": "0x0.0p+0",
+            "resumed_timestamp": "0x1.9000000000000p+6"
+          }
+        ],
+        "operational_status": [
+          "UNOBSERVABLE_MISSING_VALUE",
+          "OBSERVED_NORMAL"
+        ],
+        "op_counts": {
+          "OBSERVED_NORMAL": 2,
+          "OBSERVED_ALARM": 0,
+          "OBSERVED_UNKNOWN_REGIME": 0,
+          "REFERENCE_INSUFFICIENT_HOLD": 0,
+          "UNOBSERVABLE_MISSING_VALUE": 1,
+          "COMM_LOSS_GAP": 2,
+          "REJECTED_DUPLICATE_INPUT": 0,
+          "REJECTED_OUT_OF_ORDER": 0
+        },
+        "counters": {
+          "auto_seq_counter": 0,
+          "last_frame_id": 2,
+          "last_timestamp": "0x1.b800000000000p+6",
+          "n_comm_loss_events": 2,
+          "op_counts": {
+            "COMM_LOSS_GAP": 2,
+            "OBSERVED_ALARM": 0,
+            "OBSERVED_NORMAL": 2,
+            "OBSERVED_UNKNOWN_REGIME": 0,
+            "REFERENCE_INSUFFICIENT_HOLD": 0,
+            "REJECTED_DUPLICATE_INPUT": 0,
+            "REJECTED_OUT_OF_ORDER": 0,
+            "UNOBSERVABLE_MISSING_VALUE": 1
+          },
+          "reference_sufficient": true
+        }
+      }
+    }
+  }
+}

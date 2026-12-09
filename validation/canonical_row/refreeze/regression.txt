@@ -1,0 +1,223 @@
+........................................................................ [ 14%]
+.....................F.................................................. [ 28%]
+..............................F...FF.................................... [ 42%]
+.........................................F.............................. [ 56%]
+......................................s................................. [ 70%]
+................................................................s.s..... [ 84%]
+.s...................................................................... [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_the_measurement_is_reproducible_from_the_artifacts ____________
+
+    def test_the_measurement_is_reproducible_from_the_artifacts():
+        """Re-run one node and check it against the stored number, if the data is here."""
+        if not CACHE.exists():
+            pytest.skip('Rack 30 cache not in this checkout')
+        import sys
+        sys.path.insert(0, str(ROOT / 'tests/gate2/experiments'))
+        import pandas as pd
+        import harness_audit_items as H
+
+>       df = pd.read_parquet(CACHE / 'node615.parquet',
+                             columns=H.FEATURES + ['present', 'core_ok', 'label'])
+
+tests/gate2/test_harness_audit_items.py:123:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+../venvs/nsad/lib/python3.12/site-packages/pandas/io/parquet.py:760: in read_parquet
+    return impl.read(
+../venvs/nsad/lib/python3.12/site-packages/pandas/io/parquet.py:296: in read
+    pa_table = self.api.parquet.read_table(
+../venvs/nsad/lib/python3.12/site-packages/pyarrow/parquet/core.py:1915: in read_table
+    dataset = ParquetDataset(
+../venvs/nsad/lib/python3.12/site-packages/pyarrow/parquet/core.py:1491: in __init__
+    self._dataset = ds.dataset(path_or_paths, filesystem=filesystem,
+../venvs/nsad/lib/python3.12/site-packages/pyarrow/dataset.py:790: in dataset
+    return _filesystem_dataset(source, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../venvs/nsad/lib/python3.12/site-packages/pyarrow/dataset.py:472: in _filesystem_dataset
+    fs, paths_or_selector = _ensure_single_source(source, filesystem)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = '/workspace/NSAD/results/m100_phase2/cache/node615.parquet'
+filesystem = <pyarrow._fs.LocalFileSystem object at 0x7fcde1467f70>
+
+    def _ensure_single_source(path, filesystem=None):
+        """
+        Treat path as either a recursively traversable directory or a single file.
+
+        Parameters
+        ----------
+        path : path-like
+        filesystem : FileSystem or str, optional
+            If an URI is passed, then its path component will act as a prefix for
+            the file paths.
+
+        Returns
+        -------
+        (FileSystem, list of str or fs.Selector)
+            File system object and either a single item list pointing to a file or
+            an fs.Selector object pointing to a directory.
+
+        Raises
+        ------
+        TypeError
+            If the passed filesystem has wrong type.
+        FileNotFoundError
+            If the referenced file or directory doesn't exist.
+        """
+        from pyarrow.fs import FileType, FileSelector, _resolve_filesystem_and_path
+
+        # at this point we already checked that `path` is a path-like
+        filesystem, path = _resolve_filesystem_and_path(path, filesystem)
+
+        # ensure that the path is normalized before passing to dataset discovery
+        path = filesystem.normalize_path(path)
+
+        # retrieve the file descriptor
+        file_info = filesystem.get_file_info(path)
+
+        # depending on the path type either return with a recursive
+        # directory selector or as a list containing a single file
+        if file_info.type == FileType.Directory:
+            paths_or_selector = FileSelector(path, recursive=True)
+        elif file_info.type == FileType.File:
+            paths_or_selector = [path]
+        else:
+>           raise FileNotFoundError(path)
+E           FileNotFoundError: /workspace/NSAD/results/m100_phase2/cache/node615.parquet
+
+../venvs/nsad/lib/python3.12/site-packages/pyarrow/dataset.py:437: FileNotFoundError
+______________ test_the_latent_to_event_projection_discards_sign _______________
+
+    def test_the_latent_to_event_projection_discards_sign():
+        rng = np.random.default_rng(6)
+        k, n, dim = 4, 120, 5
+        L = rng.standard_normal((k, n))
+        ev = rng.standard_normal((n, dim))
+        ch = rng.standard_normal(k)
+        st = np.abs(rng.standard_normal(k))
+        flip = np.array([[1.0], [-1.0], [1.0], [-1.0]])
+        s0 = hybrid_scores(np.ascontiguousarray(L), ev, ch, st)
+        s1 = hybrid_scores(np.ascontiguousarray(L * flip), ev, ch, st)
+>       assert np.max(np.abs(s0 - s1)) == 0.0        # invariant under the diagonal +-1 gauge subgroup
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert np.float64(1.3322676295501878e-15) == 0.0
+E        +  where np.float64(1.3322676295501878e-15) = <function max at 0x7fce03051370>(array([6.66133815e-16, 6.66133815e-16, 4.44089210e-16, 6.66133815e-16,\n       6.38378239e-16, 4.44089210e-16, 6.661338...6.38378239e-16, 6.66133815e-16, 6.38378239e-16,\n       6.10622664e-16, 4.44089210e-16, 6.66133815e-16, 6.66133815e-16]))
+E        +    where <function max at 0x7fce03051370> = np.max
+E        +    and   array([6.66133815e-16, 6.66133815e-16, 4.44089210e-16, 6.66133815e-16,\n       6.38378239e-16, 4.44089210e-16, 6.661338...6.38378239e-16, 6.66133815e-16, 6.38378239e-16,\n       6.10622664e-16, 4.44089210e-16, 6.66133815e-16, 6.66133815e-16]) = <ufunc 'absolute'>((array([ 0.31422432,  0.32499969,  2.16136312, -0.72747521, -0.04383741,\n        2.64940767,  1.12992464,  0.32403152, ...850701, -0.97619548, -0.23881873, -0.83499643,\n       -0.03384197,  0.40862598,  1.3815635 , -0.76427919, -1.01295962]) - array([ 0.31422432,  0.32499969,  2.16136312, -0.72747521, -0.04383741,\n        2.64940767,  1.12992464,  0.32403152, ...850701, -0.97619548, -0.23881873, -0.83499643,\n       -0.03384197,  0.40862598,  1.3815635 , -0.76427919, -1.01295962])))
+E        +      where <ufunc 'absolute'> = np.abs
+
+tests/gate2/test_stage1_detector_and_projection.py:191: AssertionError
+______________ test_both_orders_reanalyse_each_segment[A_then_B] _______________
+
+order = 'A_then_B'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fce03059070>(array([[0.07649082, 0.0403502 , 0.15599661, 0.07274386, 0.06972298,\n        0.01501698, 0.03835008, 0.02933556, 0.1387..., 0.11833766, 0.02296929, 0.2618518 , 0.02524389,\n        0.07098809, 0.22214696, 0.02769584, 0.01710115, 0.08887497]]), array([[0.07649017, 0.04034988, 0.15600003, 0.0727478 , 0.06971737,\n        0.0150156 , 0.03835228, 0.02933853, 0.1387..., 0.11834228, 0.02297373, 0.26184809, 0.02525095,\n        0.07099301, 0.22214673, 0.02769575, 0.01709891, 0.08887341]]), atol=1e-08)
+E        +    where <function allclose at 0x7fce03059070> = np.allclose
+E        +    and   array([[0.07649082, 0.0403502 , 0.15599661, 0.07274386, 0.06972298,\n        0.01501698, 0.03835008, 0.02933556, 0.1387..., 0.11833766, 0.02296929, 0.2618518 , 0.02524389,\n        0.07098809, 0.22214696, 0.02769584, 0.01710115, 0.08887497]]) = _paths(Lambda3Result(paths={0: array([0.07649082, 0.0403502 , 0.15599661, 0.07274386, 0.06972298,\n       0.01501698, 0.038350...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+E        +    and   array([[0.07649017, 0.04034988, 0.15600003, 0.0727478 , 0.06971737,\n        0.0150156 , 0.03835228, 0.02933853, 0.1387..., 0.11834228, 0.02297373, 0.26184809, 0.02525095,\n        0.07099301, 0.22214673, 0.02769575, 0.01709891, 0.08887341]]) = _paths(Lambda3Result(paths={0: array([0.07649017, 0.04034988, 0.15600003, 0.0727478 , 0.06971737,\n       0.0150156 , 0.038352...8772, 0.01818182, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(12), 'max_sync': 0.03508771929824561}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+______________ test_both_orders_reanalyse_each_segment[B_then_A] _______________
+
+order = 'B_then_A'
+
+    @pytest.mark.parametrize('order', ['A_then_B', 'B_then_A'])
+    def test_both_orders_reanalyse_each_segment(order):
+        """The requirement that was a strict xfail before the fix.
+
+        Processing two segments of equal shape through one instance, in either
+        order, must give each segment the analysis it would have received alone.
+        """
+        a, b = _ab()
+        first, second = (a, b) if order == 'A_then_B' else (b, a)
+        solo_first, solo_second = _standalone(first), _standalone(second)
+
+        det = Lambda3ZeroShotDetector(L3Config())
+        r1 = det.analyze(first, n_paths=N_PATHS)
+        r2 = det.analyze(second, n_paths=N_PATHS)
+
+        assert r2 is not r1                                     # was `r2 is r1`
+        assert len(det._analysis_cache) == 2                    # was 1 entry for two segments
+>       assert np.allclose(_paths(r1), _paths(solo_first), atol=1e-8)
+E       AssertionError: assert False
+E        +  where False = <function allclose at 0x7fce03059070>(array([[0.04576828, 0.07558361, 0.19316533, 0.06689962, 0.04342638,\n        0.16941856, 0.10498517, 0.05160237, 0.0260..., 0.12723349, 0.1363082 , 0.09524137, 0.15251062,\n        0.10666282, 0.14472402, 0.14516855, 0.14726977, 0.15590848]]), array([[0.04431018, 0.07434052, 0.19291016, 0.06677677, 0.04247404,\n        0.16990151, 0.10414574, 0.05038985, 0.0249..., 0.12724528, 0.13635041, 0.09521227, 0.1525333 ,\n        0.10663167, 0.14470583, 0.14510978, 0.14727287, 0.15591029]]), atol=1e-08)
+E        +    where <function allclose at 0x7fce03059070> = np.allclose
+E        +    and   array([[0.04576828, 0.07558361, 0.19316533, 0.06689962, 0.04342638,\n        0.16941856, 0.10498517, 0.05160237, 0.0260..., 0.12723349, 0.1363082 , 0.09524137, 0.15251062,\n        0.10666282, 0.14472402, 0.14516855, 0.14726977, 0.15590848]]) = _paths(Lambda3Result(paths={0: array([0.04576828, 0.07558361, 0.19316533, 0.06689962, 0.04342638,\n       0.16941856, 0.104985...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+E        +    and   array([[0.04431018, 0.07434052, 0.19291016, 0.06677677, 0.04247404,\n        0.16990151, 0.10414574, 0.05038985, 0.0249..., 0.12724528, 0.13635041, 0.09521227, 0.1525333 ,\n        0.10663167, 0.14470583, 0.14510978, 0.14727287, 0.15591029]]) = _paths(Lambda3Result(paths={0: array([0.04431018, 0.07434052, 0.19291016, 0.06677677, 0.04247404,\n       0.16990151, 0.104145...8772, 0.01666667, 0.        ]]), 'jump_clusters': [], 'n_total_jumps': np.int64(11), 'max_sync': 0.03571428571428571}}))
+
+tests/gate2/test_stage1_diagnostic_health.py:91: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 21
+  WINDOW_SIZE: 31
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(21), np.int64(42), np.int64(84), np.int64(100)]
+Window sizes updated:
+  LOCAL_WINDOW_SIZE: 17
+  WINDOW_SIZE: 25
+  MULTI_SCALE_WINDOWS: [np.int64(10), np.int64(17), np.int64(34), np.int64(68), np.int64(100)]
+_________ test_raising_the_budget_converges_and_improves_the_objective _________
+
+    def test_raising_the_budget_converges_and_improves_the_objective():
+        objective, L0 = _problem(80, 3)
+        truncated = minimize(objective, L0.flatten(), method='L-BFGS-B', options={'maxiter': 1000})
+        full = minimize(objective, L0.flatten(), method='L-BFGS-B',
+                        options={'maxiter': 1000, 'maxfun': 300000})
+
+>       assert full.success is True
+E       assert False is True
+E        +  where False =   message: STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT\n  success: False\n   status: 1\n      fun: 0.3452189533289558\n   .....  5.017e-02  4.824e-02]\n     nfev: 250881\n     njev: 1041\n hess_inv: <240x240 LbfgsInvHessProduct with dtype=float64>.success
+
+tests/gate2/test_stage3_solver_budget.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/gate2/test_harness_audit_items.py::test_the_measurement_is_reproducible_from_the_artifacts
+FAILED tests/gate2/test_stage1_detector_and_projection.py::test_the_latent_to_event_projection_discards_sign
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[A_then_B]
+FAILED tests/gate2/test_stage1_diagnostic_health.py::test_both_orders_reanalyse_each_segment[B_then_A]
+FAILED tests/gate2/test_stage3_solver_budget.py::test_raising_the_budget_converges_and_improves_the_objective
+5 failed, 500 passed, 4 skipped in 502.86s (0:08:22)

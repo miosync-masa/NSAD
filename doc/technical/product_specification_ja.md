@@ -1,9 +1,10 @@
-# Lambda³ NSAD V5.2.1 日本語製品技術仕様書
+# Lambda³ NSAD V5.2.3 日本語製品技術仕様書
 
 | 項目 | 内容 |
 |---|---|
-| 対象 | Lambda³ NSAD V5.2.1 実設備PoC向け凍結版（第1〜9章）および Phase 2 指令条件付き正常参照拡張（第10章） |
-| リリース識別子 | Gitタグ `v5.2.1`、コミット `24d47b395d2add8e4791f4c248a885f44d0684e7` |
+| 第1〜10章の基準 | Lambda³ NSAD V5.2.1 実設備PoC向け凍結版（第1〜9章）および Phase 2 指令条件付き正常参照拡張（第10章） |
+| V5.2.3 製品基準 | 承認済みmain `669699cd8a62ba0c2e7c37ad3ccafad13ca68013`。経路・数値・保存の現行契約は第11章。正式タグは凍結準備PRの独立承認・マージ後に付与する |
+| 旧版リリース識別子 | Gitタグ `v5.2.1`、コミット `24d47b395d2add8e4791f4c248a885f44d0684e7` |
 | ソースツリー | `59be2fd0a785d68b1aad1da6a1bfe046cdcb92c7`（V5.2.1凍結時点） |
 | 実装基準 | V5.2.1凍結コア：`5870e9f6f4031df3565b5abad7d7fa749802dbda`（正式凍結時のリリース記録追加でエンジンは変更されていない）／Phase 2外部拡張：`5a09063bd9e329dfe5decdfc31455202e160e850` |
 | 本書の対象読者 | 設備・データ基盤の技術者、導入・運用担当者 |
@@ -34,7 +35,7 @@ NSADは設備センサの時系列を、事前に校正した正常構造と比�
 ## 2. 実行環境と配布識別
 
 - Python **3.10以上**。主要依存は NumPy、SciPy、scikit-learn 等。下限一覧は [凍結版 pyproject.toml](https://github.com/miosync-masa/NSAD/blob/v5.2.1/pyproject.toml)。本書の性能値はCPU経路であり、GPUを前提としない。実機のOS・Python・BLAS・使用スレッド数・依存バージョンを実測記録に残す。
-- 配布メタデータは `lambda3-detector` **0.1.1**、Gitソースの製品リリースは **V5.2.1**。パッケージ名・バージョン表示だけで実装版を識別しない。固定したフルコミットから導入し、コミット・依存バージョン・読み込んだモジュールを記録する。稼働版の確認を開発チェックアウト内で行うと、インストール済みパッケージではなく手元ソースが読み込まれることがある。
+- 配布メタデータは `lambda3-detector` **0.1.1**、第1〜10章の履歴基準は **V5.2.1**。V5.2.3の適格構成と識別は第11章および[凍結準備記録](../releases/v5.2.3_freeze_preparation.md)を参照。パッケージ名・バージョン表示だけで実装版を識別しない。固定したフルコミットから導入し、コミット・依存バージョン・読み込んだモジュールを記録する。稼働版の確認を開発チェックアウト内で行うと、インストール済みパッケージではなく手元ソースが読み込まれることがある。
 - 公開エンジンの入口は `from lambda3_detector.gate2 import NSADStreamingEngine`。既存のTier 0／Tier 2単体の例は、V5.2.1の統合エンジンを起動する例ではない。独立QA用の `BlockNSAD` フィットヘルパーは `tests/` 配下で、通常の配布物には含まれない。再現試験は凍結ソースのチェックアウトで行い、配布環境だけで参照を用意する手順とは区別する。**同一ソースをインストールしただけで、QA用の適合済み保存ファイルが移植できるとは限らない**（第6.2節の導入確認参照）。
 
 ## 3. 動作前提と正常参照の準備
@@ -120,7 +121,7 @@ IDを省略すると内部の自動連番を使い、時刻を省略すると `f
 | `save_checkpoint(path, *, include_fitted_models=True)` | 状態、同一性指紋、設定次第で適合済みモデルを保存。隣接する一時ファイルへ書いて置換。SHA-256文字列を返す |
 | `load_checkpoint(path, *, fitted_models=None, expected_config=None, expected_feature_names=None)` | 版、破損チェック、指紋スキーマ、次元、モデル等との整合を検査。モデルなし保存では適合済み3モデルを渡す |
 | `get_identity_fingerprint()` | Gate 1、CUSUM、空間診断、校正状態、観測設定、特徴量順序の6領域と合成指紋。領域名は調査の手掛かりで、故障箇所の断定ではない |
-| 形式 | `nsad_v5.2.1_stateful_streaming_v2`、指紋スキーマ `nsad_v5.2.1_identity_v1`。V5.2の旧形式や指紋欠落状態を拒否 |
+| V5.2.1当時の形式（V5.2.3は第11章） | `nsad_v5.2.1_stateful_streaming_v2`、指紋スキーマ `nsad_v5.2.1_identity_v1`。V5.2の旧形式や指紋欠落状態を拒否 |
 
 PoCでは設備・ストリームIDで保存先と配備構成を結び、復元時の `fitted_models`、`expected_config`、`expected_feature_names` は**保存ファイルとは独立の配備情報**から与える。期待設定は未指定項目が保存値に戻るため、照合すべき項目をマニフェストに列挙する。何も与えずに埋込みモデルから復元できても、別設備の整合した保存状態を拒否できるとは限らない。センサの物理配線・単位は、復元とは別に点検する。
 
@@ -159,7 +160,7 @@ SMD実データ24台（38次元）の動的状態は **2.53–4.38 MB**。合成
 
 ### 7.2 検証の範囲と結果
 
-| 対象 | 凍結版の独立検証 |
+| 第1〜10章の基準 | 凍結版の独立検証 |
 |---|---|
 | 過去再解析の分割非依存 | 合成38条件（観測された最大チャンク900）。SMD 24台×3入力分割の72ランで参照実装と等価 |
 | 熟成処理と耐障害 | 早期確定なし、検証中の退避ガード例外なし。熟成窓内の異常入力16ケース・別OSプロセス復元3ケースを確認 |
@@ -415,3 +416,34 @@ def ingest_with_context(eng, X_rate_chunk, causal_tags, source_ids, source_times
 - [Phase 2 最終独立検証報告書（PR #41 / `18c415c`）](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/doc/verification/nsad_v521_phase2_independent_verification_report.md) と [独立性能プロファイル](https://github.com/miosync-masa/NSAD/blob/18c415c7ec2170d7d7f1604197e545d8b9a5b7e0/results/independent_verification/engineering_profile.json)
 - [Stage 0 独立再現と新規36台コホート固定（PR #43 / `b34a08f`）](https://github.com/miosync-masa/NSAD/commit/b34a08f485441c36a4f54955379945cb803db606)
 - [P1b 事前登録プロトコル（`3a72776`）](https://github.com/miosync-masa/NSAD/blob/3a7277681809ba7672eb273e6312bb83dc8a089d/doc/explorations/p1b_preregistered_protocol.md) と [P1b 詳細結果報告書（`338cf6e`）](https://github.com/miosync-masa/NSAD/blob/338cf6e0b5e70a61dbf9297294138753a9bd5842/doc/explorations/alibaba_stage2_p1b_tag_swap_results.md)
+
+## 11. V5.2.3 の演算経路と保存契約
+
+### 11.1 選択と適格条件
+
+起動前に `NSAD_GATE1_PATH` を設定する。既定のStandardはPR #56の単行評価とsklearn公開APIを使用する。Optimized要求時、各エンジンは構築時に一度、次の条件をすべて検査する。不適格な環境・モデルではStandardを選択する。未知の設定値は構築エラーとなる。`engine.execution_info` の `path`、`reason`、`environment` で実経路・理由・実行環境を確認できる。稼働中の暗黙の切替は行わない。
+
+| 検査 | Optimizedの条件 |
+|---|---|
+| 実行環境 | Linux x86_64、CPU名 `AMD EPYC 9V74 80-Core Processor`、Python 3.12.14 または 3.13.18 |
+| 数値ライブラリ | NumPy 2.5.5、SciPy 1.18.1、scikit-learn 1.9.1、Numba 0.68.1、llvmlite 0.50.0。array API dispatch無効、専用sklearn演算をロード可能 |
+| BLAS | OpenBLASの版集合が0.3.34.237.2と0.3.31.dev。各プールがSkylakeX・pthreads・1スレッド。稼働中も維持する |
+| モデル | レジーム用・floor用とも厳密にGaussianMixture型、full covariance。平均・精度Cholesky因子・重みがfloat64のNumPy配列。floor PCAは未使用または厳密にPCA型 |
+
+OpenMPプールは後からNumbaが初期化できる。両経路でその存在とスレッド数は運用記録に残し、数値同一性とOptimized適格判定から除く。`NUMBA_NUM_THREADS` の固定は適格条件に含まれない。検証環境の起動例は `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`。
+
+### 11.2 正準単行演算と判定の再現性
+
+同じ数値環境・モデル・設定・入力順で、Gate 1のカーネルとGMMの実行時評価は既存単行値を正準値とする。Optimizedは作業配列を事前確保し、適格なコアGMMで重み付き対数尤度をregimeとconfidenceに共有する。独立floor GMMとPCA、条件別GMMの単行評価、正常参照の適合と校正はそれぞれ元の演算を使う。
+
+両経路の受入基準はPR #56単行オラクルとのビット完全一致である。入力のチャンク分割を変えても、18出力フィールド、発火、レジーム、累積逸脱台帳、診断・通知レコードが一致する。チャンク終端でのAPI返却時刻は分割に従う。契約12件はK=1/K>1、M2/M3、HOLD、タグ切替、閾値反例、正常参照・校正値を含む。CPUや数値環境をまたぐビット一致は保証対象外である。
+
+### 11.3 コアのcheckpoint v3と旧v2の移行
+
+`NSADStreamingEngine` の保存形式は `nsad_stateful_streaming_v3`。モデル・校正・特徴順・構成の指紋は `nsad_v5.2.1_identity_v1` を継承する。保存・復元時に実経路と演算環境を再取得し、CPU・OS・アーキテクチャ、Python版、依存版、array API、BLASの実装・版・構成を照合する。StandardではBLASスレッド数を運用情報として扱い、Optimizedでは各1を要求する。復元は状態更新に先立って不一致を拒否する。保存時の環境全体は `execution_info.environment`、照合対象は `execution_info.numerical_identity`。旧v3に後者がない場合は前者から導出する。第6章の信頼済み保存領域の条件を適用する。Phase 2の条件付きエンジンの状態管理は第10.7節による。
+
+1. 旧v2ストリームは保存元のエンジン・wheel・依存版で継続する。旧状態、モデル・設定、最終入力ID、配送済み通知と入力ログを保管する。
+2. 新規ストリームはv3で開始する。稼働中に移す場合は、同じ適合済み参照と設定を使い、既知の初期境界から完全な入力履歴をv3 Standardへ順序どおり再生する。ID・時刻・欠測・通信途絶・flush境界を含め、照合中の通知は保存だけ行う。
+3. 最終入力IDまで全18フィールド、台帳・エピソード・通知を照合し、v3を保存して別プロセスで復元する。次の未処理IDから配送を引き継ぐ。履歴が不完全なら旧エンジンで正規の終了境界まで継続する。切り戻しは保存したv2とその後の入力を使用する。
+
+**既知問題**　ソルバー反復予算試験 `test_raising_the_budget_converges_and_improves_the_objective` は、旧mainからCPU・BLAS依存の失敗が報告されている。正式凍結準備の対象外として記録し、ソルバー・閾値・試験条件を維持する。[独立再QA報告](../verification/pr56_pr57_independent_requalification.md)

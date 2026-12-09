@@ -122,7 +122,7 @@ UNOBSERVABLE_OR_HOLD_STATUSES = frozenset(
     }
 )
 
-CHECKPOINT_FORMAT_VERSION = 'nsad_v5.2.1_stateful_streaming_v2'
+CHECKPOINT_FORMAT_VERSION = 'nsad_stateful_streaming_v3'
 IDENTITY_SCHEMA_VERSION = 'nsad_v5.2.1_identity_v1'
 
 
@@ -394,6 +394,7 @@ class StatefulGate1Engine:
         ll_clean_iqr: Optional[float] = None,
         lookback_norm: Optional[np.ndarray] = None,
         lookback_limit: int = MAX_LOOKBACK,
+        context_detectors: tuple = (),
     ) -> None:
         if hasattr(g1_model_or_det, 'det') and getattr(g1_model_or_det, 'det') is not None:
             det: RegimeAwareDetector = g1_model_or_det.det
@@ -414,6 +415,8 @@ class StatefulGate1Engine:
                 'Expected fitted FrozenNSAD, BlockNSAD, or RegimeAwareDetector instance'
             )
 
+        from lambda3_detector.gate2.execution_path import resolve
+        self._shared_likelihood, self._execution_info = resolve((det, *context_detectors))
         self.det = det
         self.ll_clean_iqr = max(float(iqr), 1e-12)
         self.clean_mu = np.asarray(det.clean_mu, dtype=np.float64)
@@ -610,7 +613,38 @@ class StatefulGate1Engine:
                     best_g = sust
         return best_g
 
-    def _eval_gmm_batch(
+    @property
+    def execution_info(self):
+        """Snapshot of the fixed numerical route and runtime identity."""
+        return copy.deepcopy(self._execution_info)
+
+    def _eval_gmm_batch(self, X_z: np.ndarray):
+        """Canonical one-row arithmetic, independent of caller chunk length.
+
+        Keep the historical one-row BLAS shape and reduction tree. This is a
+        within-environment guarantee, not a cross-CPU floating-point contract.
+        """
+        if self._shared_likelihood is not None and not self._fast_gmm_ok and len(X_z):
+            return self._shared_likelihood(self, X_z, 0)
+        if len(X_z) <= 1:
+            return self._eval_gmm_reference_batch(X_z)
+        rows = [self._eval_gmm_reference_batch(X_z[i:i + 1])
+                for i in range(len(X_z))]
+        return tuple(np.concatenate([row[j] for row in rows]) for j in range(5))
+
+    def _eval_kernel_batch(self, X_z: np.ndarray) -> np.ndarray:
+        """Preserve the original single-row polynomial contraction exactly."""
+        if self._shared_likelihood is not None and self._poly3_fast and len(X_z) > 1:
+            from lambda3_detector.gate2._optimized_gate1 import kernel
+            return kernel(self, X_z)
+        if len(X_z) <= 1:
+            return self._eval_kernel_reference_batch(X_z)
+        return np.concatenate([
+            self._eval_kernel_reference_batch(X_z[i:i + 1])
+            for i in range(len(X_z))
+        ])
+
+    def _eval_gmm_reference_batch(
         self, X_z: np.ndarray
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         if self._fast_gmm_ok:
@@ -636,7 +670,7 @@ class StatefulGate1Engine:
         margin = (self.ll_floor - ll) / self.ll_clean_iqr
         return regimes, ll, unknown, conf, margin
 
-    def _eval_kernel_batch(self, X_z: np.ndarray) -> np.ndarray:
+    def _eval_kernel_reference_batch(self, X_z: np.ndarray) -> np.ndarray:
         ks = self._kernel_scorer
         if ks is None or not ks._cal_done or ks._events_cal is None:
             return np.zeros(len(X_z), dtype=np.float64)
@@ -662,7 +696,7 @@ class StatefulGate1Engine:
             [ks._distance(ks._normalize(X_z[i])) for i in range(len(X_z))], dtype=np.float64
         )
 
-    def process_chunk(self, X_raw: np.ndarray) -> Dict[str, object]:
+    def process_chunk(self, X_raw: np.ndarray, *, canonical_rows: bool = True) -> Dict[str, object]:
         """Process `(m, d)` raw frames statefully across chunk boundaries."""
         arr = np.asarray(X_raw, dtype=np.float64)
         if arr.ndim == 1:
@@ -684,14 +718,18 @@ class StatefulGate1Engine:
 
         X_z = (arr - self.clean_mu) * self.inv_clean_sd
         sigs = X_z.mean(axis=1)
-        regimes, ll, unknown, conf, margin = self._eval_gmm_batch(X_z)
+        # Reference calibration retains its historical batch arithmetic. Live
+        # inference always uses the canonical row path by default.
+        gmm_eval = self._eval_gmm_batch if canonical_rows else self._eval_gmm_reference_batch
+        kernel_eval = self._eval_kernel_batch if canonical_rows else self._eval_kernel_reference_batch
+        regimes, ll, unknown, conf, margin = gmm_eval(X_z)
 
         n_sc = len(self.scorer_names)
         raw_mat = np.zeros((m, n_sc), dtype=np.float64)
 
         if self._kernel_scorer is not None:
             j_k = self._scorer_indices[self._kernel_scorer.name]
-            raw_mat[:, j_k] = self._eval_kernel_batch(X_z)
+            raw_mat[:, j_k] = kernel_eval(X_z)
 
         j_jmp = self._scorer_indices[self._jump_scorer.name] if self._jump_scorer else -1
         j_grd = self._scorer_indices[self._grad_scorer.name] if self._grad_scorer else -1
@@ -4170,9 +4208,24 @@ class NSADStreamingEngine:
                 f'Checkpoint identity mismatch in {mismatches}: ' + '; '.join(details)
             )
 
+    @property
+    def execution_info(self):
+        return self.gate1.execution_info
+
+    def _checkpoint_execution_info(self):
+        from lambda3_detector.gate2.execution_path import numerical_identity, runtime_environment
+
+        info = self.execution_info
+        current = runtime_environment()
+        identity = numerical_identity(info["path"], current)
+        if identity != numerical_identity(info["path"], info["environment"]):
+            raise CheckpointIdentityError("Numerical environment changed since engine construction")
+        return dict(info, environment=current, numerical_identity=identity)
+
     def get_state_dict(self) -> Dict[str, object]:
         return {
             'format_version': CHECKPOINT_FORMAT_VERSION,
+            'execution_info': self._checkpoint_execution_info(),
             'identity_fingerprint': self.get_identity_fingerprint(),
             'feature_names': self.feature_names,
             'init_kwargs': dict(self._init_kwargs),
@@ -4200,6 +4253,19 @@ class NSADStreamingEngine:
                 f"Incompatible checkpoint version {state.get('format_version')!r}; "
                 f'expected {CHECKPOINT_FORMAT_VERSION!r}'
             )
+        saved = state.get("execution_info")
+        current = self._checkpoint_execution_info()
+        from lambda3_detector.gate2.execution_path import numerical_identity
+        # Earlier v3 checkpoints carried the environment but no derived identity.
+        if not isinstance(saved, dict) or saved.get("path") != current["path"]:
+            raise CheckpointIdentityError("Checkpoint numerical path mismatch or missing identity")
+        try:
+            saved_identity = numerical_identity(saved["path"], saved["environment"])
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise CheckpointIdentityError("Invalid checkpoint environment") from exc
+        if (saved_identity != current["numerical_identity"]
+                or saved.get("numerical_identity", saved_identity) != saved_identity):
+            raise CheckpointIdentityError("Checkpoint numerical path/environment mismatch or missing identity")
         # Verify model, calibration, observation config, and feature-order identity BEFORE mutating state
         self._verify_identity_fingerprint(state.get('identity_fingerprint'))
 

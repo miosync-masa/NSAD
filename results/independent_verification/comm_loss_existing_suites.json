@@ -1,0 +1,124 @@
+{
+  "governance_label": "independent audit observation; no product code, default, guard test or frozen tag modified",
+  "environment": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1401-x86_64-with-glibc2.39",
+    "numpy": "2.5.3",
+    "sklearn": "1.9.1",
+    "pytest": "pytest 9.1.1",
+    "audit_target_main_head": "ae1edc16d8b7238677fcf6f7ea28aaeb8de83288",
+    "patch_commit": "cbbd2000f0d3c0d3ca80ea41d14b496f061e14b5",
+    "pre_patch_comparison_commit": "e5015a88d6aa47cc864713a21085d32bf4b1e6e3",
+    "frozen_tag_commit": "24d47b395d2add8e4791f4c248a885f44d0684e7"
+  },
+  "suites": {
+    "v52_streaming_regression": {
+      "target": "tests/gate2/test_v52_stateful_streaming.py",
+      "passed": 17,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_s": 101,
+      "returncode": 0,
+      "tail": [
+        ".................                                                        [100%]",
+        "17 passed in 100.00s (0:01:40)"
+      ],
+      "note": "green; the whole-file digest pin it asserts was re-pointed by the patch to the patched engine, so this suite now certifies the patched bytes"
+    },
+    "v521_f10_f11": {
+      "target": "tests/gate2/test_v521_f10_f11_independent.py + tests/gate2/test_v521_f10_f11_regressions.py",
+      "passed": 43,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_s": 163,
+      "returncode": 0,
+      "tail": [
+        "...........................................                              [100%]",
+        "43 passed in 162.97s (0:02:42)"
+      ],
+      "note": "green; same digest-pin caveat as above (assert_v521_pinned now pins 43c954344de063f6)"
+    },
+    "gate2_all": {
+      "target": "tests/gate2",
+      "passed": 366,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_s": 454,
+      "returncode": 0,
+      "tail": [
+        "........................................................................ [ 39%]",
+        "........................................................................ [ 59%]",
+        "........................................................................ [ 78%]",
+        "........................................................................ [ 98%]",
+        "......                                                                   [100%]",
+        "366 passed in 451.83s (0:07:31)"
+      ],
+      "note": "includes the 303-line test_comm_loss_before_nonfinite.py added by the patch"
+    },
+    "phase2_context_conditioned": {
+      "target": "context_conditioned_nsad/tests",
+      "passed": 28,
+      "failed": 1,
+      "errors": 0,
+      "elapsed_s": 12,
+      "returncode": 1,
+      "tail": [
+        "E               subprocess.CalledProcessError: Command '['git', 'rev-parse', '--short=7', 'exp/carbon-context-conditioned-nsad']' returned non-zero exit status 128.",
+        "",
+        "/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError",
+        "=========================== short test summary info ============================",
+        "FAILED context_conditioned_nsad/tests/test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched",
+        "1 failed, 28 passed in 11.82s"
+      ],
+      "failing_test": "test_p1b_tag_swap.py::test_verification_targets_and_existing_p1_are_completely_untouched",
+      "failure_cause": "git rev-parse exp/carbon-context-conditioned-nsad exits 128: that branch does not exist on origin (only exp/carbon-v4|v5|v5.1|v5.2-frozen do)",
+      "pre_existing": true,
+      "pre_existing_evidence": "the same test fails identically at e5015a8, the commit before the patch",
+      "note": "NOT a full pass: this suite is 28 passed / 1 failed"
+    },
+    "phase2_embedded": {
+      "target": "phase2_embedded/tests",
+      "plain_invocation": {
+        "returncode": 2,
+        "collected": 0,
+        "error": "ModuleNotFoundError: No module named 'phase2'"
+      },
+      "with_pythonpath": {
+        "env": "PYTHONPATH=phase2_embedded",
+        "passed": 16,
+        "failed": 0,
+        "returncode": 0,
+        "elapsed_s": 0.07
+      },
+      "pre_existing": true,
+      "pre_existing_evidence": "the same collection error occurs at e5015a8",
+      "note": "environment-dependent: counted as passed only under an explicit PYTHONPATH"
+    },
+    "independent_causal_invariants": {
+      "target": "independent_verification/test_causal_invariants.py",
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "elapsed_s": 15,
+      "returncode": 0,
+      "tail": [
+        ".....................                                                    [100%]",
+        "21 passed in 14.60s"
+      ]
+    },
+    "patch_own_tests": {
+      "target": "tests/gate2/test_comm_loss_before_nonfinite.py + context_conditioned_nsad/tests/test_comm_loss_before_nonfinite.py",
+      "passed": 19,
+      "failed": 0,
+      "returncode": 0,
+      "note": "the patch author's own tests, re-run independently"
+    }
+  },
+  "totals": {
+    "passed": 491,
+    "failed_pre_existing": 1,
+    "collection_errors_pre_existing": 1,
+    "failed_caused_by_the_patch": 0
+  },
+  "explicit_statement": "491 tests passed. One test failed and one module failed to collect; both fail identically before the patch and are recorded as pre-existing, environment-dependent conditions rather than folded into a full-pass claim."
+}

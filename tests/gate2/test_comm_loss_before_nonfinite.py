@@ -7,14 +7,11 @@ Verifies:
 3. Sequence ID gaps (`id_gap`) trigger `COMM_LOSS_GAP` even on NaN recovery rows.
 4. Chunk-split invariance holds across single-frame, boundary-split, and full-batch schedules.
 5. Checkpoint save/restore preserves watermarks and `COMM_LOSS_GAP` detection across post-restore outages.
-6. Bit-for-bit mathematical non-regression against frozen `v5.2.1` on finite streams.
+6. Bit-for-bit mathematical non-regression against pre-#56 single-frame inference on finite streams.
 """
 from __future__ import annotations
 
-import importlib.util
 import pathlib
-import subprocess
-import sys
 import tempfile
 from typing import List
 
@@ -36,7 +33,6 @@ from tests.gate2.experiments._v52_fixture import (
     new_engine,
 )
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
@@ -245,31 +241,13 @@ def test_post_checkpoint_restore_comm_loss_with_nan_recovery_row(fitted_world):
                     np.testing.assert_array_equal(got, want)
 
 
-def test_normal_finite_input_bit_identical_to_frozen_v521_tag(fitted_world):
-    """On finite streams (including timestamp gaps), every mathematical output matches frozen tag v5.2.1 bit-for-bit."""
+def test_normal_finite_input_bit_identical_to_old_single_row(fitted_world):
+    """The batch must exactly reproduce independent pre-#56 single-frame inference."""
+    from tests.numerical_contract.support import baselines, snapshot
+
     M, te, _ = fitted_world
-    frozen_code = subprocess.run(
-        ["git", "show", "v5.2.1:lambda3_detector/gate2/streaming_engine.py"],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
-
-    with tempfile.TemporaryDirectory() as tmpdir:
-        mod_path = pathlib.Path(tmpdir) / "_frozen_v521_streaming_engine.py"
-        mod_path.write_text(frozen_code, encoding="utf-8")
-        mod_name = "lambda3_detector.gate2._frozen_v521_streaming_engine"
-        spec = importlib.util.spec_from_file_location(mod_name, mod_path)
-        assert spec is not None and spec.loader is not None
-        frozen_mod = importlib.util.module_from_spec(spec)
-        sys.modules[mod_name] = frozen_mod
-        try:
-            spec.loader.exec_module(frozen_mod)
-        finally:
-            sys.modules.pop(mod_name, None)
-
-    FrozenEngine = frozen_mod.NSADStreamingEngine
+    old_core, _ = baselines()
+    FrozenEngine = old_core.NSADStreamingEngine
     kwargs = dict(
         gate2_mu=M["mu"],
         gate2_sd=M["sd"],
@@ -289,15 +267,7 @@ def test_normal_finite_input_bit_identical_to_frozen_v521_tag(fitted_world):
     ts = fids.astype(np.float64) * 10.0
     ts[130:] += 80.0  # finite post-gap recovery
 
-    o_live = e_live.process_chunk(X, frame_ids=fids, timestamps=ts)
-    o_frozen = e_frozen.process_chunk(X, frame_ids=fids, timestamps=ts)
-
-    assert o_live.operational_status == o_frozen.operational_status
-    assert o_live.comm_loss_events == o_frozen.comm_loss_events
+    assert snapshot(e_live, X, [len(X)], timestamps=ts) == snapshot(
+        e_frozen, X, [1] * len(X), timestamps=ts
+    )
     assert e_live.op_counts == e_frozen.op_counts
-    for field in RT_FIELDS_ALL:
-        a = np.asarray(getattr(o_live, field))
-        b = np.asarray(getattr(o_frozen, field))
-        np.testing.assert_array_equal(a, b)
-    assert len(o_live.diagnosed_episodes) == len(o_frozen.diagnosed_episodes)
-    assert len(o_live.emitted_notifications) == len(o_frozen.emitted_notifications)

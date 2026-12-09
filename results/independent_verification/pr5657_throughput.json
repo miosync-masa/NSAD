@@ -1,0 +1,21 @@
+{
+  "question": "What does PR #56 cost in throughput, and does PR #57 recover it?",
+  "answer": "PR #56 costs about 52 percent at 64-row chunks. Forcing PR #57's Optimized kernels recovers about a third of that, and in every environment measured PR #57 selects Standard, so its effective throughput equals PR #56's.",
+  "method": "this container, Intel Xeon, OMP/OPENBLAS/MKL_NUM_THREADS=1, 12 dimensions K=2, a new process per condition, 2 warm-up calls then 256 timed calls. Three replicates at chunk 64, one at chunk 1. No confidence interval. PR #57 makes no performance claim of its own: neither its body nor its README reports a number.",
+  "chunk_64_frames_per_second": {
+    "main_41c5e663": [2364.8, 2456.1, 2256.9],
+    "pr56_5545a844": [1134.2, 1094.1, 1139.0],
+    "pr57_forced_optimized": [1315.9, 1333.1, 1341.7],
+    "pr57_standard_single_run": 1134.7,
+    "medians": {"main": 2364.8, "pr56": 1134.2, "pr57_optimized": 1333.1},
+    "pr56_vs_main": "-52.0%",
+    "pr57_optimized_vs_pr56": "+17.5%",
+    "pr57_optimized_vs_main": "-43.6%",
+    "pr57_standard_vs_pr56": "+0.0%"
+  },
+  "chunk_1_frames_per_second": {
+    "main_41c5e663": 927.2, "pr56": 924.8, "pr57_standard": 904.1, "pr57_forced_optimized": 958.8
+  },
+  "why_the_optimization_targets_this": "StatefulGate1Engine._fast_gmm_ok is False in the default core configuration because det.floor_gmm is not det.gmm, so core Gate 1 calls sklearn predict / score_samples / predict_proba once per row. PR #57's likelihood() collapses those into one _estimate_weighted_log_prob call.",
+  "corroborates": "the author's reported 12-dimension loss of about 55 percent at 64-row batches"
+}
