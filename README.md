@@ -271,6 +271,10 @@ The streaming/regime-aware modes inherit the delay-embedded SVD subspace (recons
 
 ## 📦 Requirements
 
+For packaged normal-reference construction, name-based causal counter rates, and
+trusted model persistence, see the [public model builder API](doc/technical/public_model_builder.md).
+The wheel includes the Phase 2 package; QA and experiment helpers are not required.
+
 - Python 3.10+
 - NumPy, SciPy, scikit-learn
 - pandas
