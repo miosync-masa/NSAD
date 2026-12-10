@@ -307,3 +307,231 @@ F3 は報告書側の誤記として研究開発部門へ返す。F4・F5 は情
 * 製品の全面再QA・耐久試験・既承認の数学的非回帰試験の再実行（依頼により対象外）。
 * **GitHub 実レンダラによる確認**: 本セッションは `POST /markdown` がリポジトリスコープ外として拒否されるため、GitHub 自身のレンダラを呼び出せない。表構造と数式構文は GFM 仕様および準拠実装（markdown-it + table、KaTeX）で検証した。F1 は GFM 仕様が定める挙動であり実装依存ではない。表示数式21本中18本が直前に空行を持たない様式については、main と同一であることを確認したうえで実レンダリング確認を**未実施**として残す。
 * 外部文献本文の取得（`projecteuclid.org`・`academic.oup.com`・`linkinghub.elsevier.com`・`pubmed.ncbi.nlm.nih.gov` が本セッションのネットワークポリシーで到達不能）。登録の実在と書誌の一致は `doi.org` の 302 および PubMed で確認済み。
+
+---
+
+# 追補 — PR #72 修正差分の独立最終再監査
+
+| 項目 | 値 |
+|---|---|
+| 前回監査 head | [`a66e3ce`](https://github.com/miosync-masa/NSAD/commit/a66e3ce89c2ad951a5752b62312c6491f6b6fdf2) |
+| 再監査 head | [`3535a49`](https://github.com/miosync-masa/NSAD/commit/3535a49739503c68ed450fe7b136244e8e7df0a8) |
+| 基準 main | [`cc89287`](https://github.com/miosync-masa/NSAD/commit/cc892877e63a3080b7bddf575c0b965f155cbbb3) |
+| 最終判定 | **正式GO** |
+
+既承認かつ本差分で変更されていない範囲（数学記述・API・性能記述・掲載コード例）の監査証拠は上記本文から継承する。全面再監査は実施していない。
+
+## R.0 判定サマリ
+
+| 承認条件 | 結果 |
+|---|---|
+| 1. F1：GFM表3箇所の全セル内容が欠落なく表示される | **適合** |
+| 2. F2：M3モデルサイズ訂正値が一次記録と一致する | **適合** |
+| 3. F3：参照4,800フレームの訂正注記が正確で、歴史的報告書が未改変 | **適合** |
+| 4. `lambda3_detector/README.md` が基準mainとバイト一致 | **適合** |
+| 5. `package_reference.md` への移設に内容欠落・リンク破損がない | **適合** |
+| 6. 直下READMEから現行版と歴史版が明確に識別できる | **適合** |
+| 7. 製品コード・凍結ガード・マニフェスト・正式タグが不変 | **適合** |
+| ガード・試験（P1b／全凍結ガード／Phase 2） | **全件成功** |
+
+## R.1 修正差分の範囲
+
+`a66e3ce` → `3535a49` の変更は5ファイル。基準 main からの全体差分も同じ5ファイルで、いずれも文書である。
+
+```
+M  README.md                                      +5 / -0
+M  doc/technical/mathematical_architecture_ja.md
+A  doc/technical/package_reference.md             +118
+M  doc/technical/product_specification_ja.md
+M  lambda3_detector/README.md                     （main へ復元）
+```
+
+数学文書と仕様書に対する実質的な変更は次の4点のみで、巻き込み変更はない。
+
+1. `mathematical_architecture_ja.md:409` — `$|\mathcal C_{\mathrm{sup}}|=1$` → `$\lvert\mathcal C_{\mathrm{sup}}\rvert=1$`（F1）
+2. `mathematical_architecture_ja.md:410` — コードスパン内のパイプを `\|` にエスケープ（F1）
+3. `product_specification_ja.md:293` — 同様にエスケープ（F1）
+4. `product_specification_ja.md:243` — M3 NO-GO 根拠の記述を一次記録に合わせて改訂（F2）、および §10.9 への参照フレーム数訂正注記の追加（F3）
+
+## R.2 条件1 — F1：表セルの欠落解消
+
+3箇所を GFM 準拠実装（markdown-it + table 拡張）で描画し、ヘッダ2列に対していずれも**2セルが完全な内容で描画**されることを確認した。
+
+```text
+mathematical_architecture_ja.md:409 → 2 cells
+  [2] $\lvert\mathcal C_{\mathrm{sup}}\rvert=1$ かつ未支持フレームがない single_passthrough 条件では …（全文表示）
+mathematical_architecture_ja.md:410 → 2 cells
+  [2] … 任意のタグ置換で全スコア・判定・台帳が厳密に不変（<code>max |diff| = 0</code>）
+product_specification_ja.md:293     → 2 cells
+  [2] 全 11,760 フレーム対・両特徴空間で完全不変（<code>max |diff| = 0.0</code>、選択的発火率 0.00%）
+```
+
+`\|` はコードスパン内でパイプとして正しく表示され、`\lvert`／`\rvert` は数式として正しく解釈される。
+
+さらに対象6文書（上記5件＋`public_model_builder.md`）の全表を走査し、**データ行248行すべてでヘッダ列数とセル数が一致**（不一致0）することを確認した。前回監査で検出した3行以外に同種の欠落は存在しない。
+
+## R.3 条件2 — F2：M3モデルサイズ訂正値
+
+修正後の記述（`product_specification_ja.md:243`）は次のとおり。
+
+> `M3`（`K_per_context='auto'`）は、補助実障害データでのクリーン別個体発火率（`44.6%`）と、複合レジームの過剰細分化（平均 `15.33` 個、遷移エコー `2,287` 件）の観測に基づき本番適用対象外（NO-GO）とする。凍結モデルサイズの平均は `M2` の **7,836.0 KB** から `M3` の **7,906.4 KB** へ約 **0.9%** 増加した。
+
+一次記録 `doc/explorations/alibaba_context_conditioned_nsad_results.md` との照合結果。
+
+| 記述値 | 一次記録 | 所在 | 判定 |
+|---|---|---|---|
+| `M2` 7,836.0 KB | `266.6 / 7,836.0` | §3.3 凍結モデルサイズ行 | 一致 |
+| `M3` 7,906.4 KB | `349.8 / 7,906.4` | §3.3 同行 | 一致 |
+| 約 +0.9% | 7,906.4 ÷ 7,836.0 = 1.00899 | 算出 | 一致 |
+| 複合レジーム平均 `15.33` 個 | 平均総レジーム数 `15.33` | §3.3 | 一致 |
+| 遷移エコー `2,287` 件 | `transition_echo` エピソード数（8台計）`2,287` | §3.4 | 一致 |
+| クリーン別個体発火率 `44.6%` | Strict Dev FAR `44.64%` | §3.2 相当表 | 一致 |
+
+誤りであった `19.44 MB` は対象6文書から完全に消えている（全文走査で出現0）。NO-GO 根拠は一次記録自身が挙げる根拠に置き換わり、引用先として §3.3–3.4 を指すリンクが追加され、解決する。モデルサイズの記述は根拠から事実の補足へ位置づけが変わっており、`§10.9` の静的バンドル `7.84 MB`（= 7,836.0 KB、`M2`）とも整合する。
+
+## R.4 条件3 — F3：参照フレーム数の訂正注記
+
+追加された注記（`product_specification_ja.md:304`）は次のとおり。
+
+> **参照フレーム数の訂正注記（F3）**　引用先の独立検証報告書 §8 にある「6,400フレーム」は誤記。測定時の一次記録 `measurement_conditions.reference_frames` は **4,800フレーム**（BATCH・IDLE・ONLINEの各1,600フレーム）であり、本節はこの値を採用する。
+
+注記の各要素を検証した。
+
+* `engineering_profile.json`（`18c415c`）の `measurement_conditions.reference_frames` は **4800**。
+* 同ハーネスは `reference_stream(seed=20261208, per_tag=1600)` を構成し、`measurement_conditions.operating_conditions` は `["BATCH","IDLE","ONLINE"]` の3条件。3 × 1,600 = 4,800 であり、注記の「各1,600フレーム」も正確。
+* 出力値は `int(len(ref.X))` として記録されるため、一次記録が適合に用いた実フレーム数である。
+
+**歴史的報告書の不変性**: `doc/verification/` 配下は本差分で一切変更されていない（R.6 のファイル一覧より）。引用先報告書 `nsad_v521_phase2_independent_verification_report.md` は固定コミット `18c415c` 参照のままであり、改変されていない。誤記は文書側の注記で正しく打ち消され、歴史的記録は原形を保っている。
+
+## R.5 条件4・5・6 — 凍結パッケージREADMEの保全と移設
+
+### 条件4 — バイト一致
+
+| 対象 | md5 |
+|---|---|
+| `3535a49:lambda3_detector/README.md` | `bd53c505f2fe4ca5d912f8d9e5286bf8` |
+| `cc892877:lambda3_detector/README.md`（基準main） | `bd53c505f2fe4ca5d912f8d9e5286bf8` |
+| `e00697c0:lambda3_detector/README.md`（v5.2.3タグ時点） | `bd53c505f2fe4ca5d912f8d9e5286bf8` |
+| `a66e3ce:lambda3_detector/README.md`（前回監査時の改稿版） | `d6123b8d2db2ab43334768399b718b96` |
+
+基準 main とバイト一致し、かつ正式凍結版 `v5.2.3` 時点とも一致する。`git diff` も空。**適合。**
+
+### 条件5 — 移設の内容欠落とリンク破損
+
+`a66e3ce:lambda3_detector/README.md`（118行）と `3535a49:doc/technical/package_reference.md`（118行）を比較した。
+
+* **リンク先URLのみを伏せた本文は完全一致**（機械判定）。移設による文章・表・数値・コード例の欠落はゼロ。
+* リンク本数は双方 **37件**、リンクテキストも完全一致。
+* 差分は相対パスの付け替えのみ（`../doc/technical/` → 同階層、`../doc/verification/` → `../verification/`、`model_builder.py` → `../../lambda3_detector/model_builder.py` 等）。
+* 移設後の **37件のローカルリンクすべてがパス解決**（破損0）。
+
+**適合。**
+
+### 条件6 — 現行版と歴史版の識別
+
+直下 `README.md` に次の節が追加された。
+
+> **Package documentation**
+> - P1-approved implementation based on the V5.2.3 freeze, with public APIs, deployment and recovery. [Current package reference](doc/technical/package_reference.md)
+> - V5.2.1 package reference for historical reproduction. [Historical package README](lambda3_detector/README.md)
+
+2件のリンクはいずれも解決する。版の識別は各文書自身の冒頭でも二重に担保されている。
+
+| 文書 | 自己識別 | 版の識別子 |
+|---|---|---|
+| `doc/technical/package_reference.md` | 「Lambda³ NSAD package reference」 | `v5.2.3` / `e00697c0…` / 注釈タグ `128758fc…` / P1承認源 `cc892877…` / wheel `0.1.1` |
+| `lambda3_detector/README.md` | 「`lambda3_detector` — NSAD V5.2.1 Package Reference」 | `v5.2.1` / `24d47b3…` / 実装 `5870e9f…`（`v5.2.1-preprod`）/ 数学コア `v5.1-frozen` |
+
+横断走査でも、歴史版には `v5.2.3`・`e00697c0`・`cc892877` が出現せず（`v5.2.1` が10箇所）、現行版のみが P1 承認版の識別子を持つ。混同の余地はない。**適合。**
+
+## R.6 条件7 — 不変性
+
+基準 main からの変更ファイルは次の5件のみで、すべて文書である。
+
+```
+M  README.md
+M  doc/technical/mathematical_architecture_ja.md
+A  doc/technical/package_reference.md
+M  doc/technical/product_specification_ja.md
+M  doc/technical/public_model_builder.md
+```
+
+`lambda3_detector/`（READMEを除く）・`context_conditioned_nsad/`・`tests/`・`validation/`・`results/`・`.github/`・`doc/verification/`・`doc/preregistrations/`・`pyproject.toml` は**いずれも変更なし**。
+
+### 正式タグ
+
+| タグ | commit | タグオブジェクト |
+|---|---|---|
+| `v5.1-frozen` | `23565560c13d93a836f803e616cac51e12c644ab` | `32a30bcf57e7e2fb931a39dd20097e2adab51ea4` |
+| `v5.2-frozen` | `44ad3bfb4120e32b92b086f3521504468e12f8dc` | （軽量タグ） |
+| `v5.2.1` | `24d47b395d2add8e4791f4c248a885f44d0684e7` | `ede4d020fb44c54fc92c55c5d9cb0cb496b5226e` |
+| `v5.2.1-preprod` | `5870e9f6f4031df3565b5abad7d7fa749802dbda` | `e077a5f898f0bcf3fc0d80e565452067c5d832b8` |
+| `v5.2.3` | `e00697c0b26bf0e66d32d7fd9341b113a2f557b3` | `128758fcd738018c5a89aa7782f26a946f0109ac` |
+
+すべて凍結マニフェストの値に解決し、移動していない。
+
+### 製品コードのダイジェスト（SHA-256 先頭16桁）
+
+| ファイル | ダイジェスト |
+|---|---|
+| `lambda3_detector/gate2/streaming_engine.py` | `f4af106cecb02f4d` |
+| `context_conditioned_nsad/engine.py` | `b942354ab664bdd8` |
+| `lambda3_detector/preprocessing.py` | `3d16888fdb127680` |
+| `lambda3_detector/model_builder.py` | `8fa5f70c292b2145` |
+| `lambda3_detector/gate2/execution_path.py` | `cda6561154e08e1c` |
+
+**適合。**
+
+## R.7 ガードと試験の実行結果
+
+再監査 head `3535a49` のワークツリーで実行した。
+
+| 対象 | 結果 |
+|---|---|
+| 全凍結ガード `tests/freeze_guards/` | **72 passed** |
+| ├ `test_p1b_baseline.py`（P1b関連ガード） | **6 passed** |
+| ├ `test_frozen_segments.py` | 12 passed |
+| ├ `test_frozen_tree.py` | 7 passed |
+| ├ `test_release_provenance.py` | 20 passed |
+| ├ `test_comm_loss_invariants.py` | 14 passed |
+| └ `test_comm_loss_accounting.py` | 13 passed |
+| Phase 2 `context_conditioned_nsad/tests`（CI `phase2-context` 定義） | **57 passed** |
+| Phase 2 `phase2_embedded/tests`（CI `phase2-embedded` 定義） | **16 passed** |
+| `independent_verification/test_causal_invariants.py`（CI `causal-invariants`） | **21 passed** |
+| `tests/probes/test_contextual_mechanism.py`・`tests/public_api/`・`tests/numerical_contract/` | **62 passed** |
+
+`phase2_embedded/tests` は独立パッケージであり、`PYTHONPATH` に `phase2_embedded` を含めない起動では `ModuleNotFoundError: No module named 'phase2'` で収集に失敗する。これは監査側の起動方法の問題であり、基準 main でも同一に再現し、正しい起動では head・基準 main とも 16 passed である。差分とは無関係。
+
+## R.8 継承した監査証拠と再確認した不変量
+
+`public_model_builder.md` は `a66e3ce` から変更されていないため、wheel単独環境での掲載コード例2件の独立実行成功（終了コード0、`timestamp: null` 契約の再現を含む）をそのまま継承する。API・既定値・指紋領域数・性能記述の照合結果も同様に継承する。
+
+変更された文書については次を再確認した。
+
+* **数式の維持**: 数学文書の章数14・表示数式21本は不変で、数式本体は基準 main・前回監査head・再監査head の三者で**バイト一致**（本監査の抽出器による md5 `14a05350c8c378185457fcc405a28a5e`）。節数は21→24に増えており、これは本PRが追加した解説節による。
+* **数式構文**: 対象6文書から抽出した **553式（表示21・インライン532）すべてが KaTeX で構文エラーなく解析**。`\lvert`／`\rvert` を含む。
+* **構造**: 6文書すべてでコードフェンスと `$$` の対応が取れ、インライン数式の区切り子が奇数個になる行はない。
+* **リンク・アンカー**: 6文書のローカルリンク・アンカー **152件中149件が解決**。
+* **横断整合**: `v5.2.3`・`e00697c0`・`128758fc`・`cc892877`・`0.1.1`・checkpoint形式名・6領域／8領域・`1,443.5`・`239`・`EPYC 9V74` は出現する文書間で同一の値・同一の意味で用いられている。
+
+## R.9 残る情報提供事項（本PRの範囲外・修正不要）
+
+直下 `README.md` のローカルリンク3件が解決しない。
+
+```text
+doc/paper/paper_v2_outline.md
+doc/paper/abstract.md
+doc/paper/paper_draft.md
+```
+
+`doc/paper/` 配下には `claim_evidence_map.md` と `scoreboard.md` のみが存在する。3件はいずれも**基準 main に同一の形で存在**し（本PRの `README.md` 変更は Package documentation 節の5行追加のみ）、`package_reference.md` への移設とも無関係である。条件5の範囲外として情報提供にとどめる。
+
+前回監査の F4（動的状態範囲の下限が最終プローブ値であること）および F5（`§10.11.1` の表ヘッダ）は、いずれも修正不要の情報提供として据え置く。
+
+## R.10 最終判定
+
+**正式GO。**
+
+承認条件7件すべてが適合し、P1b関連ガード・全凍結ガード・Phase 2試験はいずれも成功した。前回監査の要修正指摘 F1・F2 は解消され、F3 は文書側の訂正注記として正確に処理され、歴史的報告書は改変されていない。凍結パッケージREADMEは正式凍結版 `v5.2.3` 時点とバイト一致する形で保全され、その内容は欠落なく `doc/technical/package_reference.md` へ移設され、現行版と歴史版は直下READMEおよび各文書の冒頭で明確に識別できる。製品コード・凍結ガード・マニフェスト・正式タグはいずれも不変である。
+
+対象4文書（および移設先と直下README）は、正式技術文書として承認可能である。本監査を終了する。
