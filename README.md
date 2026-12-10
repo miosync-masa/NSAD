@@ -8,6 +8,11 @@
 
 ---
 
+## Package documentation
+
+- P1-approved implementation based on the V5.2.3 freeze, with public APIs, deployment and recovery. [Current package reference](doc/technical/package_reference.md)
+- V5.2.1 package reference for historical reproduction. [Historical package README](lambda3_detector/README.md)
+
 ## The Problem
 
 Generic one-class anomaly detection collapses two different sources of deviation into the same outlier score:
