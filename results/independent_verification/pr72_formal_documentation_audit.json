@@ -1,0 +1,904 @@
+{
+  "audit": "Independent documentation-consistency audit of PR 72 (four formal technical documents)",
+  "governance_label": "INDEPENDENT_DOCUMENTATION_AUDIT",
+  "head": "a66e3ce89c2ad951a5752b62312c6491f6b6fdf2",
+  "base_main": "cc892877e63a3080b7bddf575c0b965f155cbbb3",
+  "verdict": "CONDITIONAL_GO",
+  "verdict_conditions": [
+    "F1",
+    "F2"
+  ],
+  "scope_excluded_by_assignment": [
+    "full product re-QA",
+    "endurance re-run",
+    "re-run of already-approved mathematical non-regression tests"
+  ],
+  "prohibitions_observed": {
+    "product_code_changed": false,
+    "official_tag_created_or_moved": false,
+    "merged_to_main": false
+  },
+  "condition_A_mathematics": {
+    "verdict": "PASS",
+    "chapters_head": 14,
+    "chapters_base": 14,
+    "display_equations_head": 21,
+    "display_equations_base": 21,
+    "equation_bodies_md5_head": "89dd4d0324cba927e16abfeaef42ab41",
+    "equation_bodies_md5_base": "89dd4d0324cba927e16abfeaef42ab41",
+    "equation_bodies_byte_identical": true,
+    "inline_math_count": 378,
+    "display_equation_start_lines": [
+      89,
+      99,
+      108,
+      118,
+      126,
+      134,
+      138,
+      146,
+      156,
+      168,
+      196,
+      205,
+      213,
+      221,
+      241,
+      283,
+      292,
+      329,
+      347,
+      352,
+      370
+    ],
+    "constants_checked_against_implementation": {
+      "jump_window_sizes": "(5,20,50,200)",
+      "gradual_window_sizes": "(50,200,500)",
+      "drift_local_window": 200,
+      "drift_min_window": 20,
+      "reconstruction_n_components": 5,
+      "reconstruction_delay_window": 20,
+      "reconstruction_rank_rule": "k=max(1,min(n_components,Vt.shape[0]-1))",
+      "kernel_degree": 3,
+      "kernel_coef0": 1.0,
+      "RETRO_MATURATION_LAG": 56,
+      "RETRO_MATURATION_LAG_scope": "class attribute of NSADStreamingEngine (gate2/streaming_engine.py:3274), inherited by ContextConditionedNSADEngine",
+      "RETRO_CAP": 128,
+      "ring_buf_limit_rule": "max(2*long_capacity+short_capacity,128)",
+      "long_capacity_rule": "max(64,2*n_features)",
+      "cusum_reference_block_rows": 2000,
+      "history_rows_gate1_gate2_regimes": 512,
+      "cusum_lookback_rows": 64,
+      "min_reference_rows": 120,
+      "rho_clip": 0.995,
+      "z_threshold": 4.0,
+      "coupling_pair_peak_offset": 2.0,
+      "spatial_dof_rule": "max(W-n_3,1)",
+      "min_rows_per_regime_for_centering": 3,
+      "ref_sketch_points": 64,
+      "recent_priority_history_max": 192,
+      "q_target_rule": "max(0.0,1.0-min(1.0,1.25*rate))",
+      "emergency_reserve_rule": "0.0 if rate>=0.35 else 2.0*block_len",
+      "tier_thresholds": [
+        0.97,
+        0.72,
+        0.08,
+        0.88
+      ],
+      "auto_suppressed_structurally_false": true,
+      "comm_loss_id_gap_rule": "max(3,round(comm_loss_dt_threshold/expected_dt))"
+    },
+    "qualitative_bullets": {
+      "gate1_gate2_phase2_responsibility_split": "PASS (ch.2 stage table, ch.3.1, ch.6)",
+      "mathematical_vs_numerical_identity": "PASS (ch.11.1)",
+      "canonical_single_row_arithmetic": "PASS (ch.11.1, matches single-row path)",
+      "two_coordinate_systems": "PASS (ch.5.1, matches spatial_moment.py)",
+      "causality": "PASS (ch.9, ch.9.1 rank-before-insert matches recent_prios order)",
+      "unobservability": "PASS (ch.13)"
+    }
+  },
+  "condition_B_product_api": {
+    "verdict": "PASS",
+    "frozen_release_tag": "v5.2.3",
+    "frozen_release_commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+    "frozen_release_annotated_tag_object": "128758fcd738018c5a89aa7782f26a946f0109ac",
+    "p1_approved_base": "cc892877e63a3080b7bddf575c0b965f155cbbb3",
+    "wheel_distribution": "lambda3-detector 0.1.1",
+    "wheel_built_filename": "lambda3_detector-0.1.1-py3-none-any.whl",
+    "wheel_bytes": 307374,
+    "core_checkpoint_v3": {
+      "total_keys": 10,
+      "region_digests_measured": 6,
+      "documented": 6,
+      "match": true
+    },
+    "phase2_checkpoint_v2": {
+      "total_keys": 15,
+      "region_digests_measured": 8,
+      "documented": 8,
+      "match": true
+    },
+    "format_strings_present": [
+      "nsad_stateful_streaming_v3",
+      "nsad_v5.2.1_identity_v1",
+      "nsad_phase2_context_streaming_v2",
+      "nsad_phase2_context_identity_v1"
+    ],
+    "constructor_defaults_checked": 22,
+    "constructor_defaults_matching": 22,
+    "public_signatures_checked": 12,
+    "public_signatures_matching": 12,
+    "operational_state_labels_present": 9,
+    "optimized_eligibility_terms_matching": true,
+    "resolved_items_not_left_as_unimplemented": true,
+    "unimplemented_items_reconfirmed_absent_in_product_code": [
+      "context_tag_debounce_or_dwell_filter",
+      "QPS_context_tag"
+    ],
+    "switch_boundary_elevation_ratio_doc": 3.13,
+    "switch_boundary_elevation_ratio_record": 3.1333,
+    "clean_peer_far_doc": [
+      21.1,
+      27.9,
+      44.6
+    ],
+    "clean_peer_far_record": [
+      21.05,
+      27.87,
+      44.64
+    ]
+  },
+  "condition_C_measurements": {
+    "verdict": "PASS_EXCEPT_F2",
+    "pr64": {
+      "mutation_suite_local": {
+        "detected": 8,
+        "total": 8,
+        "failed": 0
+      },
+      "openmp_thread_counts_exercised": [
+        1,
+        4,
+        8
+      ],
+      "twelve_contracts_corroborated_by": "validation/optimized_gate1/reqa/README.md E2"
+    },
+    "pr66": {
+      "verdicts": {
+        "pr65": "GO",
+        "pr50": "GO"
+      },
+      "optimized_eligible_in_that_environment": false,
+      "doc_attributes_optimized_measurements_to_pr66": false
+    },
+    "pr69_endurance": {
+      "frames": 1050000,
+      "chunk": 500,
+      "dimensions": 4,
+      "seconds": 727.4,
+      "frames_per_second": 1443.5,
+      "save_restore_cycles": 100,
+      "bit_identical_restores": 100,
+      "state_bytes_start": 307420,
+      "state_bytes_end": 309655,
+      "state_slope_bytes_per_frame": -0.0041,
+      "rss_kb_start": 257052,
+      "rss_kb_end": 259228,
+      "retro_queue_depth_constant": 56,
+      "all_match": true
+    },
+    "pr71_final_qa": {
+      "public_api_passed": 46,
+      "probe_checks": 30,
+      "probe_failed": 0,
+      "ci": {
+        "total": 21,
+        "success": 21,
+        "failure": 0
+      },
+      "mutations": {
+        "n": 20,
+        "failed": 0
+      },
+      "acceptance_digest": "86267cd49caa2f8d7d1cddc60004e96de574bd309abd6af4e338afaedc0ed439",
+      "all_match": true
+    },
+    "pr71_integrated_cuts": {
+      "reference_rows": 2600,
+      "contexts": [
+        "DAY",
+        "NIGHT"
+      ],
+      "rows": 240,
+      "cuts_tested": 239,
+      "mismatches": 0,
+      "stage5_diagnosis": {
+        "episodes": 1,
+        "decisions": 1,
+        "notifications": 1,
+        "retro_episodes": 1
+      },
+      "all_match": true
+    },
+    "endurance_vs_cut_sweep_conditions_kept_distinct": true,
+    "v521_section_7_1": {
+      "source": "v5.2.1:doc/explorations/v521_release_qa.md#L434-L466",
+      "all_figures_match": true,
+      "figures": {
+        "wall_s": [
+          24.84,
+          7.39
+        ],
+        "fps": [
+          4026,
+          3381
+        ],
+        "median_ms": [
+          0.324,
+          0.353
+        ],
+        "p95_ms": [
+          0.748,
+          0.838
+        ],
+        "p99_ms": [
+          1.97,
+          3.49
+        ],
+        "max_ms": [
+          6.08,
+          12.4
+        ],
+        "state_kb": [
+          537.5,
+          1627.9
+        ],
+        "retro_queue": [
+          56,
+          56
+        ]
+      }
+    },
+    "f8_compute_fraction": {
+      "doc": [
+        0.4859,
+        0.4301
+      ],
+      "record_observer_only_final": 0.4859,
+      "record_end_to_end_mixed": 0.430075,
+      "source": "tests/gate2/experiments/v52_longrun_1m.json",
+      "match": true
+    },
+    "smd_dynamic_state_mb": {
+      "doc": "2.53-4.38",
+      "source": "doc/explorations/v52_final_qa.md:931",
+      "match": true
+    },
+    "pr57_throughput": {
+      "doc_12d": [
+        1319,
+        1574
+      ],
+      "doc_38d": [
+        1573,
+        2265
+      ],
+      "source": "validation/optimized_gate1/reqa/README.md",
+      "cpu_attribution": "AMD EPYC 9V74 80-Core Processor",
+      "cpu_evidence": [
+        "results/Optimized.json",
+        "results/Standard.json",
+        "Optimized route requires exact CPU string match in execution_path.py so it cannot exist on another CPU"
+      ],
+      "distinct_intel_xeon_measurement_not_quoted_in_docs": true
+    },
+    "phase2_section_10_9": {
+      "source_report": "18c415c7:doc/verification/nsad_v521_phase2_independent_verification_report.md#L370-L422",
+      "source_json": "18c415c7:results/independent_verification/engineering_profile.json",
+      "all_figures_match": true,
+      "unit_convention": "decimal KB/MB",
+      "figures": {
+        "fps_by_chunk": [
+          1251.4,
+          2439.6,
+          2563.6,
+          2597.8,
+          2711.4
+        ],
+        "latency_ms": {
+          "p50": 0.4349,
+          "mean": 0.7343,
+          "p99": 6.8425,
+          "p99_9": 13.4094,
+          "max": 27.7074
+        },
+        "state_bytes_range": [
+          452088,
+          472781
+        ],
+        "growth_ratio": 0.996383,
+        "bundle_bytes": 2092662,
+        "per_machine_bytes": 435908,
+        "sum_dynamic_bytes": 87181600,
+        "engine_heap_bytes": 86403560,
+        "peak_heap_bytes": 130136432,
+        "aggregate_fps": 160.3
+      }
+    },
+    "p1b": {
+      "source": "338cf6e0:doc/explorations/alibaba_stage2_p1b_tag_swap_results.md",
+      "all_figures_match": true,
+      "figures": {
+        "warmup_plus_eval_frames": 316,
+        "eligible_machines": 33,
+        "machines_total": 36,
+        "high_windows": 99,
+        "low_windows": 97,
+        "high_pairs": 5940,
+        "low_pairs": 5820,
+        "total_pairs": 11760,
+        "raw5d_matched_fire": [
+          100.0,
+          99.6
+        ],
+        "raw5d_sustained_p01": 0.0,
+        "raw5d_ledger_dominance": [
+          5.05,
+          3.09
+        ],
+        "rate5d_matched_fire": [
+          26.13,
+          6.94
+        ],
+        "rate5d_sustained_p01_high_low": {
+          "value": 39.39,
+          "n": "39/99",
+          "reverse": "0/99"
+        },
+        "rate5d_sustained_p01_low_high": {
+          "value": 14.43,
+          "n": "14/97",
+          "reverse": "1/97"
+        },
+        "clean_initial_state": 14.93
+      }
+    },
+    "guarantee_classes_kept_distinct": true,
+    "over_or_under_claiming_detected": false
+  },
+  "condition_D_document_quality": {
+    "verdict": "FAIL_3_ROWS",
+    "cross_document_identifier_consistency": "PASS",
+    "local_links_and_anchors_resolved": 104,
+    "local_links_and_anchors_broken": 0,
+    "pinned_git_refs_verified": 31,
+    "pinned_git_refs_broken": 0,
+    "external_http_links": 52,
+    "github_pinned_links": 42,
+    "external_literature": {
+      "network_policy_blocks": [
+        "projecteuclid.org",
+        "academic.oup.com",
+        "linkinghub.elsevier.com",
+        "pubmed.ncbi.nlm.nih.gov"
+      ],
+      "http_403_means": "unreachable_from_this_session_not_nonexistent",
+      "doi_registration_checked_without_following_redirects": {
+        "10.1214/aos/1176344136": {
+          "status": 302,
+          "resolves_to_title": "Estimating the Dimension of a Model",
+          "exists": true
+        },
+        "10.1093/biomet/41.1-2.100": {
+          "status": 302,
+          "resolves_to": "academic.oup.com/biomet/article-lookup/doi/10.1093/biomet/41.1-2.100",
+          "exists": true
+        },
+        "10.1016/S0047-259X(03)00096-4": {
+          "status": 302,
+          "resolves_to": "linkinghub.elsevier.com/retrieve/pii/S0047259X03000964",
+          "exists": true
+        }
+      },
+      "control_fake_doi_status": 404,
+      "pmid_16646851": {
+        "confirmed_via": "PubMed",
+        "citation": "Schafer J & Strimmer K (2005), Stat Appl Genet Mol Biol 4:Article32, doi 10.2202/1544-6115.1175",
+        "matches_document": true
+      }
+    },
+    "wheel_only_independent_execution": {
+      "venv_outside_checkout": true,
+      "pip_check_exit": 0,
+      "pip_show_version": "0.1.1",
+      "repo_test_modules_importable": false,
+      "p1_quickstart_save_exit": 0,
+      "p1_quickstart_resume_exit": 0,
+      "readme_quickstart_exit": 0,
+      "strict_json_event_lines": 3,
+      "nullable_timestamp_contract_demonstrated": true
+    },
+    "math_expressions_checked": 399,
+    "math_expressions_failing_katex": 0,
+    "code_fences_balanced_all_docs": true,
+    "table_rows_with_cell_count_mismatch": 3,
+    "display_math_blocks_without_preceding_blank_line": {
+      "head": 18,
+      "base": 18,
+      "changed_by_this_pr": false,
+      "github_renderer_check": "NOT_PERFORMED"
+    },
+    "github_markdown_api_available": false,
+    "github_markdown_api_reason": "POST /markdown refused: sessions are bound to their configured repositories",
+    "substitute_used": [
+      "markdown-it-py + table (GFM tables)",
+      "KaTeX via node"
+    ]
+  },
+  "condition_E_change_boundary": {
+    "verdict": "PASS",
+    "files_changed": 4,
+    "files": [
+      {
+        "path": "doc/technical/mathematical_architecture_ja.md",
+        "added": 45,
+        "removed": 24
+      },
+      {
+        "path": "doc/technical/product_specification_ja.md",
+        "added": 59,
+        "removed": 163
+      },
+      {
+        "path": "doc/technical/public_model_builder.md",
+        "added": 171,
+        "removed": 167
+      },
+      {
+        "path": "lambda3_detector/README.md",
+        "added": 87,
+        "removed": 626
+      }
+    ],
+    "product_code_changed": false,
+    "tests_changed": false,
+    "workflows_changed": false,
+    "results_or_historical_audit_records_changed": false,
+    "preregistrations_changed": false,
+    "tags_verified": {
+      "v5.2-frozen": "44ad3bfb4120e32b92b086f3521504468e12f8dc",
+      "v5.2.1": {
+        "commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+        "annotated": "ede4d020fb44c54fc92c55c5d9cb0cb496b5226e"
+      },
+      "v5.2.3": {
+        "commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+        "annotated": "128758fcd738018c5a89aa7782f26a946f0109ac"
+      }
+    },
+    "product_digests_unchanged": {
+      "lambda3_detector/gate2/streaming_engine.py": "f4af106cecb02f4d",
+      "context_conditioned_nsad/engine.py": "b942354ab664bdd8",
+      "lambda3_detector/preprocessing.py": "3d16888fdb127680"
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "action": "fix_required",
+      "title": "Unescaped pipe inside GFM table cells silently drops cell content on render",
+      "locations": [
+        {
+          "file": "doc/technical/mathematical_architecture_ja.md",
+          "line": 409,
+          "rendered_second_cell": "$",
+          "lost": "entire explanation of the single-context frozen-core passthrough invariant"
+        },
+        {
+          "file": "doc/technical/mathematical_architecture_ja.md",
+          "line": 410,
+          "truncated_at": "厳密に不変（`max",
+          "lost": "max |diff| = 0 claim"
+        },
+        {
+          "file": "doc/technical/product_specification_ja.md",
+          "line": 293,
+          "truncated_at": "完全不変（`max",
+          "lost": "max |diff| = 0.0 and selective-fire rate 0.00%"
+        }
+      ],
+      "basis": "GFM spec section 4.10: a pipe inside a table cell must be escaped as \\|, including inside code spans; cells beyond the header count are discarded. Reproduced with markdown-it + table: each row splits into 4 cells against a 2-column header.",
+      "proposed_fix": [
+        "mathematical_architecture_ja.md:409 -> $\\lvert\\mathcal C_{\\mathrm{sup}}\\rvert=1$",
+        "mathematical_architecture_ja.md:410 -> escape as \\| inside the code span",
+        "product_specification_ja.md:293 -> escape as \\| inside the code span"
+      ],
+      "fix_verified_with_same_implementation": true,
+      "pre_existing_in_base_main": true,
+      "re_emitted_by_this_pr": [
+        "doc/technical/mathematical_architecture_ja.md:409"
+      ]
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "action": "fix_required",
+      "title": "M3 model-size inflation figure contradicted by the primary record",
+      "location": {
+        "file": "doc/technical/product_specification_ja.md",
+        "line": 243,
+        "claim": "7.84 MB -> 19.44 MB"
+      },
+      "basis": {
+        "primary_record": "doc/explorations/alibaba_context_conditioned_nsad_results.md section 3.3 (v2018 independent cohort, locked C5_phase_x_batch_tier)",
+        "frozen_model_size_mean_kb": {
+          "M0": 5921.4,
+          "M1": 5943.4,
+          "M2": 7836.0,
+          "M3": 7906.4
+        },
+        "m2_matches_document_first_value": true,
+        "m3_actual_mb": 7.91,
+        "m3_increase_percent": 0.9,
+        "auxiliary_cohorts_mean_mb": {
+          "new36_evaluation": {
+            "M2": 7.91,
+            "M3": 7.97
+          },
+          "existing36_reevaluation": {
+            "M2": 8.01,
+            "M3": 8.07
+          }
+        },
+        "max_model_footprint_bytes_anywhere_in_repo_mb": 13.5,
+        "records_matching_19_44_mb": 0,
+        "documented_no_go_grounds_in_primary_record": [
+          "mean composite regimes 15.33",
+          "v2017 fault-free peer FAR 44.64%",
+          "transition echoes 2287"
+        ]
+      },
+      "proposed_fix": "Replace the model-size ground with the primary record's own grounds (mean composite regimes 15.33, transition echoes 2287) and state that model size is essentially unchanged (7,836.0 KB -> 7,906.4 KB).",
+      "pre_existing_in_base_main": true,
+      "affects_product_decision": false
+    },
+    {
+      "id": "F3",
+      "severity": "informational",
+      "action": "no_document_change_required",
+      "title": "Cited Phase 2 report prose states 6,400 reference frames; the machine record and the document say 4,800",
+      "document_value": 4800,
+      "machine_record_value": 4800,
+      "machine_record": "18c415c7:results/independent_verification/engineering_profile.json measurement_conditions.reference_frames",
+      "harness_derivation": "reference_stream(seed=20261208, per_tag=1600) over 3 operating conditions (BATCH/IDLE/ONLINE) -> len(ref.X) = 4800",
+      "cited_report_prose_value": 6400,
+      "cited_report": "18c415c7:doc/verification/nsad_v521_phase2_independent_verification_report.md section 8",
+      "disposition": "document is correct; the historical report's prose is the error and is returned to R&D as a new defect without altering the immutable record"
+    },
+    {
+      "id": "F4",
+      "severity": "informational",
+      "action": "no_change_required",
+      "title": "Dynamic-state range lower bound is the final probe, not the observed minimum",
+      "document_value_kb": [
+        452.1,
+        472.8
+      ],
+      "cited_report_bytes": [
+        452088,
+        472781
+      ],
+      "observed_minimum_bytes_across_12_probes": 451945,
+      "difference_percent": 0.03,
+      "affects_boundedness_conclusion": false
+    },
+    {
+      "id": "F5",
+      "severity": "informational",
+      "action": "no_change_required",
+      "title": "Section 10.11.1 renders a PR number as a column heading",
+      "location": {
+        "file": "doc/technical/product_specification_ja.md",
+        "table": "10.11.1",
+        "header": "| #71 | 現場で確定する項目 |"
+      },
+      "note": "content correct; readability only"
+    }
+  ],
+  "auditor_environment": {
+    "host": "single cloud container",
+    "python_wheel_venv": "3.13.18",
+    "node": "v22.23.5",
+    "katex": "used for math syntax validation of 399 expressions",
+    "markdown_it_py": "used with the table plugin as a GFM-conformant table implementation"
+  },
+  "not_done": [
+    "full product re-QA, endurance re-run, re-run of approved mathematical non-regression tests (excluded by the assignment)",
+    "rendering through GitHub's own renderer (POST /markdown refused for out-of-repository-scope paths)",
+    "retrieval of external literature full text (hosts blocked by this session's network policy; DOI registration and bibliographic match confirmed instead)"
+  ],
+  "reaudit": {
+    "audit": "Independent final re-audit of the PR 72 fix diff",
+    "previous_audit_head": "a66e3ce89c2ad951a5752b62312c6491f6b6fdf2",
+    "reaudit_head": "3535a49739503c68ed450fe7b136244e8e7df0a8",
+    "base_main": "cc892877e63a3080b7bddf575c0b965f155cbbb3",
+    "verdict": "GO",
+    "scope": "fix diff only; evidence for unchanged, already-approved ranges inherited from the primary audit above",
+    "files_changed_from_base_main": [
+      "README.md",
+      "doc/technical/mathematical_architecture_ja.md",
+      "doc/technical/package_reference.md",
+      "doc/technical/product_specification_ja.md",
+      "doc/technical/public_model_builder.md"
+    ],
+    "substantive_changes_in_fix_diff": 4,
+    "collateral_changes": 0,
+    "condition_1_f1_table_cells": {
+      "verdict": "PASS",
+      "rows_rerendered": [
+        {
+          "file": "doc/technical/mathematical_architecture_ja.md",
+          "line": 409,
+          "fix": "$\\lvert\\mathcal C_{\\mathrm{sup}}\\rvert=1$",
+          "cells_rendered": 2,
+          "content_complete": true
+        },
+        {
+          "file": "doc/technical/mathematical_architecture_ja.md",
+          "line": 410,
+          "fix": "escaped \\| inside code span",
+          "cells_rendered": 2,
+          "content_complete": true
+        },
+        {
+          "file": "doc/technical/product_specification_ja.md",
+          "line": 293,
+          "fix": "escaped \\| inside code span",
+          "cells_rendered": 2,
+          "content_complete": true
+        }
+      ],
+      "all_documents_table_rows_checked": 248,
+      "cell_count_mismatches": 0
+    },
+    "condition_2_f2_model_size": {
+      "verdict": "PASS",
+      "corrected_text_values": {
+        "M2_kb": 7836.0,
+        "M3_kb": 7906.4,
+        "increase_percent": 0.9
+      },
+      "primary_record": "doc/explorations/alibaba_context_conditioned_nsad_results.md section 3.3 frozen model size row",
+      "primary_record_values": {
+        "M0_kb": 5921.4,
+        "M1_kb": 5943.4,
+        "M2_kb": 7836.0,
+        "M3_kb": 7906.4
+      },
+      "ratio_check": "7906.4/7836.0 = 1.00899",
+      "no_go_grounds_now_cited": {
+        "clean_peer_far_percent": 44.6,
+        "primary_record_far_percent": 44.64,
+        "mean_composite_regimes": 15.33,
+        "transition_echoes": 2287
+      },
+      "transition_echo_source": "section 3.4 transition_echo episode count (8 machines)",
+      "occurrences_of_19_44_in_target_documents": 0,
+      "primary_record_link_resolves": true
+    },
+    "condition_3_f3_reference_frames": {
+      "verdict": "PASS",
+      "note_added_at": {
+        "file": "doc/technical/product_specification_ja.md",
+        "line": 304
+      },
+      "machine_record_value": 4800,
+      "machine_record": "18c415c7:results/independent_verification/engineering_profile.json measurement_conditions.reference_frames",
+      "per_tag": 1600,
+      "operating_conditions": [
+        "BATCH",
+        "IDLE",
+        "ONLINE"
+      ],
+      "derivation": "3 x 1600 = 4800 = int(len(ref.X))",
+      "note_claims_verified": [
+        "erratum attribution to report section 8",
+        "4800 value",
+        "1600 per operating condition",
+        "machine record citation"
+      ],
+      "historical_report_modified": false,
+      "doc_verification_tree_changed": false
+    },
+    "condition_4_frozen_package_readme": {
+      "verdict": "PASS",
+      "md5_reaudit_head": "bd53c505f2fe4ca5d912f8d9e5286bf8",
+      "md5_base_main": "bd53c505f2fe4ca5d912f8d9e5286bf8",
+      "md5_at_v523_tag_commit": "bd53c505f2fe4ca5d912f8d9e5286bf8",
+      "md5_previous_audit_head": "d6123b8d2db2ab43334768399b718b96",
+      "byte_identical_to_base_main": true,
+      "byte_identical_to_v523_frozen": true
+    },
+    "condition_5_migration": {
+      "verdict": "PASS",
+      "source": "a66e3ce:lambda3_detector/README.md",
+      "destination": "3535a49:doc/technical/package_reference.md",
+      "lines": {
+        "source": 118,
+        "destination": 118
+      },
+      "body_identical_with_link_targets_masked": true,
+      "link_count": {
+        "source": 37,
+        "destination": 37
+      },
+      "link_texts_identical": true,
+      "destination_local_links_resolved": 37,
+      "destination_local_links_broken": 0,
+      "content_loss": false
+    },
+    "condition_6_version_identification": {
+      "verdict": "PASS",
+      "top_readme_lines_added": 5,
+      "current": {
+        "path": "doc/technical/package_reference.md",
+        "title": "Lambda³ NSAD package reference",
+        "identifiers": [
+          "v5.2.3",
+          "e00697c0...",
+          "128758fc...",
+          "cc892877...",
+          "lambda3-detector 0.1.1"
+        ]
+      },
+      "historical": {
+        "path": "lambda3_detector/README.md",
+        "title": "lambda3_detector - NSAD V5.2.1 Package Reference",
+        "identifiers": [
+          "v5.2.1",
+          "24d47b3...",
+          "5870e9f... (v5.2.1-preprod)",
+          "v5.1-frozen"
+        ]
+      },
+      "both_links_resolve": true,
+      "historical_contains_no_v523_identifiers": true
+    },
+    "condition_7_invariance": {
+      "verdict": "PASS",
+      "product_code_changed": false,
+      "freeze_guards_changed": false,
+      "manifest_changed": false,
+      "tests_changed": false,
+      "workflows_changed": false,
+      "historical_audit_records_changed": false,
+      "pyproject_changed": false,
+      "tags": {
+        "v5.1-frozen": {
+          "commit": "23565560c13d93a836f803e616cac51e12c644ab",
+          "object": "32a30bcf57e7e2fb931a39dd20097e2adab51ea4"
+        },
+        "v5.2-frozen": {
+          "commit": "44ad3bfb4120e32b92b086f3521504468e12f8dc"
+        },
+        "v5.2.1": {
+          "commit": "24d47b395d2add8e4791f4c248a885f44d0684e7",
+          "object": "ede4d020fb44c54fc92c55c5d9cb0cb496b5226e"
+        },
+        "v5.2.1-preprod": {
+          "commit": "5870e9f6f4031df3565b5abad7d7fa749802dbda",
+          "object": "e077a5f898f0bcf3fc0d80e565452067c5d832b8"
+        },
+        "v5.2.3": {
+          "commit": "e00697c0b26bf0e66d32d7fd9341b113a2f557b3",
+          "object": "128758fcd738018c5a89aa7782f26a946f0109ac"
+        }
+      },
+      "product_digests_sha256_16": {
+        "lambda3_detector/gate2/streaming_engine.py": "f4af106cecb02f4d",
+        "context_conditioned_nsad/engine.py": "b942354ab664bdd8",
+        "lambda3_detector/preprocessing.py": "3d16888fdb127680",
+        "lambda3_detector/model_builder.py": "8fa5f70c292b2145",
+        "lambda3_detector/gate2/execution_path.py": "cda6561154e08e1c"
+      }
+    },
+    "guards_and_tests": {
+      "freeze_guards_total": {
+        "passed": 72,
+        "failed": 0
+      },
+      "p1b_baseline_guard": {
+        "passed": 6,
+        "failed": 0
+      },
+      "frozen_segments": {
+        "passed": 12
+      },
+      "frozen_tree": {
+        "passed": 7
+      },
+      "release_provenance": {
+        "passed": 20
+      },
+      "comm_loss_invariants": {
+        "passed": 14
+      },
+      "comm_loss_accounting": {
+        "passed": 13
+      },
+      "phase2_context": {
+        "suite": "context_conditioned_nsad/tests",
+        "passed": 57,
+        "failed": 0
+      },
+      "phase2_embedded": {
+        "suite": "phase2_embedded/tests",
+        "passed": 16,
+        "failed": 0,
+        "note": "needs phase2_embedded on PYTHONPATH; the collection error without it reproduces identically on base main and is an invocation artifact"
+      },
+      "causal_invariants": {
+        "passed": 21,
+        "failed": 0
+      },
+      "probes_public_api_numerical_contract": {
+        "passed": 62,
+        "failed": 0
+      }
+    },
+    "invariants_rechecked": {
+      "math_chapters": 14,
+      "math_sections": {
+        "base_main": 21,
+        "reaudit_head": 24
+      },
+      "display_equations": 21,
+      "equation_bodies_md5_this_run": "14a05350c8c378185457fcc405a28a5e",
+      "equation_bodies_identical_base_prev_new": true,
+      "math_expressions_checked": 553,
+      "math_expressions_failing_katex": 0,
+      "local_links_checked": 152,
+      "local_links_resolved": 149,
+      "code_fences_balanced_all_documents": true
+    },
+    "inherited_evidence": [
+      "public_model_builder.md unchanged since a66e3ce: wheel-only execution of both documented examples (exit 0, timestamp:null contract) carries over",
+      "API signatures, constructor defaults, fingerprint region counts and performance figures carry over"
+    ],
+    "informational_out_of_scope": {
+      "broken_links_in_top_readme": [
+        "doc/paper/paper_v2_outline.md",
+        "doc/paper/abstract.md",
+        "doc/paper/paper_draft.md"
+      ],
+      "present_in_base_main": true,
+      "doc_paper_actual_contents": [
+        "claim_evidence_map.md",
+        "scoreboard.md"
+      ],
+      "related_to_migration": false
+    },
+    "prohibitions_observed": {
+      "product_code_changed": false,
+      "official_tag_changed": false,
+      "merged_to_main": false,
+      "new_pr_opened": false
+    }
+  },
+  "verdict_history": [
+    {
+      "head": "a66e3ce89c2ad951a5752b62312c6491f6b6fdf2",
+      "verdict": "CONDITIONAL_GO",
+      "conditions": [
+        "F1",
+        "F2"
+      ]
+    },
+    {
+      "head": "3535a49739503c68ed450fe7b136244e8e7df0a8",
+      "verdict": "GO",
+      "conditions": []
+    }
+  ]
+}
