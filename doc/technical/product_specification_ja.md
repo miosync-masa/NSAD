@@ -236,6 +236,21 @@ ContextConditionedNSADEngine ← ContextConditionedFitBundle（個体別・タ�
 | `get_identity_fingerprint()`、`execution_info`、`get_state_dict()`、`load_state_dict(state)` | 8領域 SHA-256 同一性指紋辞書、V5.2.3 演算経路・環境情報（第11章）、および全動的状態の辞書入出力 |
 | `flush()` | 有限リプレイ終端の未確定エピソード排出。第4.1節と同様に連続運用のチャンク境界や再起動には用いない |
 
+**長時間運転時のメモリ計測**
+
+`dynamic_state_memory_bytes()` とその別名 `state_memory_bytes()` は、Gate 1、CUSUM、ライフサイクル、遡及処理キューの動的状態を見積もる。未知・薄支持タグの累積辞書 `unseen_tag_counts` は対象外であり、動的状態の推定値が一定でも辞書は増え得る。更新と重ならないチャンク間などで、必要な時だけ次の関数を呼ぶ。
+
+```python
+from context_conditioned_nsad.diagnostics import unseen_tag_memory
+
+report = unseen_tag_memory(eng)
+```
+
+- `tag_count` 件を走査し、`sys.getsizeof` で辞書本体（空でも計上）・文字列キー・整数値を測る。`total_bytes = dict_bytes + key_bytes + value_bytes`。
+- 値は同じオブジェクトを1回だけ数える。`unique_value_objects` は実体数、`repeated_value_refs` と `repeated_value_bytes` は合計から除いた重複参照の件数とバイト数。等しい値でも別の実体なら両方を数える。
+- 集計範囲はこの辞書内に限る。外部との共有やアロケータの影響があるため、専有量やRSS増分を表さない。計測にはタグ種類数に比例する時間と整数値の実体数に比例する作業領域を使う。タグ名は返さず、サマリーの全件コピーも作らない。
+- 工学プロファイルの測定点では `unseen_tag_memory` とプロセス全体の `process_rss_bytes`（Linuxで取得できない場合を含め、未取得は `null`）を別に記録する。`bounded` の判定対象は従来の `dynamic_state_bytes` のみ。
+
 ### 10.2 指令コンテキストの入力契約・タグ生成・参照選択
 
 - **入力契約**：`context_tags` は各入力行に対応する離散文字列列（内部で `str(tag)` に正規化）とし、観測特徴量 `X_raw` の列には追加しない。指令値を数値特徴として `X_raw` に混入させる構成は禁止する（[数学的アーキテクチャ解説書 第3.1節](./mathematical_architecture_ja.md#31-指令条件付き正常参照phase-2)）。

@@ -20,6 +20,7 @@ from typing import Dict, List
 
 import numpy as np
 
+from context_conditioned_nsad.diagnostics import unseen_tag_memory
 from context_conditioned_nsad.engine import (
     ContextConditionedNSADEngine,
     fit_context_conditioned_bundle,
@@ -95,11 +96,23 @@ def _latency(bundle, n: int = 3000) -> Dict[str, float]:
     }
 
 
+def _process_rss_bytes() -> int | None:
+    """Current process RSS where Linux exposes it, unavailable elsewhere."""
+    try:
+        with open("/proc/self/smaps_rollup", "rb") as stream:
+            for line in stream:
+                if line.startswith(b"Rss:"):
+                    return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    return None
+
+
 def _state_growth(bundle, n: int = 60000, probe_every: int = 5000) -> Dict[str, object]:
-    """Dynamic state memory must stay bounded as the stream length grows without limit."""
+    """Only the original dynamic-state estimate participates in the boundedness check."""
     tags = ("IDLE", "BATCH", "ONLINE")
     eng = ContextConditionedNSADEngine(bundle, expected_sampling_interval=10.0)
-    pts: List[Dict[str, float]] = []
+    pts = []
     seen = 0
     rng = np.random.default_rng(321)
     while seen < n:
@@ -114,6 +127,8 @@ def _state_growth(bundle, n: int = 60000, probe_every: int = 5000) -> Dict[str, 
                 "frames_processed": int(seen),
                 "dynamic_state_bytes": int(eng.dynamic_state_memory_bytes()),
                 "retro_queue_len": int(len(eng._retro_maturation_queue)),
+                "process_rss_bytes": _process_rss_bytes(),
+                "unseen_tag_memory": unseen_tag_memory(eng),
             })
     vals = [p["dynamic_state_bytes"] for p in pts]
     return {
