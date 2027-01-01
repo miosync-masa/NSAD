@@ -1,0 +1,78 @@
+{
+ "selection": {
+  "A2": "progress",
+  "B": "progress"
+ },
+ "choice": [
+  {
+   "arm": "A2",
+   "method": "last",
+   "timely": 0,
+   "events": 5,
+   "other": 1
+  },
+  {
+   "arm": "A2",
+   "method": "ewma",
+   "timely": 0,
+   "events": 5,
+   "other": 6
+  },
+  {
+   "arm": "A2",
+   "method": "error",
+   "timely": 0,
+   "events": 5,
+   "other": 1
+  },
+  {
+   "arm": "A2",
+   "method": "R",
+   "timely": 0,
+   "events": 5,
+   "other": 6
+  },
+  {
+   "arm": "A2",
+   "method": "progress",
+   "timely": 0,
+   "events": 5,
+   "other": 0
+  },
+  {
+   "arm": "B",
+   "method": "last",
+   "timely": 0,
+   "events": 3,
+   "other": 1
+  },
+  {
+   "arm": "B",
+   "method": "ewma",
+   "timely": 0,
+   "events": 3,
+   "other": 3
+  },
+  {
+   "arm": "B",
+   "method": "error",
+   "timely": 0,
+   "events": 3,
+   "other": 1
+  },
+  {
+   "arm": "B",
+   "method": "R",
+   "timely": 0,
+   "events": 3,
+   "other": 1
+  },
+  {
+   "arm": "B",
+   "method": "progress",
+   "timely": 0,
+   "events": 3,
+   "other": 0
+  }
+ ]
+}
