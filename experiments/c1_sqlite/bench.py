@@ -17,7 +17,7 @@ from collections import Counter
 from pathlib import Path
 from time import perf_counter_ns as clock
 
-from ledger import Ledger, Limits, REFERENCE_BYTES
+from ledger import REFERENCE_BYTES, Ledger, Limits
 
 DISTRIBUTIONS = ("one", "cycle", "unique", "skew", "unicode")
 BATCHES = (64, 256, 1024, 4096)
@@ -95,7 +95,7 @@ class Measured(Ledger):
         pos = super().commit(reason)
         elapsed = clock() - start
         if self.profile:
-            live, top = tracemalloc.get_traced_memory()
+            _live, top = tracemalloc.get_traced_memory()
             self.transient = max(self.transient, top - before)
             self.py_peak = max(self.py_peak, top, self.outside_peak)
         self.peak, self.keys = peak, keys
@@ -108,20 +108,25 @@ def run(directory, label, mode, rows, dist, batch, nkeys, cap, state, cache, pro
     path = directory / "bench.sqlite"
     wal = directory / "bench.sqlite-wal"
     latency = directory / "times.bin"
-    opts = dict(mode=mode, limits=Limits(batch, nkeys, cap), size=state, cache=cache)
-    out = dict(
-        series=label,
-        mode=mode,
-        rows=rows,
-        distribution=dist,
-        batch=batch if mode != "R0" else "",
-        keys_limit=nkeys if mode != "R0" else "",
-        byte_limit=cap if mode != "R0" else "",
-        state_B=state if mode == "R3" else 0,
-        cache_KiB=cache if mode != "R0" else "",
-        traced=int(profile),
-        rss_initial_B=rss(),
-    )
+    opts = {
+        "mode": mode,
+        "limits": Limits(batch, nkeys, cap),
+        "size": state,
+        "cache": cache,
+    }
+    out = {
+        "series": label,
+        "mode": mode,
+        "rows": rows,
+        "distribution": dist,
+        "batch": batch if mode != "R0" else "",
+        "keys_limit": nkeys if mode != "R0" else "",
+        "byte_limit": cap if mode != "R0" else "",
+        "state_B": state if mode == "R3" else 0,
+        "cache_KiB": cache if mode != "R0" else "",
+        "traced": int(profile),
+        "rss_initial_B": rss(),
+    }
     if profile:
         tracemalloc.start()
     t = clock()
@@ -305,16 +310,16 @@ def environment(d):
         for line in subprocess.check_output(["mount"], text=True).splitlines():
             if line.startswith(mount + " on "):
                 fs = line.rsplit(" (", 1)[-1].split(",")[0]
-    return dict(
-        os=platform.system(),
-        kernel=platform.release(),
-        arch=platform.machine(),
-        python=platform.python_version(),
-        sqlite=sqlite3.sqlite_version,
-        filesystem=fs,
-        cpu_count=os.cpu_count(),
-        rss_current=sys.platform == "linux",
-    )
+    return {
+        "os": platform.system(),
+        "kernel": platform.release(),
+        "arch": platform.machine(),
+        "python": platform.python_version(),
+        "sqlite": sqlite3.sqlite_version,
+        "filesystem": fs,
+        "cpu_count": os.cpu_count(),
+        "rss_current": sys.platform == "linux",
+    }
 
 
 def main():

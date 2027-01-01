@@ -1,0 +1,15 @@
+case,injection,restored_next,final_next,restore_ms,oracle
+kill_before,SIGKILL,4,18,3.354177,MATCH
+kill_counts,SIGKILL,4,18,2.798809,MATCH
+kill_state,SIGKILL,4,18,3.100864,MATCH
+kill_before_ack,SIGKILL,13,18,1.42308,MATCH
+lost_reply,lost_reply,13,18,1.151675,MATCH
+duplicate,duplicate,13,18,1.1656,MATCH
+changed,changed,13,18,1.009639,MATCH
+full,SQLITE_FULL,4,18,0.889322,MATCH
+read_only,SQLITE_READONLY,4,18,1.130214,MATCH
+locked,SQLITE_BUSY,4,18,0.705965,MATCH
+stale,stale,13,18,0.931463,MATCH
+identity,refused,4,18,3.454262,MATCH
+reentrant,reentrant,13,18,0.915129,MATCH
+boundaries,zero_delta,11,11,,MATCH
