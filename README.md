@@ -3,6 +3,8 @@
 Λ³-NSAD is a non-neural, stateful Python engine that observes the mathematical structure of normal multivariate telemetry. It fits a reference from representative healthy operation and tracks departures as new samples arrive. It requires healthy reference data. It does not require fault examples or training on fault patterns.
 
 The engine reports frame-level deviation, whether a frame can be evaluated against the reference, and diagnostic evidence for sustained departures. It keeps a cumulative deviation ledger and produces episode records and notification candidates. Deploy it alongside existing equipment monitoring. The integrator owns data acquisition, notification delivery and equipment control.
+For opt-in SQLite recovery, see the [single-writer session guide](docs/sqlite-session.md). Native checkpoints remain the default.
+
 
 ## Architecture
 
