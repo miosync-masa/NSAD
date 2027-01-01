@@ -1,0 +1,186 @@
+{
+ "parent": "ac83c204a1f4da250344fcc1c5e009b46349bd07",
+ "old_prediction": "5a57dd618032abd2615d9f2b54ddc157c81a939d",
+ "scope": "exploratory",
+ "plan": "152f7521310844e1b0a2744db2a4abaae24d62c0",
+ "old_fit_sha": "dc1fa44a76f55904842888d3b5af99f762b3268fc09b9672d7d3d745e6a21072",
+ "sizing": {
+  "short_differences": [
+   -0.06476034900000016,
+   -0.15951520399999986,
+   0.13538449100000038
+  ],
+  "AD": {
+   "sd": 2.297298992936709,
+   "target": 6,
+   "normal_approx": 2,
+   "minimum": 3,
+   "cap": 4,
+   "selected": 3,
+   "precision_limited": false
+  },
+  "E": {
+   "sd": 0.12008897734665686,
+   "target": 0.11,
+   "normal_approx": 10,
+   "minimum": 4,
+   "cap": 5,
+   "selected": 5,
+   "precision_limited": true
+  }
+ },
+ "overhead": {
+  "total_s": {
+   "n": 4,
+   "mean": 0.14197072224999996,
+   "sd": 0.15882513343372087,
+   "low": -0.11075550729116845,
+   "high": 0.39469695179116837,
+   "wins": 3
+  },
+  "inside_s": {
+   "n": 4,
+   "mean": 0.005426658000000015,
+   "sd": 0.055549574072994344,
+   "low": -0.08296511038434223,
+   "high": 0.09381842638434226,
+   "wins": 2
+  },
+  "outside_s": {
+   "n": 4,
+   "mean": 0.13654406424999987,
+   "sd": 0.16846960426244037,
+   "low": -0.13152867056880602,
+   "high": 0.40461679906880577,
+   "wins": 3
+  }
+ },
+ "AD": {
+  "outside_W": {
+   "P3-P4": {
+    "metric": "outside_W",
+    "contrast": "P3-P4",
+    "n": 3,
+    "mean": -4.544020788333346,
+    "sd": 6.874469592684722,
+    "low": -21.621149951802394,
+    "high": 12.533108375135704,
+    "wins": 1,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": -0.6609994745149125
+   },
+   "O-T": {
+    "metric": "outside_W",
+    "contrast": "O-T",
+    "n": 3,
+    "mean": -1.678190239499995,
+    "sd": 3.480308545564161,
+    "low": -10.323755946062871,
+    "high": 6.9673754670628805,
+    "wins": 2,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": -0.482195821873017
+   },
+   "P3-T": {
+    "metric": "outside_W",
+    "contrast": "P3-T",
+    "n": 3,
+    "mean": -1.552003008499997,
+    "sd": 5.655445695396462,
+    "low": -15.600908937190418,
+    "high": 12.496902920190426,
+    "wins": 1,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": -0.27442629495378745
+   },
+   "P4-T": {
+    "metric": "outside_W",
+    "contrast": "P4-T",
+    "n": 3,
+    "mean": 2.992017779833349,
+    "sd": 1.3306497353291196,
+    "low": -0.3134994088283123,
+    "high": 6.297534968495011,
+    "wins": 3,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": 2.248538965885948
+   },
+   "P0-P1": {
+    "metric": "outside_W",
+    "contrast": "P0-P1",
+    "n": 3,
+    "mean": 0.41210927800000735,
+    "sd": 5.1781537946466045,
+    "low": -12.451137840524698,
+    "high": 13.275356396524714,
+    "wins": 1,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": 0.07958614099605606
+   },
+   "P2a-P2b": {
+    "metric": "outside_W",
+    "contrast": "P2a-P2b",
+    "n": 3,
+    "mean": 2.338225270333325,
+    "sd": 6.359790495196174,
+    "low": -13.460370137614797,
+    "high": 18.136820678281445,
+    "wins": 2,
+    "margin": 3,
+    "direction": "unresolved",
+    "within_margin": false,
+    "dz": 0.3676575937681419
+   }
+  },
+  "return_supported": false,
+  "common_load_candidate": false,
+  "runs": 18,
+  "commits": 2214,
+  "main_B": 19555210422,
+  "helper_B": 6518403474,
+  "max_abs_clock_error_s": 0.0024968360000000023,
+  "negative_R": 811,
+  "pending_at_end": 0
+ },
+ "E": {
+  "primary": {
+   "source": "08",
+   "arm": "B",
+   "group": "novel",
+   "W": 4.359356764322566,
+   "C": 4.363608336754511,
+   "WC": 4.761699476061293,
+   "WR": 4.761699476061291,
+   "last": 5.5250195460317455,
+   "WUS": null,
+   "n": 5,
+   "mean": -0.40234271173872704,
+   "sd": 0.9348954353579368,
+   "low": -1.5631687159077117,
+   "high": 0.7584832924302576,
+   "wins": 3,
+   "margin": 0.05,
+   "direction": "unresolved",
+   "within_margin": false,
+   "relative": -0.09229405471732482,
+   "runs": 15,
+   "run_wins": 8,
+   "max_equiv_error": 1.5631940186722204e-13
+  },
+  "max_equiv_error_ms": 2.2026824808563106e-13,
+  "runs": 70,
+  "max_abs_clock_error_s": 0.002738204000000008
+ },
+ "S10": "unopened",
+ "product_change": false
+}
