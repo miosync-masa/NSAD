@@ -1,0 +1,632 @@
+[
+ {
+  "study": "E",
+  "block": 1,
+  "order": 1,
+  "label": "twin",
+  "arm": "B",
+  "measure": true,
+  "id": "E-001-1-twin-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 2,
+  "label": "twin",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-002-1-twin-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 3,
+  "label": "fall",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-003-1-fall-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 4,
+  "label": "fall",
+  "arm": "B",
+  "measure": true,
+  "id": "E-004-1-fall-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 5,
+  "label": "even",
+  "arm": "B",
+  "measure": true,
+  "id": "E-005-1-even-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 6,
+  "label": "even",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-006-1-even-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 7,
+  "label": "late",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-007-1-late-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 8,
+  "label": "late",
+  "arm": "B",
+  "measure": true,
+  "id": "E-008-1-late-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 9,
+  "label": "middle",
+  "arm": "B",
+  "measure": true,
+  "id": "E-009-1-middle-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 10,
+  "label": "middle",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-010-1-middle-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 11,
+  "label": "early",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-011-1-early-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 12,
+  "label": "early",
+  "arm": "B",
+  "measure": true,
+  "id": "E-012-1-early-B"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 13,
+  "label": "bow",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-013-1-bow-A2"
+ },
+ {
+  "study": "E",
+  "block": 1,
+  "order": 14,
+  "label": "bow",
+  "arm": "B",
+  "measure": true,
+  "id": "E-014-1-bow-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 15,
+  "label": "fall",
+  "arm": "B",
+  "measure": true,
+  "id": "E-015-2-fall-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 16,
+  "label": "fall",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-016-2-fall-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 17,
+  "label": "bow",
+  "arm": "B",
+  "measure": true,
+  "id": "E-017-2-bow-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 18,
+  "label": "bow",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-018-2-bow-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 19,
+  "label": "late",
+  "arm": "B",
+  "measure": true,
+  "id": "E-019-2-late-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 20,
+  "label": "late",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-020-2-late-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 21,
+  "label": "twin",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-021-2-twin-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 22,
+  "label": "twin",
+  "arm": "B",
+  "measure": true,
+  "id": "E-022-2-twin-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 23,
+  "label": "middle",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-023-2-middle-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 24,
+  "label": "middle",
+  "arm": "B",
+  "measure": true,
+  "id": "E-024-2-middle-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 25,
+  "label": "even",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-025-2-even-A2"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 26,
+  "label": "even",
+  "arm": "B",
+  "measure": true,
+  "id": "E-026-2-even-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 27,
+  "label": "early",
+  "arm": "B",
+  "measure": true,
+  "id": "E-027-2-early-B"
+ },
+ {
+  "study": "E",
+  "block": 2,
+  "order": 28,
+  "label": "early",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-028-2-early-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 29,
+  "label": "late",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-029-3-late-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 30,
+  "label": "late",
+  "arm": "B",
+  "measure": true,
+  "id": "E-030-3-late-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 31,
+  "label": "even",
+  "arm": "B",
+  "measure": true,
+  "id": "E-031-3-even-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 32,
+  "label": "even",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-032-3-even-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 33,
+  "label": "early",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-033-3-early-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 34,
+  "label": "early",
+  "arm": "B",
+  "measure": true,
+  "id": "E-034-3-early-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 35,
+  "label": "bow",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-035-3-bow-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 36,
+  "label": "bow",
+  "arm": "B",
+  "measure": true,
+  "id": "E-036-3-bow-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 37,
+  "label": "middle",
+  "arm": "B",
+  "measure": true,
+  "id": "E-037-3-middle-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 38,
+  "label": "middle",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-038-3-middle-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 39,
+  "label": "twin",
+  "arm": "B",
+  "measure": true,
+  "id": "E-039-3-twin-B"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 40,
+  "label": "twin",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-040-3-twin-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 41,
+  "label": "fall",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-041-3-fall-A2"
+ },
+ {
+  "study": "E",
+  "block": 3,
+  "order": 42,
+  "label": "fall",
+  "arm": "B",
+  "measure": true,
+  "id": "E-042-3-fall-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 43,
+  "label": "twin",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-043-4-twin-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 44,
+  "label": "twin",
+  "arm": "B",
+  "measure": true,
+  "id": "E-044-4-twin-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 45,
+  "label": "fall",
+  "arm": "B",
+  "measure": true,
+  "id": "E-045-4-fall-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 46,
+  "label": "fall",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-046-4-fall-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 47,
+  "label": "bow",
+  "arm": "B",
+  "measure": true,
+  "id": "E-047-4-bow-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 48,
+  "label": "bow",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-048-4-bow-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 49,
+  "label": "even",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-049-4-even-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 50,
+  "label": "even",
+  "arm": "B",
+  "measure": true,
+  "id": "E-050-4-even-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 51,
+  "label": "early",
+  "arm": "B",
+  "measure": true,
+  "id": "E-051-4-early-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 52,
+  "label": "early",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-052-4-early-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 53,
+  "label": "middle",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-053-4-middle-A2"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 54,
+  "label": "middle",
+  "arm": "B",
+  "measure": true,
+  "id": "E-054-4-middle-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 55,
+  "label": "late",
+  "arm": "B",
+  "measure": true,
+  "id": "E-055-4-late-B"
+ },
+ {
+  "study": "E",
+  "block": 4,
+  "order": 56,
+  "label": "late",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-056-4-late-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 57,
+  "label": "middle",
+  "arm": "B",
+  "measure": true,
+  "id": "E-057-5-middle-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 58,
+  "label": "middle",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-058-5-middle-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 59,
+  "label": "fall",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-059-5-fall-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 60,
+  "label": "fall",
+  "arm": "B",
+  "measure": true,
+  "id": "E-060-5-fall-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 61,
+  "label": "late",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-061-5-late-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 62,
+  "label": "late",
+  "arm": "B",
+  "measure": true,
+  "id": "E-062-5-late-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 63,
+  "label": "bow",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-063-5-bow-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 64,
+  "label": "bow",
+  "arm": "B",
+  "measure": true,
+  "id": "E-064-5-bow-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 65,
+  "label": "even",
+  "arm": "B",
+  "measure": true,
+  "id": "E-065-5-even-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 66,
+  "label": "even",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-066-5-even-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 67,
+  "label": "twin",
+  "arm": "B",
+  "measure": true,
+  "id": "E-067-5-twin-B"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 68,
+  "label": "twin",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-068-5-twin-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 69,
+  "label": "early",
+  "arm": "A2",
+  "measure": true,
+  "id": "E-069-5-early-A2"
+ },
+ {
+  "study": "E",
+  "block": 5,
+  "order": 70,
+  "label": "early",
+  "arm": "B",
+  "measure": true,
+  "id": "E-070-5-early-B"
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "short_differences": [
+  -0.06476034900000016,
+  -0.15951520399999986,
+  0.13538449100000038
+ ],
+ "AD": {
+  "sd": 2.297298992936709,
+  "target": 6,
+  "normal_approx": 2,
+  "minimum": 3,
+  "cap": 4,
+  "selected": 3,
+  "precision_limited": false
+ },
+ "E": {
+  "sd": 0.12008897734665686,
+  "target": 0.11,
+  "normal_approx": 10,
+  "minimum": 4,
+  "cap": 5,
+  "selected": 5,
+  "precision_limited": true
+ }
+}

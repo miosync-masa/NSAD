@@ -1,0 +1,164 @@
+[
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 1,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-001-1-P3-A2"
+ },
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 2,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-002-1-P1-A2"
+ },
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 3,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-003-1-P4-A2"
+ },
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 4,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-004-1-P0-A2"
+ },
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 5,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-005-1-P2b-A2"
+ },
+ {
+  "study": "AD",
+  "block": 1,
+  "order": 6,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-006-1-P2a-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 7,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-007-2-P1-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 8,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-008-2-P0-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 9,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-009-2-P3-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 10,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-010-2-P2a-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 11,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-011-2-P4-A2"
+ },
+ {
+  "study": "AD",
+  "block": 2,
+  "order": 12,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-012-2-P2b-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 13,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-013-3-P4-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 14,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-014-3-P3-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 15,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-015-3-P2b-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 16,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-016-3-P1-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 17,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-017-3-P2a-A2"
+ },
+ {
+  "study": "AD",
+  "block": 3,
+  "order": 18,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "AD-018-3-P0-A2"
+ }
+]
