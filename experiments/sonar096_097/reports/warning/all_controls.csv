@@ -1,0 +1,11 @@
+arm,baseline,n,both,div_only,baseline_only,neither,diff,low,high,draws,budget_both,joint_median_s,joint_median_ops,joint_median_commits,joint_ci_s,joint_ci_ops,joint_draws
+A2,last,19,0,0,0,19,0,0.0,0.0,10000,False,,,,"[None, None]","[None, None]",0
+A2,ewma,19,0,0,0,19,0,0.0,0.0,10000,False,,,,"[None, None]","[None, None]",0
+A2,error,19,0,0,0,19,0,0.0,0.0,10000,False,,,,"[None, None]","[None, None]",0
+A2,R,19,0,0,0,19,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0
+A2,progress,19,0,0,0,19,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0
+B,last,20,0,0,0,20,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0
+B,ewma,20,0,0,0,20,0,0.0,0.0,10000,False,,,,"[None, None]","[None, None]",0
+B,error,20,0,0,0,20,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0
+B,R,20,0,0,0,20,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0
+B,progress,20,0,0,0,20,0,0.0,0.0,10000,True,,,,"[None, None]","[None, None]",0

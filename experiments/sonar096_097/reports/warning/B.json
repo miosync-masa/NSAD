@@ -1,0 +1,27 @@
+{
+ "arm": "B",
+ "baseline": "progress",
+ "n": 20,
+ "both": 0,
+ "div_only": 0,
+ "baseline_only": 0,
+ "neither": 20,
+ "diff": 0,
+ "low": 0.0,
+ "high": 0.0,
+ "draws": 10000,
+ "budget_both": true,
+ "decision": "unresolved",
+ "joint_median_s": null,
+ "joint_median_ops": null,
+ "joint_median_commits": null,
+ "joint_ci_s": [
+  null,
+  null
+ ],
+ "joint_ci_ops": [
+  null,
+  null
+ ],
+ "joint_draws": 0
+}

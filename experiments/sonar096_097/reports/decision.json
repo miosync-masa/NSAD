@@ -1,0 +1,270 @@
+{
+ "phase": {
+  "moved": true,
+  "primary": {
+   "measure": "gap_W",
+   "contrast": "DID1",
+   "n": 2,
+   "mean": 14.192718430499994,
+   "sd": 12.424376848370608,
+   "low": -97.43587866050837,
+   "high": 125.82131552150835,
+   "wins": 2,
+   "dz": 1.1423283922977026,
+   "direction": "unresolved"
+  },
+  "scope": "exploratory",
+  "blocks": 2,
+  "sign": "unresolved",
+  "needed": 12,
+  "n": 26,
+  "main_B": 28246415054,
+  "helper_B": 18468809843
+ },
+ "transfer": {
+  "A2": {
+   "arm": "A2",
+   "baseline": "progress",
+   "n": 19,
+   "both": 0,
+   "div_only": 0,
+   "baseline_only": 0,
+   "neither": 19,
+   "diff": 0,
+   "low": 0.0,
+   "high": 0.0,
+   "draws": 10000,
+   "budget_both": true,
+   "decision": "unresolved",
+   "joint_median_s": null,
+   "joint_median_ops": null,
+   "joint_median_commits": null,
+   "joint_ci_s": [
+    null,
+    null
+   ],
+   "joint_ci_ops": [
+    null,
+    null
+   ],
+   "joint_draws": 0,
+   "warning": "none_observed",
+   "timely": 0,
+   "false_alarms": 0,
+   "normal_stops": 1536,
+   "success_median_s": null,
+   "missed": 9,
+   "late": 10,
+   "short": 0,
+   "lag_ms": {
+    "min": 0.070263,
+    "q25": 0.0816375,
+    "median": 0.087477,
+    "q75": 0.10962875,
+    "max": 4.930518
+   },
+   "active_negative": 5
+  },
+  "B": {
+   "arm": "B",
+   "baseline": "progress",
+   "n": 20,
+   "both": 0,
+   "div_only": 0,
+   "baseline_only": 0,
+   "neither": 20,
+   "diff": 0,
+   "low": 0.0,
+   "high": 0.0,
+   "draws": 10000,
+   "budget_both": true,
+   "decision": "unresolved",
+   "joint_median_s": null,
+   "joint_median_ops": null,
+   "joint_median_commits": null,
+   "joint_ci_s": [
+    null,
+    null
+   ],
+   "joint_ci_ops": [
+    null,
+    null
+   ],
+   "joint_draws": 0,
+   "warning": "none_observed",
+   "timely": 0,
+   "false_alarms": 1,
+   "normal_stops": 1536,
+   "success_median_s": null,
+   "missed": 11,
+   "late": 9,
+   "short": 0,
+   "lag_ms": {
+    "min": 0.083053,
+    "q25": 0.0971725,
+    "median": 0.106733,
+    "q75": 0.133199,
+    "max": 13.806738
+   },
+   "active_negative": 4
+  }
+ },
+ "examples": [
+  {
+   "arm": "B",
+   "method": "div",
+   "best": null,
+   "missed": {
+    "id": "test97-007",
+    "event": "test97-007-1",
+    "ta": "",
+    "method": "div",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": {
+    "id": "test97-066",
+    "event": null,
+    "ta": "181773823113140",
+    "method": "div",
+    "status": "unmatched",
+    "L2_s": null,
+    "n": "57",
+    "ops": null
+   }
+  },
+  {
+   "arm": "B",
+   "method": "share",
+   "best": null,
+   "missed": {
+    "id": "test97-002",
+    "event": "test97-002-1",
+    "ta": "",
+    "method": "share",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": null
+  },
+  {
+   "arm": "B",
+   "method": "drift",
+   "best": null,
+   "missed": {
+    "id": "test97-007",
+    "event": "test97-007-1",
+    "ta": "",
+    "method": "drift",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": {
+    "id": "test97-066",
+    "event": null,
+    "ta": "181772013879930",
+    "method": "drift",
+    "status": "late",
+    "L2_s": null,
+    "n": "44",
+    "ops": null
+   }
+  },
+  {
+   "arm": "B",
+   "method": "last",
+   "best": null,
+   "missed": {
+    "id": "test97-002",
+    "event": "test97-002-1",
+    "ta": "",
+    "method": "last",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": null
+  },
+  {
+   "arm": "B",
+   "method": "ewma",
+   "best": null,
+   "missed": {
+    "id": "test97-007",
+    "event": "test97-007-1",
+    "ta": "",
+    "method": "ewma",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": {
+    "id": "test97-076",
+    "event": null,
+    "ta": "181874669800970",
+    "method": "ewma",
+    "status": "unmatched",
+    "L2_s": null,
+    "n": "1",
+    "ops": null
+   }
+  },
+  {
+   "arm": "B",
+   "method": "error",
+   "best": null,
+   "missed": {
+    "id": "test97-002",
+    "event": "test97-002-1",
+    "ta": "",
+    "method": "error",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": null
+  },
+  {
+   "arm": "B",
+   "method": "R",
+   "best": null,
+   "missed": {
+    "id": "test97-002",
+    "event": "test97-002-1",
+    "ta": "",
+    "method": "R",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": null
+  },
+  {
+   "arm": "B",
+   "method": "progress",
+   "best": null,
+   "missed": {
+    "id": "test97-002",
+    "event": "test97-002-1",
+    "ta": "",
+    "method": "progress",
+    "status": "miss",
+    "L2_s": "",
+    "n": "",
+    "ops": ""
+   },
+   "false": null
+  }
+ ],
+ "S10": "SEALED"
+}
