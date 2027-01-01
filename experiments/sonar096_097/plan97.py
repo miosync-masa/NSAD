@@ -7,6 +7,7 @@ from itertools import accumulate
 ARMS97 = ["A2", "B"]
 SEEDS = {
     "check97": 769703,
+    "meter97": 769707,
     "train97": 769711,
     "cal97": 769723,
     "choose97": 769737,
@@ -65,6 +66,31 @@ def pattern(label, g):
 def schedule97(stage):
     g = random.Random(SEEDS[stage])
     groups = []
+    if stage == "meter97":
+        return [
+            dict(
+                id=f"meter97-{i + 1:03d}",
+                block=i // 4 + 1,
+                arm=a,
+                path="even",
+                label="notify",
+                duty=[0] * 64,
+                seed=SEEDS[stage],
+                instrument=bool(v),
+            )
+            for i, (a, v) in enumerate(
+                [
+                    ("B", 0),
+                    ("B", 1),
+                    ("A2", 1),
+                    ("A2", 0),
+                    ("A2", 0),
+                    ("A2", 1),
+                    ("B", 1),
+                    ("B", 0),
+                ]
+            )
+        ]
     if stage == "check97":
         groups = [("even", ["notify", "ramp"])]
     if stage == "train97":

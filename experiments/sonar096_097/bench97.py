@@ -101,7 +101,12 @@ def perform(root, truth, bundle, job, models):
         a.fd = None
         gc.collect()
         host = b.loadinfo()
-        c = Capture(job["id"], a, not a2, True)
+        c = Capture(job["id"], a, not a2, job.get("instrument", True))
+        if not a2 and c.live:
+            # Sample live delta capacity before the commit clears it.
+            a.hook = lambda session, stage: (
+                c.size(session.q) if stage == "before" else None
+            )
         policy = Online(models[job["arm"]])
         service = []
         alarms = []
@@ -147,6 +152,8 @@ def perform(root, truth, bundle, job, models):
         )
         os.close(msg_rd)
         o.wait([pid])
+        if not a2:
+            a.hook = None
         sealed = c.finish(64, launch[0], finish[0])
         loads = load(dest / "loads.json")
         assert len(loads["events"]) == (0 if job["label"] == "idle" else 64)
