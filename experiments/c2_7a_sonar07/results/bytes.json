@@ -1,0 +1,62 @@
+[
+  {
+    "version": "C26",
+    "arm": "A2",
+    "runs": 234,
+    "logged": 231,
+    "predicted_runs": 231,
+    "cuts": 40992,
+    "exact_cuts": 40992,
+    "partial": 0,
+    "wrong": 0,
+    "max_abs_B": 0,
+    "first_mismatch": null,
+    "max_abs_run_B": 0,
+    "wrong_runs": 0
+  },
+  {
+    "version": "C26",
+    "arm": "B",
+    "runs": 234,
+    "logged": 231,
+    "predicted_runs": 231,
+    "cuts": 40992,
+    "exact_cuts": 40992,
+    "partial": 0,
+    "wrong": 0,
+    "max_abs_B": 0,
+    "first_mismatch": null,
+    "max_abs_run_B": 0,
+    "wrong_runs": 0
+  },
+  {
+    "version": "C25",
+    "arm": "B",
+    "runs": 476,
+    "logged": 476,
+    "predicted_runs": 473,
+    "cuts": 31669,
+    "exact_cuts": 31660,
+    "partial": 9,
+    "wrong": 0,
+    "max_abs_B": 0,
+    "first_mismatch": null,
+    "max_abs_run_B": 0,
+    "wrong_runs": 0
+  },
+  {
+    "version": "C25",
+    "arm": "A2",
+    "runs": 476,
+    "logged": 476,
+    "predicted_runs": 473,
+    "cuts": 31669,
+    "exact_cuts": 31660,
+    "partial": 9,
+    "wrong": 0,
+    "max_abs_B": 0,
+    "first_mismatch": null,
+    "max_abs_run_B": 0,
+    "wrong_runs": 0
+  }
+]

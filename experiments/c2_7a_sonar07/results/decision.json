@@ -1,0 +1,93 @@
+{
+  "status": "exploratory_reanalysis",
+  "base": "30403e875e29d24a6a976928f4a1f3df1707ceb8",
+  "plan": "b0ad7cdfc7f9caa3176a7e5ed9fc5cb5dacf0f27",
+  "bytes": [
+    {
+      "version": "C26",
+      "arm": "A2",
+      "runs": 234,
+      "logged": 231,
+      "predicted_runs": 231,
+      "cuts": 40992,
+      "exact_cuts": 40992,
+      "partial": 0,
+      "wrong": 0,
+      "max_abs_B": 0,
+      "first_mismatch": null,
+      "max_abs_run_B": 0,
+      "wrong_runs": 0
+    },
+    {
+      "version": "C26",
+      "arm": "B",
+      "runs": 234,
+      "logged": 231,
+      "predicted_runs": 231,
+      "cuts": 40992,
+      "exact_cuts": 40992,
+      "partial": 0,
+      "wrong": 0,
+      "max_abs_B": 0,
+      "first_mismatch": null,
+      "max_abs_run_B": 0,
+      "wrong_runs": 0
+    },
+    {
+      "version": "C25",
+      "arm": "B",
+      "runs": 476,
+      "logged": 476,
+      "predicted_runs": 473,
+      "cuts": 31669,
+      "exact_cuts": 31660,
+      "partial": 9,
+      "wrong": 0,
+      "max_abs_B": 0,
+      "first_mismatch": null,
+      "max_abs_run_B": 0,
+      "wrong_runs": 0
+    },
+    {
+      "version": "C25",
+      "arm": "A2",
+      "runs": 476,
+      "logged": 476,
+      "predicted_runs": 473,
+      "cuts": 31669,
+      "exact_cuts": 31660,
+      "partial": 9,
+      "wrong": 0,
+      "max_abs_B": 0,
+      "first_mismatch": null,
+      "max_abs_run_B": 0,
+      "wrong_runs": 0
+    }
+  ],
+  "all_hold": "exact within scope",
+  "exact_cuts": 145304,
+  "mixed": "partial; non-HOLD dynamic state excluded",
+  "c26_tolerance_5pct": "unchanged, not established",
+  "local_slope_AB_BC": [
+    17.051377777777777,
+    17.0514
+  ],
+  "holdout_C2_M3_MAE_B": 192.08566518989392,
+  "holdout_formula_MAE_B": 0,
+  "transfer_A2_long8_marginal_medians": {
+    "wall": 1292.829317651,
+    "wall_hat": 596.8978368415831,
+    "wall_res": 695.931480809417,
+    "pause": 1013.491963012,
+    "pause_hat": 436.6248067452474,
+    "pause_res": 576.8671562667527,
+    "outside": 279.337354639,
+    "outside_hat": 160.27303009633567,
+    "outside_res": 119.06432454266434
+  },
+  "median_run": "long8/l3000000_3000000_8192/03-A2",
+  "observed_partition_checked": true,
+  "local_predictions": "additive model allocation only",
+  "attribution": "unresolved",
+  "sonar_08_to_10": "plan only"
+}
