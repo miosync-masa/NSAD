@@ -1,0 +1,63 @@
+{
+  "locked_at": "5a57dd618032abd2615d9f2b54ddc157c81a939d",
+  "scope": "mechanism only; tmpfs volatile",
+  "intervention": "save destination",
+  "open_internal_labels": false,
+  "logical_B": 6518403474,
+  "calibration": {
+    "ratio": 0.6780534128044335,
+    "gain_ns": 6327263.5,
+    "wins": 5,
+    "eligible": true
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "first": "overlay",
+      "base_G_s": 1.2263253564999999,
+      "alternate_G_s": 1.0115699114999999,
+      "G_wall_ratio": 0.8248789003165328,
+      "G_cpu_ratio": 0.828587963058179,
+      "G_gap_drop_s": 0.008179890000000063,
+      "G_wall_drop_s": 0.214755445,
+      "base_UW": 0.9819243829784756,
+      "alternate_UW": 0.996530825369971,
+      "pause_gain_s": 12.950973892000007,
+      "pause_ratio": 0.8437690161506052,
+      "classify": "cpu_or_gradient_not_comparable"
+    },
+    {
+      "pair": 2,
+      "first": "tmpfs",
+      "base_G_s": 1.4230256325,
+      "alternate_G_s": 1.0430123305,
+      "G_wall_ratio": 0.7329540007424991,
+      "G_cpu_ratio": 0.7362528817240808,
+      "G_gap_drop_s": 0.00903328800000014,
+      "G_wall_drop_s": 0.38001330199999983,
+      "base_UW": 0.9824011342191615,
+      "alternate_UW": 0.9957072511834589,
+      "pause_gain_s": 10.515068173999992,
+      "pause_ratio": 0.8737736698196015,
+      "classify": "cpu_or_gradient_not_comparable"
+    },
+    {
+      "pair": 3,
+      "first": "overlay",
+      "base_G_s": 1.020907874,
+      "alternate_G_s": 1.211804068,
+      "G_wall_ratio": 1.186986699644164,
+      "G_cpu_ratio": 1.179231152097954,
+      "G_gap_drop_s": -0.00838377450000008,
+      "G_wall_drop_s": -0.19089619400000002,
+      "base_UW": 0.9813848273518034,
+      "alternate_UW": 0.9955291367295894,
+      "pause_gain_s": 4.675477497999992,
+      "pause_ratio": 0.9390922571679049,
+      "classify": "cpu_or_gradient_not_comparable"
+    }
+  ],
+  "decision": "unresolved",
+  "median_pause_gain_s": 10.515068173999992,
+  "median_G_retained": 0.8248789003165328
+}
