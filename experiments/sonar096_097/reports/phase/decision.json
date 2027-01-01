@@ -1,0 +1,22 @@
+{
+ "moved": true,
+ "primary": {
+  "measure": "gap_W",
+  "contrast": "DID1",
+  "n": 2,
+  "mean": 14.192718430499994,
+  "sd": 12.424376848370608,
+  "low": -97.43587866050837,
+  "high": 125.82131552150835,
+  "wins": 2,
+  "dz": 1.1423283922977026,
+  "direction": "unresolved"
+ },
+ "scope": "exploratory",
+ "blocks": 2,
+ "sign": "unresolved",
+ "needed": 12,
+ "n": 26,
+ "main_B": 28246415054,
+ "helper_B": 18468809843
+}
