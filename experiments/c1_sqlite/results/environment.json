@@ -1,0 +1,10 @@
+{
+  "os": "Linux",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "filesystem": "overlayfs",
+  "cpu_count": 5,
+  "rss_current": true
+}
