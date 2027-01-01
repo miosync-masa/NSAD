@@ -1,0 +1,4 @@
+# Preserve the archived byte streams, including on checkouts with autocrlf.
+SHA256SUMS -text
+kit/** -text
+data/** -text

@@ -1,0 +1,42 @@
+[
+ {
+  "case": "u2048",
+  "n": 100000,
+  "k": 100000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "u4096",
+  "n": 100000,
+  "k": 100000,
+  "bop": 4096,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "u5120",
+  "n": 100000,
+  "k": 100000,
+  "bop": 5120,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "u8192",
+  "n": 100000,
+  "k": 100000,
+  "bop": 8192,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

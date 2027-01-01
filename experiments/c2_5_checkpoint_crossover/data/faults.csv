@@ -1,0 +1,5 @@
+arm,point,signal,expect_p,actual_p,final,cat_count,wrong_replay_refused
+A2,before,SIGKILL,0,0,6,1,False
+A2,before_ack,SIGKILL,1,1,6,1,True
+B,state,SIGKILL,0,0,6,1,False
+B,before_ack,SIGKILL,1,1,6,1,True

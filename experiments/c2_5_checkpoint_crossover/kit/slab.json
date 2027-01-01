@@ -1,0 +1,62 @@
+[
+ {
+  "case": "s10000_1024",
+  "n": 8192,
+  "k": 1000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 10000,
+  "detail": false
+ },
+ {
+  "case": "s25000_1024",
+  "n": 8192,
+  "k": 1000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 25000,
+  "detail": false
+ },
+ {
+  "case": "s50000_1024",
+  "n": 8192,
+  "k": 1000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 50000,
+  "detail": false
+ },
+ {
+  "case": "s10000_2048",
+  "n": 8192,
+  "k": 1000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 10000,
+  "detail": false
+ },
+ {
+  "case": "s25000_2048",
+  "n": 8192,
+  "k": 1000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 25000,
+  "detail": false
+ },
+ {
+  "case": "s50000_2048",
+  "n": 8192,
+  "k": 1000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 50000,
+  "detail": false
+ }
+]

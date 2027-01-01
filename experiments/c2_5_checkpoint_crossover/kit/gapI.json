@@ -1,0 +1,32 @@
+[
+ {
+  "case": "u1024",
+  "n": 100000,
+  "k": 100000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "u3072",
+  "n": 100000,
+  "k": 100000,
+  "bop": 3072,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "u6400",
+  "n": 100000,
+  "k": 100000,
+  "bop": 6400,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

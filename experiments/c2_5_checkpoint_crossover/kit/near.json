@@ -1,0 +1,82 @@
+[
+ {
+  "case": "n2048_1024",
+  "n": 2048,
+  "k": 2048,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n3072_1024",
+  "n": 3072,
+  "k": 3072,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n38912_2048",
+  "n": 38912,
+  "k": 38912,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n40960_2048",
+  "n": 40960,
+  "k": 40960,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n51200_2048",
+  "n": 51200,
+  "k": 51200,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n53248_2048",
+  "n": 53248,
+  "k": 53248,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n86016_4096",
+  "n": 86016,
+  "k": 86016,
+  "bop": 4096,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n90112_4096",
+  "n": 90112,
+  "k": 90112,
+  "bop": 4096,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

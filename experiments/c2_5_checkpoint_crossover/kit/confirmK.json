@@ -1,0 +1,62 @@
+[
+ {
+  "case": "k1000_1024",
+  "n": 100000,
+  "k": 1000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k10000_1024",
+  "n": 100000,
+  "k": 10000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k25000_1024",
+  "n": 100000,
+  "k": 25000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k10000_2048",
+  "n": 100000,
+  "k": 10000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k25000_2048",
+  "n": 100000,
+  "k": 25000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k50000_2048",
+  "n": 100000,
+  "k": 50000,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

@@ -1,0 +1,9 @@
+dict_keys(['BATCH', 'IDLE', 'ONLINE']) {'thin': 16} True
+START smoke 52661809152 1 1798780414.7742703
+smoke-01-A0 0.0271 0
+smoke-01-A1 0.0711 2
+smoke-01-B 0.0846 2
+smoke-01-A2 0.0826 2
+END smoke 1798780418.051761
+4 arms 6 checkpoints 1 crossings 0 incomplete pairs
+data ZIP smoke-results.zip 16 files before SHA256SUMS

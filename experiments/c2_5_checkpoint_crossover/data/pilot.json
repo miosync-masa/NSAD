@@ -1,0 +1,144 @@
+{
+ "use": "preflight only, never outcome",
+ "free_B": 52670771200,
+ "pilot_A2_s": [
+  17.417125703,
+  19.630256033,
+  10.690817102
+ ],
+ "pilot_A2_logical_B": [
+  52162617,
+  52162617,
+  52162617
+ ],
+ "planning": [
+  {
+   "n": 1000000,
+   "k": 1,
+   "interval": 2048,
+   "points": 489,
+   "projected_A2_logical_B": 105787815,
+   "projected_three_pairs_two_full_arms_B": 634726890
+  },
+  {
+   "n": 1000000,
+   "k": 1,
+   "interval": 4096,
+   "points": 245,
+   "projected_A2_logical_B": 50610875,
+   "projected_three_pairs_two_full_arms_B": 303665250
+  },
+  {
+   "n": 1000000,
+   "k": 1,
+   "interval": 5120,
+   "points": 196,
+   "projected_A2_logical_B": 40104540,
+   "projected_three_pairs_two_full_arms_B": 240627240
+  },
+  {
+   "n": 1000000,
+   "k": 1,
+   "interval": 8192,
+   "points": 123,
+   "projected_A2_logical_B": 24808485,
+   "projected_three_pairs_two_full_arms_B": 148850910
+  },
+  {
+   "n": 1000000,
+   "k": 1000000,
+   "interval": 2048,
+   "points": 489,
+   "projected_A2_logical_B": 4276885358,
+   "projected_three_pairs_two_full_arms_B": 25661312148
+  },
+  {
+   "n": 1000000,
+   "k": 1000000,
+   "interval": 4096,
+   "points": 245,
+   "projected_A2_logical_B": 2148907190,
+   "projected_three_pairs_two_full_arms_B": 12893443140
+  },
+  {
+   "n": 1000000,
+   "k": 1000000,
+   "interval": 5120,
+   "points": 196,
+   "projected_A2_logical_B": 1720435608,
+   "projected_three_pairs_two_full_arms_B": 10322613648
+  },
+  {
+   "n": 1000000,
+   "k": 1000000,
+   "interval": 8192,
+   "points": 123,
+   "projected_A2_logical_B": 1086704186,
+   "projected_three_pairs_two_full_arms_B": 6520225116
+  },
+  {
+   "n": 3000000,
+   "k": 1,
+   "interval": 2048,
+   "points": 1465,
+   "projected_A2_logical_B": 374124375,
+   "projected_three_pairs_two_full_arms_B": 2244746250
+  },
+  {
+   "n": 3000000,
+   "k": 1,
+   "interval": 4096,
+   "points": 733,
+   "projected_A2_logical_B": 165727635,
+   "projected_three_pairs_two_full_arms_B": 994365810
+  },
+  {
+   "n": 3000000,
+   "k": 1,
+   "interval": 5120,
+   "points": 586,
+   "projected_A2_logical_B": 129045990,
+   "projected_three_pairs_two_full_arms_B": 774275940
+  },
+  {
+   "n": 3000000,
+   "k": 1,
+   "interval": 8192,
+   "points": 367,
+   "projected_A2_logical_B": 77603985,
+   "projected_three_pairs_two_full_arms_B": 465623910
+  },
+  {
+   "n": 3000000,
+   "k": 3000000,
+   "interval": 2048,
+   "points": 1465,
+   "projected_A2_logical_B": 37761081550,
+   "projected_three_pairs_two_full_arms_B": 226566489300
+  },
+  {
+   "n": 3000000,
+   "k": 3000000,
+   "interval": 4096,
+   "points": 733,
+   "projected_A2_logical_B": 18897448870,
+   "projected_three_pairs_two_full_arms_B": 113384693220
+  },
+  {
+   "n": 3000000,
+   "k": 3000000,
+   "interval": 5120,
+   "points": 586,
+   "projected_A2_logical_B": 15099127228,
+   "projected_three_pairs_two_full_arms_B": 90594763368
+  },
+  {
+   "n": 3000000,
+   "k": 3000000,
+   "interval": 8192,
+   "points": 367,
+   "projected_A2_logical_B": 9481707250,
+   "projected_three_pairs_two_full_arms_B": 56890243500
+  }
+ ]
+}

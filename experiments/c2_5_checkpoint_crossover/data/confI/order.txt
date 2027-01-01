@@ -1,0 +1,722 @@
+[
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  1,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  1,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  1,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  1,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  2,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  2,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  2,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  2,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  3,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  3,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  3,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  3,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  4,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  4,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  4,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  4,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  5,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  5,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  5,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  5,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  6,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  6,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  6,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  6,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  7,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  7,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  7,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  7,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  8,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  8,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  8,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  8,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  9,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  9,
+  [
+   "B",
+   "A1",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  9,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  9,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u2048",
+   "n": 100000,
+   "k": 100000,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  10,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ],
+ [
+  {
+   "case": "u4096",
+   "n": 100000,
+   "k": 100000,
+   "bop": 4096,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  10,
+  [
+   "A2",
+   "A1",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "u5120",
+   "n": 100000,
+   "k": 100000,
+   "bop": 5120,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  10,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "u8192",
+   "n": 100000,
+   "k": 100000,
+   "bop": 8192,
+   "cap": "raised",
+   "kind": "tag",
+   "pre": 0,
+   "detail": false
+  },
+  10,
+  [
+   "A1",
+   "B",
+   "A2"
+  ]
+ ]
+]

@@ -1,0 +1,52 @@
+[
+ {
+  "case": "n1024_1024",
+  "n": 1024,
+  "k": 1024,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n6144_2048",
+  "n": 6144,
+  "k": 6144,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n20480_2048",
+  "n": 20480,
+  "k": 20480,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n22528_2048",
+  "n": 22528,
+  "k": 22528,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "n94208_4096",
+  "n": 94208,
+  "k": 94208,
+  "bop": 4096,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

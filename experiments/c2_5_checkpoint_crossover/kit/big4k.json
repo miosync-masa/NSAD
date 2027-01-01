@@ -1,0 +1,22 @@
+[
+ {
+  "case": "l1000000_1000000_4096",
+  "n": 1000000,
+  "k": 1000000,
+  "bop": 4096,
+  "cap": "raised",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "l1000000_1_4096",
+  "n": 1000000,
+  "k": 1,
+  "bop": 4096,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

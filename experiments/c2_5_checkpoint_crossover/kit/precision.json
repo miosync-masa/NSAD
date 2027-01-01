@@ -1,0 +1,32 @@
+[
+ {
+  "case": "k100_2048",
+  "n": 100000,
+  "k": 100,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k8192_2048",
+  "n": 100000,
+  "k": 8192,
+  "bop": 2048,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ },
+ {
+  "case": "k32000_1024",
+  "n": 100000,
+  "k": 32000,
+  "bop": 1024,
+  "cap": "bounded",
+  "kind": "tag",
+  "pre": 0,
+  "detail": false
+ }
+]

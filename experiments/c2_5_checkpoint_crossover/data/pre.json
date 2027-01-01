@@ -1,0 +1,116 @@
+{
+  "checks": [
+    {
+      "case": "mini",
+      "positions": [
+        1,
+        6
+      ],
+      "ops": 6,
+      "holds": 2,
+      "first_difference": null,
+      "native_v2_identical_at_every_cut": true
+    },
+    {
+      "case": "mixed",
+      "positions": [
+        32,
+        64,
+        96,
+        128,
+        160,
+        192,
+        224,
+        256,
+        288,
+        320,
+        323
+      ],
+      "ops": 323,
+      "holds": 10,
+      "first_difference": null,
+      "native_v2_identical_at_every_cut": true
+    },
+    {
+      "case": "unique",
+      "positions": [
+        8,
+        16,
+        24,
+        32,
+        33
+      ],
+      "ops": 33,
+      "holds": 33,
+      "first_difference": null,
+      "native_v2_identical_at_every_cut": true
+    }
+  ],
+  "faults": [
+    {
+      "arm": "A2",
+      "point": "before",
+      "signal": "SIGKILL",
+      "expect_p": 0,
+      "actual_p": 0,
+      "final": 6,
+      "cat_count": 1,
+      "wrong_replay_refused": false
+    },
+    {
+      "arm": "A2",
+      "point": "before_ack",
+      "signal": "SIGKILL",
+      "expect_p": 1,
+      "actual_p": 1,
+      "final": 6,
+      "cat_count": 1,
+      "wrong_replay_refused": true
+    },
+    {
+      "arm": "B",
+      "point": "state",
+      "signal": "SIGKILL",
+      "expect_p": 0,
+      "actual_p": 0,
+      "final": 6,
+      "cat_count": 1,
+      "wrong_replay_refused": false
+    },
+    {
+      "arm": "B",
+      "point": "before_ack",
+      "signal": "SIGKILL",
+      "expect_p": 1,
+      "actual_p": 1,
+      "final": 6,
+      "cat_count": 1,
+      "wrong_replay_refused": true
+    }
+  ],
+  "first_difference": null,
+  "a_cat": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ]
+  ],
+  "raw_vs_restored": [
+    [
+      24267,
+      "305a3bcf6729e569f28090f356a526971944b8f03e7332c7505510655981b3c7",
+      "e026121c64dac5e34b7bb3f5a8b212b4f2e691632f68fe65e3309493ac9fa7fd"
+    ],
+    [
+      24301,
+      "219932d81c2386bb262ff6a32c1629c2b1de5525155e7c5e8e9df306da553237",
+      "e026121c64dac5e34b7bb3f5a8b212b4f2e691632f68fe65e3309493ac9fa7fd"
+    ]
+  ],
+  "corrupt_v2": "rejected",
+  "pass": true
+}

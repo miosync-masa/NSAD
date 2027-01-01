@@ -1,0 +1,514 @@
+{
+ "cases": [
+  {
+   "settings": {
+    "kind": "tag",
+    "n": 100000,
+    "k": 100000,
+    "bop": 4096,
+    "cap": "bounded"
+   },
+   "cuts": [
+    {
+     "p": 2048,
+     "keys": 2048,
+     "holds": 2048,
+     "v2": "612c2ae82b3b48cd43cf68d92b3aa351fdd1239c85960a1dbc59af488e783c15",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 4096,
+     "keys": 4096,
+     "holds": 4096,
+     "v2": "0e5f067481bafd6157d1bd509d56d56ddc7b481812de8ef9e0c630239383308f",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 6144,
+     "keys": 6144,
+     "holds": 6144,
+     "v2": "9232a537eeb70aa3bf34daa6d4ba9596ef2847bb977513108ac19ccf95a3201a",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 8192,
+     "keys": 8192,
+     "holds": 8192,
+     "v2": "cdb8b6cec2a85f9c47f94e653fd1b22c1c1766a0bf83b44558499b166f24d76f",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 10240,
+     "keys": 10240,
+     "holds": 10240,
+     "v2": "d6580cbf981e8456a7b293426dbf00ddac1a53d0af138c81484a9c6e927416cd",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 12288,
+     "keys": 12288,
+     "holds": 12288,
+     "v2": "866dbdbcfa500baa3a905cbe42758844963539ef877e69f90b374203b1c4d5ed",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 14336,
+     "keys": 14336,
+     "holds": 14336,
+     "v2": "ee39ca8bc459ebb6ed8ebd85d9bcb5b41fccb2197063f98a509222442bd86d21",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 16384,
+     "keys": 16384,
+     "holds": 16384,
+     "v2": "b1a5942085f324e2343461f7d7954f69eb6c138f2e039d05c62d4b645d4a60b8",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 18432,
+     "keys": 18432,
+     "holds": 18432,
+     "v2": "4bf38a151d220a45fe7c6b4738d31733a1274143d1a44831a76cebeaf9456fa5",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 20480,
+     "keys": 20480,
+     "holds": 20480,
+     "v2": "47209b599e6bff31e8b2a434ef35ccfd5bad129091f829f6897095df7e9eb647",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 22528,
+     "keys": 22528,
+     "holds": 22528,
+     "v2": "dd7c4382fc7c341074f414810297e16eb294353263d375b73eb7946f8ef45bb5",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 24576,
+     "keys": 24576,
+     "holds": 24576,
+     "v2": "9151f2da5ca5d292a9cb247273485d3fb053282d917511076f61921d10c17cb0",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 26624,
+     "keys": 26624,
+     "holds": 26624,
+     "v2": "941d6428cc4d7b147090aa352a027acfe4f2ddd5bfae12146a3ba18ea84a7803",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 28672,
+     "keys": 28672,
+     "holds": 28672,
+     "v2": "e0dc228b7c9b40541a31191f46a04e7e72c3d0cf361c167d0a4b41fabab18136",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 30720,
+     "keys": 30720,
+     "holds": 30720,
+     "v2": "0033f2716841c0a27f769f4d0ab7c8ebed02ea9ca7662e2689d38d98ede36755",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 32768,
+     "keys": 32768,
+     "holds": 32768,
+     "v2": "4b1dd19f249ead237477620da17d60ed559f148cada3ce1b5d11e4d71d928efb",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 34816,
+     "keys": 34816,
+     "holds": 34816,
+     "v2": "a62f60268f84e205168cac911008eb9f9518775038816278e261b285669b1d12",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 36864,
+     "keys": 36864,
+     "holds": 36864,
+     "v2": "b686322effb3e4594d9a043d5ebc1b11820baaf95863649ad5444ad4625a9446",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 38912,
+     "keys": 38912,
+     "holds": 38912,
+     "v2": "7845c22de3ee35ad8ae0a54251083238104d2340a1d5427e2e5e27b4e9fda179",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 40960,
+     "keys": 40960,
+     "holds": 40960,
+     "v2": "71cf839cc2d28df57fc8272620bb496341b8fdaac78f5fd2a6245af068e6232b",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 43008,
+     "keys": 43008,
+     "holds": 43008,
+     "v2": "43acbb81accde536ed1f8cc5c6c1d12fbd50d0ef5834abb913c720d671909266",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 45056,
+     "keys": 45056,
+     "holds": 45056,
+     "v2": "ac997c16f990f580e0c384a41085bced2def26873db755347ea86de9ba352b4b",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 47104,
+     "keys": 47104,
+     "holds": 47104,
+     "v2": "b3b00eedd880614be0ca17a225adb90d0402ea8a57a7063d4ec69949c4791a5f",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 49152,
+     "keys": 49152,
+     "holds": 49152,
+     "v2": "c75799620492b63bbfbd5311c09a8a30b528fd2660ba6fc88083663a339458f9",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 51200,
+     "keys": 51200,
+     "holds": 51200,
+     "v2": "e33e813428d78ffcb754cfa130024c37be8031c98060e58b6f450dc14cf002f4",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 53248,
+     "keys": 53248,
+     "holds": 53248,
+     "v2": "5de175b305691d7de810f323471b53063fbd868d2add79a884c28497b407dd30",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 55296,
+     "keys": 55296,
+     "holds": 55296,
+     "v2": "c41398e5cbc843d8129f44ebca2c191e6a08b6900db81ef9ebade0ffd9868ac0",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 57344,
+     "keys": 57344,
+     "holds": 57344,
+     "v2": "80599dd6829daf13d83d1d86c045a5c71f986ebdf281b4ab81921bd502b3fc46",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 59392,
+     "keys": 59392,
+     "holds": 59392,
+     "v2": "146631cc37c04ccc103fec8a69ca5d715410bb5c4bfd4c02f6bd56333dbed07d",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 61440,
+     "keys": 61440,
+     "holds": 61440,
+     "v2": "0870f3fa88dcb7e77c96335a00ec3fae75d4ee51062d315f46e5ac80a5bf10d0",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 63488,
+     "keys": 63488,
+     "holds": 63488,
+     "v2": "0f40ed1390fe2e58ad2a6f3e86a7963a4535c2db16962da38cec095fc0ea169e",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 65536,
+     "keys": 65536,
+     "holds": 65536,
+     "v2": "63a27de94fd7d34d430a246441bf6e2f8805743305526ab6d182b851a8ff07ad",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 67584,
+     "keys": 67584,
+     "holds": 67584,
+     "v2": "fac6fe0ab076e458f0828eddcd4508f1054f86e8017b012594725c0650777690",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 69632,
+     "keys": 69632,
+     "holds": 69632,
+     "v2": "76156ed690d5769005d37b598b45003d65b94ce2f721c2fb082c08ac8c3d2c0d",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 71680,
+     "keys": 71680,
+     "holds": 71680,
+     "v2": "1d155493253e6cadd404fac5a58f2a14387822227a135e17a3e9c5e6f55eb283",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 73728,
+     "keys": 73728,
+     "holds": 73728,
+     "v2": "0a11912be23d3e8d03a6a3e30d6789636c28c15631d89899fa82eac633748f49",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 75776,
+     "keys": 75776,
+     "holds": 75776,
+     "v2": "0518a6990072b4cc37e8b429bf399a1894fe2288170c5b7b7c4774ccde8663f9",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 77824,
+     "keys": 77824,
+     "holds": 77824,
+     "v2": "3442b03c5be40fe85b24cfe942d2968f622529eb4ee9a577464cbe4b6365c598",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 79872,
+     "keys": 79872,
+     "holds": 79872,
+     "v2": "872a765294e3eb70e8daeedd1cf7fc001409adcc6d9e3a93b43258ac0b3013ee",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 81920,
+     "keys": 81920,
+     "holds": 81920,
+     "v2": "b2aa0ff6d048adcc5f36dfcfbaa2621b20ef0082b152ede80a85721dced1c629",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 83968,
+     "keys": 83968,
+     "holds": 83968,
+     "v2": "2d0729dc61ca12bed8d401399c593941e32a238bafbc9f19810ca5d4efc1fc59",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 86016,
+     "keys": 86016,
+     "holds": 86016,
+     "v2": "ae8520527b3602abb46ae69366364715601c9192cebfdcc11859d653cd76be41",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 88064,
+     "keys": 88064,
+     "holds": 88064,
+     "v2": "6d8db8076f0ba175abfc96a1a834ebb7ead3b595df5c040fcf42c5a28b79a63d",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 90112,
+     "keys": 90112,
+     "holds": 90112,
+     "v2": "93208f7bfff9d47120a745fc88bf44b565f0177812bf9da3738679e428ed6bfe",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 92160,
+     "keys": 92160,
+     "holds": 92160,
+     "v2": "40c69d53319ea323369fc6b0e3db24b62536f8ae081b297ac9fd6d23733221af",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 94208,
+     "keys": 94208,
+     "holds": 94208,
+     "v2": "3dd2f884acca0adfeec1bb148b39467e265d841c8b82ade37285092be74e5169",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 96256,
+     "keys": 96256,
+     "holds": 96256,
+     "v2": "2e7690564dc93cdb82d20b31f10c0a12438923e7f64a3b08668dd9d253075744",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 98304,
+     "keys": 98304,
+     "holds": 98304,
+     "v2": "e704f178cf15dd707ddc2378c4858a71fbf0514487e890c6f0e3d008dae1fd76",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 100000,
+     "keys": 100000,
+     "holds": 100000,
+     "v2": "47f35eadd94d5735bb0cbb0b8629f75bfb3d81cedbe1a1b1a4f0bc6c6c99d816",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    }
+   ],
+   "size_bridge": {
+    "p100000": {
+     "state_pickle_B": 1892159,
+     "v2_B": 1892376
+    },
+    "p100001_with_flush": {
+     "state_pickle_B": 1892159,
+     "v2_B": 1892376
+    }
+   },
+   "positions": [
+    2048,
+    4096,
+    6144,
+    8192,
+    10240,
+    12288,
+    14336,
+    16384,
+    18432,
+    20480,
+    22528,
+    24576,
+    26624,
+    28672,
+    30720,
+    32768,
+    34816,
+    36864,
+    38912,
+    40960,
+    43008,
+    45056,
+    47104,
+    49152,
+    51200,
+    53248,
+    55296,
+    57344,
+    59392,
+    61440,
+    63488,
+    65536,
+    67584,
+    69632,
+    71680,
+    73728,
+    75776,
+    77824,
+    79872,
+    81920,
+    83968,
+    86016,
+    88064,
+    90112,
+    92160,
+    94208,
+    96256,
+    98304,
+    100000
+   ],
+   "ops": 100000,
+   "pass": true
+  },
+  {
+   "settings": {
+    "kind": "mix",
+    "n": 4096,
+    "k": 1024,
+    "bop": 2048,
+    "cap": "bounded"
+   },
+   "cuts": [
+    {
+     "p": 2048,
+     "keys": 513,
+     "holds": 1024,
+     "v2": "4ff6f8e5d216d418cf8abf694ee354e4024183288ed9b50eb1cc2320298c2e61",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 4096,
+     "keys": 1025,
+     "holds": 2047,
+     "v2": "6b37a7b5138bd2f83b118ecc82bf49d4f49795ebf0efee83db0b4f01ea1c1f6c",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    },
+    {
+     "p": 4099,
+     "keys": 1025,
+     "holds": 2048,
+     "v2": "65053a4f916c1c63e2151fd3fb2d7353e648035e393f2f17771336eec8c056fa",
+     "prefix_ok": true,
+     "next_supported_ok": true
+    }
+   ],
+   "positions": [
+    2048,
+    4096,
+    4099
+   ],
+   "ops": 4099,
+   "pass": true
+  }
+ ],
+ "first_difference": null,
+ "pass": true
+}

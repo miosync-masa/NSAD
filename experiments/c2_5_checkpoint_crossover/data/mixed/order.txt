@@ -1,0 +1,56 @@
+[
+ [
+  {
+   "case": "mixed",
+   "n": 4096,
+   "k": 1024,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "mix",
+   "pre": 0,
+   "detail": false
+  },
+  1,
+  [
+   "A1",
+   "A2",
+   "B"
+  ]
+ ],
+ [
+  {
+   "case": "mixed",
+   "n": 4096,
+   "k": 1024,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "mix",
+   "pre": 0,
+   "detail": false
+  },
+  2,
+  [
+   "B",
+   "A2",
+   "A1"
+  ]
+ ],
+ [
+  {
+   "case": "mixed",
+   "n": 4096,
+   "k": 1024,
+   "bop": 2048,
+   "cap": "bounded",
+   "kind": "mix",
+   "pre": 0,
+   "detail": false
+  },
+  3,
+  [
+   "A2",
+   "B",
+   "A1"
+  ]
+ ]
+]
