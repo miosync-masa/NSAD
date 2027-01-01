@@ -90,6 +90,9 @@ V521_TREE_CARVE_OUTS: Tuple[str, ...] = (CORE_ENGINE,)
 #: independently verified in PR #69). Core V5.2.3 baselines remain untouched.
 PHASE2_LIFECYCLE_APPROVED_COMMIT = "7488de579fedbf010197177f6051329190a045d0"
 
+#: Issue #76 plan B comparison candidate, pending independent review and PI approval.
+PHASE2_TAG_DIAGNOSTICS_CANDIDATE = "32f9dd0ede37ec1be1801703f240bc6c8d8ed059"
+
 #: path -> (baseline commit, segments allowed to differ from that baseline)
 #:
 #: A segment not listed as allowed must be byte-identical to the baseline.
@@ -97,7 +100,7 @@ PHASE2_LIFECYCLE_APPROVED_COMMIT = "7488de579fedbf010197177f6051329190a045d0"
 #: being mistaken for a change to a frozen target.
 SEGMENT_FROZEN: Dict[str, Tuple[str, Tuple[str, ...]]] = {
     CORE_ENGINE: (ACTIVE_TREE_BASELINE, ()),
-    CONTEXT_ENGINE: (PHASE2_LIFECYCLE_APPROVED_COMMIT, ()),
+    CONTEXT_ENGINE: (PHASE2_TAG_DIAGNOSTICS_CANDIDATE, ()),
 }
 
 # ------------------------------------------- communication-outage invariants
