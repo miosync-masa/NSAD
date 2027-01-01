@@ -1248,6 +1248,29 @@ def _feed_detector_structure(
             )
 
 
+class _UnseenTagDiagnostics:
+    """Exact per-tag history. Only the engine decides which rows are held."""
+
+    __slots__ = ("counts",)
+
+    def __init__(self, counts: Dict[str, int]) -> None:
+        # Direct assignment must retain the caller's dictionary by identity.
+        self.counts = counts
+
+    def record_hold(self, tag: str) -> None:
+        counts = self.counts
+        counts[tag] = counts.get(tag, 0) + 1
+
+    def snapshot(self) -> Dict[str, int]:
+        """Independent, flat copy for the public summary and v2 checkpoint."""
+        return {str(k): int(v) for k, v in self.counts.items()}
+
+    @classmethod
+    def from_snapshot(cls, counts: Dict[str, int]) -> _UnseenTagDiagnostics:
+        # Restore replaces the dictionary, leaving prior references untouched.
+        return cls({str(k): int(v) for k, v in counts.items()})
+
+
 class ContextConditionedNSADEngine:
     """External command-context-conditioned streaming orchestrator wrapping frozen V5.2.1 subsystems."""
 
@@ -1433,7 +1456,20 @@ class ContextConditionedNSADEngine:
         self.n_context_switches: int = 0
         self.n_comm_loss_events: int = 0
         self.op_counts: Dict[str, int] = {st: 0 for st in CONTEXT_OPERATIONAL_STATUSES}
-        self.unseen_tag_counts: Dict[str, int] = {}
+        self._tag_diagnostics = _UnseenTagDiagnostics({})
+
+    @property
+    def unseen_tag_counts(self) -> Dict[str, int]:
+        """Live, mutable dictionary of unknown and thin-context HOLD counts."""
+        return self._tag_diagnostics.counts
+
+    @unseen_tag_counts.setter
+    def unseen_tag_counts(self, counts: Dict[str, int]) -> None:
+        self._tag_diagnostics = _UnseenTagDiagnostics(counts)
+
+    @unseen_tag_counts.deleter
+    def unseen_tag_counts(self) -> None:
+        del self._tag_diagnostics
 
     def _feed_matured_retro_item(
         self, item: Dict[str, object]
@@ -1632,7 +1668,7 @@ class ContextConditionedNSADEngine:
                 statuses[i] = OP_CONTEXT_UNSEEN_OR_THIN_HOLD
                 hold_mask[i] = True
                 self.op_counts[OP_CONTEXT_UNSEEN_OR_THIN_HOLD] += 1
-                self.unseen_tag_counts[tg] = self.unseen_tag_counts.get(tg, 0) + 1
+                self._tag_diagnostics.record_hold(tg)
                 ledger[i] = float(self.cusum._frozen_cum_ledger)
                 continue
 
@@ -1985,7 +2021,7 @@ class ContextConditionedNSADEngine:
             "last_composite_regime": self._last_composite_regime,
             "n_context_switches": int(self.n_context_switches),
             "n_context_hold_frames": int(self.op_counts.get(OP_CONTEXT_UNSEEN_OR_THIN_HOLD, 0)),
-            "unseen_tag_counts": {str(k): int(v) for k, v in self.unseen_tag_counts.items()},
+            "unseen_tag_counts": self._tag_diagnostics.snapshot(),
             "operational_status_counts": {str(k): int(v) for st in CONTEXT_OPERATIONAL_STATUSES for k, v in ((st, self.op_counts.get(st, 0)),)},
             "n_comm_loss_events": int(self.n_comm_loss_events),
             "frozen_cumulative_ledger": float(self.cusum._frozen_cum_ledger),
@@ -2403,7 +2439,7 @@ class ContextConditionedNSADEngine:
             "op_counts": {
                 str(st): int(self.op_counts.get(st, 0)) for st in CONTEXT_OPERATIONAL_STATUSES
             },
-            "unseen_tag_counts": {str(k): int(v) for k, v in self.unseen_tag_counts.items()},
+            "unseen_tag_counts": self._tag_diagnostics.snapshot(),
             "gate1_scorers_state": self.gate1_scorers.get_state(),
             "cusum_state": self.cusum.get_state(),
             "lifecycle_realtime_state": self.lifecycle_realtime.get_state(),
@@ -2475,9 +2511,7 @@ class ContextConditionedNSADEngine:
         self.op_counts = {
             st: int(saved_ops.get(st, 0)) for st in CONTEXT_OPERATIONAL_STATUSES
         }
-        self.unseen_tag_counts = {
-            str(k): int(v) for k, v in state["unseen_tag_counts"].items()
-        }
+        self._tag_diagnostics = _UnseenTagDiagnostics.from_snapshot(state["unseen_tag_counts"])
         self.gate1_scorers.set_state(state["gate1_scorers_state"])
         self.cusum.set_state(state["cusum_state"])
         self.lifecycle_realtime.set_state(state["lifecycle_realtime_state"])
