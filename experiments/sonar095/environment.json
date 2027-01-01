@@ -1,0 +1,31 @@
+{
+ "base": "ac83c204a1f4da250344fcc1c5e009b46349bd07",
+ "seed": 7609501,
+ "kernel": "6.18.64",
+ "arch": "x86_64",
+ "python": "3.13.5",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "sqlite": "3.46.1",
+ "cpu_max": "400000 100000",
+ "memory_max": 34359738368,
+ "cpus": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "wall_resolution_s": 1e-09,
+ "process_resolution_s": 1e-09,
+ "ru_unit": "microsecond",
+ "resources": [
+  "RUSAGE_SELF"
+ ],
+ "free_B": [
+  51285172224,
+  17871847424
+ ],
+ "fixture_sha": "814354a93a16643e2ec5242520665a7c5521c4cc44e2b14032c9c2e6992473aa",
+ "sealed": "No separately labelled S10 instrument file in the fixed archive tree. No internal traces opened."
+}

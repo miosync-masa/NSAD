@@ -1,0 +1,236 @@
+[
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 1,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-001-1-P4-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 2,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-002-1-P3-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 3,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-003-1-P0-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 4,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-004-1-P2b-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 5,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-005-1-P2a-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 6,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-006-1-P1-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 7,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-007-2-P0-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 8,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-008-2-P4-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 9,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-009-2-P2a-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 10,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-010-2-P3-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 11,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-011-2-P1-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 12,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-012-2-P2b-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 13,
+  "label": "P3",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-013-3-P3-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 14,
+  "label": "P2b",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-014-3-P2b-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 15,
+  "label": "P4",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-015-3-P4-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 16,
+  "label": "P1",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-016-3-P1-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 17,
+  "label": "P0",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-017-3-P0-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 18,
+  "label": "P2a",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-018-3-P2a-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 19,
+  "label": "timer",
+  "arm": "A2",
+  "measure": false,
+  "id": "pilot-019-1-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 1,
+  "order": 20,
+  "label": "timer",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-020-1-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 21,
+  "label": "timer",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-021-2-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 2,
+  "order": 22,
+  "label": "timer",
+  "arm": "A2",
+  "measure": false,
+  "id": "pilot-022-2-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 23,
+  "label": "timer",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-023-3-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 3,
+  "order": 24,
+  "label": "timer",
+  "arm": "A2",
+  "measure": false,
+  "id": "pilot-024-3-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 4,
+  "order": 25,
+  "label": "timer",
+  "arm": "A2",
+  "measure": false,
+  "id": "pilot-025-4-timer-A2"
+ },
+ {
+  "study": "pilot",
+  "block": 4,
+  "order": 26,
+  "label": "timer",
+  "arm": "A2",
+  "measure": true,
+  "id": "pilot-026-4-timer-A2"
+ }
+]
