@@ -181,8 +181,12 @@ def fit(train, clock, mode):
     y = np.hstack(y)
     scale = np.linalg.norm(m, axis=0)
     b, _, rank, s = np.linalg.lstsq(m / scale, y, rcond=None)
-    assert rank == 3
-    return b / scale, s[0] / s[-1]
+    # One fixed cadence in the fresh-only sensitivity. The scaled least
+    # squares projection is unique on this support; the coefficients aren't.
+    assert rank == 3 or (
+        rank == 2 and clock == "N" and {r["L"] for r in train} == {1024}
+    )
+    return b / scale, s[0] / s[-1] if rank == 3 else None, rank
 
 
 def predict(a, source, mode, clock, coeff, avg, limits):
@@ -255,7 +259,7 @@ def estimate(all_runs):
                 for k in [*used, "mean", "last"]:
                     coef = limits = None
                     if k in used:
-                        coef, cond = fit(train, k, mode)
+                        coef, cond, rank = fit(train, k, mode)
                         limits = np.vstack([features(t, k, mode) for t in train])[
                             :, 1:
                         ].max(axis=0)
@@ -265,7 +269,7 @@ def estimate(all_runs):
                                 "train": source,
                                 "mode": mode,
                                 "clock": k,
-                                "rank": 3,
+                                "rank": rank,
                                 "condition_scaled": cond,
                                 "intercept": coef[0],
                                 "cum": coef[1],
