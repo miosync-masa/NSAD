@@ -1,0 +1,40 @@
+{
+  "pin": "5a57dd618032abd2615d9f2b54ddc157c81a939d",
+  "sha": "6e6f87eb694d6d12ccb6159eca85ad697f561a17d200c92171af783e18c28dc3",
+  "core": 1,
+  "bytes": 16777216,
+  "warm_ns": {
+    "overlay": 22492832,
+    "tmpfs": 9736535
+  },
+  "total_ns": [
+    {
+      "overlay": 25680269,
+      "tmpfs": 80809002
+    },
+    {
+      "tmpfs": 11176128,
+      "overlay": 19451430
+    },
+    {
+      "overlay": 21631228,
+      "tmpfs": 14959697
+    },
+    {
+      "tmpfs": 11851571,
+      "overlay": 17834567
+    },
+    {
+      "overlay": 18686967,
+      "tmpfs": 14894967
+    },
+    {
+      "tmpfs": 11404450,
+      "overlay": 23548527
+    }
+  ],
+  "ratio": 0.6780534128044335,
+  "gain_ns": 6327263.5,
+  "wins": 5,
+  "eligible": true
+}
