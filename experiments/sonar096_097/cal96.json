@@ -1,0 +1,242 @@
+[
+ {
+  "id": "cal96-001",
+  "block": 1,
+  "order": 1,
+  "label": "P3",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-002",
+  "block": 1,
+  "order": 2,
+  "label": "P3",
+  "phase": 1,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-003",
+  "block": 1,
+  "order": 3,
+  "label": "P3",
+  "phase": 2,
+  "delay": [
+   23460273,
+   32082971,
+   29074553,
+   45369206,
+   65770937,
+   41969003,
+   71663539,
+   50664010
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-004",
+  "block": 1,
+  "order": 4,
+  "label": "P4",
+  "phase": 2,
+  "delay": [
+   23460273,
+   32082971,
+   29074553,
+   45369206,
+   65770937,
+   41969003,
+   71663539,
+   50664010
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-005",
+  "block": 1,
+  "order": 5,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": false,
+  "capture": false,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-006",
+  "block": 1,
+  "order": 6,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-007",
+  "block": 1,
+  "order": 7,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-008",
+  "block": 1,
+  "order": 8,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": false,
+  "capture": false,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-009",
+  "block": 1,
+  "order": 9,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-010",
+  "block": 1,
+  "order": 10,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": false,
+  "capture": false,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-011",
+  "block": 1,
+  "order": 11,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": false,
+  "capture": false,
+  "seed": 769601
+ },
+ {
+  "id": "cal96-012",
+  "block": 1,
+  "order": 12,
+  "label": "N",
+  "phase": 0,
+  "delay": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "measure": true,
+  "capture": true,
+  "seed": 769601
+ }
+]

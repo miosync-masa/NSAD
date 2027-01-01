@@ -1,0 +1,38 @@
+{
+ "kernel": "6.18.64",
+ "arch": "x86_64",
+ "python": "3.13.5",
+ "numpy": "2.5.5",
+ "scipy": "1.18.1",
+ "sqlite": "3.46.1",
+ "cpu_max": "400000 100000",
+ "memory_max": 34359738368,
+ "cpus": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "wall_resolution_s": 1e-09,
+ "process_resolution_s": 1e-09,
+ "ru_unit": "microsecond",
+ "resources": [
+  "RUSAGE_SELF"
+ ],
+ "free_B": [
+  51012567040,
+  17871847424
+ ],
+ "fixture_sha": "814354a93a16643e2ec5242520665a7c5521c4cc44e2b14032c9c2e6992473aa",
+ "parent": "ba346f1049eff6126348c4763676d0dd21f6ff21",
+ "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+ "pmu": [
+  "software",
+  "breakpoint",
+  "msr"
+ ],
+ "perf_tool": false,
+ "cpufreq_dir": false,
+ "old_instruments": "not located for AD-001..018 or E-001..070 in local archive and fixed tree"
+}
