@@ -151,6 +151,9 @@ def one(r):
 def records(study):
     jobs = load(study + ".json")
     assert jobs == plan96(study)
+    if study == "test96" and not Path("test96/test96-010.json").exists():
+        assert load("interruption.json")["id"] == "test96-010"
+        jobs = [j for j in jobs if j["id"] != "test96-010"]
     data = [load(Path(study) / (q["id"] + ".json")) for q in jobs]
     for q, r in zip(jobs, data):
         assert all(q[k] == r[k] for k in q)
@@ -207,7 +210,7 @@ def run(root):
     prior = []
     for block in (1, 2, 3):
         raw = {(r["label"], r["phase"]): r for r in rs if r["block"] == block}
-        assert len(raw) == 9
+        assert len(raw) == 9 or (block == 2 and len(raw) == 8 and ("P3", 1) not in raw)
         for field in ["gap_" + i for i in METRICS] + [
             "complete_gap_W",
             "total_W",
@@ -219,18 +222,21 @@ def run(root):
         ]:
 
             def x(k, f):
-                return raw["P" + k if k != "N" else k, f][field]
+                return raw.get(("P" + k if k != "N" else k, f), {}).get(field)
+
+            def sub(u, v):
+                return u - v if u != None and v != None else None
 
             row = {"block": block, "measure": field}
             for p in range(3):
                 for u, v in [("3", "4"), ("3", "N"), ("4", "N")]:
-                    row[f"{u}-{v}@{p}"] = x(u, p) - x(v, p)
+                    row[f"{u}-{v}@{p}"] = sub(x(u, p), x(v, p))
             for p in [1, 2]:
                 for u in ["3", "4", "N"]:
-                    row[f"{u}@{p}-0"] = x(u, p) - x(u, 0)
-                row["DID" + str(p)] = row[f"3-4@{p}"] - row["3-4@0"]
+                    row[f"{u}@{p}-0"] = sub(x(u, p), x(u, 0))
+                row["DID" + str(p)] = sub(row[f"3-4@{p}"], row["3-4@0"])
                 for u in ["3", "4"]:
-                    row[f"{u}-N_DID{p}"] = row[f"{u}@{p}-0"] - row[f"N@{p}-0"]
+                    row[f"{u}-N_DID{p}"] = sub(row[f"{u}@{p}-0"], row[f"N@{p}-0"])
             out.append(row)
         for p in range(3):
             g = {
@@ -239,11 +245,13 @@ def run(root):
                 if v["block"] == block and v["phase"] == p and v["kind"] == "gap"
             }
             for lab in ["P3", "P4"]:
+                if (lab, p) not in raw:
+                    continue
                 for i in range(1, 123):
                     a = g[lab, i]
                     z = g["N", i]
-                    e = events[(raw[lab, p]["order"] - 1) * 123 + i - 1]
-                    assert e["j"] == i
+                    e = events[rs.index(raw[lab, p]) * 123 + i - 1]
+                    assert e["j"] == i and e["id"] == raw[lab, p]["id"]
                     comparisons.append(
                         dict(
                             block=block,
@@ -301,7 +309,9 @@ def run(root):
                 dict(
                     measure=field,
                     contrast=k,
-                    **desc([r[k] for r in out if r["measure"] == field]),
+                    **desc(
+                        [r[k] for r in out if r["measure"] == field and r[k] != None]
+                    ),
                 )
             )
     save(root / "blocks.csv", out)
@@ -339,12 +349,13 @@ def run(root):
         for t in out
         if t["measure"] == "gap_overlap"
         for k in ["3@1-0", "4@1-0"]
+        if t[k] != None
     )
     result = dict(
         moved=moved,
         primary=effect("DID1"),
         scope="exploratory",
-        blocks=3,
+        blocks=effect("DID1")["n"],
         sign=effect("DID1")["direction"] if moved else "invalid",
         needed=load("budget96.json")["need"],
         n=len(rs),

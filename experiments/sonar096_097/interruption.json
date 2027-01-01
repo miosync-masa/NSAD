@@ -1,0 +1,25 @@
+{
+ "id": "test96-010",
+ "label": "P3",
+ "phase": 1,
+ "block": 2,
+ "interrupted": true,
+ "first_unstarted": "test96-011",
+ "last_complete": "test96-009",
+ "why": "Process no longer present after interruption of wait and environment restart. No finalized run or sealed series.",
+ "status": "missing",
+ "files": [
+  {
+   "role": "head",
+   "size": 13154343,
+   "sha": "be0174e9cdc48d5c069dcf407bf258ac6fb693494a087a27acfd65eb664bfa5c"
+  },
+  {
+   "role": "background",
+   "size": 13154343,
+   "sha": "fcab49a4a7e04255b621e4e724cc9c1e12f997712f14fba72351b59e9761f01d"
+  }
+ ],
+ "length_match_only": 93,
+ "accounting_upper_bound_B": 2172801158
+}
