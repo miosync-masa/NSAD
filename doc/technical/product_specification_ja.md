@@ -5,7 +5,7 @@
 | 正式凍結版 | Gitタグ `v5.2.3` → `e00697c0b26bf0e66d32d7fd9341b113a2f557b3` |
 | 注釈タグオブジェクト | `128758fcd738018c5a89aa7782f26a946f0109ac` |
 | P1統合最終承認後の基準 | `cc892877e63a3080b7bddf575c0b965f155cbbb3`（PR #70・#71マージ済み） |
-| 配布名・メタデータ版 | `lambda3-detector 0.1.1` |
+| 現行の配布名・メタデータ版 | `lambda3-detector 0.1.2` |
 | 対象読者 | 設備・データ基盤の技術者、導入・運用担当者 |
 
 本書は正式タグの凍結数学と、P1-A（Phase 2ライフサイクル）・P1-B（公開参照構築と前処理）を統合した現行製品の契約を扱う。正式タグとP1承認済みコミットの識別は配備記録に残す。第7章の旧版測定は測定時の識別子を付して保持する。製品受入は独立QAで完了し、実設備PoCでは第8章と第10.10節の現地条件を確認する。[数学的アーキテクチャ解説書](mathematical_architecture_ja.md)・[正式タグの照合](../verification/pr65_v523_release_pins_independent_qa.md)・[P1最終独立QA](../verification/pr70_p1_integrated_independent_qa.md)
@@ -370,7 +370,7 @@ PR #50（公開参照構築API・`CausalRateTransformer`・`pyproject.toml` へ�
 
 1. **公開参照構築・前処理・状態保存の一貫提供**：`lambda3_detector.model_builder`（`fit_frozen_reference` / `fit_context_reference` / `save_reference` / `load_reference`）、`lambda3_detector.preprocessing.CausalRateTransformer`、および `ContextConditionedNSADEngine` の `save_checkpoint` / `load_checkpoint` により、`tests/` や実験用モジュールに一切依存しない公開クラス群のみで適合・前処理・推論・別プロセス復元が完結する。
 2. **wheel 単独環境での別プロセス同期復元確認**：sdist → wheel をビルドし、リポジトリの `PYTHONPATH` を持たない新規仮想環境（`python -I`、QA モジュール import 禁止）において、公開参照と `CausalRateTransformer` 状態および `nsad_phase2_context_streaming_v2` チェックポイントの別プロセス復元・コア `v3` 形式との相互読込拒否を自動試験で検証する。
-3. **継続管理事項**：`pyproject.toml` の配布パッケージ名・版表記（`lambda3-detector 0.1.1`）は既存環境との互換性のため維持されているため、第2章の通り本番配備ではパッケージ版番号のみで識別せず、必ず Git タグ／フルコミット SHA・wheel の SHA-256・`execution_info` を配備台帳に記録する。公開API全46件とT1〜T4の30件は製品CIに常設済み。Standardと実Optimizedで実行し、結果をJUnit XMLとJSONで保存する。
+3. **継続管理事項**：P1承認時の `lambda3-detector 0.1.1` の検証記録とハッシュは当時の配布物に対応する。現行版の `lambda3_detector-0.1.2-py3-none-any.whl` を配備する際も、第2章の通り必ず Git タグ／フルコミット SHA・wheel の SHA-256・`execution_info` を配備台帳に記録する。公開API全46件とT1〜T4の30件は製品CIに常設済み。Standardと実Optimizedで実行し、結果をJUnit XMLとJSONで保存する。
 
 ### 10.13 Phase 2 接続例
 

@@ -6,6 +6,14 @@ It never changes reference fitting, threshold selection or notification policies
 Use local files on a filesystem with supported SQLite locking and WAL semantics.
 The Python sqlite3 module with SQLite 3.24+ is required for this option.
 
+## Reference requirements
+
+Use a continuous, representative interval of healthy operation for fitting. Check timestamps and sampling gaps before fitting. `reference_sufficient=True` indicates that the minimum computational requirements for the reference have been met. It does not guarantee that the reference covers all normal operating conditions or that future false-alarm rates will remain low.
+
+Reserve the legacy practice of joining rows after filtering non-finite values for reproducing historical comparisons. Adjacent retained rows can span a gap. Validate coverage and detection performance separately on the target equipment.
+
+Resuming a session restores the fitted models. It provides no additional evidence of reference coverage.
+
 ## Migration and restart
 
 Save an ordinary engine with fitted models included at a known **next operation**

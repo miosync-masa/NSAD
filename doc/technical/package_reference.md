@@ -8,7 +8,9 @@ Lambda³ NSAD provides deterministic, non-neural normal-structure observation fo
 | Tagged commit | `e00697c0b26bf0e66d32d7fd9341b113a2f557b3` |
 | Annotated tag object | `128758fcd738018c5a89aa7782f26a946f0109ac` |
 | P1 integrated and independently approved source | `cc892877e63a3080b7bddf575c0b965f155cbbb3` |
-| Wheel metadata | `lambda3-detector 0.1.1` |
+| Current wheel metadata | `lambda3-detector 0.1.2` |
+
+The P1 approval covers its recorded 0.1.1 build. For this tree, install `lambda3_detector-0.1.2-py3-none-any.whl` and record its own digest.
 
 Record the source commit and wheel SHA-256 in the deployment manifest. The frozen tag identifies the canonical numerical baseline. The P1 source adds public reference building, causal rates and Phase 2 operations. The independently approved software is suitable for a controlled equipment PoC. Equipment-specific alarm rates, lead time, diagnostic interpretation and service budgets require field measurement. [Release provenance](../verification/pr65_v523_release_pins_independent_qa.md) · [P1 approval](../verification/pr70_p1_integrated_independent_qa.md)
 
@@ -35,6 +37,8 @@ For projector `P = I − 11ᵀ/d`, the Stage 2 whitening operator acts in a Helm
 | Fixed-reference ledger and bounded causal audit budget | The ledger records accumulated excess even across tag switches. The audit budget uses a reference sketch and recent priorities to decide where to spend additional work. |
 
 ## Quick start
+
+Use a continuous interval of healthy operation that reflects the intended workload. `reference_sufficient=True` indicates that the minimum computational requirements for the reference have been met. It does not guarantee that the reference covers all normal operating conditions or that future false-alarm rates will remain low.
 
 Install the wheel built from the approved source and its declared dependencies in a fresh environment. Both `lambda3_detector` and `context_conditioned_nsad` are included. The following runnable example uses a four-feature synthetic reference already in the units supplied to the engine. It writes a model-inclusive core checkpoint in a temporary trusted directory.
 

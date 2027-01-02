@@ -47,7 +47,7 @@ flowchart TD
 |---|---|
 | Official freeze [`v5.2.3`](https://github.com/miosync-masa/NSAD/tree/v5.2.3) | Canonical one-row arithmetic at commit `e00697c0b26bf0e66d32d7fd9341b113a2f557b3` |
 | P1 integrated approval [`cc892877`](https://github.com/miosync-masa/NSAD/commit/cc892877e63a3080b7bddf575c0b965f155cbbb3) | Accepted public reference builders, causal preprocessing and Phase 2 lifecycle |
-| `lambda3-detector 0.1.1` | Existing Python distribution name and version |
+| `lambda3-detector 0.1.2` | Python distribution for this source tree |
 
 **Standard** is the default and uses the canonical one-row arithmetic. Request **Optimized** with `NSAD_GATE1_PATH=Optimized` before engine creation. It shares single-row GMM likelihood computations and reuses kernel work arrays under qualified conditions. Eligibility checks the CPU, Python and numerical library versions, BLAS configuration and fitted model types. An ineligible request selects Standard at initialization. Check the actual route in `engine.execution_info["path"]`. The route stays fixed during operation. The bitwise contract covers chunking in a matching numerical environment; cross-CPU bitwise identity is outside its scope. [Execution routes and eligibility](doc/technical/package_reference.md#execution-routes)
 
@@ -73,8 +73,12 @@ python -m build
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install ./lambda3_detector-0.1.1-py3-none-any.whl
+python -m pip install ./lambda3_detector-0.1.2-py3-none-any.whl
 ```
+
+Use a continuous, representative interval of healthy operation for fitting. Check timestamps and sampling gaps before fitting. `reference_sufficient=True` indicates that the minimum computational requirements for the reference have been met. It does not guarantee that the reference covers all normal operating conditions or that future false-alarm rates will remain low.
+
+Reserve the legacy practice of joining rows after filtering non-finite values for reproducing historical comparisons. Adjacent retained rows can span a gap. Validate coverage and detection performance separately on the target equipment.
 
 With only the wheel and its declared dependencies installed, save the example as `quickstart.py` and run `python quickstart.py`. It fits the core reference to synthetic healthy data, processes the first chunk, restores a model-inclusive checkpoint and continues at the next frame. In equipment telemetry, use the same feature order, units and preprocessing for fitting and inference. Use trusted storage for checkpoint pickle files.
 
