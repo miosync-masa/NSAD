@@ -1,6 +1,6 @@
 # 公開APIリファレンス（P1-A／P1-B）
 
-本書は正式タグ `v5.2.3`（`e00697c0b26bf0e66d32d7fd9341b113a2f557b3`）を継承するP1承認済み実装 `cc892877e63a3080b7bddf575c0b965f155cbbb3` を対象とする。配布名とメタデータ版は `lambda3-detector 0.1.1`。配備記録にはビルド元のフルコミットとwheelのSHA-256を残す。[製品技術仕様書](product_specification_ja.md)・[P1最終独立QA](../verification/pr70_p1_integrated_independent_qa.md)
+本書は正式タグ `v5.2.3`（`e00697c0b26bf0e66d32d7fd9341b113a2f557b3`）を継承するP1承認済み実装 `cc892877e63a3080b7bddf575c0b965f155cbbb3` を対象とする。当時の検証記録は `lambda3-detector 0.1.1` に対応する。以下の導入手順では現行の `lambda3-detector 0.1.2` を用いる。配備記録にはビルド元のフルコミットとwheelのSHA-256を残す。[製品技術仕様書](product_specification_ja.md)・[P1最終独立QA](../verification/pr70_p1_integrated_independent_qa.md)
 
 ## 正常参照と推論
 
@@ -175,7 +175,7 @@ if __name__ == "__main__":
 
 ```sh
 python -m venv .venv
-.venv/bin/python -m pip install ./lambda3_detector-0.1.1-py3-none-any.whl
+.venv/bin/python -m pip install ./lambda3_detector-0.1.2-py3-none-any.whl
 .venv/bin/python -m pip check
 NSAD_GATE1_PATH=Standard .venv/bin/python -I p1_quickstart.py save demo-state
 NSAD_GATE1_PATH=Standard .venv/bin/python -I p1_quickstart.py resume demo-state
